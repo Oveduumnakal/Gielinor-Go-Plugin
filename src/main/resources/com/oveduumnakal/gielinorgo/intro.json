@@ -1,23 +1,23 @@
 {
 "lines":[
-{"section":1,"speaker":"WOM","face":"NEUTRAL","text":"Ah, a new face. I was not spying on you. I merely own a very good telescope."},
-{"section":1,"speaker":"WOM","face":"HAPPY","text":"Gielinor is full of creatures. Allow me to demonstrate."},
-{"section":2,"speaker":"MAN","face":"SHOCK","picture":"JAR_OPEN","text":"How did I get here?"},
-{"section":2,"speaker":"WOM","face":"HAPPY","picture":"JAR_OPEN","text":"You see? Perfectly healthy. Hardly confused at all."},
-{"section":2,"speaker":"MAN","face":"SCARED","picture":"JAR_OPEN","text":"No. No, I don't wanna go back."},
-{"section":2,"speaker":"WOM","face":"NEUTRAL","picture":"JAR_OPEN","text":"He loves it in there."},
-{"section":2,"speaker":"MAN","face":"SAD","picture":"JAR_SHUT","text":"There are no windows. It is ALL glass."},
-{"section":3,"speaker":"WOM","face":"NEUTRAL","text":"Walk near monsters and now and then one turns wild: a small outlined copy of it."},
-{"section":3,"speaker":"WOM","face":"NEUTRAL","text":"Move your mouse near it to battle it or throw a jar. A knocked-out one is twice as easy."},
-{"section":3,"speaker":"WOM","face":"HAPPY","replay":false,"text":"You already carry a few Bronze jars. Try not to waste them. I would."},
-{"section":4,"speaker":"WOM","face":"NEUTRAL","picture":"STYLES","text":"Creatures fight in five styles. Each one beats two others and loses to the other two."},
-{"section":4,"speaker":"WOM","face":"NEUTRAL","picture":"STYLES","text":"A winning style hits 25% harder, a losing one 20% softer. Do not memorise it. I did not."},
-{"section":5,"speaker":"WOM","face":"NEUTRAL","kind":"BATTLE_TYPE","text":"How do you like your battles?"},
-{"section":5,"speaker":"WOM","face":"NEUTRAL","kind":"THEME","text":"And what colour shall we paint the place?"},
-{"section":5,"speaker":"WOM","face":"NEUTRAL","text":"Everything else is in the plugin settings, should you change your mind. People do."},
-{"section":6,"speaker":"WOM","face":"NEUTRAL","kind":"STARTER","replay":false,"text":"Now, one of these five will be your first. Choose well. Or choose quickly. I have a nap booked."},
-{"section":6,"speaker":"WOM","face":"HAPPY","replay":false,"text":"A fine choice. Young Bryn has already taken the one that beats it. Rude, really."},
-{"section":6,"speaker":"WOM","face":"HAPPY","replay":false,"text":"Go and find a monster. Stand near it and be patient. Off you go."}
+{"section":1,"speaker":"WOM","text":"Ah, a new face. I was not spying on you. I merely own a very good telescope."},
+{"section":1,"speaker":"WOM","text":"Gielinor is full of creatures. Allow me to demonstrate."},
+{"section":2,"speaker":"MAN","picture":"JAR_OPEN","text":"How did I get here?"},
+{"section":2,"speaker":"WOM","picture":"JAR_OPEN","text":"You see? Perfectly healthy. Hardly confused at all."},
+{"section":2,"speaker":"MAN","picture":"JAR_OPEN","text":"No. No, I don't wanna go back."},
+{"section":2,"speaker":"WOM","picture":"JAR_OPEN","text":"He loves it in there."},
+{"section":2,"speaker":"MAN","picture":"JAR_SHUT","text":"There are no windows. It is ALL glass."},
+{"section":3,"speaker":"WOM","text":"Walk near monsters and now and then one turns wild: a small outlined copy of it."},
+{"section":3,"speaker":"WOM","text":"Move your mouse near it to battle it or throw a jar. A knocked-out one is twice as easy."},
+{"section":3,"speaker":"WOM","replay":false,"text":"You already carry a few Bronze jars. Try not to waste them. I would."},
+{"section":4,"speaker":"WOM","picture":"STYLES","text":"Creatures fight in five styles. Each one beats two others and loses to the other two."},
+{"section":4,"speaker":"WOM","picture":"STYLES","text":"A winning style hits 25% harder, a losing one 20% softer. Do not memorise it. I did not."},
+{"section":5,"speaker":"WOM","kind":"BATTLE_TYPE","text":"How do you like your battles?"},
+{"section":5,"speaker":"WOM","kind":"THEME","text":"And what colour shall we paint the place?"},
+{"section":5,"speaker":"WOM","text":"Everything else is in the plugin settings, should you change your mind. People do."},
+{"section":6,"speaker":"WOM","kind":"STARTER","replay":false,"text":"Now, one of these five will be your first. Choose well. Or choose quickly. I have a nap booked."},
+{"section":6,"speaker":"WOM","replay":false,"text":"A fine choice. Young Bryn has already taken the one that beats it. Rude, really."},
+{"section":6,"speaker":"WOM","replay":false,"text":"Go and find a monster. Stand near it and be patient. Off you go."}
 ],
-"replayEnd":{"section":5,"speaker":"WOM","face":"HAPPY","text":"Back to it, then."}
+"replayEnd":{"section":5,"speaker":"WOM","text":"Back to it, then."}
 }

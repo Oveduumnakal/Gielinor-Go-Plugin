@@ -17,8 +17,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
 /**
- * What the first-run intro says, loaded from {@code intro.json}: each line with its speaker, the face to pull, the
- * picture beside it and what the player has to do on it. A file that is missing a part loads as an empty script, and
+ * What the first-run intro says, loaded from {@code intro.json}: each line with its speaker, the picture beside it and
+ * what the player has to do on it. A file that is missing a part loads as an empty script, and
  * the intro is then not offered. Holds no RuneLite types.
  */
 final class IntroScript
@@ -47,21 +47,6 @@ final class IntroScript
 		{
 			return label;
 		}
-	}
-
-	/** The chat face a speaker pulls while saying a line. */
-	enum Face
-	{
-		/** Calm. */
-		NEUTRAL,
-		/** Pleased. */
-		HAPPY,
-		/** Surprised. */
-		SHOCK,
-		/** Afraid. */
-		SCARED,
-		/** Unhappy. */
-		SAD
 	}
 
 	/** What the player does on a line. */
@@ -95,7 +80,6 @@ final class IntroScript
 	{
 		private int section;
 		private Speaker speaker;
-		private Face face;
 		private Kind kind;
 		private Picture picture;
 		private Boolean replay;
@@ -111,12 +95,6 @@ final class IntroScript
 		Speaker speaker()
 		{
 			return speaker;
-		}
-
-		/** @return the face to pull */
-		Face face()
-		{
-			return face == null ? Face.NEUTRAL : face;
 		}
 
 		/** @return what the player does on it */

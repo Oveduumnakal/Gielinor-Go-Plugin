@@ -37,7 +37,6 @@ public class IntroScriptTest
 		}
 
 		assertEquals(IntroScript.Speaker.MAN, lines.get(2).speaker());
-		assertEquals(IntroScript.Face.SHOCK, lines.get(2).face());
 		assertEquals(IntroScript.Picture.JAR_SHUT, lines.get(6).picture());
 	}
 

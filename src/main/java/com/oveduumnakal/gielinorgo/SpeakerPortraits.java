@@ -22,27 +22,16 @@ import net.runelite.api.AnimationController;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Model;
-import net.runelite.api.ModelData;
-import net.runelite.api.NPCComposition;
 import net.runelite.api.gameval.AnimationID;
 
 /**
- * Draws the intro's speakers as short loops of pictures, either as a talking head or standing at full height. Models
- * can only be read and posed on the game thread while logged in, so a few poses are taken each game tick and the
- * pictures are painted off that thread.
+ * Draws the intro's speakers as short loops of pictures, standing at full height. Models can only be read and posed on
+ * the game thread while logged in, so a few poses are taken each game tick and the pictures are painted off that
+ * thread.
  */
 final class SpeakerPortraits
 {
 	private static final Logger log = LoggerFactory.getLogger(SpeakerPortraits.class);
-
-	/** How a speaker is drawn. */
-	enum Style
-	{
-		/** The head alone, talking, as in the game's dialogue boxes. */
-		CHATHEAD,
-		/** The whole body, standing. */
-		STANDING
-	}
 
 	/** Width and height of a picture, in pixels. */
 	static final int SIZE = PortraitService.SIZE;
@@ -57,30 +46,24 @@ final class SpeakerPortraits
 	/** A loop asked for or being made. Only the game thread changes it. */
 	private static final class Making
 	{
-		private final String key;
 		private final IntroScript.Speaker speaker;
-		private final int animationId;
-		private final Style style;
 		private final List<PortraitPainter.Mesh> poses = new ArrayList<>();
 		private Model base;
 		private Animation animation;
 		private int[] frames;
 		private int tries;
 
-		private Making(String key, IntroScript.Speaker speaker, int animationId, Style style)
+		private Making(IntroScript.Speaker speaker)
 		{
-			this.key = key;
 			this.speaker = speaker;
-			this.animationId = animationId;
-			this.style = style;
 		}
 	}
 
 	private final Client client;
 	private final Executor painting;
-	private final Map<String, IdleStrip> ready = new ConcurrentHashMap<>();
-	private final Set<String> asked = ConcurrentHashMap.newKeySet();
-	private final Set<String> failed = ConcurrentHashMap.newKeySet();
+	private final Map<IntroScript.Speaker, IdleStrip> ready = new ConcurrentHashMap<>();
+	private final Set<IntroScript.Speaker> asked = ConcurrentHashMap.newKeySet();
+	private final Set<IntroScript.Speaker> failed = ConcurrentHashMap.newKeySet();
 	private final Queue<Making> waiting = new ConcurrentLinkedQueue<>();
 	private Making making;
 
@@ -100,31 +83,26 @@ final class SpeakerPortraits
 	 * Gives a speaker's loop, asking for it when it is not made yet.
 	 *
 	 * @param speaker who
-	 * @param face the face to pull; a standing speaker looks the same with every face
-	 * @param style how to draw them
 	 * @return the loop, or null while it is being made or when it cannot be drawn
 	 */
-	IdleStrip strip(IntroScript.Speaker speaker, IntroScript.Face face, Style style)
+	IdleStrip strip(IntroScript.Speaker speaker)
 	{
-		String key = key(speaker, face, style);
-		IdleStrip made = ready.get(key);
-		if (made == null && !failed.contains(key) && asked.add(key))
-			waiting.add(new Making(key, speaker, animation(face, style), style));
+		IdleStrip made = ready.get(speaker);
+		if (made == null && !failed.contains(speaker) && asked.add(speaker))
+			waiting.add(new Making(speaker));
 
 		return made;
 	}
 
 	/**
-	 * Tells whether a loop was given up on, so the caller can fall back.
+	 * Tells whether a speaker was given up on, so the caller can fall back.
 	 *
 	 * @param speaker who
-	 * @param face the face
-	 * @param style how they were to be drawn
-	 * @return true when it cannot be drawn
+	 * @return true when they cannot be drawn
 	 */
-	boolean failed(IntroScript.Speaker speaker, IntroScript.Face face, Style style)
+	boolean failed(IntroScript.Speaker speaker)
 	{
-		return failed.contains(key(speaker, face, style));
+		return failed.contains(speaker);
 	}
 
 	/** Takes a few poses of the loop in hand. Called once per game tick, on the game thread. */
@@ -172,48 +150,19 @@ final class SpeakerPortraits
 		return speaker == IntroScript.Speaker.WOM ? WISE_OLD_MAN : MAN;
 	}
 
-	/**
-	 * @param face the face to pull
-	 * @param style how the speaker is drawn
-	 * @return the animation played: the game's chat animation for the face, or the standing one
-	 */
-	static int animation(IntroScript.Face face, Style style)
-	{
-		if (style == Style.STANDING)
-			return AnimationID.HUMAN_READY;
-
-		switch (face)
-		{
-			case HAPPY:
-				return AnimationID.CHATHAP1;
-			case SHOCK:
-				return AnimationID.CHATSHOCK1;
-			case SCARED:
-				return AnimationID.CHATSCARED1;
-			case SAD:
-				return AnimationID.CHATSAD1;
-			default:
-				return AnimationID.CHATNEU1;
-		}
-	}
-
-	private static String key(IntroScript.Speaker speaker, IntroScript.Face face, Style style)
-	{
-		return speaker + ":" + style + ":" + animation(face, style);
-	}
-
 	/** @return whether the model and animation are in hand; gives up when they never will be */
 	private boolean load(Making current)
 	{
-		Animation animation = client.loadAnimation(current.animationId);
+		Animation animation = client.loadAnimation(AnimationID.HUMAN_READY);
 		if (animation != null && (animation.isMayaAnim() || animation.getFrameLengths() == null))
 		{
-			log.debug("Gielinor Go: animation {} has no frames to sample", current.animationId);
+			log.debug("Gielinor Go: the standing animation has no frames to sample");
 			giveUp();
 			return false;
 		}
 
-		Model base = animation == null ? null : model(npcId(current.speaker), current.style);
+		NpcModels.Parts parts = animation == null ? null : NpcModels.load(client, npcId(current.speaker));
+		Model base = parts == null ? null : parts.scaled().light();
 		if (base == null)
 		{
 			if (++current.tries >= PATIENCE)
@@ -226,38 +175,6 @@ final class SpeakerPortraits
 		current.base = base;
 		current.frames = IdleStrip.sample(animation.getFrameLengths().length);
 		return true;
-	}
-
-	private Model model(int npcId, Style style)
-	{
-		if (style == Style.STANDING)
-		{
-			NpcModels.Parts parts = NpcModels.load(client, npcId);
-			return parts == null ? null : parts.scaled().light();
-		}
-
-		NPCComposition composition = client.getNpcDefinition(npcId);
-		int[] ids = composition == null ? null : composition.getChatheadModels();
-		if (ids == null || ids.length == 0)
-			return null;
-
-		ModelData[] loaded = new ModelData[ids.length];
-		for (int i = 0; i < ids.length; i++)
-		{
-			loaded[i] = client.loadModelData(ids[i]);
-			if (loaded[i] == null)
-				return null;
-		}
-
-		ModelData whole = loaded.length == 1 ? loaded[0].shallowCopy() : client.mergeModels(loaded);
-		whole.cloneVertices();
-		whole.cloneColors();
-		short[] from = composition.getColorToReplace();
-		short[] to = composition.getColorToReplaceWith();
-		for (int i = 0; from != null && to != null && i < Math.min(from.length, to.length); i++)
-			whole.recolor(from[i], to[i]);
-
-		return whole.light();
 	}
 
 	private void pose(Making current)
@@ -274,30 +191,30 @@ final class SpeakerPortraits
 
 		making = null;
 		long[] millis = IdleStrip.millis(current.frames, current.animation.getFrameLengths());
-		painting.execute(() -> paint(current.key, current.poses, millis));
+		painting.execute(() -> paint(current.speaker, current.poses, millis));
 	}
 
-	private void paint(String key, List<PortraitPainter.Mesh> poses, long[] millis)
+	private void paint(IntroScript.Speaker speaker, List<PortraitPainter.Mesh> poses, long[] millis)
 	{
 		try
 		{
 			List<BufferedImage> pictures = poses.isEmpty() ? null : PortraitPainter.paintAll(poses, SIZE);
 			if (pictures == null)
-				failed.add(key);
+				failed.add(speaker);
 			else
-				ready.put(key, new IdleStrip(pictures, millis));
+				ready.put(speaker, new IdleStrip(pictures, millis));
 		}
 		catch (RuntimeException e)
 		{
 			log.debug("Gielinor Go: could not paint a speaker", e);
-			failed.add(key);
+			failed.add(speaker);
 		}
 	}
 
 	private void giveUp()
 	{
 		if (making != null)
-			failed.add(making.key);
+			failed.add(making.speaker);
 
 		making = null;
 	}
