@@ -32,6 +32,8 @@
   #wrap { position: relative; display: inline-block; outline: 1px solid #333; }
   #frame { display: block; image-rendering: pixelated; user-select: none; }
   #boxes { position: absolute; inset: 0; }
+  /* With no boxes to drag, the pointer goes to the picture. */
+  #boxes:empty { pointer-events: none; }
   .box { position: absolute; border: 1px dashed rgba(80, 220, 255, .75); cursor: move; touch-action: none; }
   .box:hover { background: rgba(80, 220, 255, .12); }
   .box.picked { border: 2px solid #ffcc33; background: rgba(255, 204, 51, .12); z-index: 2; }
@@ -55,7 +57,10 @@
 </head>
 <body>
 <aside>
-  <header><input id="search" placeholder="Search controls, e.g. glass, radius, open, hp"></header>
+  <header><input id="search" placeholder="Search controls, e.g. glass, radius, open, hp">
+    <label title="List only what the picked scene reads. Hover or click the picture to add what that reaches.">
+      <input id="only" type="checkbox" checked> Only this scene</label>
+    <small id="shown"></small></header>
   <div class="bar">
     <button id="undo" title="Ctrl+Z">Undo</button>
     <button id="redo" title="Ctrl+Y">Redo</button>
@@ -109,6 +114,9 @@
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
+/* What the picked scene reads, or null until the lab has answered. */
+let used = null, asking = 0, listHeld = false;
+const openGroups = {};
 let schema, changed = {}, playing = true, original = false, t = 0, last = performance.now(), busy = false, url = null;
 
 const params = extra => new URLSearchParams(Object.assign(
@@ -221,14 +229,16 @@ function colorRow(c) {
 
 function group(title, items, make, open) {
   const details = document.createElement("details");
-  details.open = open;
+  const key = ($("search").value ? "found " : "") + title;
+  details.open = key in openGroups ? openGroups[key] : open;
+  details.addEventListener("toggle", () => openGroups[key] = details.open);
   const summary = document.createElement("summary");
   summary.textContent = title + " ";
   summary.append(Object.assign(document.createElement("small"), { textContent: items.length }));
   details.append(summary);
   const fill = () => { if (details.childElementCount === 1) items.forEach(i => details.append(make(i))); };
   details.addEventListener("toggle", fill);
-  if (open) fill();
+  if (details.open) fill();
   return details;
 }
 
@@ -236,7 +246,15 @@ function build() {
   const words = $("search").value.toLowerCase().split(/\s+/).filter(Boolean);
   const hit = c => words.every(w => (c.id + " " + c.name + " " + (c.doc || "")).toLowerCase().includes(w));
   const list = $("list");
+  const scrolled = list.scrollTop;
   list.textContent = "";
+  const only = $("only").checked;
+  if (only && !used) {
+    list.textContent = "Finding what this scene uses...";
+    $("shown").textContent = "";
+    return;
+  }
+  const reads = c => !only || used.controls.has(c.id);
   const open = words.length > 0;
   const make = c => c.type === "Color" ? colorRow(c) : numberRow(c);
   const isDepth = c => c.file === "WindowDepth" && !c.holder;
@@ -244,21 +262,56 @@ function build() {
   const isLayer = c => isPane(c) || c.name === "LAYER_GAP" || c.name === "LAYER_SIDE";
   const page = $("scene").value.replace("Window: ", "").split(" ")[0].toUpperCase() + "_";
   const layers = schema.controls.filter(c => isLayer(c) && hit(c) &&
-    (words.length || !isPane(c) || c.name.startsWith(page)));
+    ((words.length && !only) || !isPane(c) || c.name.startsWith(page)));
   if (layers.some(isPane))
     list.append(group(words.length ? "Depth: pane heights" : "Depth: pane heights on this page", layers, make, true));
-  const depth = schema.controls.filter(c => isDepth(c) && !isLayer(c) && hit(c));
+  /* Depth amounts start at zero, and the code that draws depth only runs above it, so they are listed together. */
+  const deep = !only || schema.controls.some(c => isDepth(c) && used.controls.has(c.id));
+  const depth = schema.controls.filter(c => deep && isDepth(c) && !isLayer(c) && hit(c));
   if (depth.length) list.append(group("Depth and light", depth, make, true));
-  const theme = schema.themeColors.filter(c => c.theme === $("theme").value && hit(c));
+  const theme = schema.themeColors.filter(c => c.theme === $("theme").value && hit(c)
+    && (!only || used.colors.has(c.name)));
   if (theme.length) list.append(group("Theme colours (" + $("theme").value + ")", theme, colorRow, open));
   const files = {};
-  schema.controls.filter(c => hit(c) && !isDepth(c)).forEach(c => {
+  schema.controls.filter(c => hit(c) && !isDepth(c) && reads(c)).forEach(c => {
     const title = c.holder ? c.file + " (inside drawing code)" : c.file;
     (files[title] = files[title] || []).push(c);
   });
   Object.keys(files).sort().forEach(f =>
     list.append(group(f, files[f], make, open && files[f].length < 40)));
+  list.scrollTop = scrolled;
+  const listed = Object.values(files).reduce((sum, all) => sum + all.length, depth.length + theme.length)
+    + (layers.some(isPane) ? layers.length : 0);
+  const all = schema.controls.length + schema.themeColors.filter(c => c.theme === $("theme").value).length;
+  $("shown").textContent = listed + " of " + all + " listed";
 }
+
+/* Asks which controls the scene reads. With draw set, the lab first draws the whole scene to find out. */
+async function loadUsed(draw) {
+  const mine = draw ? ++asking : asking;
+  const reply = await fetch("/api/used?" + params(draw ? { draw: 1 } : {}));
+  if (!reply.ok || mine !== asking) return;
+  const answer = await reply.json();
+  const next = { controls: new Set(answer.controls), colors: new Set(answer.colors) };
+  const same = used && used.controls.size === next.controls.size && used.colors.size === next.colors.size;
+  if (!draw && (same || !used)) return;
+  used = next;
+  build();
+}
+
+/* A different scene or theme reads different things. */
+function newUsed() {
+  used = null;
+  build();
+  loadUsed(true);
+}
+
+/* Hovering and clicking the picture reach more; wait while a control is in use, so it is not taken away mid-drag. */
+setInterval(() => {
+  if (schema && used && !listHeld && !$("list").contains(document.activeElement)) loadUsed(false);
+}, 1500);
+$("list").addEventListener("pointerdown", () => listHeld = true);
+window.addEventListener("pointerup", () => listHeld = false);
 
 const find = id => schema.controls.concat(schema.themeColors).find(x => x.id === id);
 const SIDE_NAMES = { x: "across", y: "down", w: "width", h: "height", f: "text size" };
@@ -374,16 +427,19 @@ async function start() {
   $("theme").value = "Glass bronze";
   const saved = JSON.parse(localStorage.getItem("uilab") || "{}");
   if (schema.scenes.includes(saved.scene)) $("scene").value = saved.scene;
-  build(); count(); tick();
+  $("only").checked = saved.only !== false;
+  newUsed(); count(); tick();
   if (schema.skipped.length)
     $("note").textContent = schema.skipped.length + " saved changes no longer fit the code and were left out "
       + "(a copy is in tools/ui-lab/.autosave.before-skips.json).";
 }
 
-const remember = () => localStorage.setItem("uilab", JSON.stringify({ scene: $("scene").value }));
+const remember = () => localStorage.setItem("uilab",
+  JSON.stringify({ scene: $("scene").value, only: $("only").checked }));
 $("search").oninput = build;
-$("theme").onchange = build;
-$("scene").onchange = () => { t = 0; remember(); build(); };
+$("only").onchange = () => { remember(); build(); };
+$("theme").onchange = newUsed;
+$("scene").onchange = () => { t = 0; remember(); newUsed(); };
 $("scale").oninput = () => $("scaleText").textContent = Number($("scale").value).toFixed(2);
 $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play";
   $("play").classList.toggle("on", playing); };

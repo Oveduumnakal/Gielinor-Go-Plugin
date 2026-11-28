@@ -35,6 +35,7 @@ final class LabTheme
 
 	static Color override(WindowTheme theme, ThemeColor name)
 	{
+		LabSeen.color(name);
 		return OVERRIDES.isEmpty() ? null : OVERRIDES.get(key(theme, name));
 	}
 

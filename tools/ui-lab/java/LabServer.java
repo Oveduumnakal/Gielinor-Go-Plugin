@@ -23,6 +23,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 
@@ -39,6 +41,9 @@ import com.sun.net.httpserver.HttpServer;
 public final class LabServer
 {
 	private static final int FIRST_PORT = 8917;
+	/** How much of a scene is drawn to find what it uses, and how far apart the frames are. */
+	private static final int TRACE_MS = 9_000;
+	private static final int TRACE_STEP_MS = 150;
 	private static final Gson GSON = new Gson();
 
 	/** A control as the page sees it. */
@@ -66,6 +71,8 @@ public final class LabServer
 	private final List<String> skipped = new ArrayList<>();
 	private String gesture;
 	private int port;
+	/** For each number the copied code notes, the IDs of the controls that method reads. */
+	private List<List<String>> reads;
 
 	private LabServer(Path web, Path controlFile) throws IOException
 	{
@@ -76,6 +83,11 @@ public final class LabServer
 			}.getType());
 		for (Control control : read)
 			controls.put(control.id, control);
+
+		reads = GSON.fromJson(new String(Files.readAllBytes(controlFile.resolveSibling("usage.json")),
+			StandardCharsets.UTF_8), new TypeToken<List<List<String>>>()
+			{
+			}.getType());
 	}
 
 	public static void main(String[] args) throws IOException
@@ -180,6 +192,9 @@ public final class LabServer
 				case "/api/schema":
 					send(exchange, 200, "application/json", GSON.toJson(schema()));
 					break;
+				case "/api/used":
+					send(exchange, 200, "application/json", GSON.toJson(used(query)));
+					break;
 				case "/api/boxes":
 					send(exchange, 200, "application/json", GSON.toJson(boxes(query)));
 					break;
@@ -240,6 +255,7 @@ public final class LabServer
 		}
 		finally
 		{
+			LabSeen.stop();
 			exchange.close();
 		}
 	}
@@ -497,7 +513,43 @@ public final class LabServer
 		LabBoxes.target = scene.boxes;
 		LabBoxes.unit = scene.scale;
 		LabElements.target = scene.elements;
+		LabSeen.watch(seenAs(query));
 		return scene;
+	}
+
+	/** @return the name what a scene uses is kept under; the theme decides some of what is drawn */
+	private static String seenAs(Map<String, String> query)
+	{
+		return query.get("scene") + "|" + query.getOrDefault("theme", "Glass bronze");
+	}
+
+	/**
+	 * Answers which controls the scene reads. With "draw" set, the scene is first drawn across its whole length from
+	 * empty caches; what live frames, hovers and clicks reach later is added to the same answer.
+	 */
+	private Map<String, Object> used(Map<String, String> query)
+	{
+		if ("1".equals(query.get("draw")))
+		{
+			refresh();
+			LabSeen.forget(seenAs(query));
+			LabScenes.Scene scene = current(query);
+			for (int t = 0; t <= TRACE_MS; t += TRACE_STEP_MS)
+			{
+				LabElements.frame();
+				scene.frame(t);
+			}
+
+			scenes.clear();
+		}
+
+		LabSeen.Used seen = LabSeen.watch(seenAs(query));
+		Set<String> found = new TreeSet<>();
+		seen.methods.stream().forEach(number -> found.addAll(reads.get(number)));
+		Map<String, Object> out = new LinkedHashMap<>();
+		out.put("controls", found);
+		out.put("colors", seen.colors);
+		return out;
 	}
 
 	/** @return the panes and buttons of the page the scene shows, with where they are and how far they have moved */
