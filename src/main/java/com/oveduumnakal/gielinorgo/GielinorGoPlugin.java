@@ -3529,6 +3529,28 @@ public class GielinorGoPlugin extends Plugin
 			{
 				onGameThread(game::finishIntro);
 			}
+
+			@Override
+			public void writeBattleType(boolean turnBased)
+			{
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.CHOOSE_BATTLE_ACTIONS,
+					turnBased);
+			}
+
+			@Override
+			public void writeLook(WindowTheme theme)
+			{
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_LOOK, theme.glass());
+				if (theme.glass())
+					configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_BORDER,
+						theme.border());
+			}
+
+			@Override
+			public void pickStarter(int index)
+			{
+				onGameThread(() -> game.pickStarter(index));
+			}
 		};
 	}
 

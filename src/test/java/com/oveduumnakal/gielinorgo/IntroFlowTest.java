@@ -27,9 +27,10 @@ public class IntroFlowTest
 	/** Reads on until the line asks for something, and returns what it asks for. */
 	private static IntroScript.Kind readOn(IntroFlow flow)
 	{
-		while (flow.advance(LATER, false) == IntroFlow.Step.MOVED)
+		while (flow.line().kind() == IntroScript.Kind.TALK || flow.line().kind() == IntroScript.Kind.OPEN_JAR)
 		{
-			if (flow.line().kind() != IntroScript.Kind.TALK)
+			if (flow.openJar(LATER) == IntroFlow.Step.NOTHING
+				&& flow.advance(LATER, false) != IntroFlow.Step.MOVED)
 				break;
 		}
 
@@ -70,6 +71,42 @@ public class IntroFlowTest
 
 		assertEquals(IntroFlow.Step.MOVED, flow.back(0L));
 		assertEquals(first, flow.line().text());
+	}
+
+	@Test
+	public void theJarLineWaitsForTheJar()
+	{
+		IntroFlow flow = flow(false);
+		assertEquals(IntroFlow.Step.NOTHING, flow.openJar(0L));
+		flow.advance(0L, false);
+
+		assertEquals(IntroScript.Kind.OPEN_JAR, flow.line().kind());
+		assertEquals(IntroFlow.Step.NOTHING, flow.advance(0L, false));
+		assertEquals(IntroFlow.Step.MOVED, flow.openJar(0L));
+		assertEquals(IntroScript.Speaker.MAN, flow.line().speaker());
+	}
+
+	@Test
+	public void aHeldLineStartsItsWordsLater()
+	{
+		IntroFlow flow = flow(false);
+		flow.hold(1_000L);
+
+		assertEquals(0, flow.shownChars(900L, true));
+		assertEquals(20, flow.shownChars(1_500L, true));
+	}
+
+	@Test
+	public void aStarterCardCanOnlyBePickedOnItsLine()
+	{
+		IntroFlow flow = flow(false);
+		flow.chooseStarter(2);
+		assertEquals(-1, flow.starter());
+
+		flow.skip(0L);
+		flow.chooseStarter(2);
+
+		assertEquals(2, flow.starter());
 	}
 
 	@Test

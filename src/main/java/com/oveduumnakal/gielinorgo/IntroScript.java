@@ -33,7 +33,10 @@ final class IntroScript
 		WOM("Wise Old Man"),
 
 		/** The Man who lives in the jar. */
-		MAN("Man");
+		MAN("Man"),
+
+		/** The player's rival, who is only shown. */
+		BRYN("Bryn");
 
 		private final String label;
 
@@ -79,6 +82,8 @@ final class IntroScript
 	{
 		/** Read it and move on. */
 		TALK,
+		/** Click the jar to see what is in it. */
+		OPEN_JAR,
 		/** Pick how battles are played and confirm. */
 		BATTLE_TYPE,
 		/** Pick the window's look and confirm. */
@@ -92,12 +97,18 @@ final class IntroScript
 	{
 		/** Nothing more. */
 		NONE,
+		/** The jar still shut, waiting for the player. */
+		JAR_WAIT,
 		/** The jar open, its guest outside. */
 		JAR_OPEN,
 		/** The jar closing again. */
 		JAR_SHUT,
 		/** The chart of the five combat styles. */
-		STYLES
+		STYLES,
+		/** The player's rival. */
+		RIVAL,
+		/** The creature the player picked. */
+		MINE
 	}
 
 	/** One line of the script. */

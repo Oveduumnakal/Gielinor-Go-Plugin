@@ -1,7 +1,7 @@
 {
 "lines":[
 {"section":1,"speaker":"WOM","emote":"WAVE","text":"Ah, a new face. I was not spying on you. I merely own a very good telescope."},
-{"section":1,"speaker":"WOM","emote":"BOW","text":"Gielinor is full of creatures. Allow me to demonstrate."},
+{"section":1,"speaker":"WOM","emote":"BOW","kind":"OPEN_JAR","picture":"JAR_WAIT","text":"Gielinor is full of creatures. Allow me to demonstrate."},
 {"section":2,"speaker":"MAN","emote":"SHRUG","picture":"JAR_OPEN","text":"How did I get here?"},
 {"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","text":"You see? Perfectly healthy. Hardly confused at all."},
 {"section":2,"speaker":"MAN","emote":"PANIC","picture":"JAR_OPEN","text":"No. No, I don't wanna go back."},
@@ -16,8 +16,8 @@
 {"section":5,"speaker":"WOM","kind":"THEME","text":"And what colour shall we paint the place?"},
 {"section":5,"speaker":"WOM","text":"Everything else is in the plugin settings, should you change your mind. People do."},
 {"section":6,"speaker":"WOM","kind":"STARTER","replay":false,"text":"Now, one of these five will be your first. Choose well. Or choose quickly. I have a nap booked."},
-{"section":6,"speaker":"WOM","emote":"CLAP","replay":false,"text":"A fine choice. Young Bryn has already taken the one that beats it. Rude, really."},
-{"section":6,"speaker":"WOM","emote":"WAVE","replay":false,"text":"Go and find a monster. Stand near it and be patient. Off you go."}
+{"section":6,"speaker":"WOM","emote":"CLAP","picture":"RIVAL","replay":false,"text":"A fine choice. Young Bryn has already taken the one that beats it. Rude, really."},
+{"section":6,"speaker":"WOM","emote":"WAVE","picture":"MINE","replay":false,"text":"Go and find a monster. Stand near it and be patient. Off you go."}
 ],
 "replayEnd":{"section":5,"speaker":"WOM","emote":"WAVE","text":"Back to it, then."}
 }

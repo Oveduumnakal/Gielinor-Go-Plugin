@@ -16,10 +16,11 @@ import static org.junit.Assert.assertTrue;
 public class SpeakerPortraitsTest
 {
 	@Test
-	public void theSpeakersAreTheWiseOldManAndTheManSpecies()
+	public void theSpeakersAreTheWiseOldManTheManSpeciesAndTheRival()
 	{
 		assertEquals(2108, SpeakerPortraits.npcId(IntroScript.Speaker.WOM));
 		assertEquals(3106, SpeakerPortraits.npcId(IntroScript.Speaker.MAN));
+		assertEquals(3113, SpeakerPortraits.npcId(IntroScript.Speaker.BRYN));
 	}
 
 	@Test

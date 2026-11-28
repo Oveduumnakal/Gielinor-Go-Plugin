@@ -20,6 +20,15 @@ import net.runelite.client.config.Range;
 @ConfigGroup(GielinorGoConfig.GROUP)
 public interface GielinorGoConfig extends Config
 {
+	/** The key of the battle type, which the intro writes. */
+	String CHOOSE_BATTLE_ACTIONS = "chooseBattleActions";
+
+	/** The key of the glass look, which the intro writes. */
+	String GLASS_LOOK = "glassLook";
+
+	/** The key of the glass border, which the intro writes. */
+	String GLASS_BORDER = "glassBorder";
+
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
 	String GROUP = "gielinorgo";
 
@@ -238,7 +247,7 @@ public interface GielinorGoConfig extends Config
 	 * @return true to choose attack, switch, catch or run every turn; false for battles that play themselves
 	 */
 	@ConfigItem(
-		keyName = "chooseBattleActions",
+		keyName = CHOOSE_BATTLE_ACTIONS,
 		name = "Choose battle actions",
 		description = "A battle with a wild creature or a City Champion waits for you each turn: Attack, Switch,"
 			+ " Catch or Run.\nChoose with the buttons on the game screen, or with the hotkeys below.\nWith no choice"
@@ -672,7 +681,7 @@ public interface GielinorGoConfig extends Config
 	 * @return true for the glass look, false for the solid look
 	 */
 	@ConfigItem(
-		keyName = "glassLook",
+		keyName = GLASS_LOOK,
 		name = "Glass look",
 		description = "Shows the windows, boxes and bubbles as tinted glass the game shows through."
 			+ "\nOff: the solid look.",
@@ -689,7 +698,7 @@ public interface GielinorGoConfig extends Config
 	 * @return the border, bronze by default
 	 */
 	@ConfigItem(
-		keyName = "glassBorder",
+		keyName = GLASS_BORDER,
 		name = "Glass border",
 		description = "The thin metal edge round buttons, tooltips and menus in the Glass look.\nBronze: warm brass."
 			+ "\nSteel blue: the blue of the Info card's edge.",

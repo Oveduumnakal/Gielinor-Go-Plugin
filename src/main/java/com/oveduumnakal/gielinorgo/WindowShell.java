@@ -257,6 +257,12 @@ final class WindowShell
 			return false;
 		}
 
+		/** @return where creature pictures are, or null when there are none */
+		default PortraitCache portraits()
+		{
+			return null;
+		}
+
 		/** @return what hears the strings drawn on a page */
 		default PageText.Sink textSink()
 		{
@@ -457,6 +463,8 @@ final class WindowShell
 		{
 			IntroFlow flow = cast.start(replay, nowMs);
 			intro = flow == null ? null : new IntroPage(flow, cast);
+			if (flow != null)
+				flow.hold(nowMs + host.motion().fadeMs(IntroStage.ENTER_MS));
 		}
 
 		introShown = intro != null;
@@ -736,11 +744,10 @@ final class WindowShell
 			return false;
 
 		Hit highlighted = focus.keyboardLed() ? focus.highlighted() : null;
-		if (highlighted != null && (IntroPage.ID_SKIP.equals(highlighted.id())
-			|| IntroPage.ID_LEAVE.equals(highlighted.id())))
+		if (highlighted != null && !IntroPage.ID_NEXT.equals(highlighted.id()))
 			return false;
 
-		after(intro.advance(nowMs, host.motion()), nowMs);
+		after(intro.key(nowMs, host.motion()), nowMs);
 		return true;
 	}
 
@@ -1037,8 +1044,12 @@ final class WindowShell
 			return false;
 		}
 
+		if (introShown && intro.gone(nowMs))
+			after(IntroFlow.Step.END, nowMs);
+
 		layout = WindowLayout.of(width, height);
-		style = WindowStyle.of(host.theme(), layout.scale);
+		WindowTheme preview = introShown ? intro.preview() : null;
+		style = WindowStyle.of(preview != null ? preview : host.theme(), layout.scale);
 		WindowSnapshot shown = snapshot;
 		if (tab.gated() && !shown.storageEnabled())
 			selectTab(WindowTab.PARTY, nowMs);
@@ -1154,7 +1165,7 @@ final class WindowShell
 		}
 		else if (introShown)
 		{
-			intro.paint(g, ctx, pages.textSink());
+			intro.paint(g, ctx, pages.textSink(), pages.portraits());
 		}
 		else if (!pages.paint(g, page, ctx))
 		{
@@ -1216,7 +1227,7 @@ final class WindowShell
 		if (changelog != null)
 			list.addAll(changelog.hits(style, layout.body));
 		else if (introShown)
-			list.addAll(intro.hits(style, layout.body));
+			list.addAll(intro.hits(style, layout.body, shown.state()));
 		else
 			list.addAll(pages.hits(tab, layout.body));
 
@@ -1330,6 +1341,12 @@ final class WindowShell
 			return;
 		}
 
+		if (introShown && intro.owns(hit.id()))
+		{
+			after(intro.press(hit.id(), snapshot.state(), nowMs, host.motion()), nowMs);
+			return;
+		}
+
 		switch (hit.id())
 		{
 			case ID_CLOSE:
@@ -1340,12 +1357,6 @@ final class WindowShell
 				break;
 			case IntroPage.ID_LEAVE:
 				introShown = false;
-				break;
-			case IntroPage.ID_SKIP:
-				after(intro.skip(nowMs), nowMs);
-				break;
-			case IntroPage.ID_NEXT:
-				after(intro.advance(nowMs, host.motion()), nowMs);
 				break;
 			default:
 				pages.press(hit);

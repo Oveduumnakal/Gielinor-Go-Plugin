@@ -4,7 +4,6 @@
  */
 package com.oveduumnakal.gielinorgo;
 
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
@@ -17,10 +16,11 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The first-run intro inside the painted window: who is speaking, what stands beside them and their words in a dialog
- * box, typed out a letter at a time. It replaces the page area while it is open, like the change log, and the header
- * and tabs stay. Where the intro stands is held by an {@link IntroFlow}; this page paints it and turns input into
- * steps. Holds no RuneLite types.
+ * The first-run intro inside the painted window: a stage with who is speaking and what stands beside them, and their
+ * words in a dialog box, typed out a letter at a time. It replaces the page area while it is open, like the change
+ * log, and the header and tabs stay. Where the intro stands is held by an {@link IntroFlow}; this page paints it and
+ * turns input into steps. The stage is drawn by {@link IntroStage} and the choices by {@link IntroChoices}. Holds no
+ * RuneLite types.
  */
 final class IntroPage
 {
@@ -33,18 +33,22 @@ final class IntroPage
 	/** The id of the hit that covers the page, so a click anywhere moves on. */
 	static final String ID_NEXT = "area:intro-next";
 
+	/** The id of the Confirm button's hit, on a line that asks for a choice. */
+	static final String ID_CONFIRM = "btn:intro-confirm";
+
+	/** The id of the jar's hit, on the line that waits for it. */
+	static final String ID_JAR = "btn:intro-jar";
+
 	/** The most rows a line of the script may take. */
 	static final int TEXT_ROWS = 2;
 
-	/** How long the jar shakes before the Man is out, in milliseconds. */
-	static final long SHAKE_MS = 700;
-
+	private static final String OPTION_PREFIX = "btn:intro-option:";
+	private static final String CARD_PREFIX = "btn:intro-card:";
 	private static final double CLOSE_WIDTH_UNITS = 56;
 	private static final double TOP_UNITS = 36;
 	private static final double SKIP_WIDTH_UNITS = 88;
 	private static final double SKIP_HEIGHT_UNITS = 30;
-	private static final double SHAKE_UNITS = 5;
-	private static final String JAR_WORD = "glass";
+	private static final String CONFIRM = "Confirm";
 
 	/** What the intro asks of the plugin. */
 	interface Cast
@@ -75,6 +79,24 @@ final class IntroPage
 			{
 				return;
 			}
+
+			@Override
+			public void writeBattleType(boolean turnBased)
+			{
+				return;
+			}
+
+			@Override
+			public void writeLook(WindowTheme theme)
+			{
+				return;
+			}
+
+			@Override
+			public void pickStarter(int index)
+			{
+				return;
+			}
 		};
 
 		/** @return whether there is a script to play */
@@ -98,6 +120,27 @@ final class IntroPage
 
 		/** Records that the intro was finished or skipped. */
 		void finish();
+
+		/**
+		 * Writes the battle type the player confirmed.
+		 *
+		 * @param turnBased true for turn based
+		 */
+		void writeBattleType(boolean turnBased);
+
+		/**
+		 * Writes the window look the player confirmed.
+		 *
+		 * @param theme the look
+		 */
+		void writeLook(WindowTheme theme);
+
+		/**
+		 * Takes the starter the player confirmed.
+		 *
+		 * @param index the creature's place in the offer
+		 */
+		void pickStarter(int index);
 	}
 
 	/** Where the parts of the page sit. */
@@ -112,8 +155,11 @@ final class IntroPage
 		/** The dialog box. */
 		final Rectangle dialog;
 
-		/** The Skip button. */
+		/** The Skip button, or Confirm on a line that asks for a choice. */
 		final Rectangle skip;
+
+		/** The Skip button on a line that asks for a choice. */
+		final Rectangle beside;
 
 		private Parts(WindowStyle st, Rectangle body, int rowHeight, int nameHeight)
 		{
@@ -122,6 +168,7 @@ final class IntroPage
 			int skipW = st.px(SKIP_WIDTH_UNITS);
 			int skipH = st.px(SKIP_HEIGHT_UNITS);
 			skip = new Rectangle(body.x + body.width - pad - skipW, body.y + body.height - pad - skipH, skipW, skipH);
+			beside = new Rectangle(skip.x - pad / 2 - skipW, skip.y, skipW, skipH);
 			int dialogH = nameHeight + TEXT_ROWS * rowHeight + pad;
 			dialog = new Rectangle(body.x + pad, skip.y - pad / 2 - dialogH, body.width - 2 * pad, dialogH);
 			int top = leave.y + leave.height;
@@ -131,7 +178,9 @@ final class IntroPage
 
 	private final IntroFlow flow;
 	private final Cast cast;
-	private long jarMs = -1;
+	private final IntroStage stage;
+	private CreatureView mine;
+	private long leavingMs = -1;
 
 	/**
 	 * Creates the page.
@@ -143,6 +192,7 @@ final class IntroPage
 	{
 		this.flow = flow;
 		this.cast = cast;
+		this.stage = new IntroStage(flow, cast);
 	}
 
 	/** @return where the intro stands */
@@ -152,7 +202,26 @@ final class IntroPage
 	}
 
 	/**
-	 * Moves on, as a click, Space or Enter does: first the rest of the line, then the next one.
+	 * @param option the button's place
+	 * @return the id of the hit of a battle type or look button
+	 */
+	static String optionId(int option)
+	{
+		return OPTION_PREFIX + option;
+	}
+
+	/**
+	 * @param card the card's place
+	 * @return the id of the hit of a starter card
+	 */
+	static String cardId(int card)
+	{
+		return CARD_PREFIX + card;
+	}
+
+	/**
+	 * Moves on, as a click does: first the rest of the line, then the next one. After the last line the player's
+	 * creature turns white and shrinks away before the intro ends.
 	 *
 	 * @param nowMs the time in milliseconds
 	 * @param mode the motion mode; with it off, lines are never typed out
@@ -160,7 +229,123 @@ final class IntroPage
 	 */
 	IntroFlow.Step advance(long nowMs, MotionMode mode)
 	{
+		if (leavingMs >= 0)
+			return IntroFlow.Step.END;
+
+		if (flow.last() && mine != null && mode.moves() && flow.line().picture() == IntroScript.Picture.MINE
+			&& flow.typed(nowMs, typewriter(mode)))
+		{
+			leavingMs = nowMs;
+			cast.finish();
+			return IntroFlow.Step.NOTHING;
+		}
+
 		return ended(flow.advance(nowMs, typewriter(mode)));
+	}
+
+	/**
+	 * Handles Space or Enter with no button highlighted: as a click, but it also opens a waiting jar.
+	 *
+	 * @param nowMs the time in milliseconds
+	 * @param mode the motion mode
+	 * @return what happened
+	 */
+	IntroFlow.Step key(long nowMs, MotionMode mode)
+	{
+		if (flow.line().kind() == IntroScript.Kind.OPEN_JAR && flow.typed(nowMs, typewriter(mode)))
+			return flow.openJar(nowMs);
+
+		return advance(nowMs, mode);
+	}
+
+	/**
+	 * @param id a hit's id
+	 * @return whether {@link #press} handles it
+	 */
+	boolean owns(String id)
+	{
+		return ID_NEXT.equals(id) || ID_SKIP.equals(id) || ID_CONFIRM.equals(id) || ID_JAR.equals(id)
+			|| id.startsWith(OPTION_PREFIX) || id.startsWith(CARD_PREFIX);
+	}
+
+	/**
+	 * Presses one of the page's hits.
+	 *
+	 * @param id the hit's id
+	 * @param panel what the game looks like now, or null
+	 * @param nowMs the time in milliseconds
+	 * @param mode the motion mode
+	 * @return what happened
+	 */
+	IntroFlow.Step press(String id, PanelState panel, long nowMs, MotionMode mode)
+	{
+		if (ID_SKIP.equals(id))
+			return skip(nowMs);
+
+		if (ID_JAR.equals(id))
+			return flow.openJar(nowMs);
+
+		if (ID_CONFIRM.equals(id))
+			return confirm(panel, nowMs);
+
+		if (id.startsWith(CARD_PREFIX))
+			flow.chooseStarter(Integer.parseInt(id.substring(CARD_PREFIX.length())));
+		else if (id.startsWith(OPTION_PREFIX))
+			choose(Integer.parseInt(id.substring(OPTION_PREFIX.length())));
+		else
+			return advance(nowMs, mode);
+
+		return IntroFlow.Step.NOTHING;
+	}
+
+	private void choose(int option)
+	{
+		flow.chooseTurnBased(option == 1);
+		if (option >= 0 && option < IntroChoices.THEMES.size())
+			flow.chooseTheme(IntroChoices.THEMES.get(option));
+	}
+
+	/**
+	 * Writes the choice on screen. A starter is only sent for: the line moves on once the creature has joined, which
+	 * {@link #paint} sees.
+	 */
+	private IntroFlow.Step confirm(PanelState panel, long nowMs)
+	{
+		if (flow.line().kind() == IntroScript.Kind.STARTER)
+		{
+			int picked = flow.starter();
+			if (panel == null || picked < 0 || picked >= panel.starters().size())
+				return IntroFlow.Step.NOTHING;
+
+			mine = panel.starters()
+				.get(picked)
+				.creature();
+			cast.pickStarter(picked);
+			return IntroFlow.Step.NOTHING;
+		}
+
+		IntroScript.Kind written = flow.confirm(nowMs);
+		if (written == IntroScript.Kind.BATTLE_TYPE)
+			cast.writeBattleType(flow.turnBased());
+		else if (written == IntroScript.Kind.THEME)
+			cast.writeLook(flow.theme());
+
+		return written == null ? IntroFlow.Step.NOTHING : IntroFlow.Step.MOVED;
+	}
+
+	/** @return the look to show the window in while one is being picked, else null */
+	WindowTheme preview()
+	{
+		return flow.line().kind() == IntroScript.Kind.THEME ? flow.theme() : null;
+	}
+
+	/**
+	 * @param nowMs the time in milliseconds
+	 * @return whether the player's creature has finished shrinking away, so the intro is over
+	 */
+	boolean gone(long nowMs)
+	{
+		return leavingMs >= 0 && nowMs - leavingMs >= IntroStage.GO_MS;
 	}
 
 	/**
@@ -261,30 +446,69 @@ final class IntroPage
 	 *
 	 * @param st the style
 	 * @param body the page area
+	 * @param panel what the game looks like now, or null
 	 * @return the hits
 	 */
-	List<Hit> hits(WindowStyle st, Rectangle body)
+	List<Hit> hits(WindowStyle st, Rectangle body, PanelState panel)
 	{
 		Parts parts = parts(st, body);
+		IntroScript.Kind kind = flow.line().kind();
 		List<Hit> hits = new ArrayList<>(Arrays.asList(
 			new Hit(ID_NEXT, Hit.Kind.AREA, body, -1, true, ""),
 			new Hit(ID_LEAVE, Hit.Kind.BUTTON, parts.leave, WindowShell.PAGE_ORDER, true, "Leave for now (Esc)")));
+		int order = WindowShell.PAGE_ORDER + 1;
+		if (kind == IntroScript.Kind.OPEN_JAR)
+			hits.add(new Hit(ID_JAR, Hit.Kind.BUTTON, IntroStage.jarBox(parts.stage), order++, true,
+				"Open the jar"));
+
+		List<Rectangle> options = IntroChoices.options(st, parts.stage, IntroChoices.labels(kind).size());
+		for (int i = 0; i < options.size(); i++)
+			hits.add(new Hit(optionId(i), Hit.Kind.BUTTON, options.get(i), order++, true,
+				IntroChoices.tip(kind, i)));
+
+		boolean starter = kind == IntroScript.Kind.STARTER;
+		if (starter && panel != null)
+		{
+			List<StarterView> offer = panel.starters();
+			List<Rectangle> cards = IntroChoices.cards(st, parts.stage, offer.size());
+			for (int i = 0; i < cards.size(); i++)
+				hits.add(new Hit(cardId(i), Hit.Kind.BUTTON, cards.get(i), order++, true,
+					offer.get(i).creature().name() + ". " + offer.get(i).growsInto()));
+		}
+
+		if (choosing())
+		{
+			boolean ready = !starter || flow.starter() >= 0;
+			hits.add(new Hit(ID_CONFIRM, Hit.Kind.BUTTON, parts.skip, order++, ready,
+				ready ? "" : "Pick a card first"));
+		}
+
 		if (flow.canSkip())
-			hits.add(new Hit(ID_SKIP, Hit.Kind.BUTTON, parts.skip, WindowShell.PAGE_ORDER + 1, true,
+			hits.add(new Hit(ID_SKIP, Hit.Kind.BUTTON, choosing() ? parts.beside : parts.skip, order, true,
 				"Skip the rest of the intro"));
 
 		return hits;
 	}
 
+	private boolean choosing()
+	{
+		IntroScript.Kind kind = flow.line().kind();
+		return kind == IntroScript.Kind.BATTLE_TYPE || kind == IntroScript.Kind.THEME
+			|| kind == IntroScript.Kind.STARTER;
+	}
+
 	/**
-	 * Paints the page.
+	 * Paints the page. On the starter line it first looks whether the creature has joined, and moves on if so.
 	 *
 	 * @param g the graphics
 	 * @param ctx what the frame needs
 	 * @param sink hears every string drawn
+	 * @param pictures where creature pictures are, or null for none
 	 */
-	void paint(Graphics2D g, PageContext ctx, PageText.Sink sink)
+	void paint(Graphics2D g, PageContext ctx, PageText.Sink sink, PortraitCache pictures)
 	{
+		PanelState panel = ctx.snapshot == null ? null : ctx.snapshot.state();
+		joined(panel, ctx.now);
 		WindowStyle st = ctx.style;
 		Rectangle body = ctx.body;
 		Parts parts = parts(st, body);
@@ -300,14 +524,60 @@ final class IntroPage
 		text.draw(g, flow.line().section() + " / " + flow.sections(), counter, small, ThemeColor.SUBTEXT,
 			PageText.Align.RIGHT);
 
-		stage(g, ctx, parts.stage, text);
+		stage(g, ctx, parts.stage, panel, pictures, text);
 		dialog(g, ctx, parts, text);
+
+		if (choosing())
+		{
+			boolean ready = flow.line().kind() != IntroScript.Kind.STARTER || flow.starter() >= 0;
+			Rectangle2D confirm = rect(parts.skip);
+			st.button(g, confirm, CONFIRM, true, !ready, ctx.hoverOf(ID_CONFIRM), ctx.pressOf(ID_CONFIRM));
+			ring(g, ctx, ID_CONFIRM, confirm);
+		}
 
 		if (flow.canSkip())
 		{
-			Rectangle2D skip = rect(parts.skip);
+			Rectangle2D skip = rect(choosing() ? parts.beside : parts.skip);
 			st.button(g, skip, "Skip", false, false, ctx.hoverOf(ID_SKIP), ctx.pressOf(ID_SKIP));
 			ring(g, ctx, ID_SKIP, skip);
+		}
+	}
+
+	/** Moves past the starter line once none is on offer any more and there is a creature on the team. */
+	private void joined(PanelState panel, long nowMs)
+	{
+		if (flow.line().kind() != IntroScript.Kind.STARTER || panel == null || !panel.starters().isEmpty()
+			|| panel.team().isEmpty())
+			return;
+
+		if (mine == null)
+			mine = panel.team().get(0);
+
+		flow.starterPicked(nowMs);
+	}
+
+	private void stage(Graphics2D g, PageContext ctx, Rectangle room, PanelState panel, PortraitCache pictures,
+		PageText text)
+	{
+		IntroScript.Kind kind = flow.line().kind();
+		IntroStage.backdrop(g, ctx.style, room);
+		if (kind == IntroScript.Kind.STARTER)
+		{
+			if (panel != null)
+				IntroChoices.paintCards(g, ctx, room, panel.starters(), flow.starter(), pictures, text);
+		}
+		else if (flow.line().picture() == IntroScript.Picture.MINE)
+		{
+			BufferedImage picture = mine == null || pictures == null ? null
+				: pictures.image(mine.name(), mine.npcId());
+			double gone = leavingMs < 0 ? 0.0 : (ctx.now - leavingMs) / (double) IntroStage.GO_MS;
+			stage.sendOff(g, ctx, room, picture, Math.min(1.0, gone));
+		}
+		else
+		{
+			stage.paint(g, ctx, room, text);
+			if (!IntroChoices.labels(kind).isEmpty())
+				IntroChoices.paintOptions(g, ctx, room, flow);
 		}
 	}
 
@@ -352,144 +622,6 @@ final class IntroPage
 			g.fillPolygon(new Polygon(new int[] {right - size, right, right - size},
 				new int[] {middle - size, middle, middle + size}, 3));
 		}
-	}
-
-	private void stage(Graphics2D g, PageContext ctx, Rectangle stage, PageText text)
-	{
-		IntroScript.Picture picture = flow.line().picture();
-		if (picture == IntroScript.Picture.NONE)
-		{
-			jarMs = -1;
-			speaker(g, ctx, flow.line().speaker(), stage);
-			return;
-		}
-
-		Rectangle left = new Rectangle(stage.x, stage.y, stage.width * 2 / 5, stage.height);
-		Rectangle right = new Rectangle(left.x + left.width, stage.y, stage.width - left.width, stage.height);
-		speaker(g, ctx, IntroScript.Speaker.WOM, left);
-		if (picture == IntroScript.Picture.STYLES)
-		{
-			jarMs = -1;
-			styles(g, ctx, right, text);
-		}
-		else
-		{
-			jar(g, ctx, right);
-		}
-	}
-
-	private void speaker(Graphics2D g, PageContext ctx, IntroScript.Speaker who, Rectangle room)
-	{
-		int side = Math.min(room.width, room.height);
-		BufferedImage image = picture(ctx, who);
-		if (image == null || side <= 0)
-			return;
-
-		CrispImages.draw(g, image, room.x + (room.width - side) / 2.0, room.y + room.height - side, side);
-	}
-
-	/** The one speaking plays the line's emote once as it starts; otherwise a speaker stands. */
-	private BufferedImage picture(PageContext ctx, IntroScript.Speaker who)
-	{
-		IntroScript.Line line = flow.line();
-		if (ctx.mode.loops() && who == line.speaker() && line.emote() != IntroScript.Emote.NONE)
-		{
-			IdleStrip emote = cast.speaker(who, line.emote());
-			long into = ctx.now - flow.since();
-			if (emote != null && into >= 0 && into < emote.length())
-				return emote.at(into);
-		}
-
-		IdleStrip standing = cast.speaker(who, IntroScript.Emote.NONE);
-		return standing == null ? null : standing.at(ctx.mode.loops() ? ctx.now : 0L);
-	}
-
-	/** The jar beside the Man. It shakes before he is out, and takes him back on the word that says so. */
-	private void jar(Graphics2D g, PageContext ctx, Rectangle room)
-	{
-		if (jarMs < 0)
-			jarMs = ctx.now;
-
-		boolean shaking = ctx.mode.moves() && ctx.now - jarMs < SHAKE_MS;
-		boolean shut = flow.line().picture() == IntroScript.Picture.JAR_SHUT && shutNow(ctx);
-		int side = Math.max(0, Math.min(room.height * 3 / 5, room.width / 2));
-		if (side == 0)
-			return;
-
-		double x = room.x + (room.width / 2 - side) / 2.0;
-		double y = room.y + room.height - side;
-		if (shaking)
-			x += Math.sin((ctx.now - jarMs) / 30.0) * ctx.style.px(SHAKE_UNITS);
-
-		if (shaking || shut)
-		{
-			JarIcons.draw(g, JarType.BRONZE, x, y, side);
-			return;
-		}
-
-		JarIcons.drawOpen(g, JarType.BRONZE, x, y, side);
-		Rectangle beside = new Rectangle(room.x + room.width / 2, room.y, room.width / 2, room.height);
-		speaker(g, ctx, IntroScript.Speaker.MAN, beside);
-	}
-
-	private boolean shutNow(PageContext ctx)
-	{
-		String words = flow.line().text();
-		int at = words.indexOf(JAR_WORD);
-		return at < 0 || flow.shownChars(ctx.now, typewriter(ctx.mode)) >= at;
-	}
-
-	/** One row for each style: its icon and name, then the two it beats. */
-	private static void styles(Graphics2D g, PageContext ctx, Rectangle room, PageText text)
-	{
-		WindowStyle st = ctx.style;
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		FontMetrics sm = g.getFontMetrics(small);
-		CombatType[] all = CombatType.values();
-		int each = Math.max(1, Math.min(sm.getHeight() * 2, room.height / all.length));
-		int icon = Math.min(each, sm.getHeight());
-		int gap = Math.max(2, st.metrics().pad / 3);
-		int name = 0;
-		for (CombatType style : all)
-			name = Math.max(name, sm.stringWidth(style.label()));
-
-		int column = icon + gap + name;
-		int middle = Math.max(0, room.width - 3 * column - 2 * gap);
-		int y = room.y + (room.height - each * all.length) / 2;
-		for (CombatType style : all)
-		{
-			style(g, ctx, style, room.x, y + (each - icon) / 2, icon, column, text);
-			Rectangle verb = new Rectangle(room.x + column + gap, y + (each - sm.getHeight()) / 2,
-				Math.min(middle, column), sm.getHeight());
-			text.draw(g, "beats", verb, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
-			int x = verb.x + verb.width + gap;
-			int half = Math.max(1, (room.x + room.width - x - gap) / 2);
-			for (CombatType other : all)
-			{
-				if (!style.beats(other))
-					continue;
-
-				style(g, ctx, other, x, y + (each - icon) / 2, icon, half, text);
-				x += half + gap;
-			}
-
-			y += each;
-		}
-	}
-
-	private static void style(Graphics2D g, PageContext ctx, CombatType style, int x, int y, int icon, int width,
-		PageText text)
-	{
-		WindowStyle st = ctx.style;
-		Color saved = g.getColor();
-		g.setColor(st.color(ThemeColor.TEXT));
-		StyleIcons.draw(g, style, x, y, icon);
-		g.setColor(saved);
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		int gap = Math.max(2, st.metrics().pad / 3);
-		Rectangle box = new Rectangle(x + icon + gap, y + (icon - g.getFontMetrics(small).getHeight()) / 2,
-			Math.max(0, width - icon - gap), g.getFontMetrics(small).getHeight());
-		text.draw(g, style.label(), box, small, ThemeColor.TEXT, PageText.Align.LEFT);
 	}
 
 	private static void ring(Graphics2D g, PageContext ctx, String id, Rectangle2D box)

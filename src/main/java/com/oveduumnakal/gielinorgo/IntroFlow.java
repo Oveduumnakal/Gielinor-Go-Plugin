@@ -37,6 +37,7 @@ final class IntroFlow
 	private long since;
 	private boolean typedAll;
 	private int floor;
+	private int starter = -1;
 
 	/**
 	 * Starts the intro at its first line.
@@ -69,6 +70,22 @@ final class IntroFlow
 	long since()
 	{
 		return since;
+	}
+
+	/**
+	 * Holds the line back, so that its words and emote start later: for a speaker still coming into view.
+	 *
+	 * @param untilMs when the line is to start
+	 */
+	void hold(long untilMs)
+	{
+		since = untilMs;
+	}
+
+	/** @return whether the line being said is the last */
+	boolean last()
+	{
+		return index == lines.size() - 1;
 	}
 
 	/** @return whether this is a replay */
@@ -211,6 +228,37 @@ final class IntroFlow
 	{
 		if (line().kind() == IntroScript.Kind.THEME)
 			theme = chosen;
+	}
+
+	/**
+	 * Picks a starter card, without taking the creature.
+	 *
+	 * @param card the card's place in the offer, from 0
+	 */
+	void chooseStarter(int card)
+	{
+		if (line().kind() == IntroScript.Kind.STARTER)
+			starter = card;
+	}
+
+	/** @return the starter card picked, or -1 for none */
+	int starter()
+	{
+		return starter;
+	}
+
+	/**
+	 * Opens the jar on the line that waits for it.
+	 *
+	 * @param nowMs the time
+	 * @return what happened; {@link Step#NOTHING} when the line does not wait for the jar
+	 */
+	Step openJar(long nowMs)
+	{
+		if (line().kind() != IntroScript.Kind.OPEN_JAR)
+			return Step.NOTHING;
+
+		return next(nowMs);
 	}
 
 	/**

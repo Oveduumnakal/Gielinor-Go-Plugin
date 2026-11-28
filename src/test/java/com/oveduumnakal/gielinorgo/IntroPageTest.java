@@ -9,6 +9,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -33,6 +34,7 @@ public class IntroPageTest
 	private final PartyRig rig = new PartyRig();
 	private int finished;
 	private int started;
+	private final List<String> written = new ArrayList<>();
 
 	private final IntroPage.Cast cast = new IntroPage.Cast()
 	{
@@ -61,17 +63,240 @@ public class IntroPageTest
 		{
 			finished++;
 		}
+
+		@Override
+		public void writeBattleType(boolean turnBased)
+		{
+			written.add("turnBased " + turnBased);
+		}
+
+		@Override
+		public void writeLook(WindowTheme theme)
+		{
+			written.add("look " + theme);
+		}
+
+		@Override
+		public void pickStarter(int index)
+		{
+			written.add("starter " + index);
+		}
 	};
 
 	private void invite()
 	{
 		List<StarterView> offer = Arrays.asList(
-			new StarterView(PartyRig.creature("Imp", 5, 1.0, null), "Grows into Lesser demon (20)"),
-			new StarterView(PartyRig.creature("Bat", 5, 1.0, null), "Does not evolve"));
+			starter("Wizard", "Grows into Dark wizard (20), Elite Dark Mage (40)"),
+			starter("Imp", "Grows into Lesser demon (20), Greater demon (40)"),
+			starter("Gnome Archer", "Grows into Archer (20), Tower Archer (40)"),
+			starter("Frog", "Grows into Big frog (20), Giant frog (40)"),
+			starter("Bat", "Grows into Giant bat (20), Dire bat (40)"));
 		rig.pages.intro(cast);
 		rig.publish(PartyRig.state(Collections.emptyList()).withStarters(offer)
 			.withIntroOffered(true), false);
 		rig.open();
+	}
+
+	private static StarterView starter(String name, String growsInto)
+	{
+		return new StarterView(PartyRig.creature(name, 5, 1.0, null), growsInto);
+	}
+
+	private IntroScript.Kind kind()
+	{
+		return rig.shell.introPage()
+			.flow()
+			.line()
+			.kind();
+	}
+
+	/** Opens the intro and clicks through to the first line that asks for the kind of thing wanted. */
+	private void readTo(IntroScript.Kind wanted)
+	{
+		rig.click(WindowPages.ID_INTRO_HEAR);
+		while (kind() != wanted)
+		{
+			if (kind() == IntroScript.Kind.OPEN_JAR)
+				rig.click(IntroPage.ID_JAR);
+			else if (kind() == IntroScript.Kind.TALK)
+				rig.click(IntroPage.ID_NEXT);
+			else
+				rig.click(IntroPage.ID_CONFIRM);
+		}
+	}
+
+	/** Clicks the page at its left edge, where no button or jar is. */
+	private void clickBesideEverything()
+	{
+		Rectangle page = rig.hit(IntroPage.ID_NEXT)
+			.bounds();
+		int x = page.x + 5;
+		int y = page.y + page.height / 2;
+		rig.shell.onPressed(x, y, MouseEvent.BUTTON1, 0, rig.now);
+		rig.shell.onReleased(x, y, MouseEvent.BUTTON1, rig.now);
+		rig.paint();
+	}
+
+	/** The team once the starter has joined, with none on offer any more. */
+	private void join(String name)
+	{
+		rig.publish(PartyRig.state(Collections.singletonList(PartyRig.creature(name, 5, 1.0, null))), false);
+		rig.paint();
+	}
+
+	@Test
+	public void theJarLineWaitsForAClickOnTheJar()
+	{
+		invite();
+		readTo(IntroScript.Kind.OPEN_JAR);
+
+		clickBesideEverything();
+		assertEquals(IntroScript.Kind.OPEN_JAR, kind());
+
+		rig.click(IntroPage.ID_JAR);
+		assertEquals("How did I get here?", words());
+	}
+
+	@Test
+	public void spaceAlsoOpensTheJar()
+	{
+		invite();
+		readTo(IntroScript.Kind.OPEN_JAR);
+
+		key(KeyEvent.VK_SPACE);
+
+		assertEquals("How did I get here?", words());
+	}
+
+	@Test
+	public void aChoiceIsWrittenOnlyOnConfirmAndTheLookIsShownBeforeThat()
+	{
+		invite();
+		readTo(IntroScript.Kind.BATTLE_TYPE);
+
+		rig.click(IntroPage.optionId(1));
+		assertEquals(Collections.emptyList(), written);
+		rig.click(IntroPage.ID_CONFIRM);
+		assertEquals(Collections.singletonList("turnBased true"), written);
+
+		rig.click(IntroPage.optionId(2));
+		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL, rig.shell.introPage()
+			.preview());
+		assertEquals(1, written.size());
+		rig.click(IntroPage.ID_CONFIRM);
+		assertEquals("look " + WindowTheme.RUNELITE_GLASS_STEEL, written.get(1));
+		assertNull(rig.shell.introPage()
+			.preview());
+	}
+
+	@Test
+	public void theStarterIsTakenOnConfirmAndTheLineWaitsUntilItHasJoined()
+	{
+		invite();
+		rig.click(WindowPages.ID_INTRO_HEAR);
+		rig.click(IntroPage.ID_SKIP);
+
+		rig.click(IntroPage.cardId(1));
+		assertEquals(Collections.emptyList(), written);
+		rig.click(IntroPage.ID_CONFIRM);
+		assertEquals(Collections.singletonList("starter 1"), written);
+		assertEquals(IntroScript.Kind.STARTER, kind());
+
+		join("Imp");
+
+		assertTrue(words().contains("Bryn"));
+	}
+
+	@Test
+	public void theCreatureTurnsWhiteAndShrinksAwayBeforeTheWindowCloses()
+	{
+		invite();
+		rig.motion = MotionMode.FULL;
+		rig.click(WindowPages.ID_INTRO_HEAR);
+		rig.click(IntroPage.ID_SKIP);
+		rig.click(IntroPage.cardId(1));
+		rig.click(IntroPage.ID_CONFIRM);
+		join("Imp");
+		rig.now += 60_000;
+		rig.click(IntroPage.ID_NEXT);
+		rig.now += 60_000;
+		rig.paint();
+
+		rig.click(IntroPage.ID_NEXT);
+		assertTrue(rig.shell.isOpen());
+		assertEquals(2, finished);
+
+		rig.now += IntroStage.GO_MS / 2;
+		rig.paint();
+		assertTrue(rig.shell.isOpen());
+
+		rig.now += IntroStage.GO_MS;
+		rig.paint();
+
+		assertFalse(rig.shell.isOpen());
+		assertFalse(rig.shell.holdsIntro());
+	}
+
+	@Test
+	public void theMoreMenuPlaysTheIntroAgainOnceThereIsNoStarterToChoose()
+	{
+		invite();
+		join("Imp");
+
+		rig.click(WindowPages.ID_MORE);
+		for (int i = 0; i < 3; i++)
+			key(KeyEvent.VK_DOWN);
+
+		key(KeyEvent.VK_ENTER);
+
+		assertNotNull(rig.shell.introPage());
+		assertTrue(rig.shell.introPage()
+			.flow()
+			.replay());
+		assertEquals(0, finished);
+	}
+
+	@Test
+	public void everyLineAlsoPaintsWithEverythingMoving()
+	{
+		invite();
+		rig.motion = MotionMode.FULL;
+		rig.click(WindowPages.ID_INTRO_HEAR);
+		IntroFlow flow = rig.shell.introPage()
+			.flow();
+		for (int i = 0; i < script.lines(false).size() - 1; i++)
+		{
+			for (int step = 0; step < 40; step++)
+			{
+				rig.now += 100;
+				rig.paint();
+			}
+
+			moveOn(flow);
+		}
+
+		assertTrue(rig.shell.isOpen());
+	}
+
+	/** Leaves the line however it asks to be left, without touching the starter offer. */
+	private void moveOn(IntroFlow flow)
+	{
+		switch (flow.line().kind())
+		{
+			case OPEN_JAR:
+				flow.openJar(rig.now);
+				break;
+			case BATTLE_TYPE:
+			case THEME:
+				flow.confirm(rig.now);
+				break;
+			case STARTER:
+				flow.starterPicked(rig.now);
+				break;
+			default:
+				flow.advance(rig.now, false);
+				break;
+		}
 	}
 
 	private void key(int code)
@@ -254,9 +479,7 @@ public class IntroPageTest
 					problems.append(paintAt(theme, canvas));
 			}
 
-			flow.advance(rig.now, false);
-			if (flow.line().kind() != IntroScript.Kind.TALK)
-				flow.skip(rig.now);
+			moveOn(flow);
 		}
 
 		assertEquals("", problems.toString());

@@ -79,6 +79,9 @@ final class WindowPages implements WindowShell.PageActions
 	/** The Controls dialog's only button. */
 	static final String CONTROLS_CLOSE = "Close";
 
+	/** The More menu's item that plays the intro again. */
+	static final String MORE_REPLAY = "Replay intro";
+
 	/** The More menu's item that starts the reset. */
 	static final String MORE_RESET = "Start over";
 
@@ -281,6 +284,12 @@ final class WindowPages implements WindowShell.PageActions
 	void intro(IntroPage.Cast players)
 	{
 		cast = players == null ? IntroPage.Cast.NONE : players;
+	}
+
+	@Override
+	public PortraitCache portraits()
+	{
+		return pictures;
 	}
 
 	@Override
@@ -917,6 +926,9 @@ final class WindowPages implements WindowShell.PageActions
 		items.add(ContextMenu.Item.of(shell.whatsNew() ? MORE_WHATS_NEW : MORE_CHANGELOG, shell::openChangelog));
 		items.add(ContextMenu.Item.submenu(MORE_FEEDBACK, shell.feedbackItems()));
 		items.add(ContextMenu.Item.of(MORE_CONTROLS, () -> showControls(clock.getAsLong())));
+		if (cast.ready() && panel.starters().isEmpty())
+			items.add(ContextMenu.Item.of(MORE_REPLAY, () -> shell.openIntro(true, cast, clock.getAsLong())));
+
 		if (panel.resetSummary().isEmpty())
 			items.add(ContextMenu.Item.disabled(MORE_RESET, MORE_NOTHING));
 		else

@@ -40,6 +40,7 @@ final class SpeakerPortraits
 
 	private static final int WISE_OLD_MAN = 2108;
 	private static final int MAN = 3106;
+	private static final int BRYN = 3113;
 	private static final int POSES_PER_TICK = 8;
 
 	/** The room above a standing speaker, for arms an emote raises. */
@@ -173,7 +174,15 @@ final class SpeakerPortraits
 	 */
 	static int npcId(IntroScript.Speaker speaker)
 	{
-		return speaker == IntroScript.Speaker.WOM ? WISE_OLD_MAN : MAN;
+		switch (speaker)
+		{
+			case MAN:
+				return MAN;
+			case BRYN:
+				return BRYN;
+			default:
+				return WISE_OLD_MAN;
+		}
 	}
 
 	/**
