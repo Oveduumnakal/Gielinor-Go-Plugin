@@ -18,8 +18,8 @@ import com.google.gson.JsonParseException;
 
 /**
  * What the first-run intro says, loaded from {@code intro.json}: each line with its speaker, their emote, the picture
- * beside it and what the player has to do on it. A file that is missing a part loads as an empty script, and
- * the intro is then not offered. Holds no RuneLite types.
+ * beside it, what the Man says meanwhile and what the player has to do on it. A file that is missing a part loads as
+ * an empty script, and the intro is then not offered. Holds no RuneLite types.
  */
 final class IntroScript
 {
@@ -111,6 +111,30 @@ final class IntroScript
 		MINE
 	}
 
+	/** Something the Man says over his head while a line is on screen. It takes no input. */
+	static final class Remark
+	{
+		private Emote emote;
+		private String text;
+
+		/** @return what the Man does as he says it */
+		Emote emote()
+		{
+			return emote == null ? Emote.NONE : emote;
+		}
+
+		/** @return the words */
+		String text()
+		{
+			return text;
+		}
+
+		private boolean sound()
+		{
+			return text != null && !text.trim().isEmpty();
+		}
+	}
+
 	/** One line of the script. */
 	static final class Line
 	{
@@ -120,6 +144,7 @@ final class IntroScript
 		private Kind kind;
 		private Picture picture;
 		private Boolean replay;
+		private List<Remark> remarks;
 		private String text;
 
 		/** @return the part of the intro the line belongs to, counted from 1 */
@@ -134,10 +159,10 @@ final class IntroScript
 			return speaker;
 		}
 
-		/** @return whether the words appear over the speaker's head, all at once, not in the dialog box */
-		boolean overhead()
+		/** @return what the Man says over his head while the line is on screen, in order; usually nothing */
+		List<Remark> remarks()
 		{
-			return speaker == Speaker.MAN;
+			return remarks == null ? Collections.emptyList() : remarks;
 		}
 
 		/** @return what the speaker does as the line starts */
@@ -172,7 +197,8 @@ final class IntroScript
 
 		private boolean sound()
 		{
-			return section > 0 && speaker != null && text != null && !text.trim().isEmpty();
+			return section > 0 && speaker != null && text != null && !text.trim().isEmpty()
+				&& remarks().stream().allMatch(remark -> remark != null && remark.sound());
 		}
 	}
 

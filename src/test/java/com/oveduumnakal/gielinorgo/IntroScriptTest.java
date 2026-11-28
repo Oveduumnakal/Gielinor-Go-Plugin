@@ -22,13 +22,13 @@ public class IntroScriptTest
 	private final IntroScript script = IntroScript.load(gson);
 
 	@Test
-	public void theFirstRunSaysEighteenLinesInSixSections()
+	public void theFirstRunSaysFifteenLinesInSixSections()
 	{
 		List<IntroScript.Line> lines = script.lines(false);
 
-		assertEquals(18, lines.size());
+		assertEquals(15, lines.size());
 		assertEquals(1, lines.get(0).section());
-		assertEquals(6, lines.get(17).section());
+		assertEquals(6, lines.get(14).section());
 		int section = 0;
 		for (IntroScript.Line line : lines)
 		{
@@ -36,8 +36,15 @@ public class IntroScriptTest
 			section = line.section();
 		}
 
-		assertEquals(IntroScript.Speaker.MAN, lines.get(2).speaker());
-		assertEquals(IntroScript.Picture.JAR_SHUT, lines.get(6).picture());
+		assertEquals(1, lines.get(2)
+			.remarks()
+			.size());
+		assertEquals(2, lines.get(3)
+			.remarks()
+			.size());
+		assertEquals(IntroScript.Picture.JAR_SHUT, lines.get(3).picture());
+		assertTrue("the Man never takes a line of his own",
+			lines.stream().allMatch(line -> line.speaker() == IntroScript.Speaker.WOM));
 	}
 
 	@Test
@@ -48,7 +55,7 @@ public class IntroScriptTest
 			.map(IntroScript.Line::text)
 			.collect(Collectors.toList());
 
-		assertEquals(15, words.size());
+		assertEquals(12, words.size());
 		assertEquals("Back to it, then.", words.get(words.size() - 1));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bronze jars")));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bryn")));
@@ -58,11 +65,11 @@ public class IntroScriptTest
 	}
 
 	@Test
-	public void whatIsSaidOverAHeadHasTheManBesideTheJar()
+	public void theMansRemarksComeOnlyWhereTheJarIs()
 	{
 		for (IntroScript.Line line : script.lines(false))
 		{
-			if (line.overhead())
+			if (!line.remarks().isEmpty())
 				assertTrue(line.text(), line.picture() == IntroScript.Picture.JAR_OPEN
 					|| line.picture() == IntroScript.Picture.JAR_SHUT);
 		}
@@ -74,7 +81,7 @@ public class IntroScriptTest
 		assertEquals(1.25, CombatType.STRONG, 0.0);
 		assertEquals(0.8, CombatType.WEAK, 0.0);
 		assertTrue(script.lines(false)
-			.get(11)
+			.get(8)
 			.text()
 			.contains("25% harder, a losing one 20% softer"));
 	}

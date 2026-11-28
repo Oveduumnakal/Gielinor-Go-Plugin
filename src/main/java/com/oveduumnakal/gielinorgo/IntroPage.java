@@ -595,13 +595,12 @@ final class IntroPage
 		int x = box.x + pad + st.metrics().slant / 2;
 		int width = textWidth(st, parts);
 		int y = box.y + pad / 2;
-		IntroScript.Line said = flow.boxed();
-		text.draw(g, said.speaker().label(), new Rectangle(x, y, width, bm.getHeight()), bold, ThemeColor.ROW_TEXT,
-			PageText.Align.LEFT);
+		text.draw(g, flow.line().speaker().label(), new Rectangle(x, y, width, bm.getHeight()), bold,
+			ThemeColor.ROW_TEXT, PageText.Align.LEFT);
 		y += bm.getHeight();
 
-		int left = said == flow.line() ? flow.shownChars(ctx.now, typewriter(ctx.mode)) : said.text().length();
-		for (String row : wrap(said.text(), rm, width))
+		int left = flow.shownChars(ctx.now, typewriter(ctx.mode));
+		for (String row : wrap(flow.line().text(), rm, width))
 		{
 			if (left <= 0)
 				break;

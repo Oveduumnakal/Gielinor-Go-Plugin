@@ -37,6 +37,9 @@ final class IntroStage
 	/** How long the Man takes to grow out of the jar, and to shrink back into it, in milliseconds. */
 	static final long POP_MS = 450;
 
+	/** How long one of the Man's remarks is up before his next, in milliseconds. */
+	static final long REMARK_MS = 2800;
+
 	/** How long the Man's last words are up before the jar takes him back, in milliseconds. */
 	static final long SHUT_AFTER_MS = 2200;
 
@@ -56,6 +59,8 @@ final class IntroStage
 	private final Map<IntroScript.Speaker, Long> entered = new EnumMap<>(IntroScript.Speaker.class);
 	private long jarMs = -1;
 	private long shutMs = -1;
+	private IntroScript.Line seen;
+	private long seenMs;
 	private BufferedImage whiteOf;
 	private BufferedImage white;
 
@@ -144,6 +149,12 @@ final class IntroStage
 	 */
 	void paint(Graphics2D g, PageContext ctx, Rectangle stage, PageText text)
 	{
+		if (seen != flow.line())
+		{
+			seen = flow.line();
+			seenMs = ctx.now;
+		}
+
 		IntroScript.Picture picture = flow.line().picture();
 		if (picture != IntroScript.Picture.JAR_OPEN && picture != IntroScript.Picture.JAR_SHUT)
 		{
@@ -253,7 +264,9 @@ final class IntroStage
 		double shown = fade <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (ctx.now - since) / (double) fade));
 		Composite saved = PageContext.fade(g, shown);
 		platform(g, ctx.style, spot.x + spot.side / 2.0, floor, spot.side * 0.7);
-		CrispImages.draw(g, picture(ctx, who, standing, flow.since()), spot.x, spot.y, spot.side);
+		IntroScript.Line line = flow.line();
+		IntroScript.Emote emote = who == line.speaker() ? line.emote() : IntroScript.Emote.NONE;
+		CrispImages.draw(g, picture(ctx, who, standing, emote, flow.since()), spot.x, spot.y, spot.side);
 		g.setComposite(saved);
 	}
 
@@ -277,16 +290,16 @@ final class IntroStage
 		g.fill(new Ellipse2D.Double(middle - width / 2.0, floor - height / 2.0, width, height));
 	}
 
-	/** The one speaking plays the line's emote once as it starts; otherwise a speaker stands. */
-	private BufferedImage picture(PageContext ctx, IntroScript.Speaker who, IdleStrip standing, long starts)
+	/** An emote is played once from the moment it starts; before and after it a speaker stands. */
+	private BufferedImage picture(PageContext ctx, IntroScript.Speaker who, IdleStrip standing,
+		IntroScript.Emote emote, long starts)
 	{
-		IntroScript.Line line = flow.line();
-		if (ctx.mode.loops() && who == line.speaker() && line.emote() != IntroScript.Emote.NONE)
+		if (ctx.mode.loops() && emote != IntroScript.Emote.NONE)
 		{
-			IdleStrip emote = cast.speaker(who, line.emote());
+			IdleStrip played = cast.speaker(who, emote);
 			long into = ctx.now - starts;
-			if (emote != null && into >= 0 && into < emote.length())
-				return emote.at(into);
+			if (played != null && into >= 0 && into < played.length())
+				return played.at(into);
 		}
 
 		return standing.at(ctx.mode.loops() ? ctx.now : 0L);
@@ -354,8 +367,25 @@ final class IntroStage
 		if (moves && age < SHAKE_MS + FLASH_MS)
 			flash(g, ctx.style, stage, (age - SHAKE_MS) / (double) FLASH_MS);
 
-		if (flow.line().overhead() && out >= 1.0)
-			overhead(g, ctx.style, stage, head, text);
+		int said = remarkAt(ctx);
+		if (said >= 0 && out >= 1.0)
+			overhead(g, ctx.style, stage, head, remark(said).text(), text);
+	}
+
+	/** @return when the first of the line's remarks is said: as it starts, or once the Man is out of the jar */
+	private long remarksStart(PageContext ctx)
+	{
+		return ctx.mode.moves() ? Math.max(seenMs, jarMs + SHAKE_MS + POP_MS) : seenMs;
+	}
+
+	/** @return the place of the remark being said, or -1 for none; the last one stays up */
+	private int remarkAt(PageContext ctx)
+	{
+		long into = ctx.now - remarksStart(ctx);
+		if (into < 0)
+			return -1;
+
+		return (int) Math.min(remarks() - 1L, into / REMARK_MS);
 	}
 
 	private static double progress(long into, boolean moves)
@@ -378,8 +408,10 @@ final class IntroStage
 
 		int floor = floor(stage);
 		Spot spot = spot(standing, beside, floor, ctx.now);
-		long starts = ctx.mode.moves() ? Math.max(flow.since(), jarMs + SHAKE_MS + POP_MS) : flow.since();
-		BufferedImage image = picture(ctx, IntroScript.Speaker.MAN, standing, starts);
+		int said = remarkAt(ctx);
+		IntroScript.Emote emote = said < 0 ? IntroScript.Emote.NONE : remark(said).emote();
+		BufferedImage image = picture(ctx, IntroScript.Speaker.MAN, standing, emote,
+			remarksStart(ctx) + Math.max(0, said) * REMARK_MS);
 		double eased = out >= 1.0 ? 1.0 : Easing.OUT_CUBIC.apply(out);
 		double side = spot.side * eased;
 		double mouthX = jar.getCenterX();
@@ -403,12 +435,13 @@ final class IntroStage
 	}
 
 	/** The Man's words above a point, as the game writes what a player says: yellow, shadowed and all at once. */
-	private void overhead(Graphics2D g, WindowStyle style, Rectangle stage, Point2D head, PageText text)
+	private static void overhead(Graphics2D g, WindowStyle style, Rectangle stage, Point2D head, String said,
+		PageText text)
 	{
 		Font font = style.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS);
 		FontMetrics fm = g.getFontMetrics(font);
 		int margin = Math.max(2, style.metrics().pad / 2);
-		List<String> rows = IntroPage.wrap(flow.line().text(), fm, stage.width - 2 * margin);
+		List<String> rows = IntroPage.wrap(said, fm, stage.width - 2 * margin);
 		int highest = stage.y + margin;
 		int y = Math.max(highest, (int) Math.round(head.getY()) - rows.size() * fm.getHeight());
 		for (String row : rows)
@@ -432,14 +465,25 @@ final class IntroStage
 		g.fill(stage);
 	}
 
-	/** With animations off the jar is shut at once; otherwise the Man's words stay up for a while first. */
+	private int remarks()
+	{
+		List<IntroScript.Remark> said = flow.line()
+			.remarks();
+		return said.size();
+	}
+
+	private IntroScript.Remark remark(int at)
+	{
+		List<IntroScript.Remark> said = flow.line()
+			.remarks();
+		return said.get(at);
+	}
+
+	/** The jar takes the Man back once his last remark has been up long enough to read. */
 	private boolean shutNow(PageContext ctx)
 	{
-		if (ctx.mode == MotionMode.OFF)
-			return true;
-
-		long starts = ctx.mode.moves() ? Math.max(flow.since(), jarMs + SHAKE_MS + POP_MS) : flow.since();
-		return ctx.now - starts >= SHUT_AFTER_MS;
+		long last = Math.max(0, remarks() - 1L) * REMARK_MS;
+		return ctx.now - remarksStart(ctx) >= last + SHUT_AFTER_MS;
 	}
 
 	/** One row for each style: its icon and name, then the two it beats. */

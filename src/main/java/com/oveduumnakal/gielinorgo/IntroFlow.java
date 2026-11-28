@@ -16,6 +16,9 @@ final class IntroFlow
 	/** How many characters the typewriter shows each second. */
 	static final int CHARS_PER_SECOND = 40;
 
+	/** How long the Man's remark has to itself before the line's words start, in milliseconds. */
+	static final long REPLY_MS = 900;
+
 	/** What a step through the intro led to. */
 	enum Step
 	{
@@ -101,22 +104,6 @@ final class IntroFlow
 	}
 
 	/**
-	 * Gives what the dialog box holds. Words said over a head stay out of it, so it keeps the latest line said into it.
-	 *
-	 * @return the line being said, or the latest one before it that belongs in the box
-	 */
-	IntroScript.Line boxed()
-	{
-		for (int i = index; i >= 0; i--)
-		{
-			if (!lines.get(i).overhead())
-				return lines.get(i);
-		}
-
-		return line();
-	}
-
-	/**
 	 * Says how much of the line is on screen.
 	 *
 	 * @param nowMs the time
@@ -126,7 +113,7 @@ final class IntroFlow
 	int shownChars(long nowMs, boolean typewriter)
 	{
 		int length = length();
-		if (!typewriter || typedAll || line().overhead())
+		if (!typewriter || typedAll)
 			return length;
 
 		long shown = Math.max(0L, nowMs - since) * CHARS_PER_SECOND / 1000L;
@@ -274,7 +261,9 @@ final class IntroFlow
 		if (line().kind() != IntroScript.Kind.OPEN_JAR)
 			return Step.NOTHING;
 
-		return next(nowMs);
+		Step step = next(nowMs);
+		hold(since + IntroStage.SHAKE_MS + IntroStage.POP_MS);
+		return step;
 	}
 
 	/**
@@ -327,7 +316,7 @@ final class IntroFlow
 	private void show(int at, long nowMs)
 	{
 		index = at;
-		since = nowMs;
+		since = line().remarks().isEmpty() ? nowMs : nowMs + REPLY_MS;
 		typedAll = false;
 	}
 }

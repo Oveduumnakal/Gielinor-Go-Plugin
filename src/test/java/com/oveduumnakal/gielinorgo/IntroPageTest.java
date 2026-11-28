@@ -28,6 +28,7 @@ import static org.junit.Assert.assertTrue;
 /** Plays the intro in the painted window, from the invitation card to leaving, skipping and finishing. */
 public class IntroPageTest
 {
+	private static final String AFTER_THE_JAR = "You see? Perfectly healthy. Hardly confused at all.";
 	private static final int[][] CANVASES = {{765, 503}, {1024, 768}, {1920, 1080}, {800, 520}, {640, 700}};
 
 	private final IntroScript script = IntroScript.load(new Gson());
@@ -154,7 +155,7 @@ public class IntroPageTest
 		assertEquals(IntroScript.Kind.OPEN_JAR, kind());
 
 		rig.click(IntroPage.ID_JAR);
-		assertEquals("How did I get here?", words());
+		assertEquals(AFTER_THE_JAR, words());
 	}
 
 	private long drawn(String words)
@@ -164,25 +165,35 @@ public class IntroPageTest
 			.count();
 	}
 
+	private void waitFor(long millis)
+	{
+		rig.now += millis;
+		rig.drawn.clear();
+		rig.paint();
+	}
+
 	@Test
-	public void theMansWordsGoOverHisHeadWhileTheBoxStaysWithTheWiseOldMan()
+	public void theManTalksOverHisHeadWithoutBeingAskedWhileTheWiseOldManGoesOn()
 	{
 		invite();
 		readTo(IntroScript.Kind.OPEN_JAR);
-		String host = words();
 		rig.click(IntroPage.ID_JAR);
+		waitFor(0);
 
-		rig.drawn.clear();
-		rig.paint();
-
-		assertEquals("How did I get here?", words());
+		assertEquals(AFTER_THE_JAR, words());
 		assertEquals(1, drawn("Wise Old Man"));
 		assertEquals(0, drawn("Man"));
-		assertEquals("the words and their shadow", 2, drawn(words()));
-		assertEquals(host, rig.shell.introPage()
-			.flow()
-			.boxed()
-			.text());
+		assertEquals("the remark and its shadow", 2, drawn("How did I get here?"));
+
+		rig.click(IntroPage.ID_NEXT);
+		waitFor(0);
+		assertEquals(2, drawn("No. No, I don't wanna go back."));
+		assertEquals(0, drawn("There are no windows. It is ALL glass."));
+
+		waitFor(IntroStage.REMARK_MS);
+		assertEquals(0, drawn("No. No, I don't wanna go back."));
+		assertEquals(2, drawn("There are no windows. It is ALL glass."));
+		assertEquals("He loves it in there.", words());
 	}
 
 	@Test
@@ -193,7 +204,7 @@ public class IntroPageTest
 
 		key(KeyEvent.VK_SPACE);
 
-		assertEquals("How did I get here?", words());
+		assertEquals(AFTER_THE_JAR, words());
 	}
 
 	@Test

@@ -83,7 +83,9 @@ public class IntroFlowTest
 		assertEquals(IntroScript.Kind.OPEN_JAR, flow.line().kind());
 		assertEquals(IntroFlow.Step.NOTHING, flow.advance(0L, false));
 		assertEquals(IntroFlow.Step.MOVED, flow.openJar(0L));
-		assertEquals(IntroScript.Speaker.MAN, flow.line().speaker());
+		assertFalse("the Man is out and talking", flow.line()
+			.remarks()
+			.isEmpty());
 	}
 
 	@Test
@@ -97,19 +99,19 @@ public class IntroFlowTest
 	}
 
 	@Test
-	public void theMansLinesAppearAtOnceAndLeaveTheBoxToTheLineBefore()
+	public void theWordsWaitForTheManToGetOutOfTheJarAndHaveHisSay()
 	{
 		IntroFlow flow = flow(false);
 		flow.advance(0L, false);
-		String host = flow.line().text();
 		flow.openJar(5_000L);
+		long starts = 5_000L + IntroStage.SHAKE_MS + IntroStage.POP_MS + IntroFlow.REPLY_MS;
 
-		assertTrue(flow.line().overhead());
-		assertTrue(flow.typed(5_000L, true));
-		assertEquals(host, flow.boxed().text());
-
+		assertEquals(starts, flow.since());
+		assertEquals(0, flow.shownChars(starts, true));
+		assertEquals("one click on is the next line, with none for the Man", IntroFlow.Step.TYPED,
+			flow.advance(5_000L, true));
 		assertEquals(IntroFlow.Step.MOVED, flow.advance(5_000L, true));
-		assertEquals(flow.line(), flow.boxed());
+		assertEquals(5_000L + IntroFlow.REPLY_MS, flow.since());
 	}
 
 	@Test

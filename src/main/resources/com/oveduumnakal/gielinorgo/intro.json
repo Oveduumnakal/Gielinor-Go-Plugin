@@ -2,11 +2,8 @@
 "lines":[
 {"section":1,"speaker":"WOM","emote":"WAVE","text":"Ah, a new face. I was not spying on you. I merely own a very good telescope."},
 {"section":1,"speaker":"WOM","emote":"BOW","kind":"OPEN_JAR","picture":"JAR_WAIT","text":"Gielinor is full of creatures. Allow me to demonstrate."},
-{"section":2,"speaker":"MAN","emote":"SHRUG","picture":"JAR_OPEN","text":"How did I get here?"},
-{"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","text":"You see? Perfectly healthy. Hardly confused at all."},
-{"section":2,"speaker":"MAN","emote":"PANIC","picture":"JAR_OPEN","text":"No. No, I don't wanna go back."},
-{"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_OPEN","text":"He loves it in there."},
-{"section":2,"speaker":"MAN","emote":"GLASS_BOX","picture":"JAR_SHUT","text":"There are no windows. It is ALL glass."},
+{"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","remarks":[{"emote":"SHRUG","text":"How did I get here?"}],"text":"You see? Perfectly healthy. Hardly confused at all."},
+{"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_SHUT","remarks":[{"emote":"PANIC","text":"No. No, I don't wanna go back."},{"emote":"GLASS_BOX","text":"There are no windows. It is ALL glass."}],"text":"He loves it in there."},
 {"section":3,"speaker":"WOM","text":"Walk near monsters and now and then one turns wild: a small outlined copy of it."},
 {"section":3,"speaker":"WOM","text":"Move your mouse near it to battle it or throw a jar. A knocked-out one is twice as easy."},
 {"section":3,"speaker":"WOM","emote":"LAUGH","replay":false,"text":"You already carry a few Bronze jars. Try not to waste them. I would."},

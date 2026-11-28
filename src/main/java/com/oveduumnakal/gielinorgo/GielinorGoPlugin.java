@@ -3561,7 +3561,11 @@ public class GielinorGoPlugin extends Plugin
 			speakers.strip(who, IntroScript.Emote.NONE);
 
 		for (IntroScript.Line line : script.lines(replay))
+		{
 			speakers.strip(line.speaker(), line.emote());
+			for (IntroScript.Remark remark : line.remarks())
+				speakers.strip(IntroScript.Speaker.MAN, remark.emote());
+		}
 	}
 
 	/** Unregisters the painted window and everything that belongs to it. */
