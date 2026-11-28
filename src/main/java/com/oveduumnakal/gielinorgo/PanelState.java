@@ -40,6 +40,7 @@ final class PanelState
 	private List<String> titles = Collections.emptyList();
 	private String resetSummary = "";
 	private List<StarterView> starters = Collections.emptyList();
+	private boolean introOffered;
 	private final Map<ItemType, Integer> items;
 
 	PanelState(int trainerLevel, double trainerProgress, int battlesWon, Map<JarType, Integer> jars,
@@ -139,6 +140,7 @@ final class PanelState
 			team, storage, log, caughtSpecies, seenSpecies, eggs, champions, today, tasks, items, waiting);
 		copy.resetSummary = resetSummary;
 		copy.starters = starters;
+		copy.introOffered = introOffered;
 		copy.rival = rival;
 		copy.tracker = tracker;
 		return copy.withGoals(milestones, elite).withTitle(shownTitle, titles);
@@ -166,6 +168,24 @@ final class PanelState
 	{
 		this.starters = Collections.unmodifiableList(new ArrayList<>(offer));
 		return this;
+	}
+
+	/**
+	 * Says whether the intro is on offer, in a state that is still being built.
+	 *
+	 * @param offered true while the invitation is to be shown
+	 * @return this state
+	 */
+	PanelState withIntroOffered(boolean offered)
+	{
+		this.introOffered = offered;
+		return this;
+	}
+
+	/** @return whether the intro is on offer, in place of the starter cards */
+	boolean introOffered()
+	{
+		return introOffered;
 	}
 
 	/**

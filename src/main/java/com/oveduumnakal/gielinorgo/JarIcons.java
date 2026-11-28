@@ -8,7 +8,9 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +36,7 @@ final class JarIcons
 
 	private static final Logger log = LoggerFactory.getLogger(JarIcons.class);
 	private static final Map<Integer, BufferedImage> CACHE = new HashMap<>();
+	private static final Map<Integer, BufferedImage> OPEN = new ConcurrentHashMap<>();
 
 	private JarIcons()
 	{
@@ -105,11 +108,45 @@ final class JarIcons
 		return true;
 	}
 
+	/**
+	 * Draws a jar with its cork out, as {@link #draw} draws a shut one.
+	 *
+	 * @param g the graphics
+	 * @param type the jar
+	 * @param x the left edge of the square
+	 * @param y the top edge
+	 * @param size the side of the square
+	 * @return false when there is no picture, so nothing was drawn
+	 */
+	static boolean drawOpen(Graphics2D g, JarType type, double x, double y, double size)
+	{
+		int side = Math.max(1, Math.min(LARGEST, pixels(g, size)));
+		if (OPEN.size() >= MAX_CACHED)
+			OPEN.clear();
+
+		BufferedImage image = OPEN.computeIfAbsent(type.ordinal() * (LARGEST + 1) + side, key -> uncorked(type, side));
+		CrispImages.draw(g, image, x, y, size);
+		return true;
+	}
+
 	/** Renders a jar front on and empty, with a ring that is fainter on a small picture. */
+	private static BufferedImage uncorked(JarType type, int side)
+	{
+		JarModel jar = JarShapes.build(type, false);
+		List<JarModel.Face> faces = jar.faces();
+		faces.removeIf(face -> face.layer() == JarModel.Layer.STOPPER && face.order() == 1);
+		return render(jar, side);
+	}
+
 	private static BufferedImage render(JarType type, int side)
 	{
+		return render(JarShapes.build(type, false), side);
+	}
+
+	private static BufferedImage render(JarModel jar, int side)
+	{
 		int edge = side <= 18 ? 0x73 : side <= 26 ? 0xA6 : 0xE0;
-		return JarRenderer.render(JarShapes.build(type, false), new JarFixedView(side, 0, 0),
+		return JarRenderer.render(jar, new JarFixedView(side, 0, 0),
 			new Rectangle(0, 0, side, side), side <= FINE_UP_TO ? 4 : 2, 0.5, edge);
 	}
 }

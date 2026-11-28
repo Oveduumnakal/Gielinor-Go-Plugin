@@ -2740,6 +2740,7 @@ final class GoGame
 			.withResetSummary(resetSummary())
 			.withRival(rivalView())
 			.withStarters(starterOffer())
+			.withIntroOffered(introOffered())
 			.withTitle(shownTitle(), titles())
 			.withTracker(trackerView(tasks, eggs));
 	}
