@@ -219,7 +219,7 @@ final class IdleService implements IdleStrip.Source
 	}
 
 	/** Copies a posed model's numbers at once, since the client may reuse its arrays for the next pose. */
-	private static PortraitPainter.Mesh copy(Model model)
+	static PortraitPainter.Mesh copy(Model model)
 	{
 		int[][] corners = {model.getFaceIndices1().clone(), model.getFaceIndices2().clone(),
 			model.getFaceIndices3().clone()};
