@@ -17,7 +17,10 @@ change the plugin's code. It needs Python and a JDK 11 or newer (`JAVA_HOME` is 
 ## Use it
 
 - **Scene** picks what to look at; **Theme** and **Scale** how it is drawn. **Zoom** only enlarges the picture.
-- The left side lists the controls. Search narrows them: try `glass`, `radius`, `open` or `hp`. Hover a name for its
+- The left side lists the controls the picked scene reads. Hovering or clicking the picture adds what that reaches.
+  Untick **Only this scene** to list everything. The list goes by which methods ran, so it can include a few values
+  from a branch the scene does not take. Depth amounts are listed together on any scene that can take depth.
+  Search narrows the list: try `glass`, `radius`, `open` or `hp`. Hover a name for its
   description and where it lives.
   - **Depth: pane heights on this page** sets how high each pane of the shown page sits (Summary, Party, Bag,
     Collection, Tasks). A raised pane casts a shadow on the page and on lower panes beside it; below zero it sinks.

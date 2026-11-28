@@ -23,6 +23,7 @@ import sys
 import hooks
 import literals
 import portraits
+import usage
 
 LAB = pathlib.Path(__file__).resolve().parent
 ROOT = LAB.parents[1]
@@ -209,7 +210,7 @@ def injected(entries, caches, stores):
     return out
 
 
-def write_copy(declarations, caches, excluded, no_recompute):
+def write_copy(declarations, caches, written, excluded, no_recompute):
     source = BUILD / "src" / PACKAGE
     if source.exists():
         shutil.rmtree(source)
@@ -271,6 +272,8 @@ def write_copy(declarations, caches, excluded, no_recompute):
 
     for path in (LAB / "java").glob("*.java"):
         shutil.copy(path, source / path.name)
+    read = usage.instrument(source, declarations, written)
+    (BUILD / "usage.json").write_text(json.dumps(read), encoding="utf-8")
     return source
 
 
@@ -325,7 +328,7 @@ def compile_lab(cp=None):
     excluded, dropped = set(), set()
     out = BUILD / "classes"
     for attempt in range(8):
-        source = write_copy(declarations, caches, excluded, dropped)
+        source = write_copy(declarations, caches, written, excluded, dropped)
         if out.exists():
             shutil.rmtree(out)
         out.mkdir(parents=True)
