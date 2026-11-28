@@ -101,6 +101,22 @@ final class IntroFlow
 	}
 
 	/**
+	 * Gives what the dialog box holds. Words said over a head stay out of it, so it keeps the latest line said into it.
+	 *
+	 * @return the line being said, or the latest one before it that belongs in the box
+	 */
+	IntroScript.Line boxed()
+	{
+		for (int i = index; i >= 0; i--)
+		{
+			if (!lines.get(i).overhead())
+				return lines.get(i);
+		}
+
+		return line();
+	}
+
+	/**
 	 * Says how much of the line is on screen.
 	 *
 	 * @param nowMs the time
@@ -110,7 +126,7 @@ final class IntroFlow
 	int shownChars(long nowMs, boolean typewriter)
 	{
 		int length = length();
-		if (!typewriter || typedAll)
+		if (!typewriter || typedAll || line().overhead())
 			return length;
 
 		long shown = Math.max(0L, nowMs - since) * CHARS_PER_SECOND / 1000L;

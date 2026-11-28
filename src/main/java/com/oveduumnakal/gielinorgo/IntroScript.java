@@ -134,6 +134,12 @@ final class IntroScript
 			return speaker;
 		}
 
+		/** @return whether the words appear over the speaker's head, all at once, not in the dialog box */
+		boolean overhead()
+		{
+			return speaker == Speaker.MAN;
+		}
+
 		/** @return what the speaker does as the line starts */
 		Emote emote()
 		{

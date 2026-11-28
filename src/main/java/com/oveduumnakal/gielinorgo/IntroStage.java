@@ -12,14 +12,16 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * The dark room above the intro's dialog box: the speakers on their lit platforms, the jar and its guest, the rival,
- * the combat style chart and the player's first creature. It remembers when each of these began to move. All feet
- * stand on one floor line. Holds no RuneLite types.
+ * The dark room above the intro's dialog box: the speakers on their lit platforms, the jar and its guest with what he
+ * says written over his head, the rival, the combat style chart and the player's first creature. It remembers when
+ * each of these began to move. All feet stand on one floor line. Holds no RuneLite types.
  */
 final class IntroStage
 {
@@ -35,6 +37,9 @@ final class IntroStage
 	/** How long the Man takes to grow out of the jar, and to shrink back into it, in milliseconds. */
 	static final long POP_MS = 450;
 
+	/** How long the Man's last words are up before the jar takes him back, in milliseconds. */
+	static final long SHUT_AFTER_MS = 2200;
+
 	/** How long the player's creature takes to turn white and shrink away, in milliseconds. */
 	static final long GO_MS = 1400;
 
@@ -44,7 +49,6 @@ final class IntroStage
 	private static final double SHAKE_UNITS = 5;
 	private static final double PLATFORM_ALPHA = 0.45;
 	private static final double FLASH_ALPHA = 0.9;
-	private static final String JAR_WORD = "glass";
 	private static final String CLICK_JAR = "Click the jar";
 
 	private final IntroFlow flow;
@@ -156,7 +160,7 @@ final class IntroStage
 			case JAR_OPEN:
 			case JAR_SHUT:
 				host(g, ctx, left(stage), floor(stage));
-				jar(g, ctx, stage);
+				jar(g, ctx, stage, text);
 				break;
 			case STYLES:
 				host(g, ctx, left(stage), floor(stage));
@@ -306,8 +310,8 @@ final class IntroStage
 		text.draw(g, CLICK_JAR, words, small, ThemeColor.ACCENT, PageText.Align.CENTER);
 	}
 
-	/** The jar beside the Man: it shakes and flashes, he grows out of it, and on the word he shrinks back in. */
-	private void jar(Graphics2D g, PageContext ctx, Rectangle stage)
+	/** The jar beside the Man: it shakes and flashes, he grows out of it, and he shrinks back in after his words. */
+	private void jar(Graphics2D g, PageContext ctx, Rectangle stage, PageText text)
 	{
 		if (jarMs < 0)
 			jarMs = ctx.now;
@@ -334,17 +338,24 @@ final class IntroStage
 		}
 
 		double back = shut ? progress(ctx.now - shutMs, moves) : 0.0;
+		double out = progress(age - SHAKE_MS, moves);
+		Point2D head;
 		if (back >= 1.0)
 		{
 			JarIcons.draw(g, JarType.BRONZE, jar.x, jar.y, jar.width);
-			return;
+			head = new Point2D.Double(jar.getCenterX(), jar.y);
+		}
+		else
+		{
+			JarIcons.drawOpen(g, JarType.BRONZE, jar.x, jar.y, jar.width);
+			head = man(g, ctx, stage, jar, Math.min(out, 1.0 - back));
 		}
 
-		JarIcons.drawOpen(g, JarType.BRONZE, jar.x, jar.y, jar.width);
-		double out = progress(age - SHAKE_MS, moves);
-		man(g, ctx, stage, jar, Math.min(out, 1.0 - back));
 		if (moves && age < SHAKE_MS + FLASH_MS)
 			flash(g, ctx.style, stage, (age - SHAKE_MS) / (double) FLASH_MS);
+
+		if (flow.line().overhead() && out >= 1.0)
+			overhead(g, ctx.style, stage, head, text);
 	}
 
 	private static double progress(long into, boolean moves)
@@ -352,34 +363,66 @@ final class IntroStage
 		return moves ? Math.max(0.0, Math.min(1.0, into / (double) POP_MS)) : 1.0;
 	}
 
-	/** The Man, at his full size beside the jar, or somewhere on the way out of its mouth. */
-	private void man(Graphics2D g, PageContext ctx, Rectangle stage, Rectangle jar, double out)
+	/**
+	 * Draws the Man, at his full size beside the jar or somewhere between there and its mouth.
+	 *
+	 * @return the top of his head, where his words go; where it would be while there is no picture of him
+	 */
+	private Point2D man(Graphics2D g, PageContext ctx, Rectangle stage, Rectangle jar, double out)
 	{
-		IdleStrip standing = cast.speaker(IntroScript.Speaker.MAN, IntroScript.Emote.NONE);
-		if (standing == null || out <= 0.0)
-			return;
-
 		Rectangle room = right(stage);
 		Rectangle beside = new Rectangle(room.x + room.width / 2, room.y, room.width - room.width / 2, room.height);
+		IdleStrip standing = cast.speaker(IntroScript.Speaker.MAN, IntroScript.Emote.NONE);
+		if (standing == null || out <= 0.0)
+			return new Point2D.Double(beside.getCenterX(), jar.y);
+
 		int floor = floor(stage);
 		Spot spot = spot(standing, beside, floor, ctx.now);
 		long starts = ctx.mode.moves() ? Math.max(flow.since(), jarMs + SHAKE_MS + POP_MS) : flow.since();
 		BufferedImage image = picture(ctx, IntroScript.Speaker.MAN, standing, starts);
-		if (out >= 1.0)
-		{
-			platform(g, ctx.style, spot.x + spot.side / 2.0, floor, spot.side * 0.7);
-			CrispImages.draw(g, image, spot.x, spot.y, spot.side);
-			return;
-		}
-
-		double eased = Easing.OUT_CUBIC.apply(out);
+		double eased = out >= 1.0 ? 1.0 : Easing.OUT_CUBIC.apply(out);
 		double side = spot.side * eased;
 		double mouthX = jar.getCenterX();
 		double mouthY = jar.y + jar.height / 4.0;
 		double middle = mouthX + (spot.x + spot.side / 2.0 - mouthX) * eased;
 		double feet = mouthY + (spot.floor - mouthY) * eased;
 		double share = spot.side <= 0 ? 1.0 : (spot.floor - spot.y) / spot.side;
-		PortraitFrame.scaled(g, image, middle - side / 2.0, feet - share * side, side);
+		double y = feet - share * side;
+		if (out >= 1.0)
+		{
+			platform(g, ctx.style, spot.x + spot.side / 2.0, floor, spot.side * 0.7);
+			CrispImages.draw(g, image, spot.x, spot.y, spot.side);
+		}
+		else
+		{
+			PortraitFrame.scaled(g, image, middle - side / 2.0, y, side);
+		}
+
+		double top = standing.shape().y / (double) image.getHeight();
+		return new Point2D.Double(middle, y + top * side);
+	}
+
+	/** The Man's words above a point, as the game writes what a player says: yellow, shadowed and all at once. */
+	private void overhead(Graphics2D g, WindowStyle style, Rectangle stage, Point2D head, PageText text)
+	{
+		Font font = style.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS);
+		FontMetrics fm = g.getFontMetrics(font);
+		int margin = Math.max(2, style.metrics().pad / 2);
+		List<String> rows = IntroPage.wrap(flow.line().text(), fm, stage.width - 2 * margin);
+		int highest = stage.y + margin;
+		int y = Math.max(highest, (int) Math.round(head.getY()) - rows.size() * fm.getHeight());
+		for (String row : rows)
+		{
+			String words = row.trim();
+			int width = fm.stringWidth(words) + 2;
+			int x = (int) Math.round(head.getX() - width / 2.0);
+			x = Math.max(stage.x + margin, Math.min(stage.x + stage.width - margin - width, x));
+			text.draw(g, words, new Rectangle(x + 1, y + 1, width, fm.getHeight()), font, ThemeColor.OVERHEAD_SHADOW,
+				PageText.Align.LEFT);
+			text.draw(g, words, new Rectangle(x, y, width, fm.getHeight()), font, ThemeColor.OVERHEAD,
+				PageText.Align.LEFT);
+			y += fm.getHeight();
+		}
 	}
 
 	/** The whole stage turns white and clears again. */
@@ -389,11 +432,14 @@ final class IntroStage
 		g.fill(stage);
 	}
 
+	/** With animations off the jar is shut at once; otherwise the Man's words stay up for a while first. */
 	private boolean shutNow(PageContext ctx)
 	{
-		String words = flow.line().text();
-		int at = words.indexOf(JAR_WORD);
-		return at < 0 || flow.shownChars(ctx.now, ctx.mode != MotionMode.OFF) >= at;
+		if (ctx.mode == MotionMode.OFF)
+			return true;
+
+		long starts = ctx.mode.moves() ? Math.max(flow.since(), jarMs + SHAKE_MS + POP_MS) : flow.since();
+		return ctx.now - starts >= SHUT_AFTER_MS;
 	}
 
 	/** One row for each style: its icon and name, then the two it beats. */

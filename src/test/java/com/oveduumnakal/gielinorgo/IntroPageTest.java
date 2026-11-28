@@ -157,6 +157,34 @@ public class IntroPageTest
 		assertEquals("How did I get here?", words());
 	}
 
+	private long drawn(String words)
+	{
+		return rig.drawn.stream()
+			.filter(d -> d.text.equals(words))
+			.count();
+	}
+
+	@Test
+	public void theMansWordsGoOverHisHeadWhileTheBoxStaysWithTheWiseOldMan()
+	{
+		invite();
+		readTo(IntroScript.Kind.OPEN_JAR);
+		String host = words();
+		rig.click(IntroPage.ID_JAR);
+
+		rig.drawn.clear();
+		rig.paint();
+
+		assertEquals("How did I get here?", words());
+		assertEquals(1, drawn("Wise Old Man"));
+		assertEquals(0, drawn("Man"));
+		assertEquals("the words and their shadow", 2, drawn(words()));
+		assertEquals(host, rig.shell.introPage()
+			.flow()
+			.boxed()
+			.text());
+	}
+
 	@Test
 	public void spaceAlsoOpensTheJar()
 	{

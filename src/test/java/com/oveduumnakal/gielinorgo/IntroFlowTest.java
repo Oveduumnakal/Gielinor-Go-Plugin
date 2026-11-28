@@ -97,6 +97,22 @@ public class IntroFlowTest
 	}
 
 	@Test
+	public void theMansLinesAppearAtOnceAndLeaveTheBoxToTheLineBefore()
+	{
+		IntroFlow flow = flow(false);
+		flow.advance(0L, false);
+		String host = flow.line().text();
+		flow.openJar(5_000L);
+
+		assertTrue(flow.line().overhead());
+		assertTrue(flow.typed(5_000L, true));
+		assertEquals(host, flow.boxed().text());
+
+		assertEquals(IntroFlow.Step.MOVED, flow.advance(5_000L, true));
+		assertEquals(flow.line(), flow.boxed());
+	}
+
+	@Test
 	public void aStarterCardCanOnlyBePickedOnItsLine()
 	{
 		IntroFlow flow = flow(false);

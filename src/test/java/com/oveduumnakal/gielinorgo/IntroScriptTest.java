@@ -58,6 +58,17 @@ public class IntroScriptTest
 	}
 
 	@Test
+	public void whatIsSaidOverAHeadHasTheManBesideTheJar()
+	{
+		for (IntroScript.Line line : script.lines(false))
+		{
+			if (line.overhead())
+				assertTrue(line.text(), line.picture() == IntroScript.Picture.JAR_OPEN
+					|| line.picture() == IntroScript.Picture.JAR_SHUT);
+		}
+	}
+
+	@Test
 	public void theStylesLineMatchesTheNumbersTheGameUses()
 	{
 		assertEquals(1.25, CombatType.STRONG, 0.0);
