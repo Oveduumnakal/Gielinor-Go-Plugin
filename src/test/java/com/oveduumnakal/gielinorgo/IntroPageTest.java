@@ -445,6 +445,21 @@ public class IntroPageTest
 	}
 
 	@Test
+	public void theXIsAtTheRightLikeTheWindowsOwn()
+	{
+		invite();
+		rig.click(WindowPages.ID_INTRO_HEAR);
+
+		Rectangle page = rig.hit(IntroPage.ID_NEXT)
+			.bounds();
+		Rectangle leave = rig.hit(IntroPage.ID_LEAVE)
+			.bounds();
+
+		assertTrue(leave.x > page.x + page.width / 2);
+		assertTrue(leave.x + leave.width <= page.x + page.width);
+	}
+
+	@Test
 	public void theXLeavesAndSkipGoesToTheStarterAndCountsAsSeen()
 	{
 		invite();

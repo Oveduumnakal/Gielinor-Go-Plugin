@@ -164,7 +164,8 @@ final class IntroPage
 		private Parts(WindowStyle st, Rectangle body, int rowHeight, int nameHeight)
 		{
 			int pad = st.metrics().pad;
-			leave = new Rectangle(body.x + pad, body.y + pad, st.px(CLOSE_WIDTH_UNITS), st.px(TOP_UNITS));
+			int leaveW = st.px(CLOSE_WIDTH_UNITS);
+			leave = new Rectangle(body.x + body.width - pad - leaveW, body.y + pad, leaveW, st.px(TOP_UNITS));
 			int skipW = st.px(SKIP_WIDTH_UNITS);
 			int skipH = st.px(SKIP_HEIGHT_UNITS);
 			skip = new Rectangle(body.x + body.width - pad - skipW, body.y + body.height - pad - skipH, skipW, skipH);
@@ -519,10 +520,10 @@ final class IntroPage
 		st.closeButton(g, leave, ctx.hoverOf(ID_LEAVE), ctx.pressOf(ID_LEAVE));
 		ring(g, ctx, ID_LEAVE, leave);
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		Rectangle counter = new Rectangle(body.x + body.width / 2, parts.leave.y,
+		Rectangle counter = new Rectangle(body.x + st.metrics().pad, parts.leave.y,
 			body.width / 2 - st.metrics().pad, parts.leave.height);
 		text.draw(g, flow.line().section() + " / " + flow.sections(), counter, small, ThemeColor.SUBTEXT,
-			PageText.Align.RIGHT);
+			PageText.Align.LEFT);
 
 		stage(g, ctx, parts.stage, panel, pictures, text);
 		dialog(g, ctx, parts, text);
