@@ -109,6 +109,12 @@ final class SaveData
 	 */
 	Map<String, Integer> osrsXp = new HashMap<>();
 
+	/**
+	 * Whether the player has finished or skipped the first-run intro, so it is not offered again. False in older saves,
+	 * which only matter while they are still offered a starter.
+	 */
+	boolean introDone;
+
 	/** The key the Warrior jar was saved under before it became the Stab, Slash and Crush jars. */
 	private static final String OLD_WARRIOR = "WARRIOR";
 

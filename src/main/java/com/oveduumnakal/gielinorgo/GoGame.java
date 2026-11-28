@@ -333,6 +333,27 @@ final class GoGame
 		return true;
 	}
 
+	/**
+	 * Tells whether the first-run intro is on offer: the save still waits for its starter and the intro has neither
+	 * been finished nor skipped.
+	 *
+	 * @return true while the invitation is to be shown
+	 */
+	boolean introOffered()
+	{
+		return locked() && !data.introDone;
+	}
+
+	/** Records that the intro was finished or skipped. It does not lift the starter lock. */
+	void finishIntro()
+	{
+		if (data.introDone)
+			return;
+
+		data.introDone = true;
+		dirty = true;
+	}
+
 	/** @return whether progress is locked, after telling the player why nothing happened */
 	private boolean refusedWhileLocked()
 	{

@@ -180,6 +180,33 @@ public class StarterLockTest
 	}
 
 	@Test
+	public void theIntroIsOfferedUntilItIsFinishedOrSkippedAndReturnsAfterAReset()
+	{
+		assertTrue(game.introOffered());
+		game.finishIntro();
+
+		assertFalse(game.introOffered());
+		assertTrue("skipping lifts nothing", game.locked());
+		assertTrue(game.takeDirty());
+		game.finishIntro();
+		assertFalse(game.takeDirty());
+
+		game.reset();
+		assertTrue(game.introOffered());
+	}
+
+	@Test
+	public void noIntroOnceAStarterIsPickedOrForAnExistingPlayer()
+	{
+		assertTrue(game.pickStarter(0));
+		assertFalse(game.introOffered());
+
+		game.load(SaveData.fresh());
+		game.data().caught.put("goblin", 1);
+		assertFalse(game.introOffered());
+	}
+
+	@Test
 	public void aTableWithoutTheStartersNeverLocks()
 	{
 		GoGame bare = new GoGame(new SpeciesTable(Arrays.asList(GOBLIN)), new Random(1), () -> now,
