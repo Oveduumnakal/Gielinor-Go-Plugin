@@ -65,7 +65,7 @@ final class IntroPage
 			}
 
 			@Override
-			public IdleStrip speaker(IntroScript.Speaker who)
+			public IdleStrip speaker(IntroScript.Speaker who, IntroScript.Emote emote)
 			{
 				return null;
 			}
@@ -91,9 +91,10 @@ final class IntroPage
 
 		/**
 		 * @param who the speaker
-		 * @return their pictures, or null while there are none
+		 * @param emote what they do; {@link IntroScript.Emote#NONE} for standing
+		 * @return the pictures, or null while there are none
 		 */
-		IdleStrip speaker(IntroScript.Speaker who);
+		IdleStrip speaker(IntroScript.Speaker who, IntroScript.Emote emote);
 
 		/** Records that the intro was finished or skipped. */
 		void finish();
@@ -379,13 +380,28 @@ final class IntroPage
 
 	private void speaker(Graphics2D g, PageContext ctx, IntroScript.Speaker who, Rectangle room)
 	{
-		IdleStrip strip = cast.speaker(who);
 		int side = Math.min(room.width, room.height);
-		if (strip == null || side <= 0)
+		BufferedImage image = picture(ctx, who);
+		if (image == null || side <= 0)
 			return;
 
-		BufferedImage image = strip.at(ctx.mode.loops() ? ctx.now : 0L);
 		CrispImages.draw(g, image, room.x + (room.width - side) / 2.0, room.y + room.height - side, side);
+	}
+
+	/** The one speaking plays the line's emote once as it starts; otherwise a speaker stands. */
+	private BufferedImage picture(PageContext ctx, IntroScript.Speaker who)
+	{
+		IntroScript.Line line = flow.line();
+		if (ctx.mode.loops() && who == line.speaker() && line.emote() != IntroScript.Emote.NONE)
+		{
+			IdleStrip emote = cast.speaker(who, line.emote());
+			long into = ctx.now - flow.since();
+			if (emote != null && into >= 0 && into < emote.length())
+				return emote.at(into);
+		}
+
+		IdleStrip standing = cast.speaker(who, IntroScript.Emote.NONE);
+		return standing == null ? null : standing.at(ctx.mode.loops() ? ctx.now : 0L);
 	}
 
 	/** The jar beside the Man. It shakes before he is out, and takes him back on the word that says so. */

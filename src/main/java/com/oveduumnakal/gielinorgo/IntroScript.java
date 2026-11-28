@@ -17,8 +17,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
 /**
- * What the first-run intro says, loaded from {@code intro.json}: each line with its speaker, the picture beside it and
- * what the player has to do on it. A file that is missing a part loads as an empty script, and
+ * What the first-run intro says, loaded from {@code intro.json}: each line with its speaker, their emote, the picture
+ * beside it and what the player has to do on it. A file that is missing a part loads as an empty script, and
  * the intro is then not offered. Holds no RuneLite types.
  */
 final class IntroScript
@@ -47,6 +47,31 @@ final class IntroScript
 		{
 			return label;
 		}
+	}
+
+	/** What a speaker does as they start a line. */
+	enum Emote
+	{
+		/** Just standing. */
+		NONE,
+		/** A wave. */
+		WAVE,
+		/** A bow. */
+		BOW,
+		/** A shrug. */
+		SHRUG,
+		/** A cheer. */
+		CHEER,
+		/** Running about in fright. */
+		PANIC,
+		/** A nod. */
+		YES,
+		/** The mime of being shut in a glass box. */
+		GLASS_BOX,
+		/** A laugh. */
+		LAUGH,
+		/** Applause. */
+		CLAP
 	}
 
 	/** What the player does on a line. */
@@ -80,6 +105,7 @@ final class IntroScript
 	{
 		private int section;
 		private Speaker speaker;
+		private Emote emote;
 		private Kind kind;
 		private Picture picture;
 		private Boolean replay;
@@ -95,6 +121,12 @@ final class IntroScript
 		Speaker speaker()
 		{
 			return speaker;
+		}
+
+		/** @return what the speaker does as the line starts */
+		Emote emote()
+		{
+			return emote == null ? Emote.NONE : emote;
 		}
 
 		/** @return what the player does on it */

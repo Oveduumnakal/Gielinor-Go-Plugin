@@ -73,6 +73,12 @@ final class IdleStrip
 		return pictures.get(ends.length - 1);
 	}
 
+	/** @return how long one run through the pictures takes, in milliseconds */
+	long length()
+	{
+		return ends[ends.length - 1];
+	}
+
 	/** @return the part of the square the creature covers in any of the pictures */
 	Rectangle shape()
 	{

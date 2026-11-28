@@ -203,6 +203,7 @@ public class GielinorGoPlugin extends Plugin
 	private BiomePlayer biomePlayer;
 	private IdleService idleStrips;
 	private SpeakerPortraits speakers;
+	private IntroScript introScript;
 	private FollowerBubbleView followerView;
 
 	/** Whether the follower bubbles failed this session, which leaves them off. */
@@ -3478,7 +3479,8 @@ public class GielinorGoPlugin extends Plugin
 			config::idleAnimation);
 		pages.idle(idleStrips);
 		speakers = new SpeakerPortraits(client, executor);
-		pages.intro(introCast(IntroScript.load(gson)));
+		introScript = IntroScript.load(gson);
+		pages.intro(introCast(introScript));
 		window.shell().pages(pages);
 		BufferedImage jar = ImageUtil.loadImageResource(GielinorGoPlugin.class, "panel_icon_large.png");
 		windowToggle = new WindowToggle(this::windowStyle, config::windowAnimations,
@@ -3512,16 +3514,14 @@ public class GielinorGoPlugin extends Plugin
 				if (!ready())
 					return null;
 
-				for (IntroScript.Speaker who : IntroScript.Speaker.values())
-					speakers.strip(who);
-
+				askForSpeakers(script, replay);
 				return new IntroFlow(script, replay, config.chooseBattleActions(), windowStyle(), nowMs);
 			}
 
 			@Override
-			public IdleStrip speaker(IntroScript.Speaker who)
+			public IdleStrip speaker(IntroScript.Speaker who, IntroScript.Emote emote)
 			{
-				return speakers.strip(who);
+				return speakers.strip(who, emote);
 			}
 
 			@Override
@@ -3530,6 +3530,16 @@ public class GielinorGoPlugin extends Plugin
 				onGameThread(game::finishIntro);
 			}
 		};
+	}
+
+	/** Asks for every picture the intro will want, standing ones first, so they are made before their lines. */
+	private void askForSpeakers(IntroScript script, boolean replay)
+	{
+		for (IntroScript.Speaker who : IntroScript.Speaker.values())
+			speakers.strip(who, IntroScript.Emote.NONE);
+
+		for (IntroScript.Line line : script.lines(replay))
+			speakers.strip(line.speaker(), line.emote());
 	}
 
 	/** Unregisters the painted window and everything that belongs to it. */
@@ -3961,6 +3971,9 @@ public class GielinorGoPlugin extends Plugin
 		if (!snapshot.firstRun())
 		{
 			noticed = null;
+			if (!window.shell().holdsIntro())
+				speakers.clear();
+
 			return;
 		}
 
@@ -3971,10 +3984,7 @@ public class GielinorGoPlugin extends Plugin
 
 		noticed = message;
 		if (snapshot.introOffered())
-		{
-			for (IntroScript.Speaker who : IntroScript.Speaker.values())
-				speakers.strip(who);
-		}
+			askForSpeakers(introScript, false);
 
 		noticeUnderToggle(message);
 	}

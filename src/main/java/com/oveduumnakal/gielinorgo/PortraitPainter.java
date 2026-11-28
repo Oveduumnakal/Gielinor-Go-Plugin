@@ -198,6 +198,39 @@ final class PortraitPainter
 		return pictures;
 	}
 
+	/**
+	 * Paints poses framed by another pose, so loops of different motions show the model at one size: the square holds
+	 * what the framing pose reaches and some room above it. Whatever reaches past the square is cut off.
+	 *
+	 * @param poses the model in each pose
+	 * @param frame the pose the square is fitted to
+	 * @param headroom the room left above it, as a share of its height
+	 * @param size width and height of each picture, in pixels
+	 * @return the pictures in order, or null when there is nothing visible to draw
+	 */
+	static List<BufferedImage> paintFramed(List<Mesh> poses, Mesh frame, double headroom, int size)
+	{
+		if (frame.vertices() == 0 || frame.triangles() == 0)
+			return null;
+
+		double[] bounds = bounds(view(frame, frame.vertices()), frame.vertices(), emptyBounds());
+		bounds[3] += headroom * (bounds[3] - bounds[1]);
+		List<BufferedImage> pictures = new ArrayList<>();
+		for (Mesh pose : poses)
+		{
+			if (pose.vertices() == 0 || pose.triangles() == 0)
+				return null;
+
+			BufferedImage picture = draw(pose, view(pose, pose.vertices()), bounds, size);
+			if (picture == null)
+				return null;
+
+			pictures.add(picture);
+		}
+
+		return pictures;
+	}
+
 	private static BufferedImage draw(Mesh mesh, double[][] view, double[] bounds, int size)
 	{
 		int vertices = mesh.vertices();

@@ -461,7 +461,13 @@ final class WindowShell
 
 		introShown = intro != null;
 		changelog = null;
-		focus.highlightKey(IntroPage.ID_SKIP);
+		focus.highlightKey(null);
+	}
+
+	/** @return whether an intro is held, on screen or left for later */
+	boolean holdsIntro()
+	{
+		return intro != null;
 	}
 
 	/** Forgets the intro, so the next one starts from its first line: for logout and a reset. */

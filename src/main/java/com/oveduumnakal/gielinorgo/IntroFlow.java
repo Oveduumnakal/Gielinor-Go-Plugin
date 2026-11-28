@@ -65,6 +65,12 @@ final class IntroFlow
 		return lines.get(index);
 	}
 
+	/** @return when the line being said started, in milliseconds */
+	long since()
+	{
+		return since;
+	}
+
 	/** @return whether this is a replay */
 	boolean replay()
 	{

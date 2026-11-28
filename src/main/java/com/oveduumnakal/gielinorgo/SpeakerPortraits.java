@@ -8,6 +8,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,9 +26,10 @@ import net.runelite.api.Model;
 import net.runelite.api.gameval.AnimationID;
 
 /**
- * Draws the intro's speakers as short loops of pictures, standing at full height. Models can only be read and posed on
- * the game thread while logged in, so a few poses are taken each game tick and the pictures are painted off that
- * thread.
+ * Draws the intro's speakers at full height, standing or doing one of the game's emotes, as short runs of pictures.
+ * Every run of a speaker is framed by their standing pose, so they keep one size from line to line. Models can only be
+ * read and posed on the game thread while logged in, so a few poses are taken each game tick and the pictures are
+ * painted off that thread.
  */
 final class SpeakerPortraits
 {
@@ -38,32 +40,65 @@ final class SpeakerPortraits
 
 	private static final int WISE_OLD_MAN = 2108;
 	private static final int MAN = 3106;
-	private static final int POSES_PER_TICK = 2;
+	private static final int POSES_PER_TICK = 8;
+
+	/** The room above a standing speaker, for arms an emote raises. */
+	private static final double HEADROOM = 0.2;
 
 	/** Game ticks a model that is not loaded yet is asked for before it is given up on. */
 	private static final int PATIENCE = 50;
 
-	/** A loop asked for or being made. Only the game thread changes it. */
-	private static final class Making
+	/** One speaker doing one thing. */
+	private static final class Key
 	{
 		private final IntroScript.Speaker speaker;
+		private final IntroScript.Emote emote;
+
+		private Key(IntroScript.Speaker speaker, IntroScript.Emote emote)
+		{
+			this.speaker = speaker;
+			this.emote = emote;
+		}
+
+		@Override
+		public boolean equals(Object other)
+		{
+			if (!(other instanceof Key))
+				return false;
+
+			Key key = (Key) other;
+			return speaker == key.speaker && emote == key.emote;
+		}
+
+		@Override
+		public int hashCode()
+		{
+			return Objects.hash(speaker, emote);
+		}
+	}
+
+	/** A run asked for or being made. Only the game thread changes it. */
+	private static final class Making
+	{
+		private final Key key;
 		private final List<PortraitPainter.Mesh> poses = new ArrayList<>();
+		private PortraitPainter.Mesh standing;
 		private Model base;
 		private Animation animation;
 		private int[] frames;
 		private int tries;
 
-		private Making(IntroScript.Speaker speaker)
+		private Making(Key key)
 		{
-			this.speaker = speaker;
+			this.key = key;
 		}
 	}
 
 	private final Client client;
 	private final Executor painting;
-	private final Map<IntroScript.Speaker, IdleStrip> ready = new ConcurrentHashMap<>();
-	private final Set<IntroScript.Speaker> asked = ConcurrentHashMap.newKeySet();
-	private final Set<IntroScript.Speaker> failed = ConcurrentHashMap.newKeySet();
+	private final Map<Key, IdleStrip> ready = new ConcurrentHashMap<>();
+	private final Set<Key> asked = ConcurrentHashMap.newKeySet();
+	private final Set<Key> failed = ConcurrentHashMap.newKeySet();
 	private final Queue<Making> waiting = new ConcurrentLinkedQueue<>();
 	private Making making;
 
@@ -80,29 +115,20 @@ final class SpeakerPortraits
 	}
 
 	/**
-	 * Gives a speaker's loop, asking for it when it is not made yet.
+	 * Gives a run of a speaker, asking for it when it is not made yet. Runs are made in the order first asked for.
 	 *
 	 * @param speaker who
-	 * @return the loop, or null while it is being made or when it cannot be drawn
+	 * @param emote what they do; {@link IntroScript.Emote#NONE} for standing
+	 * @return the run, or null while it is being made or when it cannot be drawn
 	 */
-	IdleStrip strip(IntroScript.Speaker speaker)
+	IdleStrip strip(IntroScript.Speaker speaker, IntroScript.Emote emote)
 	{
-		IdleStrip made = ready.get(speaker);
-		if (made == null && !failed.contains(speaker) && asked.add(speaker))
-			waiting.add(new Making(speaker));
+		Key key = new Key(speaker, emote);
+		IdleStrip made = ready.get(key);
+		if (made == null && !failed.contains(key) && asked.add(key))
+			waiting.add(new Making(key));
 
 		return made;
-	}
-
-	/**
-	 * Tells whether a speaker was given up on, so the caller can fall back.
-	 *
-	 * @param speaker who
-	 * @return true when they cannot be drawn
-	 */
-	boolean failed(IntroScript.Speaker speaker)
-	{
-		return failed.contains(speaker);
 	}
 
 	/** Takes a few poses of the loop in hand. Called once per game tick, on the game thread. */
@@ -150,18 +176,51 @@ final class SpeakerPortraits
 		return speaker == IntroScript.Speaker.WOM ? WISE_OLD_MAN : MAN;
 	}
 
-	/** @return whether the model and animation are in hand; gives up when they never will be */
+	/**
+	 * @param emote what a speaker does
+	 * @return the game's animation of it
+	 */
+	static int animation(IntroScript.Emote emote)
+	{
+		switch (emote)
+		{
+			case WAVE:
+				return AnimationID.EMOTE_WAVE;
+			case BOW:
+				return AnimationID.EMOTE_BOW;
+			case SHRUG:
+				return AnimationID.EMOTE_SHRUG;
+			case CHEER:
+				return AnimationID.EMOTE_CHEER;
+			case PANIC:
+				return AnimationID.EMOTE_PANIC;
+			case YES:
+				return AnimationID.EMOTE_YES;
+			case GLASS_BOX:
+				return AnimationID.EMOTE_GLASS_BOX;
+			case LAUGH:
+				return AnimationID.EMOTE_LAUGH;
+			case CLAP:
+				return AnimationID.EMOTE_CLAP;
+			default:
+				return AnimationID.HUMAN_READY;
+		}
+	}
+
+	/** @return whether the model and animations are in hand; gives up when they never will be */
 	private boolean load(Making current)
 	{
-		Animation animation = client.loadAnimation(AnimationID.HUMAN_READY);
-		if (animation != null && (animation.isMayaAnim() || animation.getFrameLengths() == null))
+		Animation stand = client.loadAnimation(AnimationID.HUMAN_READY);
+		Animation animation = client.loadAnimation(animation(current.key.emote));
+		if (unusable(stand) || unusable(animation))
 		{
-			log.debug("Gielinor Go: the standing animation has no frames to sample");
+			log.debug("Gielinor Go: the {} animation has no frames to sample", current.key.emote);
 			giveUp();
 			return false;
 		}
 
-		NpcModels.Parts parts = animation == null ? null : NpcModels.load(client, npcId(current.speaker));
+		NpcModels.Parts parts = stand == null || animation == null ? null
+			: NpcModels.load(client, npcId(current.key.speaker));
 		Model base = parts == null ? null : parts.scaled().light();
 		if (base == null)
 		{
@@ -171,10 +230,18 @@ final class SpeakerPortraits
 			return false;
 		}
 
+		AnimationController standing = new AnimationController(client, stand);
+		standing.setFrame(0);
+		current.standing = IdleService.copy(standing.animate(base));
 		current.animation = animation;
 		current.base = base;
 		current.frames = IdleStrip.sample(animation.getFrameLengths().length);
 		return true;
+	}
+
+	private static boolean unusable(Animation animation)
+	{
+		return animation != null && (animation.isMayaAnim() || animation.getFrameLengths() == null);
 	}
 
 	private void pose(Making current)
@@ -191,30 +258,31 @@ final class SpeakerPortraits
 
 		making = null;
 		long[] millis = IdleStrip.millis(current.frames, current.animation.getFrameLengths());
-		painting.execute(() -> paint(current.speaker, current.poses, millis));
+		painting.execute(() -> paint(current, millis));
 	}
 
-	private void paint(IntroScript.Speaker speaker, List<PortraitPainter.Mesh> poses, long[] millis)
+	private void paint(Making done, long[] millis)
 	{
 		try
 		{
-			List<BufferedImage> pictures = poses.isEmpty() ? null : PortraitPainter.paintAll(poses, SIZE);
+			List<BufferedImage> pictures = done.poses.isEmpty() ? null
+				: PortraitPainter.paintFramed(done.poses, done.standing, HEADROOM, SIZE);
 			if (pictures == null)
-				failed.add(speaker);
+				failed.add(done.key);
 			else
-				ready.put(speaker, new IdleStrip(pictures, millis));
+				ready.put(done.key, new IdleStrip(pictures, millis));
 		}
 		catch (RuntimeException e)
 		{
 			log.debug("Gielinor Go: could not paint a speaker", e);
-			failed.add(speaker);
+			failed.add(done.key);
 		}
 	}
 
 	private void giveUp()
 	{
 		if (making != null)
-			failed.add(making.speaker);
+			failed.add(making.key);
 
 		making = null;
 	}
