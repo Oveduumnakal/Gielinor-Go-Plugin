@@ -60,16 +60,6 @@ tasks.register('checkMovesets', Exec) {
 
 check.dependsOn checkMovesets
 
-tasks.register('checkUiLab', Exec) {
-	group = 'verification'
-	description = 'Fails when the UI Lab no longer builds or a saved preset no longer matches. Not part of build.'
-	commandLine pythonExecutable, 'tools/ui-lab/check.py'
-	doFirst {
-		environment 'UILAB_CP', configurations.testRuntimeClasspath.asPath
-		environment 'JAVA_HOME', System.getProperty('java.home')
-	}
-}
-
 javadoc {
 	options.encoding = 'UTF-8'
 	options.memberLevel = JavadocMemberLevel.PRIVATE

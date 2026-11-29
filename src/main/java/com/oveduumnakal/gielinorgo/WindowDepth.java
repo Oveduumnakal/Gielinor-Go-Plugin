@@ -22,7 +22,7 @@ import java.util.List;
  * a pane below the page is shaded inside its lit edges.
  *
  * <p>Every amount is a named value, and all of them start at zero, so the window looks as it always has until one is
- * changed (the UI Lab tunes them). While they are zero, nothing is drawn or allocated. Lengths are in layout units, so
+ * changed. While they are zero, nothing is drawn or allocated. Lengths are in layout units, so
  * they grow with the window's scale.
  *
  * <p>A {@link WindowStyle} owns one of these, and a style is made each frame, so what a frame has placed is forgotten
