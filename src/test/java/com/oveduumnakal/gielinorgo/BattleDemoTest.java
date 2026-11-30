@@ -4,41 +4,73 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** The beats of the intro's battle demo, and which of its two panels is in colour. */
+/** The script of the intro's battle demo, which of its two panels is in colour, and that every moment paints. */
 public class BattleDemoTest
 {
-	private static BattleDemo.Frame at(boolean turnBased, int beat, double through)
-	{
-		return BattleDemo.at(turnBased, (long) ((beat + through) * BattleDemo.BEAT_MS));
-	}
-
 	@Test
-	public void bothTypesGoThroughTheSameBeatsAndStartAgain()
+	public void bothTypesStartByHoveringTheCopyAndClickingBattle()
 	{
 		for (boolean turnBased : new boolean[] {false, true})
 		{
-			for (int beat = 0; beat < BattleDemo.BEATS; beat++)
-				assertEquals(beat, at(turnBased, beat, 0.5).beat);
-
-			assertEquals(0, at(turnBased, BattleDemo.BEATS, 0.0).beat);
-			assertEquals(BattleDemo.Press.BATTLE, at(turnBased, 0, 0.2).press);
-			assertEquals(BattleDemo.Press.HEAL, at(turnBased, 1, 0.2).press);
-			assertEquals(BattleDemo.Press.JAR, at(turnBased, 3, 0.2).press);
-			assertEquals(1.0, at(turnBased, 3, 0.9).jar, 0.0);
+			BattleDemo.Frame hovering = BattleDemo.at(turnBased, 1200);
+			assertEquals(BattleDemo.Spot.COPY, hovering.to);
+			assertTrue(hovering.bubblesOut >= 0);
+			BattleDemo.Frame clicking = BattleDemo.at(turnBased, 2150);
+			assertEquals(BattleDemo.Spot.BATTLE_BUBBLE, clicking.to);
+			assertTrue(clicking.clicking);
+			assertEquals(0, clicking.step);
+			assertTrue(BattleDemo.at(turnBased, 2500).bubblesBack >= 0);
 		}
 	}
 
 	@Test
-	public void onlyATurnBasedBattleHasAnAttackToPress()
+	public void anAutomaticBattleHasNoBattleBoxAndUsesTheBubblesOverTheCreature()
 	{
-		assertEquals(BattleDemo.Press.ATTACK, at(true, 2, 0.2).press);
-		assertEquals(BattleDemo.Press.NONE, at(false, 2, 0.2).press);
-		assertTrue(at(false, 2, 0.9).foeDown);
+		for (long t = 0; t < BattleDemo.LOOP_MS; t += 100)
+			assertEquals(0.0, BattleDemo.at(false, t).box, 0.0);
+
+		assertEquals(BattleDemo.Spot.ITEM_DOT, BattleDemo.at(false, BattleDemo.ITEM_CLICK).to);
+		assertEquals(BattleDemo.Spot.SALVE_DOT, BattleDemo.at(false, BattleDemo.SALVE_CLICK).to);
+		assertTrue(BattleDemo.at(false, BattleDemo.SALVE_CLICK + 200).mineHp
+			> BattleDemo.at(false, BattleDemo.SALVE_CLICK - 200).mineHp);
+	}
+
+	@Test
+	public void anAutomaticBattleKnocksTheFoeOutBeforeTheJarIsThrown()
+	{
+		BattleDemo.Frame thrown = BattleDemo.at(false, 11400);
+		assertTrue(thrown.foeDown);
+		assertTrue(thrown.jar >= 0);
+		assertEquals(BattleDemo.Spot.JAR_BUBBLE, BattleDemo.at(false, 11100).to);
+		assertEquals(1.0, BattleDemo.at(false, 13000).caught, 0.0);
+	}
+
+	@Test
+	public void aTurnBasedBattleWaitsInTheBattleBox()
+	{
+		assertEquals(1.0, BattleDemo.at(true, 3600).box, 0.0);
+		assertTrue(BattleDemo.at(true, 4000).moves);
+		assertFalse(BattleDemo.at(true, 4600).moves);
+		assertEquals(BattleDemo.Spot.CATCH_BUTTON, BattleDemo.at(true, 6900).to);
+		assertFalse(BattleDemo.at(true, 7300).foeDown);
+		assertEquals(0.0, BattleDemo.at(true, 9000).box, 0.0);
+	}
+
+	@Test
+	public void theDemoStartsAgain()
+	{
+		assertEquals(BattleDemo.at(true, 500).ms, BattleDemo.at(true, BattleDemo.LOOP_MS + 500).ms);
+		assertEquals(0, BattleDemo.at(false, BattleDemo.LOOP_MS).step);
+		assertEquals(BattleDemo.steps(false) - 1, BattleDemo.at(false, BattleDemo.LOOP_MS - 1).step);
 	}
 
 	@Test
@@ -49,5 +81,28 @@ public class BattleDemoTest
 		assertEquals(1, BattleDemo.lit(IntroPage.optionId(1), false));
 		assertEquals(0, BattleDemo.lit(IntroPage.optionId(0), true));
 		assertEquals(1, BattleDemo.lit(IntroPage.ID_CONFIRM, true));
+	}
+
+	@Test
+	public void everyMomentPaintsInEveryTheme()
+	{
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			WindowStyle style = WindowStyle.of(theme, 1.0);
+			for (boolean turnBased : new boolean[] {false, true})
+			{
+				for (long t = 0; t < BattleDemo.LOOP_MS; t += 250)
+				{
+					BufferedImage image = new BufferedImage(BattleDemoPainter.WORLD_W, BattleDemoPainter.WORLD_H,
+						BufferedImage.TYPE_INT_ARGB);
+					Graphics2D g = image.createGraphics();
+					WindowStyle.prepare(g);
+					BattleDemoPainter.paintWorld(g, style, MotionMode.FULL, t, turnBased,
+						BattleDemo.at(turnBased, t), null, null);
+					g.dispose();
+					assertTrue(image.getRGB(BattleDemoPainter.WORLD_W / 2, BattleDemoPainter.WORLD_H - 4) != 0);
+				}
+			}
+		}
 	}
 }
