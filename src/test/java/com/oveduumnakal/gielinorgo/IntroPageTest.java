@@ -29,7 +29,8 @@ import static org.junit.Assert.assertTrue;
 public class IntroPageTest
 {
 	private static final String AFTER_THE_JAR =
-		"Behold: one Man, caught fresh outside Lumbridge. Anything you catch can join your team.";
+		"Behold, a perfectly ordinary Man I caught just outside Lumbridge. "
+			+ "Anything you catch can join your team, just like him.";
 	private static final int[][] CANVASES = {{765, 503}, {1024, 768}, {1920, 1080}, {800, 520}, {640, 700}};
 
 	private final IntroScript script = IntroScript.load(new Gson());
@@ -194,7 +195,7 @@ public class IntroPageTest
 		waitFor(IntroStage.REMARK_MS);
 		assertEquals(0, drawn("No, wait, I had plans!"));
 		assertEquals(2, drawn("Hello? Can anyone hear me?"));
-		assertEquals("He loves it in there. They all do. Mostly.", words());
+		assertEquals("Don't mind him, he loves it in there really. They all do, once they settle in.", words());
 	}
 
 	@Test

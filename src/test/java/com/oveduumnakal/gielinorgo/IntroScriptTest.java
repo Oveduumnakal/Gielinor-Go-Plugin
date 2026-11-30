@@ -56,7 +56,7 @@ public class IntroScriptTest
 			.collect(Collectors.toList());
 
 		assertEquals(12, words.size());
-		assertEquals("Right. Back to it, then.", words.get(words.size() - 1));
+		assertEquals("Right, that's everything. Back to it, then.", words.get(words.size() - 1));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bronze jars")));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bryn")));
 		assertFalse(script.lines(true)
@@ -83,7 +83,7 @@ public class IntroScriptTest
 		assertTrue(script.lines(false)
 			.get(8)
 			.text()
-			.contains("25% harder, a losing one 20% softer"));
+			.contains("25% harder and a losing one hits 20% softer"));
 	}
 
 	@Test
