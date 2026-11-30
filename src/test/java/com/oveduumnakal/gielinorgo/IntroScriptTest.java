@@ -22,11 +22,11 @@ public class IntroScriptTest
 	private final IntroScript script = IntroScript.load(gson);
 
 	@Test
-	public void theFirstRunSaysFifteenLinesInSixSections()
+	public void theFirstRunSaysSixteenLinesInSixSections()
 	{
 		List<IntroScript.Line> lines = script.lines(false);
 
-		assertEquals(15, lines.size());
+		assertEquals(16, lines.size());
 		assertEquals(1, lines.get(0).section());
 		assertEquals(6, lines.get(14).section());
 		int section = 0;
@@ -55,7 +55,7 @@ public class IntroScriptTest
 			.map(IntroScript.Line::text)
 			.collect(Collectors.toList());
 
-		assertEquals(12, words.size());
+		assertEquals(13, words.size());
 		assertEquals("Right, that's everything. Back to it, then.", words.get(words.size() - 1));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bronze jars")));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bryn")));

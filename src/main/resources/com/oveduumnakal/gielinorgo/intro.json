@@ -9,6 +9,7 @@
 {"section":3,"speaker":"WOM","emote":"LAUGH","replay":false,"text":"You'll start with ten Bronze jars. In my day we caught things in our hats, and I lost a great many hats that way."},
 {"section":4,"speaker":"WOM","picture":"STYLES","text":"Creatures fight in five styles, each beating two and losing to two. Like rock, paper, scissors, but with more magic and stabbing."},
 {"section":4,"speaker":"WOM","emote":"SHRUG","picture":"STYLES","text":"A winning style hits 25% harder and a losing one hits 20% softer. I've never bothered to memorise it, and look at me now."},
+{"section":4,"speaker":"WOM","emote":"LAUGH","picture":"STYLES","text":"Yes, I know it looks like a pentagram. Hopefully that doesn't bring any bad luck!"},
 {"section":5,"speaker":"WOM","kind":"BATTLE_TYPE","text":"Now, how do you like your battles? You can sit back and watch them play out, or call every move yourself."},
 {"section":5,"speaker":"WOM","kind":"THEME","text":"And now for the really important part: what colour shall we paint the place?"},
 {"section":5,"speaker":"WOM","text":"You can change either of these later in the plugin settings. Young people always change their minds, I find."},
