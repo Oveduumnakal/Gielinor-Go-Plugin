@@ -13,8 +13,8 @@ import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
-import java.awt.Shape;
 import java.awt.event.MouseEvent;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
@@ -30,44 +30,47 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the two panels of the {@link BattleDemo}, Automatic and Turn based side by side. Each panel is a small game
- * view drawn at a fixed size and scaled to fit: the player's Imp, a wild Chicken beside its outlined copy, and a
- * pointer acting out the script. The bubbles over the copy, the bubbles over the Imp and the battle box are drawn by
- * the same painters the game uses, so the demo looks like the real thing. The panel the pointer or the keys are on,
- * or else the selected one, is in colour and the other is darkened. With looping motion off each panel lists its
- * steps instead. Holds no RuneLite types.
+ * Draws the {@link BattleDemo}: two tabs, Automatic and Turn based, over one large game view that plays the battle
+ * type the pointer or the keys are on, or else the selected one. The view is drawn at a fixed height and as wide as
+ * the room allows, then scaled to fit: the player's Imp, a wild Chicken beside its outlined copy, and a pointer acting
+ * out the script, with the battle box of a turn based battle beside them. The bubbles over the copy, the bubbles over
+ * the Imp and the battle box are drawn by the same painters the game uses, so the demo looks like the real thing, and
+ * pictures are drawn at the screen's own size so they stay sharp. With looping motion off the view lists the steps
+ * instead. Holds no RuneLite types.
  */
 final class BattleDemoPainter
 {
-	/** The width of the little game view before it is scaled to the panel. */
-	static final int WORLD_W = 400;
+	/** The height of the game view before it is scaled to the room; its width follows the room. */
+	static final int WORLD_H = 210;
 
-	/** The height of the little game view before it is scaled to the panel. */
-	static final int WORLD_H = 300;
+	/** The width of the part of the game view the creatures use; a turn based battle's box sits to its right. */
+	static final int SCENE_W = 370;
+
+	/** The narrowest a turn based view is, so the battle box has room beside the creatures. */
+	static final int TURN_MIN_W = SCENE_W + 250;
 
 	private static final String MINE = "Imp";
 	private static final String FOE = "Chicken";
 	private static final String[] TITLES = {"Automatic", "Turn based"};
-	private static final double DARK = 0.55;
-	private static final double GROUND = 288;
+	private static final double GROUND = 198;
 	private static final double LEAD_SIDE = 64;
 	private static final double COPY_SIDE = 46;
 	private static final double REAL_SIDE = 62;
-	private static final double LEAD_HOME_X = 56;
-	private static final double LEAD_FIGHT_X = 178;
-	private static final double COPY_X = 262;
-	private static final double REAL_X = 322;
+	private static final double LEAD_HOME_X = 34;
+	private static final double LEAD_FIGHT_X = 156;
+	private static final double COPY_X = 240;
+	private static final double REAL_X = 296;
 	private static final double LUNGE_REACH = 14;
+	private static final double TAB_WIDTH_UNITS = 150;
+	private static final double TAB_HEIGHT_UNITS = 26;
 	private static final double OUTLINE = 1.6;
 	private static final float LINE_SIZE = 11f;
 	private static final float TAG_SIZE = 10f;
 	private static final long LINE_FADE_MS = 400;
 	private static final long REPLAY_STEP_MS = 50;
-	private static final double BOX_ROOM_W = WORLD_W - 24;
-	private static final double BOX_ROOM_H = GROUND - LEAD_SIDE - 56 - 6;
-	private static final double BOX_TOP = 6;
-	private static final Point2D REST = new Point2D.Double(150, 110);
-	private static final Rectangle VIEW = new Rectangle(0, 0, WORLD_W, WORLD_H);
+	private static final double BOX_MARGIN = 8;
+	private static final Point2D REST = new Point2D.Double(130, 60);
+	private static final Rectangle VIEW = new Rectangle(0, 0, SCENE_W, WORLD_H);
 	private static final Color SKY_TOP = new Color(0x2A3B52);
 	private static final Color SKY_LOW = new Color(0x58708A);
 	private static final Color GRASS_TOP = new Color(0x55692F);
@@ -88,7 +91,8 @@ final class BattleDemoPainter
 		.running(0.7)
 		.build();
 
-	private static final BubblePainter BUBBLES = new BubblePainter();
+	private static volatile BufferedImage combatSprite;
+	private static final BubblePainter BUBBLES = new BubblePainter(() -> combatSprite);
 	private static final Map<BufferedImage, BufferedImage> EDGES = new IdentityHashMap<>();
 	private static Map<BattleDemo.Spot, Point2D> followerSpots;
 
@@ -99,27 +103,47 @@ final class BattleDemoPainter
 	/**
 	 * @param st the style
 	 * @param stage the room above the dialog box
-	 * @return the two panels, automatic first
+	 * @return the two tabs in a row along the top of the stage, automatic first
 	 */
-	static List<Rectangle> panels(WindowStyle st, Rectangle stage)
+	static List<Rectangle> tabs(WindowStyle st, Rectangle stage)
 	{
 		int gap = Math.max(2, st.metrics().pad / 2);
-		int width = (stage.width - 3 * gap) / 2;
+		int height = tabHeight(st);
+		int width = Math.min((stage.width - 3 * gap) / 2, st.px(TAB_WIDTH_UNITS));
+		int left = stage.x + (stage.width - 2 * width - gap) / 2;
 		List<Rectangle> boxes = new ArrayList<>();
 		for (int i = 0; i < 2; i++)
-			boxes.add(new Rectangle(stage.x + gap + i * (width + gap), stage.y + gap / 2, width, stage.height - gap));
+			boxes.add(new Rectangle(left + i * (width + gap), stage.y + gap / 2, width, height));
 
 		return boxes;
 	}
 
 	/**
-	 * Paints both panels.
+	 * @param st the style
+	 * @param stage the room above the dialog box
+	 * @return the room under the tabs where the game view and its caption go
+	 */
+	static Rectangle view(WindowStyle st, Rectangle stage)
+	{
+		int gap = Math.max(2, st.metrics().pad / 2);
+		int top = stage.y + gap / 2 + tabHeight(st) + gap;
+		return new Rectangle(stage.x + gap, top, Math.max(0, stage.width - 2 * gap),
+			Math.max(0, stage.y + stage.height - gap / 2 - top));
+	}
+
+	private static int tabHeight(WindowStyle st)
+	{
+		return st.px(TAB_HEIGHT_UNITS);
+	}
+
+	/**
+	 * Paints the tabs and the game view of the type shown.
 	 *
 	 * @param g the graphics
 	 * @param ctx what the frame needs
 	 * @param stage the room above the dialog box
 	 * @param flow where the intro stands
-	 * @param ms how long the demo has run, in milliseconds
+	 * @param ms how long the shown type's demo has run, in milliseconds
 	 * @param cast where moving pictures come from
 	 * @param pictures where still pictures are, or null for none
 	 * @param text draws the words
@@ -127,42 +151,25 @@ final class BattleDemoPainter
 	static void paint(Graphics2D g, PageContext ctx, Rectangle stage, IntroFlow flow, long ms, IntroPage.Cast cast,
 		PortraitCache pictures, PageText text)
 	{
-		int lit = BattleDemo.lit(ctx.highlight, flow.turnBased());
-		List<Rectangle> boxes = panels(ctx.style, stage);
+		WindowStyle st = ctx.style;
+		combatSprite = cast == null ? null : cast.combatSprite();
+		List<Rectangle> boxes = tabs(st, stage);
 		for (int i = 0; i < boxes.size(); i++)
 		{
-			WindowStyle st = ctx.style;
 			String id = IntroPage.optionId(i);
-			boolean selected = flow.turnBased() == (i == 1);
-			Rectangle box = boxes.get(i);
-			Shape shape = st.row(g, rect(box), false, ctx.hoverOf(id), ctx.pressOf(id));
-			ThemeColor colour = WindowStyle.rowText(false);
-			Font bold = st.font(WindowFonts.Face.BOLD, WindowFonts.SMALL_UNITS);
-			int row = g.getFontMetrics(bold)
-				.getHeight();
-			int pad = Math.max(2, st.metrics().pad / 3);
-			Rectangle inner = new Rectangle(box.x + st.metrics().slant / 2 + pad, box.y + pad / 2,
-				box.width - st.metrics().slant - 2 * pad, box.height - pad);
-			text.draw(g, TITLES[i], new Rectangle(inner.x, inner.y, inner.width, row), bold, colour,
-				PageText.Align.CENTER);
-			Rectangle rest = new Rectangle(inner.x, inner.y + row, inner.width, Math.max(0, inner.height - row));
-			if (ctx.mode.loops())
-				scene(g, ctx, rest, i == 1, BattleDemo.at(i == 1, ms), cast, pictures, colour, text);
-			else
-				list(g, st, rest, i == 1, colour, text);
-
-			if (i != lit)
-			{
-				g.setColor(WindowTheme.fade(Color.BLACK, DARK));
-				g.fill(shape);
-			}
-
-			if (selected)
-				st.focusRing(g, shape, ThemeColor.ACCENT);
-
+			Rectangle2D box = rect(boxes.get(i));
+			st.button(g, box, TITLES[i], flow.turnBased() == (i == 1), false, ctx.hoverOf(id), ctx.pressOf(id));
 			if (ctx.focused && id.equals(ctx.highlight))
-				st.focusRing(g, shape);
+				st.focusRing(g, box);
 		}
+
+		boolean turnBased = BattleDemo.lit(ctx.highlight, flow.turnBased()) == 1;
+		Rectangle room = view(st, stage);
+		ThemeColor colour = WindowStyle.rowText(false);
+		if (ctx.mode.loops())
+			scene(g, ctx, room, turnBased, BattleDemo.at(turnBased, ms), cast, pictures, colour, text);
+		else
+			list(g, st, room, turnBased, colour, text);
 	}
 
 	private static void list(Graphics2D g, WindowStyle st, Rectangle room, boolean turnBased, ThemeColor colour,
@@ -191,13 +198,21 @@ final class BattleDemoPainter
 		Rectangle caption = new Rectangle(room.x, room.y + room.height - sm.getHeight(), room.width, sm.getHeight());
 		double fitW = room.width;
 		double fitH = Math.max(0, caption.y - gap - room.y);
-		double k = Math.min(fitW / WORLD_W, fitH / WORLD_H);
+		double k = fitH / WORLD_H;
+		double width = k > 0 ? fitW / k : 0;
+		double least = turnBased ? TURN_MIN_W : SCENE_W;
+		if (width < least)
+		{
+			k = fitW / least;
+			width = least;
+		}
+
 		if (k > 0)
 		{
 			Graphics2D world = (Graphics2D) g.create();
-			world.translate(room.x + (fitW - WORLD_W * k) / 2, room.y + (fitH - WORLD_H * k) / 2);
+			world.translate(room.x + (fitW - width * k) / 2, room.y + (fitH - WORLD_H * k) / 2);
 			world.scale(k, k);
-			paintWorld(world, st, ctx.mode, ctx.now, turnBased, frame, cast, pictures);
+			paintWorld(world, st, ctx.mode, ctx.now, turnBased, frame, cast, pictures, width);
 			world.dispose();
 		}
 
@@ -205,7 +220,9 @@ final class BattleDemoPainter
 	}
 
 	/**
-	 * Paints the little game view at its own size, {@link #WORLD_W} by {@link #WORLD_H}, from its top-left corner.
+	 * Paints the game view at its own size, the given width by {@link #WORLD_H}, from its top-left corner. The
+	 * creatures keep to a {@link #SCENE_W} wide part of it: in the middle for an automatic battle, and on the left of
+	 * a turn based one with the battle box to their right.
 	 *
 	 * @param g the graphics, already moved and scaled; its state is left as it was
 	 * @param st the window's look
@@ -215,15 +232,16 @@ final class BattleDemoPainter
 	 * @param frame the moment to draw
 	 * @param cast where moving pictures come from, or null for none
 	 * @param pictures where still pictures are, or null for none
+	 * @param width how wide the view is, at least {@link #SCENE_W}, or {@link #TURN_MIN_W} for a turn based battle
 	 */
 	static void paintWorld(Graphics2D g, WindowStyle st, MotionMode mode, long now, boolean turnBased,
-		BattleDemo.Frame frame, IntroPage.Cast cast, PortraitCache pictures)
+		BattleDemo.Frame frame, IntroPage.Cast cast, PortraitCache pictures, double width)
 	{
 		Graphics2D w = (Graphics2D) g.create();
 		w.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-		Shape view = new RoundRectangle2D.Double(0, 0, WORLD_W, WORLD_H, 14, 14);
-		w.clip(view);
-		ground(w);
+		w.clip(new RoundRectangle2D.Double(0, 0, width, WORLD_H, 14, 14));
+		ground(w, width);
+		w.translate(Math.max(0, (width - (turnBased ? TURN_MIN_W : SCENE_W)) / 2), 0);
 		Font bold = st.font(WindowFonts.Face.BOLD, WindowFonts.SMALL_UNITS);
 		BoxPlan box = turnBased ? BoxPlan.of(st, frame) : null;
 		Map<BattleDemo.Spot, Point2D> spots = spots(box);
@@ -259,13 +277,13 @@ final class BattleDemoPainter
 		return frame.walk > 0 && !frame.foeDown && frame.caught <= 0 && frame.jar < 0;
 	}
 
-	private static void ground(Graphics2D g)
+	private static void ground(Graphics2D g, double width)
 	{
 		double horizon = GROUND - 40;
 		g.setPaint(new GradientPaint(0, 0, SKY_TOP, 0, (float) horizon, SKY_LOW));
-		g.fill(new Rectangle2D.Double(0, 0, WORLD_W, horizon));
+		g.fill(new Rectangle2D.Double(0, 0, width, horizon));
 		g.setPaint(new GradientPaint(0, (float) horizon, GRASS_TOP, 0, WORLD_H, GRASS_LOW));
-		g.fill(new Rectangle2D.Double(0, horizon, WORLD_W, WORLD_H - horizon));
+		g.fill(new Rectangle2D.Double(0, horizon, width, WORLD_H - horizon));
 	}
 
 	/** The wild copy: smaller, outlined, with its tag; it lies down when knocked out and shrinks into a jar. */
@@ -293,10 +311,10 @@ final class BattleDemoPainter
 				for (int i = 0; i < 8; i++)
 				{
 					double angle = Math.PI / 4 * i;
-					CrispImages.draw(turned, edge, x + Math.cos(angle) * OUTLINE, y + Math.sin(angle) * OUTLINE, size);
+					sharp(turned, edge, x + Math.cos(angle) * OUTLINE, y + Math.sin(angle) * OUTLINE, size);
 				}
 
-				CrispImages.draw(turned, image, x, y, size);
+				sharp(turned, image, x, y, size);
 			}
 
 			turned.dispose();
@@ -540,7 +558,7 @@ final class BattleDemoPainter
 			double middle = line.overFoe ? COPY_X + COPY_SIDE / 2 : leadX + LEAD_SIDE / 2;
 			double top = line.overFoe ? GROUND - LEAD_SIDE : GROUND - LEAD_SIDE - fm.getHeight();
 			int width = fm.stringWidth(line.text);
-			double x = Math.max(4, Math.min(WORLD_W - 4 - width, middle - width / 2.0));
+			double x = Math.max(4, Math.min(SCENE_W - 4 - width, middle - width / 2.0));
 			double y = top - 30 - line.age * 0.005;
 			long left = BattleDemo.LINE_MS - line.age;
 			float alpha = left >= LINE_FADE_MS ? 1f : Math.max(0f, left / (float) LINE_FADE_MS);
@@ -580,7 +598,27 @@ final class BattleDemoPainter
 	{
 		BufferedImage image = picture(cast, pictures, name, now);
 		if (image != null)
+			sharp(g, image, x, y, side);
+	}
+
+	/**
+	 * Draws a picture scaled straight to the size it lands at on the screen, so it is resampled once and stays sharp
+	 * however far the view is scaled. A turned view cannot be drawn that way and is drawn through its turn instead.
+	 */
+	private static void sharp(Graphics2D g, BufferedImage image, double x, double y, double side)
+	{
+		AffineTransform t = g.getTransform();
+		if (t.getShearX() != 0 || t.getShearY() != 0)
+		{
 			CrispImages.draw(g, image, x, y, side);
+			return;
+		}
+
+		Point2D at = t.transform(new Point2D.Double(x, y), null);
+		Graphics2D d = (Graphics2D) g.create();
+		d.setTransform(new AffineTransform());
+		CrispImages.draw(d, image, at.getX(), at.getY(), side * t.getScaleX());
+		d.dispose();
 	}
 
 	private static BufferedImage picture(IntroPage.Cast cast, PortraitCache pictures, String name, long now)
@@ -642,9 +680,12 @@ final class BattleDemoPainter
 			WindowStyle style = WindowStyle.of(st.theme(), 1.0);
 			BattleControlsModel model = model(frame);
 			BattleControlsModel.Layout layout = model.layout(style);
-			double scale = Math.min(BOX_ROOM_W / layout.size.width, BOX_ROOM_H / layout.size.height);
-			double x = (WORLD_W - layout.size.width * scale) / 2;
-			BoxPlan plan = new BoxPlan(model, style, scale, x, BOX_TOP);
+			double roomW = TURN_MIN_W - SCENE_W - BOX_MARGIN;
+			double roomH = WORLD_H - 2 * BOX_MARGIN;
+			double scale = Math.min(roomW / layout.size.width, roomH / layout.size.height);
+			double x = SCENE_W + (roomW - layout.size.width * scale) / 2;
+			double y = BOX_MARGIN + (roomH - layout.size.height * scale) / 2;
+			BoxPlan plan = new BoxPlan(model, style, scale, x, y);
 			plan.note(BattleDemo.Spot.ATTACK_BUTTON, model.hits(), BattleControlsModel.ID_ATTACK);
 			plan.note(BattleDemo.Spot.CATCH_BUTTON, model.hits(), BattleControlsModel.ID_CATCH);
 			BattleControlsModel moves = model(frame);

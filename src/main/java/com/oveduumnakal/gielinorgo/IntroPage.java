@@ -128,6 +128,12 @@ final class IntroPage
 			return null;
 		}
 
+		/** @return the game's combat tab picture for the demo's Battle bubble, or null to draw crossed swords */
+		default BufferedImage combatSprite()
+		{
+			return null;
+		}
+
 		/** Records that the intro was finished or skipped. */
 		void finish();
 
@@ -193,6 +199,7 @@ final class IntroPage
 	private CreatureView mine;
 	private long leavingMs = -1;
 	private long demoMs = -1;
+	private int demoShown = -1;
 
 	/**
 	 * Creates the page.
@@ -473,7 +480,7 @@ final class IntroPage
 			hits.add(new Hit(ID_JAR, Hit.Kind.BUTTON, IntroStage.jarBox(parts.stage), order++, true,
 				"Open the jar"));
 
-		List<Rectangle> options = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemoPainter.panels(st, parts.stage)
+		List<Rectangle> options = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemoPainter.tabs(st, parts.stage)
 			: IntroChoices.options(st, parts.stage, IntroChoices.labels(kind).size());
 		for (int i = 0; i < options.size(); i++)
 			hits.add(new Hit(optionId(i), Hit.Kind.BUTTON, options.get(i), order++, true,
@@ -590,10 +597,12 @@ final class IntroPage
 	{
 		IntroScript.Kind kind = flow.line().kind();
 		IntroStage.backdrop(g, ctx.style, room);
-		if (kind != IntroScript.Kind.BATTLE_TYPE)
-			demoMs = -1;
-		else if (demoMs < 0)
+		int shown = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemo.lit(ctx.highlight, flow.turnBased()) : -1;
+		if (shown != demoShown)
+		{
+			demoShown = shown;
 			demoMs = ctx.now;
+		}
 
 		if (kind == IntroScript.Kind.BATTLE_TYPE)
 		{

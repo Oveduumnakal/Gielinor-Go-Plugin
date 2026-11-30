@@ -93,14 +93,15 @@ public class BattleDemoTest
 			{
 				for (long t = 0; t < BattleDemo.LOOP_MS; t += 250)
 				{
-					BufferedImage image = new BufferedImage(BattleDemoPainter.WORLD_W, BattleDemoPainter.WORLD_H,
+					int width = turnBased ? BattleDemoPainter.TURN_MIN_W : BattleDemoPainter.SCENE_W;
+					BufferedImage image = new BufferedImage(width, BattleDemoPainter.WORLD_H,
 						BufferedImage.TYPE_INT_ARGB);
 					Graphics2D g = image.createGraphics();
 					WindowStyle.prepare(g);
 					BattleDemoPainter.paintWorld(g, style, MotionMode.FULL, t, turnBased,
-						BattleDemo.at(turnBased, t), null, null);
+						BattleDemo.at(turnBased, t), null, null, width);
 					g.dispose();
-					assertTrue(image.getRGB(BattleDemoPainter.WORLD_W / 2, BattleDemoPainter.WORLD_H - 4) != 0);
+					assertTrue(image.getRGB(width / 2, BattleDemoPainter.WORLD_H - 4) != 0);
 				}
 			}
 		}

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The made-up battle the intro plays to show both battle types side by side, the way the player meets them in the
+ * The made-up battle the intro plays to show each battle type, the way the player meets them in the
  * game: the pointer finds a wild creature, its bubbles pop out and Battle is clicked. An automatic battle then plays
  * itself while the pointer wanders off, comes back to use an item from the bubbles over the player's creature, and
  * throws a jar at the knocked-out creature. A turn based battle opens the battle box and waits: Attack, a move, then

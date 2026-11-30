@@ -3541,6 +3541,15 @@ public class GielinorGoPlugin extends Plugin
 			}
 
 			@Override
+			public BufferedImage combatSprite()
+			{
+				if (combatSprite == null)
+					clientThread.invokeLater(GielinorGoPlugin.this::loadCombatSprite);
+
+				return combatSprite;
+			}
+
+			@Override
 			public void finish()
 			{
 				onGameThread(game::finishIntro);
