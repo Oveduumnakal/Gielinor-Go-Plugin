@@ -4,7 +4,6 @@
  */
 package com.oveduumnakal.gielinorgo;
 
-import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -21,8 +20,8 @@ import java.awt.geom.Point2D;
  * The five combat styles at the corners of a pentagon, with an arrow from each to the two it beats: one along the
  * edge to the next corner clockwise and one across the star to the corner after that. While motion loops, each style
  * is picked out in turn for {@link #TURN_MS}: its two arrows to the styles it beats turn green, the two from the
- * styles that beat it turn red, and the others fade back. The colours and the ring blend from one style to the next
- * over {@link #BLEND_MS}. Holds no RuneLite types.
+ * styles that beat it turn red, and the others fade back. Over {@link #BLEND_MS} the ring glides along the edge to the
+ * next style and each arrow that changes eases through its faded colour into the new one. Holds no RuneLite types.
  */
 final class StyleChart
 {
@@ -34,7 +33,7 @@ final class StyleChart
 	static final long TURN_MS = 1000;
 
 	/** How long the colours and the ring take to pass from one style to the next, in milliseconds. */
-	static final long BLEND_MS = 350;
+	static final long BLEND_MS = 600;
 
 	private static final String LEGEND = "beats";
 	private static final String LOSES = "loses to";
@@ -97,7 +96,9 @@ final class StyleChart
 			{
 				int target = (i + step) % corners.length;
 				Color was = colour(before, i, target, plain, strong, weak);
-				lines.setColor(mix(was, colour(picked, i, target, plain, strong, weak), blend));
+				Color now = colour(picked, i, target, plain, strong, weak);
+				Color rest = WindowTheme.fade(plain, FADED);
+				lines.setColor(blend < 0.5 ? mix(was, rest, 2 * blend) : mix(rest, now, 2 * blend - 1));
 				arrow(lines, corners[i], corners[target], icon * CLEAR, head);
 			}
 		}
@@ -116,14 +117,13 @@ final class StyleChart
 		{
 			CombatType type = CLOCKWISE[i];
 			Point2D at = corners[i];
-			double ring = i == picked ? blend : i == before ? 1.0 - blend : 0.0;
-			if (ring > 0)
+			if (i == picked)
 			{
-				Graphics2D faded = (Graphics2D) g.create();
-				faded.setComposite(AlphaComposite.SrcOver.derive((float) ring));
-				style.focusRing(faded, new Ellipse2D.Double(at.getX() - icon * 0.62, at.getY() - icon * 0.62,
-					icon * 1.24, icon * 1.24), ThemeColor.ACCENT);
-				faded.dispose();
+				Point2D from = corners[before];
+				double x = from.getX() + (at.getX() - from.getX()) * blend;
+				double y = from.getY() + (at.getY() - from.getY()) * blend;
+				style.focusRing(g, new Ellipse2D.Double(x - icon * 0.62, y - icon * 0.62, icon * 1.24, icon * 1.24),
+					ThemeColor.ACCENT);
 			}
 
 			StyleIcons.draw(g, type, at.getX() - icon / 2.0, at.getY() - icon / 2.0, icon);
