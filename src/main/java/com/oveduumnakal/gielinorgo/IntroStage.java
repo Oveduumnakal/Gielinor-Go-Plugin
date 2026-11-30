@@ -5,7 +5,6 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.AlphaComposite;
-import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -175,7 +174,7 @@ final class IntroStage
 				break;
 			case STYLES:
 				host(g, ctx, left(stage), floor(stage));
-				styles(g, ctx, right(stage), text);
+				StyleChart.draw(g, ctx.style, right(stage), text);
 				break;
 			case RIVAL:
 				Rectangle half = new Rectangle(stage.x, stage.y, stage.width / 2, stage.height);
@@ -484,58 +483,5 @@ final class IntroStage
 	{
 		long last = Math.max(0, remarks() - 1L) * REMARK_MS;
 		return ctx.now - remarksStart(ctx) >= last + SHUT_AFTER_MS;
-	}
-
-	/** One row for each style: its icon and name, then the two it beats. */
-	private static void styles(Graphics2D g, PageContext ctx, Rectangle room, PageText text)
-	{
-		WindowStyle st = ctx.style;
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		FontMetrics sm = g.getFontMetrics(small);
-		CombatType[] all = CombatType.values();
-		int each = Math.max(1, Math.min(sm.getHeight() * 2, room.height / all.length));
-		int icon = Math.min(each, sm.getHeight());
-		int gap = Math.max(2, st.metrics().pad / 3);
-		int name = 0;
-		for (CombatType style : all)
-			name = Math.max(name, sm.stringWidth(style.label()));
-
-		int column = icon + gap + name;
-		int middle = Math.max(0, room.width - 3 * column - 2 * gap);
-		int y = room.y + (room.height - each * all.length) / 2;
-		for (CombatType style : all)
-		{
-			style(g, ctx, style, room.x, y + (each - icon) / 2, icon, column, text);
-			Rectangle verb = new Rectangle(room.x + column + gap, y + (each - sm.getHeight()) / 2,
-				Math.min(middle, column), sm.getHeight());
-			text.draw(g, "beats", verb, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
-			int x = verb.x + verb.width + gap;
-			int half = Math.max(1, (room.x + room.width - x - gap) / 2);
-			for (CombatType other : all)
-			{
-				if (!style.beats(other))
-					continue;
-
-				style(g, ctx, other, x, y + (each - icon) / 2, icon, half, text);
-				x += half + gap;
-			}
-
-			y += each;
-		}
-	}
-
-	private static void style(Graphics2D g, PageContext ctx, CombatType style, int x, int y, int icon, int width,
-		PageText text)
-	{
-		WindowStyle st = ctx.style;
-		Color saved = g.getColor();
-		g.setColor(st.color(ThemeColor.TEXT));
-		StyleIcons.draw(g, style, x, y, icon);
-		g.setColor(saved);
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		int gap = Math.max(2, st.metrics().pad / 3);
-		Rectangle box = new Rectangle(x + icon + gap, y + (icon - g.getFontMetrics(small).getHeight()) / 2,
-			Math.max(0, width - icon - gap), g.getFontMetrics(small).getHeight());
-		text.draw(g, style.label(), box, small, ThemeColor.TEXT, PageText.Align.LEFT);
 	}
 }

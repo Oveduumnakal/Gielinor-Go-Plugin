@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) 2026, Oveduumnakal
+ * All rights reserved.
+ */
+package com.oveduumnakal.gielinorgo;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.Point2D;
+
+/**
+ * The five combat styles at the corners of a pentagon, with an arrow from each to the two it beats: one along the
+ * edge to the next corner clockwise and one across the star to the corner after that. Holds no RuneLite types.
+ */
+final class StyleChart
+{
+	/** The styles clockwise from the top; each beats the two that follow it. */
+	static final CombatType[] CLOCKWISE =
+		{CombatType.STAB, CombatType.SLASH, CombatType.RANGED, CombatType.CRUSH, CombatType.MAGIC};
+
+	private static final String LEGEND = "beats";
+	private static final double WIDEST = Math.sin(Math.toRadians(72));
+	private static final double LOWEST = Math.sin(Math.toRadians(54));
+	private static final double CLEAR = 0.72;
+
+	private StyleChart()
+	{
+	}
+
+	/**
+	 * Draws the chart as large as the room allows, in its middle.
+	 *
+	 * @param g the graphics
+	 * @param style the window style
+	 * @param room where it may draw
+	 * @param text draws the words
+	 */
+	static void draw(Graphics2D g, WindowStyle style, Rectangle room, PageText text)
+	{
+		Font small = style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		FontMetrics fm = g.getFontMetrics(small);
+		int row = fm.getHeight();
+		int name = 0;
+		for (CombatType type : CLOCKWISE)
+			name = Math.max(name, fm.stringWidth(type.label()) + 2);
+
+		int icon = Math.max(1, Math.min(row * 5 / 2, room.height / 5));
+		double wide = (room.width - Math.max(icon, name)) / (2 * WIDEST);
+		double high = (room.height - icon - 2 * row) / (1 + LOWEST);
+		double radius = Math.max(0.0, Math.min(wide, high));
+		double tall = radius * (1 + LOWEST) + icon + 2 * row;
+		double middle = room.getCenterX();
+		double centre = room.y + (room.height - tall) / 2 + row + icon / 2.0 + radius;
+		Point2D[] corners = new Point2D[CLOCKWISE.length];
+		for (int i = 0; i < corners.length; i++)
+		{
+			double angle = Math.toRadians(-90 + 360.0 * i / corners.length);
+			corners[i] = new Point2D.Double(middle + radius * Math.cos(angle), centre + radius * Math.sin(angle));
+		}
+
+		Graphics2D lines = (Graphics2D) g.create();
+		lines.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		lines.setColor(style.color(ThemeColor.SUBTEXT));
+		lines.setStroke(new BasicStroke(Math.max(1f, icon / 14f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		double head = Math.max(4.0, icon * 0.4);
+		for (int i = 0; i < corners.length; i++)
+		{
+			for (int step = 1; step <= 2; step++)
+				arrow(lines, corners[i], corners[(i + step) % corners.length], icon * CLEAR, head);
+		}
+
+		double legendY = room.y + row;
+		double left = room.x + head;
+		arrow(lines, new Point2D.Double(left, legendY), new Point2D.Double(left + 2 * head, legendY), 0, head);
+		lines.dispose();
+		int word = fm.stringWidth(LEGEND) + 2;
+		Rectangle legend = new Rectangle((int) Math.round(left + 2 * head + 3), (int) Math.round(legendY - row / 2.0),
+			word, row);
+		text.draw(g, LEGEND, legend, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
+
+		Color saved = g.getColor();
+		g.setColor(style.color(ThemeColor.TEXT));
+		for (int i = 0; i < corners.length; i++)
+		{
+			CombatType type = CLOCKWISE[i];
+			Point2D at = corners[i];
+			StyleIcons.draw(g, type, at.getX() - icon / 2.0, at.getY() - icon / 2.0, icon);
+			boolean low = at.getY() > centre;
+			int y = (int) Math.round(low ? at.getY() + icon / 2.0 : at.getY() - icon / 2.0 - row);
+			int width = fm.stringWidth(type.label()) + 2;
+			Rectangle box = new Rectangle((int) Math.round(at.getX() - width / 2.0), y, width, row);
+			text.draw(g, type.label(), box, small, ThemeColor.TEXT, PageText.Align.LEFT);
+		}
+
+		g.setColor(saved);
+	}
+
+	/** A line from one point towards another, stopping short of both by the gap, with its head at the far end. */
+	private static void arrow(Graphics2D g, Point2D from, Point2D to, double gap, double head)
+	{
+		double length = from.distance(to);
+		if (length <= 2 * gap + head)
+			return;
+
+		double dx = (to.getX() - from.getX()) / length;
+		double dy = (to.getY() - from.getY()) / length;
+		double tipX = to.getX() - dx * gap;
+		double tipY = to.getY() - dy * gap;
+		double baseX = tipX - dx * head;
+		double baseY = tipY - dy * head;
+		g.draw(new Line2D.Double(from.getX() + dx * gap, from.getY() + dy * gap, baseX, baseY));
+		Path2D point = new Path2D.Double();
+		point.moveTo(tipX, tipY);
+		point.lineTo(baseX - dy * head / 2, baseY + dx * head / 2);
+		point.lineTo(baseX + dy * head / 2, baseY - dx * head / 2);
+		point.closePath();
+		g.fill(point);
+	}
+}
