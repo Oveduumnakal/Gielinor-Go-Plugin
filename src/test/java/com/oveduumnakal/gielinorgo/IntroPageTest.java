@@ -436,7 +436,10 @@ public class IntroPageTest
 		assertEquals(left, words());
 		assertEquals(1, started);
 
-		rig.click(WindowTab.TASKS.hitId());
+		assertTrue(rig.shell.hits()
+			.stream()
+			.noneMatch(hit -> hit.id().equals(WindowTab.TASKS.hitId())));
+		rig.click(IntroPage.ID_LEAVE);
 		assertNull(rig.shell.introPage());
 		assertEquals(0, finished);
 	}
@@ -549,7 +552,7 @@ public class IntroPageTest
 		rig.height = size.height;
 		rig.drawn.clear();
 		rig.paint();
-		Rectangle body = WindowLayout.of(size.width, size.height).body;
+		Rectangle body = WindowLayout.bare(size.width, size.height).body;
 		StringBuilder problems = new StringBuilder();
 		for (PartyRig.Drawn d : rig.drawn)
 		{

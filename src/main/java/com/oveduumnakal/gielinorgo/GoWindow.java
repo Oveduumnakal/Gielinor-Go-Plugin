@@ -56,6 +56,7 @@ final class GoWindow extends Overlay
 	private long resizedMs;
 	private boolean introBig;
 	private Point introReturn;
+	private Point introOffset = new Point();
 
 	/**
 	 * Creates the window, closed.
@@ -311,6 +312,7 @@ final class GoWindow extends Overlay
 		{
 			introBig = true;
 			introReturn = getPreferredLocation();
+			introOffset = anchorOffset();
 		}
 		else if (!intro && introBig)
 		{
@@ -325,8 +327,26 @@ final class GoWindow extends Overlay
 
 		Dimension big = WindowFit.sizeFor(WindowFit.introFraction(cw, ch), cw, ch);
 		Dimension size = big.width > own.width ? big : own;
-		setPreferredLocation(WindowFit.centered(size, cw, ch));
+		Point centre = WindowFit.centered(size, cw, ch);
+		setPreferredLocation(new Point(centre.x - introOffset.x, centre.y - introOffset.y));
 		return size;
+	}
+
+	/**
+	 * Measures how far RuneLite moves the window from its stored place. Once the window has been dragged, RuneLite
+	 * keeps the place relative to an anchor it picks, such as the middle of the canvas, and gives no way to read the
+	 * anchor; the gap between where the window is drawn and the stored place is that anchor.
+	 *
+	 * @return the gap, or none when the window has no stored place or has not been drawn yet
+	 */
+	private Point anchorOffset()
+	{
+		Point stored = getPreferredLocation();
+		Rectangle drawn = getBounds();
+		if (stored == null || drawn == null || drawn.width <= 0)
+			return new Point();
+
+		return new Point(drawn.x - stored.x, drawn.y - stored.y);
 	}
 
 	private int fitToCanvas(int width, int cw, int ch)

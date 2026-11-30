@@ -6,6 +6,8 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -35,13 +37,19 @@ final class SpeakerPortraits
 {
 	private static final Logger log = LoggerFactory.getLogger(SpeakerPortraits.class);
 
-	/** Width and height of a picture, in pixels. */
-	static final int SIZE = PortraitService.SIZE;
+	/**
+	 * Width and height of a picture, in pixels: more than a creature picture, since the intro's window grows while it
+	 * is on screen and a speaker stands most of the stage's height, so a smaller picture would be stretched and blur.
+	 */
+	static final int SIZE = 320;
 
 	private static final int WISE_OLD_MAN = 2108;
 	private static final int MAN = 3106;
 	private static final int BRYN = 3113;
 	private static final int POSES_PER_TICK = 8;
+
+	/** How many speaker loops are kept; at this size each holds several megabytes, and a speaker is asked again. */
+	private static final int KEPT = 4;
 
 	/** The room above a standing speaker, for arms an emote raises. */
 	private static final double HEADROOM = 0.2;
@@ -97,8 +105,20 @@ final class SpeakerPortraits
 
 	private final Client client;
 	private final Executor painting;
-	private final Map<Key, IdleStrip> ready = new ConcurrentHashMap<>();
 	private final Set<Key> asked = ConcurrentHashMap.newKeySet();
+	private final Map<Key, IdleStrip> ready = Collections.synchronizedMap(new LinkedHashMap<Key, IdleStrip>(16, 0.75f,
+		true)
+	{
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<Key, IdleStrip> eldest)
+		{
+			if (size() <= KEPT)
+				return false;
+
+			asked.remove(eldest.getKey());
+			return true;
+		}
+	});
 	private final Set<Key> failed = ConcurrentHashMap.newKeySet();
 	private final Queue<Making> waiting = new ConcurrentLinkedQueue<>();
 	private Making making;

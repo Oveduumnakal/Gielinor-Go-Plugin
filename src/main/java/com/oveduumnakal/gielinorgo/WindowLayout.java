@@ -64,12 +64,12 @@ final class WindowLayout
 	/** The width of the strip along the right and bottom edges that resizes the window, in pixels. */
 	final int edge;
 
-	private WindowLayout(int width, int height)
+	private WindowLayout(int width, int height, boolean bare)
 	{
 		scale = WindowFit.scale(width, height);
 		window = new Rectangle(0, 0, width, height);
 		int m = px(MARGIN);
-		int headerH = px(HEADER_UNITS);
+		int headerH = bare ? 0 : px(HEADER_UNITS);
 		header = new Rectangle(0, 0, width, headerH);
 		int tabW = px(TAB_UNITS);
 		int tabH = px(WindowStyle.Metrics.TAB_UNITS);
@@ -78,7 +78,7 @@ final class WindowLayout
 			tabs[i] = new Rectangle(m + i * (tabW + px(TAB_GAP_UNITS)), px(TAB_TOP_UNITS), tabW, tabH);
 
 		close = new Rectangle(width - m - px(CLOSE_UNITS), px(TAB_TOP_UNITS), px(CLOSE_UNITS), tabH);
-		int bodyTop = headerH + m / 2;
+		int bodyTop = bare ? m : headerH + m / 2;
 		body = new Rectangle(m, bodyTop, width - 2 * m, Math.max(0, height - m - bodyTop));
 		edge = Math.max(EDGE_MIN_PX, px(MARGIN / 2));
 		int gripSide = Math.max(GRIP_MIN_PX, px(MARGIN));
@@ -131,7 +131,20 @@ final class WindowLayout
 	 */
 	static WindowLayout of(int width, int height)
 	{
-		return new WindowLayout(width, height);
+		return new WindowLayout(width, height, false);
+	}
+
+	/**
+	 * Works the layout out for a window with no header: no tabs and no close button, the page filling the window
+	 * inside its margin. The intro uses it, since it has its own way out.
+	 *
+	 * @param width the window width in pixels
+	 * @param height the window height in pixels
+	 * @return the layout
+	 */
+	static WindowLayout bare(int width, int height)
+	{
+		return new WindowLayout(width, height, true);
 	}
 
 	/**

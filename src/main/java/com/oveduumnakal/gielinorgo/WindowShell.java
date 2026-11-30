@@ -1047,7 +1047,7 @@ final class WindowShell
 		if (introShown && intro.gone(nowMs))
 			after(IntroFlow.Step.END, nowMs);
 
-		layout = WindowLayout.of(width, height);
+		layout = introShown ? WindowLayout.bare(width, height) : WindowLayout.of(width, height);
 		WindowTheme preview = introShown ? intro.preview() : null;
 		style = WindowStyle.of(preview != null ? preview : host.theme(), layout.scale);
 		WindowSnapshot shown = snapshot;
@@ -1101,18 +1101,25 @@ final class WindowShell
 		int pad = st.bodyPad();
 		BufferedImage wash = st.washFor(g, "window", rect(lay.window));
 		st.washUnder(g, lay.window, wash);
-		layers.draw(g, -pad, -pad, "frame", lay.window.width + 2 * pad, lay.window.height + 2 * pad, lay.scale,
+		boolean bare = introShown;
+		String key = bare ? "frame:bare" : "frame";
+		layers.draw(g, -pad, -pad, key, lay.window.width + 2 * pad, lay.window.height + 2 * pad, lay.scale,
 			st.theme(), wash != null ? 1 : 0, layer ->
 			{
 				WindowStyle.prepare(layer);
 				layer.translate(pad, pad);
 				st.windowStill(layer, lay.window, wash != null);
+				if (bare)
+					return;
+
 				Shape saved = layer.getClip();
 				layer.clip(st.outline(WindowStyle.Kind.FRAME, rect(lay.window)));
 				st.header(layer, rect(lay.header));
 				layer.setClip(saved);
 			});
-		paintTabs(g, shown, mode, nowMs);
+		if (!bare)
+			paintTabs(g, shown, mode, nowMs);
+
 		paintPage(g, shown, mode, nowMs);
 		style.grip(g, rect(layout.grip), resizing != WindowLayout.ResizeZone.NONE ? 1.0 : 0.0);
 	}
@@ -1216,14 +1223,16 @@ final class WindowShell
 	{
 		List<Hit> list = new ArrayList<>();
 		WindowTab[] all = WindowTab.values();
-		for (int i = 0; i < all.length; i++)
+		for (int i = 0; i < all.length && !introShown; i++)
 		{
 			boolean enabled = !all[i].gated() || shown.storageEnabled();
 			list.add(new Hit(all[i].hitId(), Hit.Kind.TAB, layout.tabs[i], i, enabled,
 				enabled ? "" : TeamSwapRule.REFUSAL));
 		}
 
-		list.add(new Hit(ID_CLOSE, Hit.Kind.BUTTON, layout.close, CLOSE_ORDER, true, "Close the window (Esc)"));
+		if (!introShown)
+			list.add(new Hit(ID_CLOSE, Hit.Kind.BUTTON, layout.close, CLOSE_ORDER, true, "Close the window (Esc)"));
+
 		if (changelog != null)
 			list.addAll(changelog.hits(style, layout.body));
 		else if (introShown)
