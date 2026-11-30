@@ -38,4 +38,13 @@ public class StyleChartTest
 		assertEquals(0, StyleChart.picked(StyleChart.CLOCKWISE.length * StyleChart.TURN_MS, MotionMode.FULL));
 		assertEquals(-1, StyleChart.picked(1500, MotionMode.REDUCED));
 	}
+
+	@Test
+	public void theColoursBlendAtTheStartOfEachTurnOnly()
+	{
+		assertEquals(0.0, StyleChart.blend(StyleChart.TURN_MS, MotionMode.FULL), 1e-9);
+		assertTrue(StyleChart.blend(StyleChart.TURN_MS + StyleChart.BLEND_MS / 2, MotionMode.FULL) > 0.3);
+		assertEquals(1.0, StyleChart.blend(StyleChart.TURN_MS + StyleChart.BLEND_MS, MotionMode.FULL), 0.0);
+		assertEquals(1.0, StyleChart.blend(10, MotionMode.REDUCED), 0.0);
+	}
 }

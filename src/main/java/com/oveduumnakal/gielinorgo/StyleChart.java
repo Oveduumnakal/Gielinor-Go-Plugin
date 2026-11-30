@@ -4,6 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -20,7 +21,8 @@ import java.awt.geom.Point2D;
  * The five combat styles at the corners of a pentagon, with an arrow from each to the two it beats: one along the
  * edge to the next corner clockwise and one across the star to the corner after that. While motion loops, each style
  * is picked out in turn for {@link #TURN_MS}: its two arrows to the styles it beats turn green, the two from the
- * styles that beat it turn red, and the others fade back. Holds no RuneLite types.
+ * styles that beat it turn red, and the others fade back. The colours and the ring blend from one style to the next
+ * over {@link #BLEND_MS}. Holds no RuneLite types.
  */
 final class StyleChart
 {
@@ -30,6 +32,9 @@ final class StyleChart
 
 	/** How long each style stays picked out, in milliseconds. */
 	static final long TURN_MS = 1000;
+
+	/** How long the colours and the ring take to pass from one style to the next, in milliseconds. */
+	static final long BLEND_MS = 350;
 
 	private static final String LEGEND = "beats";
 	private static final String LOSES = "loses to";
@@ -55,6 +60,8 @@ final class StyleChart
 	static void draw(Graphics2D g, WindowStyle style, Rectangle room, PageText text, long nowMs, MotionMode mode)
 	{
 		int picked = picked(nowMs, mode);
+		int before = picked < 0 ? -1 : Math.floorMod(picked - 1, CLOCKWISE.length);
+		double blend = blend(nowMs, mode);
 		Font small = style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics fm = g.getFontMetrics(small);
 		int row = fm.getHeight();
@@ -89,8 +96,8 @@ final class StyleChart
 			for (int step = 1; step <= 2; step++)
 			{
 				int target = (i + step) % corners.length;
-				lines.setColor(picked < 0 ? plain : picked == i ? strong : picked == target ? weak
-					: WindowTheme.fade(plain, FADED));
+				Color was = colour(before, i, target, plain, strong, weak);
+				lines.setColor(mix(was, colour(picked, i, target, plain, strong, weak), blend));
 				arrow(lines, corners[i], corners[target], icon * CLEAR, head);
 			}
 		}
@@ -109,9 +116,15 @@ final class StyleChart
 		{
 			CombatType type = CLOCKWISE[i];
 			Point2D at = corners[i];
-			if (i == picked)
-				style.focusRing(g, new Ellipse2D.Double(at.getX() - icon * 0.62, at.getY() - icon * 0.62, icon * 1.24,
-					icon * 1.24), ThemeColor.ACCENT);
+			double ring = i == picked ? blend : i == before ? 1.0 - blend : 0.0;
+			if (ring > 0)
+			{
+				Graphics2D faded = (Graphics2D) g.create();
+				faded.setComposite(AlphaComposite.SrcOver.derive((float) ring));
+				style.focusRing(faded, new Ellipse2D.Double(at.getX() - icon * 0.62, at.getY() - icon * 0.62,
+					icon * 1.24, icon * 1.24), ThemeColor.ACCENT);
+				faded.dispose();
+			}
 
 			StyleIcons.draw(g, type, at.getX() - icon / 2.0, at.getY() - icon / 2.0, icon);
 			boolean low = at.getY() > centre;
@@ -135,6 +148,45 @@ final class StyleChart
 			return -1;
 
 		return (int) Math.floorMod(nowMs / TURN_MS, (long) CLOCKWISE.length);
+	}
+
+	/**
+	 * @param nowMs the clock
+	 * @param mode the motion mode
+	 * @return how far the passage from the last style to the one picked out now has gone, eased, from 0 to 1
+	 */
+	static double blend(long nowMs, MotionMode mode)
+	{
+		if (!mode.loops())
+			return 1.0;
+
+		double into = Math.floorMod(nowMs, TURN_MS) / (double) BLEND_MS;
+		return into >= 1.0 ? 1.0 : Easing.IN_OUT_SINE.apply(into);
+	}
+
+	/** @return an arrow's colour while the given style is picked out, or plain when none is */
+	private static Color colour(int picked, int from, int to, Color plain, Color strong, Color weak)
+	{
+		if (picked < 0)
+			return plain;
+
+		if (picked == from)
+			return strong;
+
+		return picked == to ? weak : WindowTheme.fade(plain, FADED);
+	}
+
+	/** @return the colour a share of the way from one to the other, alpha included */
+	private static Color mix(Color from, Color to, double share)
+	{
+		double t = Math.max(0.0, Math.min(1.0, share));
+		return new Color(part(from.getRed(), to.getRed(), t), part(from.getGreen(), to.getGreen(), t),
+			part(from.getBlue(), to.getBlue(), t), part(from.getAlpha(), to.getAlpha(), t));
+	}
+
+	private static int part(int from, int to, double t)
+	{
+		return (int) Math.round(from + (to - from) * t);
 	}
 
 	/** One legend row: a short arrow in the colour, then its word. */
