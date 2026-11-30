@@ -11,7 +11,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-/** The chart's order must agree with the battle rules, or its arrows would point the wrong way. */
+/** The chart's order must agree with the battle rules, and it picks out each style in turn. */
 public class StyleChartTest
 {
 	@Test
@@ -27,5 +27,15 @@ public class StyleChartTest
 		}
 
 		assertEquals(EnumSet.allOf(CombatType.class), seen);
+	}
+
+	@Test
+	public void eachStyleIsPickedOutForASecondInTurn()
+	{
+		for (int i = 0; i < StyleChart.CLOCKWISE.length; i++)
+			assertEquals(i, StyleChart.picked(i * StyleChart.TURN_MS + 500, MotionMode.FULL));
+
+		assertEquals(0, StyleChart.picked(StyleChart.CLOCKWISE.length * StyleChart.TURN_MS, MotionMode.FULL));
+		assertEquals(-1, StyleChart.picked(1500, MotionMode.REDUCED));
 	}
 }

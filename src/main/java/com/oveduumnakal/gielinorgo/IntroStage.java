@@ -174,7 +174,7 @@ final class IntroStage
 				break;
 			case STYLES:
 				host(g, ctx, left(stage), floor(stage));
-				StyleChart.draw(g, ctx.style, right(stage), text);
+				StyleChart.draw(g, ctx.style, right(stage), text, ctx.now, ctx.mode);
 				break;
 			case RIVAL:
 				Rectangle half = new Rectangle(stage.x, stage.y, stage.width / 2, stage.height);

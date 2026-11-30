@@ -11,13 +11,16 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 
 /**
  * The five combat styles at the corners of a pentagon, with an arrow from each to the two it beats: one along the
- * edge to the next corner clockwise and one across the star to the corner after that. Holds no RuneLite types.
+ * edge to the next corner clockwise and one across the star to the corner after that. While motion loops, each style
+ * is picked out in turn for {@link #TURN_MS}: its two arrows to the styles it beats turn green, the two from the
+ * styles that beat it turn red, and the others fade back. Holds no RuneLite types.
  */
 final class StyleChart
 {
@@ -25,7 +28,12 @@ final class StyleChart
 	static final CombatType[] CLOCKWISE =
 		{CombatType.STAB, CombatType.SLASH, CombatType.RANGED, CombatType.CRUSH, CombatType.MAGIC};
 
+	/** How long each style stays picked out, in milliseconds. */
+	static final long TURN_MS = 1000;
+
 	private static final String LEGEND = "beats";
+	private static final String LOSES = "loses to";
+	private static final float FADED = 0.3f;
 	private static final double WIDEST = Math.sin(Math.toRadians(72));
 	private static final double LOWEST = Math.sin(Math.toRadians(54));
 	private static final double CLEAR = 0.72;
@@ -41,9 +49,12 @@ final class StyleChart
 	 * @param style the window style
 	 * @param room where it may draw
 	 * @param text draws the words
+	 * @param nowMs the clock, for which style is picked out
+	 * @param mode the motion mode; nothing is picked out unless motion loops
 	 */
-	static void draw(Graphics2D g, WindowStyle style, Rectangle room, PageText text)
+	static void draw(Graphics2D g, WindowStyle style, Rectangle room, PageText text, long nowMs, MotionMode mode)
 	{
+		int picked = picked(nowMs, mode);
 		Font small = style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics fm = g.getFontMetrics(small);
 		int row = fm.getHeight();
@@ -70,20 +81,27 @@ final class StyleChart
 		lines.setColor(style.color(ThemeColor.SUBTEXT));
 		lines.setStroke(new BasicStroke(Math.max(1f, icon / 14f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
 		double head = Math.max(4.0, icon * 0.4);
+		Color plain = style.color(ThemeColor.SUBTEXT);
+		Color strong = style.color(ThemeColor.HP_FILL);
+		Color weak = style.color(ThemeColor.HP_DANGER);
 		for (int i = 0; i < corners.length; i++)
 		{
 			for (int step = 1; step <= 2; step++)
-				arrow(lines, corners[i], corners[(i + step) % corners.length], icon * CLEAR, head);
+			{
+				int target = (i + step) % corners.length;
+				lines.setColor(picked < 0 ? plain : picked == i ? strong : picked == target ? weak
+					: WindowTheme.fade(plain, FADED));
+				arrow(lines, corners[i], corners[target], icon * CLEAR, head);
+			}
 		}
 
 		double legendY = room.y + row;
 		double left = room.x + head;
-		arrow(lines, new Point2D.Double(left, legendY), new Point2D.Double(left + 2 * head, legendY), 0, head);
+		legend(lines, g, text, small, fm, left, legendY, head, row, picked < 0 ? plain : strong, LEGEND);
+		if (picked >= 0)
+			legend(lines, g, text, small, fm, left, legendY + row, head, row, weak, LOSES);
+
 		lines.dispose();
-		int word = fm.stringWidth(LEGEND) + 2;
-		Rectangle legend = new Rectangle((int) Math.round(left + 2 * head + 3), (int) Math.round(legendY - row / 2.0),
-			word, row);
-		text.draw(g, LEGEND, legend, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 
 		Color saved = g.getColor();
 		g.setColor(style.color(ThemeColor.TEXT));
@@ -91,6 +109,10 @@ final class StyleChart
 		{
 			CombatType type = CLOCKWISE[i];
 			Point2D at = corners[i];
+			if (i == picked)
+				style.focusRing(g, new Ellipse2D.Double(at.getX() - icon * 0.62, at.getY() - icon * 0.62, icon * 1.24,
+					icon * 1.24), ThemeColor.ACCENT);
+
 			StyleIcons.draw(g, type, at.getX() - icon / 2.0, at.getY() - icon / 2.0, icon);
 			boolean low = at.getY() > centre;
 			int y = (int) Math.round(low ? at.getY() + icon / 2.0 : at.getY() - icon / 2.0 - row);
@@ -100,6 +122,30 @@ final class StyleChart
 		}
 
 		g.setColor(saved);
+	}
+
+	/**
+	 * @param nowMs the clock
+	 * @param mode the motion mode
+	 * @return the place in {@link #CLOCKWISE} of the style picked out now, or -1 when motion does not loop
+	 */
+	static int picked(long nowMs, MotionMode mode)
+	{
+		if (!mode.loops())
+			return -1;
+
+		return (int) Math.floorMod(nowMs / TURN_MS, (long) CLOCKWISE.length);
+	}
+
+	/** One legend row: a short arrow in the colour, then its word. */
+	private static void legend(Graphics2D lines, Graphics2D g, PageText text, Font small, FontMetrics fm, double left,
+		double y, double head, int row, Color colour, String word)
+	{
+		lines.setColor(colour);
+		arrow(lines, new Point2D.Double(left, y), new Point2D.Double(left + 2 * head, y), 0, head);
+		Rectangle box = new Rectangle((int) Math.round(left + 2 * head + 3), (int) Math.round(y - row / 2.0),
+			fm.stringWidth(word) + 2, row);
+		text.draw(g, word, box, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 	}
 
 	/** A line from one point towards another, stopping short of both by the gap, with its head at the far end. */
