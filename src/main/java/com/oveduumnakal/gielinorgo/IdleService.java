@@ -6,9 +6,12 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -75,7 +78,7 @@ final class IdleService implements IdleStrip.Source
 	private String wanted;
 	private String wantedSpecies;
 	private int wantedNpc;
-	private String failed;
+	private final Set<String> failed = new HashSet<>();
 	private Making making;
 	private boolean busy;
 
@@ -128,7 +131,7 @@ final class IdleService implements IdleStrip.Source
 
 		String key = PortraitSource.cacheKey(name, npcId);
 		IdleStrip ready = strips.get(key);
-		if (ready == null)
+		if (ready == null && !failed.contains(key))
 		{
 			wanted = key;
 			wantedSpecies = name;
@@ -164,7 +167,7 @@ final class IdleService implements IdleStrip.Source
 		{
 			strips.clear();
 			wanted = null;
-			failed = null;
+			failed.clear();
 		}
 
 		clientThread.invokeLater(() -> making = null);
@@ -178,7 +181,7 @@ final class IdleService implements IdleStrip.Source
 		int npcId;
 		synchronized (this)
 		{
-			if (busy || wanted == null || wanted.equals(failed) || strips.containsKey(wanted))
+			if (busy || wanted == null || failed.contains(wanted) || strips.containsKey(wanted))
 				return making;
 
 			key = wanted;
@@ -212,7 +215,7 @@ final class IdleService implements IdleStrip.Source
 
 		synchronized (this)
 		{
-			failed = key;
+			failed.add(key);
 		}
 
 		return null;
@@ -240,16 +243,24 @@ final class IdleService implements IdleStrip.Source
 		painting.execute(() -> paint(current.key, current.poses, millis));
 	}
 
-	/** Copies a posed model's numbers at once, since the client may reuse its arrays for the next pose. */
+	/**
+	 * Copies a posed model's numbers at once, since the client may reuse its arrays for the next pose. A posed model's
+	 * arrays can be longer than the model, holding what an earlier, bigger model left behind; only the model's own
+	 * vertices and faces are copied, or the leftovers would stretch the picture's frame and shrink the creature.
+	 */
 	static PortraitPainter.Mesh copy(Model model)
 	{
-		int[][] corners = {model.getFaceIndices1().clone(), model.getFaceIndices2().clone(),
-			model.getFaceIndices3().clone()};
-		int[][] colors = {model.getFaceColors1().clone(), model.getFaceColors2().clone(),
-			model.getFaceColors3().clone()};
-		byte[] transparencies = model.getFaceTransparencies() == null ? null : model.getFaceTransparencies().clone();
-		return new PortraitPainter.Mesh(model.getVerticesX().clone(), model.getVerticesY().clone(),
-			model.getVerticesZ().clone(), corners, colors, transparencies);
+		int vertices = Math.min(model.getVerticesCount(), model.getVerticesX().length);
+		int faces = Math.min(model.getFaceCount(), model.getFaceIndices1().length);
+		int[][] corners = {Arrays.copyOf(model.getFaceIndices1(), faces), Arrays.copyOf(model.getFaceIndices2(), faces),
+			Arrays.copyOf(model.getFaceIndices3(), faces)};
+		int[][] colors = {Arrays.copyOf(model.getFaceColors1(), faces), Arrays.copyOf(model.getFaceColors2(), faces),
+			Arrays.copyOf(model.getFaceColors3(), faces)};
+		byte[] transparencies = model.getFaceTransparencies() == null ? null
+			: Arrays.copyOf(model.getFaceTransparencies(), Math.min(faces, model.getFaceTransparencies().length));
+		return new PortraitPainter.Mesh(Arrays.copyOf(model.getVerticesX(), vertices),
+			Arrays.copyOf(model.getVerticesY(), vertices), Arrays.copyOf(model.getVerticesZ(), vertices), corners,
+			colors, transparencies);
 	}
 
 	private void paint(String key, List<PortraitPainter.Mesh> poses, long[] millis)
@@ -260,7 +271,7 @@ final class IdleService implements IdleStrip.Source
 			synchronized (this)
 			{
 				if (pictures == null)
-					failed = key;
+					failed.add(key);
 				else
 					strips.put(key, new IdleStrip(pictures, millis));
 			}
@@ -270,7 +281,7 @@ final class IdleService implements IdleStrip.Source
 			log.debug("Gielinor Go: could not paint an idle loop", e);
 			synchronized (this)
 			{
-				failed = key;
+				failed.add(key);
 			}
 		}
 		finally
@@ -287,7 +298,8 @@ final class IdleService implements IdleStrip.Source
 		making = null;
 		synchronized (this)
 		{
-			failed = wanted;
+			if (wanted != null)
+				failed.add(wanted);
 		}
 	}
 }
