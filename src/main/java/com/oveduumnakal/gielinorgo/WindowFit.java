@@ -30,6 +30,12 @@ final class WindowFit
 	/** The smallest share the stored fraction can hold. */
 	static final double MIN_FRACTION = 0.05;
 
+	/** How much of the canvas height the window takes while the intro is on screen. */
+	static final double INTRO_HEIGHT_SHARE = 0.7;
+
+	/** The most of the canvas width the window takes while the intro is on screen. */
+	static final double INTRO_WIDTH_SHARE = 0.9;
+
 	/**
 	 * The smallest scale: the one at which body text, {@link WindowFonts#BODY_UNITS} units tall, is the native pixel
 	 * size of the RuneScape fonts. Below it the text could not be drawn sharp and the window stops shrinking.
@@ -172,6 +178,24 @@ final class WindowFit
 	{
 		Dimension size = sizeFor(preset.fraction(), canvasW, canvasH);
 		return new Rectangle(centered(size, canvasW, canvasH), size);
+	}
+
+	/**
+	 * Gives the share of the canvas width the window takes while the intro is on screen: wide enough that the window
+	 * is {@link #INTRO_HEIGHT_SHARE} of the canvas height, so its pictures and the battle demo can be read, but never
+	 * more than {@link #INTRO_WIDTH_SHARE} of the canvas width.
+	 *
+	 * @param canvasW the canvas width in pixels
+	 * @param canvasH the canvas height in pixels
+	 * @return the share of the canvas width
+	 */
+	static double introFraction(int canvasW, int canvasH)
+	{
+		if (canvasW <= 0)
+			return DEFAULT_FRACTION;
+
+		double width = INTRO_HEIGHT_SHARE * Math.max(0, canvasH) * DESIGN_W / DESIGN_H;
+		return clampFraction(Math.min(INTRO_WIDTH_SHARE, width / canvasW));
 	}
 
 	private static double clampFraction(double fraction)
