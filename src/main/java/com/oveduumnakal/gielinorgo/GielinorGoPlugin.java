@@ -321,7 +321,7 @@ public class GielinorGoPlugin extends Plugin
 		floatingText = new FloatingTextOverlay(client, noticeBoard, this::spotFor, this::tagFor, this::healthFor);
 		overlayManager.add(wildOverlay);
 		overlayManager.add(floatingText);
-		portraits = new PortraitService(client, clientThread, game::speciesFor);
+		portraits = new PortraitService(client, clientThread, game::speciesFor, animations);
 		follower = new FollowerService(client, animations, game::speciesFor);
 		followerTag = new FollowerTagOverlay(client, follower, () -> follower.showingAs() ? null : leadTag);
 		overlayManager.add(followerTag);

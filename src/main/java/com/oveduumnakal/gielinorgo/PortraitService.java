@@ -16,6 +16,8 @@ import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.runelite.api.Animation;
+import net.runelite.api.AnimationController;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Model;
@@ -62,6 +64,7 @@ final class PortraitService implements PortraitSource
 	private final Client client;
 	private final ClientThread clientThread;
 	private final Function<String, Species> speciesLookup;
+	private final AnimationTable animations;
 	private final Map<String, BufferedImage> drawn = new ConcurrentHashMap<>();
 	private final Set<String> undrawable = ConcurrentHashMap.newKeySet();
 	private final Deque<Request> waiting = new ArrayDeque<>();
@@ -72,12 +75,15 @@ final class PortraitService implements PortraitSource
 	 * @param client the game client
 	 * @param clientThread runs work on the game thread
 	 * @param speciesLookup finds a species by name or key, or returns null
+	 * @param animations the standing animation of each NPC id, to pose the pictures with
 	 */
-	PortraitService(Client client, ClientThread clientThread, Function<String, Species> speciesLookup)
+	PortraitService(Client client, ClientThread clientThread, Function<String, Species> speciesLookup,
+		AnimationTable animations)
 	{
 		this.client = client;
 		this.clientThread = clientThread;
 		this.speciesLookup = speciesLookup;
+		this.animations = animations;
 	}
 
 	@Override
@@ -156,7 +162,7 @@ final class PortraitService implements PortraitSource
 			try
 			{
 				Model model = build(npcId);
-				BufferedImage image = model == null ? null : PortraitPainter.paint(meshOf(model), SIZE);
+				BufferedImage image = model == null ? null : PortraitPainter.paint(standing(model, npcId), SIZE);
 				if (image != null)
 					return image;
 			}
@@ -204,6 +210,27 @@ final class PortraitService implements PortraitSource
 	{
 		NpcModels.Parts parts = NpcModels.load(client, npcId);
 		return parts == null ? null : parts.scaled().light();
+	}
+
+	/**
+	 * Poses a model on the first frame of its standing animation, so a still picture never shows the model's
+	 * unposed shape (a T-pose for many creatures). A model without a usable standing animation stays as it is.
+	 *
+	 * @param model the lit model
+	 * @param npcId the NPC id the model was built for
+	 * @return the model's shape to draw
+	 */
+	private PortraitPainter.Mesh standing(Model model, int npcId)
+	{
+		int id = animations.idle(npcId);
+		Animation animation = id == AnimationTable.NONE ? null : client.loadAnimation(id);
+		if (animation == null || animation.isMayaAnim() || animation.getFrameLengths() == null
+			|| animation.getFrameLengths().length == 0)
+			return meshOf(model);
+
+		AnimationController controller = new AnimationController(client, animation);
+		controller.setFrame(0);
+		return IdleService.copy(controller.animate(model));
 	}
 
 	private static PortraitPainter.Mesh meshOf(Model model)
