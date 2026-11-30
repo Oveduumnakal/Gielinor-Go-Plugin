@@ -118,6 +118,16 @@ final class IntroPage
 		 */
 		IdleStrip speaker(IntroScript.Speaker who, IntroScript.Emote emote);
 
+		/**
+		 * @param species a creature's species
+		 * @param npcId the NPC id it looks like, or 0
+		 * @return its standing motion, or null while there is none, in which case it is asked for
+		 */
+		default IdleStrip creature(String species, int npcId)
+		{
+			return null;
+		}
+
 		/** Records that the intro was finished or skipped. */
 		void finish();
 
@@ -182,6 +192,7 @@ final class IntroPage
 	private final IntroStage stage;
 	private CreatureView mine;
 	private long leavingMs = -1;
+	private long demoMs = -1;
 
 	/**
 	 * Creates the page.
@@ -462,7 +473,8 @@ final class IntroPage
 			hits.add(new Hit(ID_JAR, Hit.Kind.BUTTON, IntroStage.jarBox(parts.stage), order++, true,
 				"Open the jar"));
 
-		List<Rectangle> options = IntroChoices.options(st, parts.stage, IntroChoices.labels(kind).size());
+		List<Rectangle> options = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemoPainter.panels(st, parts.stage)
+			: IntroChoices.options(st, parts.stage, IntroChoices.labels(kind).size());
 		for (int i = 0; i < options.size(); i++)
 			hits.add(new Hit(optionId(i), Hit.Kind.BUTTON, options.get(i), order++, true,
 				IntroChoices.tip(kind, i)));
@@ -525,6 +537,7 @@ final class IntroPage
 		text.draw(g, flow.line().section() + " / " + flow.sections(), counter, small, ThemeColor.SUBTEXT,
 			PageText.Align.LEFT);
 
+		ready(panel);
 		stage(g, ctx, parts.stage, panel, pictures, text);
 		dialog(g, ctx, parts, text);
 
@@ -557,20 +570,45 @@ final class IntroPage
 		flow.starterPicked(nowMs);
 	}
 
+	/**
+	 * Asks ahead for the motion of the creatures on offer, one at a time, so their cards move as soon as they show.
+	 */
+	private void ready(PanelState panel)
+	{
+		if (panel == null)
+			return;
+
+		for (StarterView starter : panel.starters())
+		{
+			if (cast.creature(starter.creature().name(), starter.creature().npcId()) == null)
+				return;
+		}
+	}
+
 	private void stage(Graphics2D g, PageContext ctx, Rectangle room, PanelState panel, PortraitCache pictures,
 		PageText text)
 	{
 		IntroScript.Kind kind = flow.line().kind();
 		IntroStage.backdrop(g, ctx.style, room);
-		if (kind == IntroScript.Kind.STARTER)
+		if (kind != IntroScript.Kind.BATTLE_TYPE)
+			demoMs = -1;
+		else if (demoMs < 0)
+			demoMs = ctx.now;
+
+		if (kind == IntroScript.Kind.BATTLE_TYPE)
+		{
+			BattleDemoPainter.paint(g, ctx, room, flow, ctx.now - demoMs, cast, pictures, text);
+		}
+		else if (kind == IntroScript.Kind.STARTER)
 		{
 			if (panel != null)
-				IntroChoices.paintCards(g, ctx, room, panel.starters(), flow.starter(), pictures, text);
+				IntroChoices.paintCards(g, ctx, room, panel.starters(), flow.starter(), cast, pictures, text);
 		}
 		else if (flow.line().picture() == IntroScript.Picture.MINE)
 		{
-			BufferedImage picture = mine == null || pictures == null ? null
-				: pictures.image(mine.name(), mine.npcId());
+			IdleStrip moving = mine == null || !ctx.mode.loops() ? null : cast.creature(mine.name(), mine.npcId());
+			BufferedImage still = mine == null || pictures == null ? null : pictures.image(mine.name(), mine.npcId());
+			BufferedImage picture = moving == null ? still : moving.at(leavingMs < 0 ? ctx.now : leavingMs);
 			double gone = leavingMs < 0 ? 0.0 : (ctx.now - leavingMs) / (double) IntroStage.GO_MS;
 			stage.sendOff(g, ctx, room, picture, Math.min(1.0, gone));
 		}

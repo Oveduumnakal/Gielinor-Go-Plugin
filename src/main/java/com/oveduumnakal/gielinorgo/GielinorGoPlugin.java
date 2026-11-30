@@ -98,6 +98,11 @@ import net.runelite.client.util.Text;
 )
 public class GielinorGoPlugin extends Plugin
 {
+	/** The intro's own loops: five starters, and the two creatures of the battle demo. */
+	private static final int INTRO_LOOPS = 8;
+
+	private static final int INTRO_POSES_PER_TICK = 12;
+
 	private static final Logger log = LoggerFactory.getLogger(GielinorGoPlugin.class);
 
 	/** Where the pointer counts as being when it is outside the canvas: far from every bubble and creature. */
@@ -202,6 +207,7 @@ public class GielinorGoPlugin extends Plugin
 	private FollowerBubbles followerModel;
 	private BiomePlayer biomePlayer;
 	private IdleService idleStrips;
+	private IdleService introStrips;
 	private SpeakerPortraits speakers;
 	private IntroScript introScript;
 	private FollowerBubbleView followerView;
@@ -352,6 +358,7 @@ public class GielinorGoPlugin extends Plugin
 		stopWindow();
 		biomePlayer.clear();
 		idleStrips.clear();
+		introStrips.clear();
 		keyManager.unregisterKeyListener(hotkeys);
 		choiceOpen = false;
 		autoBattleOpen = false;
@@ -750,6 +757,7 @@ public class GielinorGoPlugin extends Plugin
 
 		portraits.tick();
 		idleStrips.tick();
+		introStrips.tick();
 		speakers.tick();
 		biomePlayer.sweep(System.currentTimeMillis());
 		countSteps();
@@ -3478,6 +3486,8 @@ public class GielinorGoPlugin extends Plugin
 		idleStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
 			config::idleAnimation);
 		pages.idle(idleStrips);
+		introStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
+			config::idleAnimation, INTRO_LOOPS, INTRO_POSES_PER_TICK);
 		speakers = new SpeakerPortraits(client, executor);
 		introScript = IntroScript.load(gson);
 		pages.intro(introCast(introScript));
@@ -3522,6 +3532,12 @@ public class GielinorGoPlugin extends Plugin
 			public IdleStrip speaker(IntroScript.Speaker who, IntroScript.Emote emote)
 			{
 				return speakers.strip(who, emote);
+			}
+
+			@Override
+			public IdleStrip creature(String species, int npcId)
+			{
+				return introStrips.strip(species, npcId);
 			}
 
 			@Override

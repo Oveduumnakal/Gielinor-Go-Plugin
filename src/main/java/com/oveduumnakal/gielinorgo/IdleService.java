@@ -67,9 +67,11 @@ final class IdleService implements IdleStrip.Source
 		@Override
 		protected boolean removeEldestEntry(Map.Entry<String, IdleStrip> eldest)
 		{
-			return size() > KEPT;
+			return size() > kept;
 		}
 	};
+	private final int kept;
+	private final int posesPerTick;
 	private String wanted;
 	private String wantedSpecies;
 	private int wantedNpc;
@@ -90,12 +92,32 @@ final class IdleService implements IdleStrip.Source
 	IdleService(Client client, ClientThread clientThread, Executor painting, Function<String, Species> species,
 		AnimationTable animations, BooleanSupplier enabled)
 	{
+		this(client, clientThread, painting, species, animations, enabled, KEPT, POSES_PER_TICK);
+	}
+
+	/**
+	 * Creates a service that keeps more loops or makes them faster, for a page that shows several at once.
+	 *
+	 * @param client the game client
+	 * @param clientThread runs work on the game thread
+	 * @param painting paints the pictures, off the game thread
+	 * @param species finds a species by name or key
+	 * @param animations the standing animation of each NPC id
+	 * @param enabled whether the "Idle animation" setting is on
+	 * @param kept how many loops are kept
+	 * @param posesPerTick how many poses are taken in one game tick
+	 */
+	IdleService(Client client, ClientThread clientThread, Executor painting, Function<String, Species> species,
+		AnimationTable animations, BooleanSupplier enabled, int kept, int posesPerTick)
+	{
 		this.client = client;
 		this.clientThread = clientThread;
 		this.painting = painting;
 		this.species = species;
 		this.animations = animations;
 		this.enabled = enabled;
+		this.kept = kept;
+		this.posesPerTick = posesPerTick;
 	}
 
 	@Override
@@ -199,7 +221,7 @@ final class IdleService implements IdleStrip.Source
 	private void pose(Making current)
 	{
 		AnimationController controller = new AnimationController(client, current.animation);
-		for (int i = 0; i < POSES_PER_TICK && current.poses.size() < current.frames.length; i++)
+		for (int i = 0; i < posesPerTick && current.poses.size() < current.frames.length; i++)
 		{
 			controller.setFrame(current.frames[current.poses.size()]);
 			current.poses.add(copy(controller.animate(current.base)));

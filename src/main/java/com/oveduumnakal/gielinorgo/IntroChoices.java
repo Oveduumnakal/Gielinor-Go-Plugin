@@ -153,16 +153,17 @@ final class IntroChoices
 	 * @param stage the room above the dialog box
 	 * @param offer the creatures on offer
 	 * @param picked the place of the card picked, or -1
+	 * @param cast where moving pictures come from
 	 * @param pictures where creature pictures are, or null for none
 	 * @param text draws the words
 	 */
 	static void paintCards(Graphics2D g, PageContext ctx, Rectangle stage, List<StarterView> offer, int picked,
-		PortraitCache pictures, PageText text)
+		IntroPage.Cast cast, PortraitCache pictures, PageText text)
 	{
 		WindowStyle st = ctx.style;
 		List<Rectangle> boxes = cards(st, stage, offer.size());
 		for (int i = 0; i < boxes.size(); i++)
-			card(g, ctx, boxes.get(i), IntroPage.cardId(i), offer.get(i), i == picked, pictures, text);
+			card(g, ctx, boxes.get(i), IntroPage.cardId(i), offer.get(i), i == picked, cast, pictures, text);
 
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
@@ -184,7 +185,7 @@ final class IntroChoices
 	}
 
 	private static void card(Graphics2D g, PageContext ctx, Rectangle card, String id, StarterView starter,
-		boolean picked, PortraitCache pictures, PageText text)
+		boolean picked, IntroPage.Cast cast, PortraitCache pictures, PageText text)
 	{
 		WindowStyle st = ctx.style;
 		Shape shape = st.row(g, rect(card), picked, ctx.hoverOf(id), ctx.pressOf(id));
@@ -195,10 +196,12 @@ final class IntroChoices
 		int words = 2 * sm.getHeight();
 		int side = Math.max(0, Math.min(card.width - slant - 2 * gap, card.height - words - 2 * gap));
 		RowModel model = RowModel.of(starter.creature(), 1);
+		IdleStrip moving = ctx.mode.loops() ? cast.creature(starter.creature().name(), starter.creature().npcId())
+			: null;
 		if (pictures != null && side > 0)
 			PortraitFrame.paint(g, st, pictures, model,
 				new Rectangle2D.Double(card.x + (card.width - side) / 2.0, card.y + gap, side, side),
-				slant / 2.0, 0, ctx.now, ctx.mode);
+				slant / 2.0, 0, ctx.now, ctx.mode, moving);
 
 		ThemeColor color = WindowStyle.rowText(picked);
 		Rectangle name = new Rectangle(card.x + slant / 2, card.y + card.height - words - gap / 2,
