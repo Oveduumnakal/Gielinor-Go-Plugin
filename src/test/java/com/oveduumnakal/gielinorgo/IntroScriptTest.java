@@ -56,7 +56,7 @@ public class IntroScriptTest
 			.collect(Collectors.toList());
 
 		assertEquals(12, words.size());
-		assertEquals("Back to it, then.", words.get(words.size() - 1));
+		assertEquals("Right. Back to it, then.", words.get(words.size() - 1));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bronze jars")));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bryn")));
 		assertFalse(script.lines(true)

@@ -28,7 +28,8 @@ import static org.junit.Assert.assertTrue;
 /** Plays the intro in the painted window, from the invitation card to leaving, skipping and finishing. */
 public class IntroPageTest
 {
-	private static final String AFTER_THE_JAR = "You see? Perfectly healthy. Hardly confused at all.";
+	private static final String AFTER_THE_JAR =
+		"Behold: one Man, caught fresh outside Lumbridge. Anything you catch can join your team.";
 	private static final int[][] CANVASES = {{765, 503}, {1024, 768}, {1920, 1080}, {800, 520}, {640, 700}};
 
 	private final IntroScript script = IntroScript.load(new Gson());
@@ -187,13 +188,13 @@ public class IntroPageTest
 
 		rig.click(IntroPage.ID_NEXT);
 		waitFor(0);
-		assertEquals(2, drawn("No. No, I don't wanna go back."));
-		assertEquals(0, drawn("There are no windows. It is ALL glass."));
+		assertEquals(2, drawn("No, wait, I had plans!"));
+		assertEquals(0, drawn("Hello? Can anyone hear me?"));
 
 		waitFor(IntroStage.REMARK_MS);
-		assertEquals(0, drawn("No. No, I don't wanna go back."));
-		assertEquals(2, drawn("There are no windows. It is ALL glass."));
-		assertEquals("He loves it in there.", words());
+		assertEquals(0, drawn("No, wait, I had plans!"));
+		assertEquals(2, drawn("Hello? Can anyone hear me?"));
+		assertEquals("He loves it in there. They all do. Mostly.", words());
 	}
 
 	@Test

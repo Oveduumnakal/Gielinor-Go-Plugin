@@ -1,20 +1,20 @@
 {
 "lines":[
-{"section":1,"speaker":"WOM","emote":"WAVE","text":"Ah, a new face. I was not spying on you. I merely own a very good telescope."},
-{"section":1,"speaker":"WOM","emote":"BOW","kind":"OPEN_JAR","picture":"JAR_WAIT","text":"Gielinor is full of creatures. Allow me to demonstrate."},
-{"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","remarks":[{"emote":"SHRUG","text":"How did I get here?"}],"text":"You see? Perfectly healthy. Hardly confused at all."},
-{"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_SHUT","remarks":[{"emote":"PANIC","text":"No. No, I don't wanna go back."},{"emote":"GLASS_BOX","text":"There are no windows. It is ALL glass."}],"text":"He loves it in there."},
-{"section":3,"speaker":"WOM","text":"Walk near monsters and now and then one turns wild: a small outlined copy of it."},
-{"section":3,"speaker":"WOM","text":"Move your mouse near it to battle it or throw a jar. A knocked-out one is twice as easy."},
-{"section":3,"speaker":"WOM","emote":"LAUGH","replay":false,"text":"You already carry a few Bronze jars. Try not to waste them. I would."},
-{"section":4,"speaker":"WOM","picture":"STYLES","text":"Creatures fight in five styles. Each one beats two others and loses to the other two."},
-{"section":4,"speaker":"WOM","emote":"SHRUG","picture":"STYLES","text":"A winning style hits 25% harder, a losing one 20% softer. Do not memorise it. I did not."},
-{"section":5,"speaker":"WOM","kind":"BATTLE_TYPE","text":"How do you like your battles?"},
-{"section":5,"speaker":"WOM","kind":"THEME","text":"And what colour shall we paint the place?"},
-{"section":5,"speaker":"WOM","text":"Everything else is in the plugin settings, should you change your mind. People do."},
-{"section":6,"speaker":"WOM","kind":"STARTER","replay":false,"text":"Now, one of these five will be your first. Choose well. Or choose quickly. I have a nap booked."},
-{"section":6,"speaker":"WOM","emote":"CLAP","picture":"RIVAL","replay":false,"text":"A fine choice. Young Bryn has already taken the one that beats it. Rude, really."},
-{"section":6,"speaker":"WOM","emote":"WAVE","picture":"MINE","replay":false,"text":"Go and find a monster. Stand near it and be patient. Off you go."}
+{"section":1,"speaker":"WOM","emote":"WAVE","text":"Ah, there you are. I am the Wise Old Man. Yes, that one. The bank was a misunderstanding."},
+{"section":1,"speaker":"WOM","emote":"BOW","kind":"OPEN_JAR","picture":"JAR_WAIT","text":"Any monster in Gielinor fits in a jar, given the right jar. Go on, give this one a tap."},
+{"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","remarks":[{"emote":"SHRUG","text":"How did I get here?"}],"text":"Behold: one Man, caught fresh outside Lumbridge. Anything you catch can join your team."},
+{"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_SHUT","remarks":[{"emote":"PANIC","text":"No, wait, I had plans!"},{"emote":"GLASS_BOX","text":"Hello? Can anyone hear me?"}],"text":"He loves it in there. They all do. Mostly."},
+{"section":3,"speaker":"WOM","text":"Now and then a monster near you turns wild: a smaller, outlined copy appears beside it."},
+{"section":3,"speaker":"WOM","text":"Mouse over the copy to battle it or throw a jar. Win the battle first and jars work twice as often."},
+{"section":3,"speaker":"WOM","emote":"LAUGH","replay":false,"text":"You start with ten Bronze jars. In my day we used our hats. I lost a great many hats."},
+{"section":4,"speaker":"WOM","picture":"STYLES","text":"Creatures fight in five styles. Each beats two and loses to two. Rock, paper, scissors, more stabbing."},
+{"section":4,"speaker":"WOM","emote":"SHRUG","picture":"STYLES","text":"A winning style hits 25% harder, a losing one 20% softer. I never memorised it, and look at me."},
+{"section":5,"speaker":"WOM","kind":"BATTLE_TYPE","text":"How do you like your battles? Sit back and watch, or call every move yourself?"},
+{"section":5,"speaker":"WOM","kind":"THEME","text":"Now, the important bit: what colour shall we paint the place?"},
+{"section":5,"speaker":"WOM","text":"Both live in the plugin settings, should you change your mind. Young people always do."},
+{"section":6,"speaker":"WOM","kind":"STARTER","replay":false,"text":"Pick your first creature. Each card shows what it grows into. Be quick: I have a nap booked."},
+{"section":6,"speaker":"WOM","emote":"CLAP","picture":"RIVAL","replay":false,"text":"Splendid. Meet Bryn, your rival. She has taken the one that beats yours. Of course she has."},
+{"section":6,"speaker":"WOM","emote":"WAVE","picture":"MINE","replay":false,"text":"Off you go. It grows from XP in any skill, so train whatever you like. I shall be napping."}
 ],
-"replayEnd":{"section":5,"speaker":"WOM","emote":"WAVE","text":"Back to it, then."}
+"replayEnd":{"section":5,"speaker":"WOM","emote":"WAVE","text":"Right. Back to it, then."}
 }
