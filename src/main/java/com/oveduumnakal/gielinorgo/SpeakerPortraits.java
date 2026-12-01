@@ -48,7 +48,11 @@ final class SpeakerPortraits
 	private static final int BRYN = 3113;
 	private static final int POSES_PER_TICK = 8;
 
-	/** How many speaker loops are kept; at this size each holds several megabytes, and a speaker is asked again. */
+	/**
+	 * How many emote loops are kept; at this size each holds several megabytes, and an emote is asked again. The
+	 * three standing loops are never dropped: the Man's is not drawn until the jar is opened, so it was the first to
+	 * go and he then waited behind every other loop in the queue.
+	 */
 	private static final int KEPT = 4;
 
 	/** The room above a standing speaker, for arms an emote raises. */
@@ -119,6 +123,7 @@ final class SpeakerPortraits
 			return true;
 		}
 	});
+	private final Map<Key, IdleStrip> standing = new ConcurrentHashMap<>();
 	private final Set<Key> failed = ConcurrentHashMap.newKeySet();
 	private final Queue<Making> waiting = new ConcurrentLinkedQueue<>();
 	private Making making;
@@ -145,7 +150,7 @@ final class SpeakerPortraits
 	IdleStrip strip(IntroScript.Speaker speaker, IntroScript.Emote emote)
 	{
 		Key key = new Key(speaker, emote);
-		IdleStrip made = ready.get(key);
+		IdleStrip made = emote == IntroScript.Emote.NONE ? standing.get(key) : ready.get(key);
 		if (made == null && !failed.contains(key) && asked.add(key))
 			waiting.add(new Making(key));
 
@@ -184,6 +189,7 @@ final class SpeakerPortraits
 		waiting.clear();
 		making = null;
 		ready.clear();
+		standing.clear();
 		asked.clear();
 		failed.clear();
 	}
@@ -298,6 +304,8 @@ final class SpeakerPortraits
 				: PortraitPainter.paintFramed(done.poses, done.standing, HEADROOM, SIZE);
 			if (pictures == null)
 				failed.add(done.key);
+			else if (done.key.emote == IntroScript.Emote.NONE)
+				standing.put(done.key, new IdleStrip(pictures, millis));
 			else
 				ready.put(done.key, new IdleStrip(pictures, millis));
 		}
