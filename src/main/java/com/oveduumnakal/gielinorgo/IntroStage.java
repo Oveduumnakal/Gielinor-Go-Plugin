@@ -121,7 +121,7 @@ final class IntroStage
 	static Rectangle jarBox(Rectangle stage)
 	{
 		Rectangle room = right(stage);
-		int side = Math.max(0, Math.min(stage.height * 3 / 5, room.width / 2));
+		int side = Math.max(0, Math.min(stage.height / 3, room.width / 2));
 		return new Rectangle(room.x + (room.width / 2 - side) / 2, floor(stage) - side, side, side);
 	}
 
