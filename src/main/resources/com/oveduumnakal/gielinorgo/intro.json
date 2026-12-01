@@ -3,7 +3,7 @@
 {"section":1,"speaker":"WOM","emote":"WAVE","text":"Ah, there you are! I'm the Wise Old Man, and yes, I'm that one. The business with the bank was all a misunderstanding."},
 {"section":1,"speaker":"WOM","emote":"BOW","kind":"OPEN_JAR","picture":"JAR_WAIT","text":"Every monster in Gielinor can be caught in a jar, as long as it's the right jar. Go on, give this one a tap."},
 {"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","remarks":[{"emote":"SHRUG","text":"How did I get here?"}],"text":"Behold, a perfectly ordinary Man I caught just outside Lumbridge. Anything you catch can join your team, just like him."},
-{"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_SHUT","remarks":[{"emote":"PANIC","text":"No, wait, I had plans!"},{"emote":"GLASS_BOX","text":"Hello? Can anyone hear me?"}],"text":"Don't mind him, he loves it in there really. They all do, once they settle in."},
+{"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_SHUT","remarks":[{"emote":"PANIC","text":"No, wait, I had plans!"}],"text":"Don't mind him, he loves it in there really. They all do, once they settle in."},
 {"section":3,"speaker":"WOM","text":"Every so often, a monster near you turns wild, and a smaller, outlined copy of it appears by its side."},
 {"section":3,"speaker":"WOM","text":"Mouse over the copy to battle it or throw a jar. Beat it in battle first and your jars are twice as effective."},
 {"section":3,"speaker":"WOM","emote":"LAUGH","replay":false,"text":"You'll start with ten Bronze jars. In my day we caught things in our hats, and I lost a great many hats that way."},

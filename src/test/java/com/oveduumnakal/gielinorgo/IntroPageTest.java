@@ -189,13 +189,12 @@ public class IntroPageTest
 
 		rig.click(IntroPage.ID_NEXT);
 		waitFor(0);
-		assertEquals(2, drawn("No, wait, I had plans!"));
-		assertEquals(0, drawn("Hello? Can anyone hear me?"));
-
-		waitFor(IntroStage.REMARK_MS);
-		assertEquals(0, drawn("No, wait, I had plans!"));
-		assertEquals(2, drawn("Hello? Can anyone hear me?"));
+		assertEquals("he stands in the open first", 0, drawn("No, wait, I had plans!"));
 		assertEquals("Don't mind him, he loves it in there really. They all do, once they settle in.", words());
+
+		waitFor(IntroStage.SHUT_AFTER_MS);
+		assertEquals("he says it as the jar takes him back", 2, drawn("No, wait, I had plans!"));
+		assertEquals(0, drawn("Hello? Can anyone hear me?"));
 	}
 
 	@Test

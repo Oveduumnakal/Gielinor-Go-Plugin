@@ -39,7 +39,7 @@ public class IntroScriptTest
 		assertEquals(1, lines.get(2)
 			.remarks()
 			.size());
-		assertEquals(2, lines.get(3)
+		assertEquals(1, lines.get(3)
 			.remarks()
 			.size());
 		assertEquals(IntroScript.Picture.JAR_SHUT, lines.get(3).picture());

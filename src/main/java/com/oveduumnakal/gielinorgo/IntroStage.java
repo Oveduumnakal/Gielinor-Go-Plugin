@@ -39,7 +39,7 @@ final class IntroStage
 	/** How long one of the Man's remarks is up before his next, in milliseconds. */
 	static final long REMARK_MS = 2800;
 
-	/** How long the Man's last words are up before the jar takes him back, in milliseconds. */
+	/** How long the Man stands in the open, once the line starts, before the jar takes him back, in milliseconds. */
 	static final long SHUT_AFTER_MS = 2200;
 
 	/** How long the player's creature takes to turn white and shrink away, in milliseconds. */
@@ -371,10 +371,14 @@ final class IntroStage
 			overhead(g, ctx.style, stage, head, remark(said).text(), text);
 	}
 
-	/** @return when the first of the line's remarks is said: as it starts, or once the Man is out of the jar */
+	/**
+	 * @return when the first of the line's remarks is said: once the Man is out of the jar, or, on the line where the
+	 *     jar takes him back, as he starts to go
+	 */
 	private long remarksStart(PageContext ctx)
 	{
-		return ctx.mode.moves() ? Math.max(seenMs, jarMs + SHAKE_MS + POP_MS) : seenMs;
+		long out = ctx.mode.moves() ? Math.max(seenMs, jarMs + SHAKE_MS + POP_MS) : seenMs;
+		return flow.line().picture() == IntroScript.Picture.JAR_SHUT ? out + SHUT_AFTER_MS : out;
 	}
 
 	/** @return the place of the remark being said, or -1 for none; the last one stays up */
@@ -478,10 +482,9 @@ final class IntroStage
 		return said.get(at);
 	}
 
-	/** The jar takes the Man back once his last remark has been up long enough to read. */
+	/** The jar takes the Man back once he has stood in the open a while, and he speaks as he goes. */
 	private boolean shutNow(PageContext ctx)
 	{
-		long last = Math.max(0, remarks() - 1L) * REMARK_MS;
-		return ctx.now - remarksStart(ctx) >= last + SHUT_AFTER_MS;
+		return ctx.now >= remarksStart(ctx);
 	}
 }
