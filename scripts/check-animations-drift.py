@@ -12,12 +12,16 @@ Run from the repo root:
     python3 -I scripts/check-animations-drift.py dump.tar.gz
 The dump is the `dump-*.tar.gz` asset of the latest release of https://github.com/abextm/osrs-cache. The exit code is
 1 when anything drifted, 0 when the file still matches, and 2 when the dump could not be read (so an empty or wrong
-file never passes as "no drift"). To fix drift, run gen-species.py and gen-animations.py on the newer dump.
+file never passes as "no drift"). It only visits the NPC ids already in the file: it does not see new NPC ids or
+transform children that gen-animations.py would add, a changed attack, defend or death pick, or a changed skeleton,
+so a green run does not mean regenerating would change nothing. To fix drift, run gen-species.py and
+gen-animations.py on the newer dump.
 """
 import json
 import re
 import sys
 import tarfile
+import zlib
 
 ANIMATIONS = "src/main/resources/com/oveduumnakal/gielinorgo/animations.json"
 NPC_DEF = re.compile(r"(?:^|/)npc_defs/(\d+)\.json$")
@@ -61,7 +65,8 @@ def drift(rows, defs, sequences, maya):
         for slot, key in ((0, "standingAnimation"), (1, "walkingAnimation")):
             now = definition.get(key, -1)
             if row[slot] != now:
-                found.append("npc %d: %s sequence %d in the file, %d in the dump" % (npc_id, SLOTS[slot], row[slot], now))
+                found.append("npc %d: %s sequence %d in the file, %d in the dump"
+                             % (npc_id, SLOTS[slot], row[slot], now))
         for slot, seq_id in enumerate(row):
             if seq_id < 0:
                 continue
@@ -79,7 +84,7 @@ def main():
         rows = {int(k): v + [-1] * (6 - len(v)) for k, v in json.load(f).items()}
     try:
         defs, sequences, maya = read_dump(sys.argv[1], set(rows))
-    except (OSError, tarfile.TarError, ValueError) as e:
+    except (OSError, EOFError, zlib.error, tarfile.TarError, ValueError, AttributeError, KeyError) as e:
         print("could not read the dump:", e)
         sys.exit(2)
     if not defs or not sequences:
