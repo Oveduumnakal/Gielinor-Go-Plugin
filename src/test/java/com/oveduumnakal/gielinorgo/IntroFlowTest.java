@@ -174,6 +174,7 @@ public class IntroFlowTest
 		assertEquals(IntroFlow.Step.MOVED, flow.advance(0L, false));
 		assertEquals(IntroFlow.Step.MOVED, flow.back(0L));
 		assertEquals(IntroFlow.Step.MOVED, flow.advance(0L, false));
+		assertEquals(IntroFlow.Step.MOVED, flow.advance(0L, false));
 		assertEquals(IntroFlow.Step.END, flow.advance(0L, false));
 	}
 

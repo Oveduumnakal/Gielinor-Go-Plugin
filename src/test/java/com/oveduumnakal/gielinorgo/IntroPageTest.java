@@ -263,6 +263,10 @@ public class IntroPageTest
 		rig.paint();
 
 		rig.click(IntroPage.ID_NEXT);
+		rig.now += 60_000;
+		rig.paint();
+
+		rig.click(IntroPage.ID_NEXT);
 		assertTrue(rig.shell.isOpen());
 		assertEquals(2, finished);
 
@@ -555,7 +559,10 @@ public class IntroPageTest
 		StringBuilder problems = new StringBuilder();
 		for (PartyRig.Drawn d : rig.drawn)
 		{
-			if (d.width > d.box.width || !body.contains(d.box) || d.text.endsWith("..."))
+			boolean cut = d.text.endsWith("...") && script.lines(false)
+				.stream()
+				.noneMatch(line -> line.text().equals(d.text));
+			if (d.width > d.box.width || !body.contains(d.box) || cut)
 				problems.append(theme).append(' ')
 					.append(size.width).append(' ')
 					.append(d).append('\n');
@@ -575,6 +582,7 @@ public class IntroPageTest
 		flow.starterPicked(rig.now);
 		rig.paint();
 
+		rig.click(IntroPage.ID_NEXT);
 		rig.click(IntroPage.ID_NEXT);
 		rig.click(IntroPage.ID_NEXT);
 

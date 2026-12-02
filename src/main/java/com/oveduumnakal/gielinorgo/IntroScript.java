@@ -73,6 +73,8 @@ final class IntroScript
 		GLASS_BOX,
 		/** A laugh. */
 		LAUGH,
+		/** Tears. */
+		CRY,
 		/** Applause. */
 		CLAP
 	}

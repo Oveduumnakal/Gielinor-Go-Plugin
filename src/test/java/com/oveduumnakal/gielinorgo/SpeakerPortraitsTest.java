@@ -32,5 +32,6 @@ public class SpeakerPortraitsTest
 
 		assertEquals(808, SpeakerPortraits.animation(IntroScript.Emote.NONE));
 		assertEquals(1131, SpeakerPortraits.animation(IntroScript.Emote.GLASS_BOX));
+		assertEquals(860, SpeakerPortraits.animation(IntroScript.Emote.CRY));
 	}
 }

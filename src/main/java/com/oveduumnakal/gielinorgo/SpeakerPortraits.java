@@ -237,6 +237,8 @@ final class SpeakerPortraits
 				return AnimationID.EMOTE_LAUGH;
 			case CLAP:
 				return AnimationID.EMOTE_CLAP;
+			case CRY:
+				return AnimationID.EMOTE_CRY;
 			default:
 				return AnimationID.HUMAN_READY;
 		}

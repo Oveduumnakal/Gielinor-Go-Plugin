@@ -26,7 +26,7 @@ public class IntroScriptTest
 	{
 		List<IntroScript.Line> lines = script.lines(false);
 
-		assertEquals(16, lines.size());
+		assertEquals(18, lines.size());
 		assertEquals(1, lines.get(0).section());
 		assertEquals(6, lines.get(14).section());
 		int section = 0;
@@ -81,7 +81,7 @@ public class IntroScriptTest
 		assertEquals(1.25, CombatType.STRONG, 0.0);
 		assertEquals(0.8, CombatType.WEAK, 0.0);
 		assertTrue(script.lines(false)
-			.get(8)
+			.get(9)
 			.text()
 			.contains("25% harder and a losing one hits 20% softer"));
 	}
