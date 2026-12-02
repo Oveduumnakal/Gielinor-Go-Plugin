@@ -549,7 +549,8 @@ final class BattleDirector
 
 	/**
 	 * Ends the battle for when the plugin stops or the player leaves the game: an automatic one is played out, any
-	 * other is run from. Whatever was won or lost stays as it is.
+	 * other is run from. Whatever was won or lost stays as it is. Running from an Elite battle counts as a loss and
+	 * ends the run.
 	 */
 	void end()
 	{
