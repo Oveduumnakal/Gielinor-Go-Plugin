@@ -318,7 +318,8 @@ public class GielinorGoPlugin extends Plugin
 		bodies = new WildBodies(client, animations, random);
 		wildHover = new WildHover();
 		wildOverlay = new WildOverlay(client, bodies, config, outlineRenderer, wildHover, tooltipManager);
-		floatingText = new FloatingTextOverlay(client, noticeBoard, this::spotFor, this::tagFor, this::healthFor);
+		floatingText = new FloatingTextOverlay(client, noticeBoard, this::spotFor, this::tagFor, this::healthFor,
+			this::windowStyle);
 		overlayManager.add(wildOverlay);
 		overlayManager.add(floatingText);
 		portraits = new PortraitService(client, clientThread, game::speciesFor, animations);
@@ -1181,6 +1182,7 @@ public class GielinorGoPlugin extends Plugin
 				? FollowerOffers.outOfBattle(game, now)
 				: FollowerOffers.inBattle(battle, director.view(), director.automatic(),
 					director.automatic() ? game.itemOptions(battle) : Collections.emptyList());
+			followerModel.motion(config.windowAnimations());
 			followerModel.tick(now, offer, new double[] {head.getX(), head.getY()}, onBody,
 				new double[] {mouse.getX(), mouse.getY()}, new Rectangle(client.getViewportXOffset(),
 					client.getViewportYOffset(), client.getViewportWidth(), client.getViewportHeight()));
@@ -1237,7 +1239,9 @@ public class GielinorGoPlugin extends Plugin
 		switch (action.type())
 		{
 			case SWITCH:
-				if (battling)
+				if (battling && director.automatic())
+					askToSwitch(action.index());
+				else if (battling)
 					chooseBattle(BattleChoice.switchTo(action.index()));
 				else
 					game.setLead(action.index());
@@ -3016,6 +3020,19 @@ public class GielinorGoPlugin extends Plugin
 			announce(Notice.player("Using a " + item.itemType().label() + " next", Tone.INFO));
 	}
 
+	/** Asks to bring a creature into the battle that plays itself, and says which. */
+	private void askToSwitch(int place)
+	{
+		BattleChoice next = BattleChoice.switchTo(place);
+		if (director.queueSwitch(next))
+		{
+			BattleSession battle = director.session();
+			List<Combatant> team = battle.state().team();
+			String name = team.get(place).name();
+			announce(Notice.player("Switching to " + name + " next", Tone.INFO));
+		}
+	}
+
 	/** Asks to run from the battle that plays itself, and says so once. */
 	private void askToRun()
 	{
@@ -3661,7 +3678,6 @@ public class GielinorGoPlugin extends Plugin
 			return;
 
 		game.swapTeam(from, onto);
-		refreshPanel();
 	}
 
 	/** Unregisters the pinned party box. */

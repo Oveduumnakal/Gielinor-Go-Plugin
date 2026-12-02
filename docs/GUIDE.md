@@ -311,8 +311,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   battle, **Run**. Click the backpack, right-click Switch, or hold the mouse on either, for the list. Out of
   battle Switch changes your lead and items work on any team member they would help. In a battle you steer they do
   what the battle box does and are dim until it is your turn. A wild battle that plays itself offers
-  **Item** and **Run**. In battle
-  a left click on Switch brings in the next creature. A click on Item, the backpack, opens your items: click
+  **Switch**, **Item** and **Run**; a switch takes the place of your creature's next attack. In battle
+  a left click on Switch brings in the next creature. The bubbles pop out one after another and go back the same way. A click on Item, the backpack, opens your items: click
   the one to use, then the creature if it would help several. Wild creature
   bubbles come first when both would show. The **Follower bubbles** setting turns them off.
 
