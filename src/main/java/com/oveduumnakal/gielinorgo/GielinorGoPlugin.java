@@ -261,6 +261,11 @@ public class GielinorGoPlugin extends Plugin
 	private PortraitCache windowPortraits;
 	private WindowNotice windowNotice;
 	private WindowInput windowInput;
+	private QuickNav quickNav;
+	private QuickNavOverlay quickNavView;
+
+	/** Whether the quick-nav bubbles failed this session, which leaves them off. */
+	private volatile boolean quickNavFailed;
 	private WindowKeys windowKeys;
 	private DragKey dragKey;
 	private volatile boolean chatTyping;
@@ -3541,11 +3546,20 @@ public class GielinorGoPlugin extends Plugin
 			System::currentTimeMillis, jar);
 		dragKey = new DragKey(runeLiteConfig::dragHotkey);
 		windowInput = new WindowInput(window::view, windowToggle::bounds, dragKey, windowSink());
+		quickNavFailed = false;
+		quickNav = new QuickNav();
+		QuickNavPainter navPainter = new QuickNavPainter(new BubblePainter(() -> combatSprite, WashSource.NONE));
+		quickNavView = new QuickNavOverlay(client, quickNav, navPainter, this::bubbleStyle,
+			config::windowAnimations, windowToggle::bounds, this::quickNavAllowed,
+			() -> window.shell().snapshot().storageEnabled(), () -> dragKey.held(),
+			tab -> clientThread.invoke(() -> openWindowOn(tab)), () -> quickNavFailed = true);
 		windowKeys = new WindowKeys(window::view, dragKey, config::windowKey, config::windowKeyboard,
 			() -> chatTyping, windowKeySink());
 		overlayManager.add(window);
 		overlayManager.add(windowToggle);
 		overlayManager.add(windowNotice);
+		overlayManager.add(quickNavView);
+		mouseManager.registerMouseListener(quickNavView);
 		mouseManager.registerMouseListener(windowInput);
 		mouseManager.registerMouseWheelListener(windowInput);
 		keyManager.registerKeyListener(windowKeys);
@@ -3641,8 +3655,11 @@ public class GielinorGoPlugin extends Plugin
 	private void stopWindow()
 	{
 		keyManager.unregisterKeyListener(windowKeys);
+		mouseManager.unregisterMouseListener(quickNavView);
 		mouseManager.unregisterMouseListener(windowInput);
 		mouseManager.unregisterMouseWheelListener(windowInput);
+		overlayManager.remove(quickNavView);
+		quickNavView.clear();
 		overlayManager.remove(window);
 		overlayManager.remove(windowToggle);
 		overlayManager.remove(windowNotice);
@@ -3891,16 +3908,55 @@ public class GielinorGoPlugin extends Plugin
 			return;
 		}
 
+		openWindow(now);
+	}
+
+	/**
+	 * Opens the painted window on a page, from a quick-nav bubble. When the window is open already it only shows the
+	 * page. When the window cannot open the toggle shakes and a notice says why, as for the toggle's own click.
+	 *
+	 * @param tab the page
+	 */
+	private void openWindowOn(WindowTab tab)
+	{
+		long now = System.currentTimeMillis();
+		WindowShell shell = window.shell();
+		if (shell.isOpen() || openWindow(now))
+			shell.showTab(tab, now);
+	}
+
+	/**
+	 * Opens the painted window unless combat, a battle or an unread save forbids it, in which case the toggle shakes
+	 * and a notice says why.
+	 *
+	 * @param now the time in milliseconds
+	 * @return whether the window opened
+	 */
+	private boolean openWindow(long now)
+	{
 		NoticeMessage blocked = WindowRules.blockedNotice(combatWatch.inCombat(now), battleOn(),
 			loaded && saveLive());
 		if (blocked == null)
 		{
-			shell.open(now);
-			return;
+			window.shell().open(now);
+			return true;
 		}
 
 		windowToggle.shake();
 		noticeUnderToggle(blocked);
+		return false;
+	}
+
+	/** @return the style the bubbles on the game screen paint in, at the window's scale */
+	private WindowStyle bubbleStyle()
+	{
+		return bubbleOverlay.style();
+	}
+
+	/** @return whether the quick-nav bubbles may show: the window can open and a new player's intro is not pending */
+	private boolean quickNavAllowed()
+	{
+		return !quickNavFailed && !windowToggle.isLocked() && !window.shell().snapshot().firstRun();
 	}
 
 	/**
@@ -4004,6 +4060,7 @@ public class GielinorGoPlugin extends Plugin
 			Rectangle toggle = windowToggle.bounds();
 			boolean over = window.view().covers(mouse.getX(), mouse.getY())
 				|| battleControls.view().covers(mouse.getX(), mouse.getY())
+				|| quickNavView.covers(mouse.getX(), mouse.getY())
 				|| toggle != null && toggle.contains(mouse.getX(), mouse.getY());
 			if (over)
 				client.getMenu().setMenuEntries(new MenuEntry[0]);
