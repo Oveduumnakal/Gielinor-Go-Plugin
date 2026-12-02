@@ -56,14 +56,6 @@ final class PartyBoxPainter
 	}
 
 	/**
-	 * Paints the box at (0, 0).
-	 *
-	 * @param g the graphics
-	 * @param style the style, with the scale the box is sized at
-	 * @param rows what to paint
-	 * @param now the time in milliseconds, for a picture that fades in
-	 */
-	/**
 	 * @param style the style the box is drawn in
 	 * @param place the row's place, 0 for the first
 	 * @return the row's box, from the pinned box's top left
@@ -95,6 +87,14 @@ final class PartyBoxPainter
 			style.focusRing(g, rowBounds(style, over));
 	}
 
+	/**
+	 * Paints the box at (0, 0).
+	 *
+	 * @param g the graphics
+	 * @param style the style, with the scale the box is sized at
+	 * @param rows what to paint
+	 * @param now the time in milliseconds, for a picture that fades in
+	 */
 	void paint(Graphics2D g, WindowStyle style, List<RowModel> rows, long now)
 	{
 		PageText text = new PageText(style, sink);
