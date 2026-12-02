@@ -15,6 +15,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** Tests the model and painting of the bubbles over the follower. */
@@ -287,5 +288,45 @@ public class FollowerBubblesTest
 
 		assertEquals(1.0, drawn.get(0).scale(), 1e-9);
 		assertEquals(3, bubbles.reachable().size());
+	}
+
+	@Test
+	public void aModelWithNoOfferDrawsNothingAndDoesNotThrow()
+	{
+		FollowerBubbles bubbles = new FollowerBubbles();
+		assertTrue(bubbles.frames(0).isEmpty());
+		assertTrue(bubbles.reachable().isEmpty());
+		assertNull(bubbles.at(BODY[0], BODY[1]));
+		assertEquals(FollowerBubbles.Action.Type.NONE, bubbles.press(BODY[0], BODY[1], FollowerBubbles.LEFT).type());
+	}
+
+	@Test
+	public void aHiddenModelDrawsNothingAndDoesNotThrow()
+	{
+		FollowerBubbles bubbles = opened(everything());
+		bubbles.hide();
+		assertTrue(bubbles.frames(FollowerBubbles.OPEN_MS).isEmpty());
+		assertTrue(bubbles.reachable().isEmpty());
+		assertNull(bubbles.at(BODY[0], BODY[1]));
+	}
+
+	@Test
+	public void drawingEveryFrameThroughAWholeOpenAndCloseNeverThrows()
+	{
+		FollowerOffer offer = everything();
+		FollowerBubbles bubbles = new FollowerBubbles();
+		bubbles.motion(MotionMode.FULL);
+		long now = 0;
+		for (; now < 6000; now += 16)
+		{
+			boolean over = now < 3000;
+			bubbles.tick(now, offer, HEAD, over, over ? BODY : AWAY, VIEW);
+			bubbles.frames(now);
+			bubbles.reachable();
+			bubbles.at(AWAY[0], AWAY[1]);
+		}
+
+		assertFalse(bubbles.open());
+		assertTrue(bubbles.frames(now).isEmpty());
 	}
 }
