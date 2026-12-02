@@ -215,6 +215,12 @@ final class BattleSession
 		return champion;
 	}
 
+	/** @return whether the battle is against the rival */
+	boolean rival()
+	{
+		return champion != null && champion.rival();
+	}
+
 	/** @return the line that starts the battle */
 	BattleLine opening()
 	{

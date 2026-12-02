@@ -2745,7 +2745,7 @@ public class GielinorGoPlugin extends Plugin
 			closeWindowForBattle();
 
 		boolean staged = result != null && allowScene && config.battleAnimations() && !stage.active()
-			&& arena.start(result.duels(), result.leadFirst());
+			&& arena.start(result.duels(), result.leadFirst(), result.rival());
 		if (!staged)
 		{
 			playBack(result == null ? null : result.lines(), Notice.PLAYER);
@@ -2944,7 +2944,7 @@ public class GielinorGoPlugin extends Plugin
 		boolean leadFirst = fighters.get(0) == game.followerCreature();
 		boolean staged = config.battleAnimations() && !stage.active()
 			&& arena.startOpen(state.foe().speciesKey(), first.speciesKey(), first.isGilded(), first.npcId(),
-				leadFirst);
+				leadFirst, battle.rival());
 		Player player = client.getLocalPlayer();
 		steerWild = Notice.PLAYER;
 		steerHome = player == null ? null : player.getWorldLocation();

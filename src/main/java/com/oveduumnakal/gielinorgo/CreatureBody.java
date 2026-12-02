@@ -220,6 +220,31 @@ final class CreatureBody extends RuneLiteObject
 	}
 
 	/**
+	 * Builds a person as the game draws them, at the size the NPC is modelled, with its stand animation.
+	 *
+	 * @param client the game client
+	 * @param animations the animation ids of each NPC
+	 * @param npcId the NPC id
+	 * @return the body, standing and not yet in the scene, or null when the NPC has no model
+	 */
+	static CreatureBody fullSized(Client client, AnimationTable animations, int npcId)
+	{
+		NpcModels.Parts parts = NpcModels.load(client, npcId);
+		if (parts == null)
+			return null;
+
+		ModelData data = parts.data();
+		CreatureBody body = create(client, animations, parts, parts.widthScale(), parts.heightScale());
+		if (body == null)
+			return null;
+
+		body.drawnHeight = (int) Math.round(FollowerService.heightOf(data) * parts.heightScale()
+			/ NpcModels.NORMAL_SCALE) + body.restLift;
+		body.setBase(animations.idle(parts.npcId()));
+		return body;
+	}
+
+	/**
 	 * Remembers the stand and walk animations of the live NPC this body is a copy of, for an NPC id the animation
 	 * table has no row for. A failed read leaves them as they were.
 	 *
