@@ -106,4 +106,32 @@ public class BattleDemoTest
 			}
 		}
 	}
+
+	private static int[] world(MotionMode mode, long t)
+	{
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, 1.0);
+		int width = BattleDemoPainter.SCENE_W;
+		BufferedImage image = new BufferedImage(width, BattleDemoPainter.WORLD_H, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = image.createGraphics();
+		WindowStyle.prepare(g);
+		BattleDemoPainter.paintWorld(g, style, mode, t, false, BattleDemo.at(false, t), null, null, width);
+		g.dispose();
+		return image.getRGB(0, 0, width, BattleDemoPainter.WORLD_H, null, 0, width);
+	}
+
+	@Test
+	public void theBubblesOverTheCreaturePopOutInTheDemoLikeInTheGame()
+	{
+		long justOpened = BattleDemo.LEAD_ON + FollowerBubbles.OPEN_MS + 100;
+
+		assertFalse(java.util.Arrays.equals(world(MotionMode.FULL, justOpened), world(MotionMode.OFF, justOpened)));
+	}
+
+	@Test
+	public void theBubblesOverTheCreatureFlyBackInTheDemoAfterThePointerLeaves()
+	{
+		long leaving = BattleDemo.LEAD_OFF + FollowerBubbles.CLOSE_MS + 100;
+
+		assertFalse(java.util.Arrays.equals(world(MotionMode.FULL, leaving), world(MotionMode.OFF, leaving)));
+	}
 }

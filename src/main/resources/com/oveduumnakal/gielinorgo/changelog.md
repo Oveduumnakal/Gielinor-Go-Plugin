@@ -282,6 +282,7 @@ A Creature Log, daily tasks and daily events give you goals.
   errand, friend battles notice a status that lasts a different number of turns, a failed projectile is not rebuilt
   every shot, a party swap redraws once, the Reset box counts the same species as the panel, and species counts and
   "Seen" fit and read the same in every language. (#398, #437, #438, #439, #440, #441, #442, #443)
-- **Follower bubbles.** They pop out, and go back, with the same bubbling motion as a wild creature's, and a wild
+- **Follower bubbles.** They pop out, and go back, with the same bubbling motion as a wild creature's (the intro's
+  battle demo shows it too), and a wild
   battle that plays itself now offers Switch too: the creature you pick steps in for the next attack. (#488, #490)
 - **Battle health bars.** The bars over the fighters in a battle use the colours of your window look. (#489)

@@ -261,7 +261,7 @@ final class BattleDemoPainter
 		jar(w, frame, leadX);
 		wildBubbles(w, st, mode, frame);
 		if (!turnBased)
-			followerBubbles(w, st, pictures, frame);
+			followerBubbles(w, st, mode, pictures, frame);
 
 		if (box != null)
 			box.paint(w, frame, pointer(frame, spots));
@@ -399,16 +399,19 @@ final class BattleDemoPainter
 
 	/**
 	 * The real bubbles over the player's creature in an automatic battle: the run of the pointer up to now is played
-	 * into them, with the clicks on Item and the salve, so they open, open the bag and close as in the game.
+	 * into them, with the clicks on Item and the salve, so they pop out, open the bag and fly back as in the game.
 	 */
-	private static void followerBubbles(Graphics2D g, WindowStyle st, PortraitCache pictures, BattleDemo.Frame frame)
+	private static void followerBubbles(Graphics2D g, WindowStyle st, MotionMode mode, PortraitCache pictures,
+		BattleDemo.Frame frame)
 	{
 		long from = BattleDemo.LEAD_ON - 600;
-		long until = BattleDemo.LEAD_OFF + FollowerBubbles.CLOSE_MS + 200;
+		long until = BattleDemo.LEAD_OFF + FollowerBubbles.CLOSE_MS + BubbleMotion.RETRACT_MS
+			+ 2 * BubbleMotion.RETRACT_STAGGER_MS + 200;
 		if (frame.ms < from || frame.ms > until)
 			return;
 
 		FollowerBubbles bubbles = new FollowerBubbles();
+		bubbles.motion(mode);
 		boolean item = false;
 		boolean salve = false;
 		Map<BattleDemo.Spot, Point2D> spots = spots(null);
@@ -436,7 +439,7 @@ final class BattleDemoPainter
 		}
 
 		Point2D at = pointer(frame, spots);
-		new FollowerBubblePainter(pictures).paint(g, bubbles.dots(), bubbles.at(at.getX(), at.getY()), st);
+		new FollowerBubblePainter(pictures).paint(g, bubbles.frames(frame.ms), bubbles.at(at.getX(), at.getY()), st);
 	}
 
 	private static double[] head()
