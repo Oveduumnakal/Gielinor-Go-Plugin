@@ -8,7 +8,9 @@ import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The quick-nav bubbles round the jar that opens the painted window: one for each page but Party, which the jar itself
@@ -30,11 +32,11 @@ final class QuickNav
 	/** How long the pointer may stay away before the bubbles go back. */
 	static final long CLOSE_MS = 400;
 
-	/** The radius of a bubble. */
-	static final int RADIUS = 17;
+	/** The radius of a bubble: that of the bubbles over a wild creature. */
+	static final int RADIUS = BubbleLayout.MAIN_RADIUS;
 
 	/** The distance between the centres of neighbouring cells of the grid. */
-	static final int STEP = 40;
+	static final int STEP = 36;
 
 	/** How much room is kept between a bubble and the edge of the screen. */
 	static final int EDGE = 4;
@@ -62,14 +64,15 @@ final class QuickNav
 		private final boolean enabled;
 		private final double scale;
 		private final double alpha;
+		private final double hover;
 
 		private Dot(WindowTab tab, double restX, double restY, boolean enabled)
 		{
-			this(tab, restX, restY, restX, restY, enabled, 1.0, 1.0);
+			this(tab, restX, restY, restX, restY, enabled, 1.0, 1.0, 0.0);
 		}
 
 		private Dot(WindowTab tab, double x, double y, double restX, double restY, boolean enabled, double scale,
-			double alpha)
+			double alpha, double hover)
 		{
 			this.tab = tab;
 			this.x = x;
@@ -79,6 +82,7 @@ final class QuickNav
 			this.enabled = enabled;
 			this.scale = scale;
 			this.alpha = alpha;
+			this.hover = hover;
 		}
 
 		/** @return the page the bubble opens */
@@ -129,6 +133,12 @@ final class QuickNav
 			return alpha;
 		}
 
+		/** @return how hovered the bubble is, from 0 to 1: it grows and lifts, and gets a ring */
+		double hover()
+		{
+			return hover;
+		}
+
 		/** @return its radius */
 		int radius()
 		{
@@ -145,9 +155,9 @@ final class QuickNav
 			return Math.hypot(px - restX, py - restY) <= RADIUS + BubbleHits.HIT_SLOP;
 		}
 
-		private Dot moved(double nx, double ny, double nscale, double nalpha)
+		private Dot moved(double nx, double ny, double nscale, double nalpha, double nhover)
 		{
-			return new Dot(tab, nx, ny, restX, restY, enabled, nscale, nalpha);
+			return new Dot(tab, nx, ny, restX, restY, enabled, nscale, nalpha, nhover);
 		}
 	}
 
@@ -162,6 +172,7 @@ final class QuickNav
 	private long lastNow;
 	private MotionMode mode = MotionMode.OFF;
 	private volatile Tween[] pop = new Tween[0];
+	private final Map<WindowTab, Smoothed> hovering = new EnumMap<>(WindowTab.class);
 
 	/**
 	 * Gives the place of a page in the order the bubbles pop out in.
@@ -264,6 +275,7 @@ final class QuickNav
 		overSince = -1;
 		awaySince = -1;
 		pop = new Tween[0];
+		hovering.clear();
 	}
 
 	/**
@@ -320,12 +332,28 @@ final class QuickNav
 		if (wanted)
 		{
 			awaySince = -1;
+			hoverOn(now, pointer);
 			return;
 		}
+
+		hoverOn(now, null);
 
 		awaySince = awaySince < 0 ? now : awaySince;
 		if (now - awaySince >= CLOSE_MS)
 			goBack(now);
+	}
+
+	/** Points the hover of each bubble at 1 for the one under the pointer and 0 for the others. */
+	private void hoverOn(long now, double[] pointer)
+	{
+		Dot under = pointer == null ? null : at(pointer[0], pointer[1]);
+		for (WindowTab tab : ORDER)
+			hoverOf(tab).set(under != null && under.tab == tab ? 1.0 : 0.0, now, mode);
+	}
+
+	private Smoothed hoverOf(WindowTab tab)
+	{
+		return hovering.computeIfAbsent(tab, t -> new Smoothed(0, BubbleMotion.HOVER_MS));
 	}
 
 	/** Sends the bubbles out one after another, from where they are now (nothing, for a first time). */
@@ -428,9 +456,11 @@ final class QuickNav
 		{
 			Dot dot = rest.get(i);
 			double t = i < out.length ? out[i].value(now) : 1.0;
+			double h = hoverOf(dot.tab).value(now);
 			Point2D.Double at = BubbleMotion.position(home, new Point2D.Double(dot.restX, dot.restY),
 				-1.4 * RADIUS, t, mode);
-			drawn.add(dot.moved(at.x, at.y, BubbleMotion.scale(t, mode), BubbleMotion.alpha(t, mode)));
+			drawn.add(dot.moved(at.x, at.y - BubbleMotion.hoverLift(h, mode),
+				BubbleMotion.scale(t, mode) * BubbleMotion.hoverScale(h, mode), BubbleMotion.alpha(t, mode), h));
 		}
 
 		return drawn;

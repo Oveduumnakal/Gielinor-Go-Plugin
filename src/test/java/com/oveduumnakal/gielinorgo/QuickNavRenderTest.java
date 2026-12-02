@@ -32,7 +32,7 @@ public class QuickNavRenderTest
 				List<QuickNav.Dot> dots = nav.frames(QuickNav.OPEN_MS + 1000);
 				BufferedImage image = new BufferedImage(screen.width, screen.height, BufferedImage.TYPE_INT_ARGB);
 				Graphics2D g = image.createGraphics();
-				new QuickNavPainter().paint(g, dots, dots.get(0), WindowStyle.of(theme, 1.0));
+				new QuickNavPainter(new BubblePainter()).paint(g, dots, WindowStyle.of(theme, 1.0));
 				g.dispose();
 				for (QuickNav.Dot dot : dots)
 					assertTrue(theme + " " + dot.tab(), painted(image, dot));

@@ -49,7 +49,7 @@ final class BubblePainter
 	private static final int GLYPH_UNITS = 32;
 
 	/** The side, in whole pixels at the glyph's natural size, of the grid the Battle and Info glyphs are drawn on. */
-	private static final int GRID = 16;
+	static final int GRID = 16;
 
 	private static final double INNER_RATIO = 0.8;
 	private static final double JAR_PX = 22.0;
@@ -63,10 +63,10 @@ final class BubblePainter
 	/** The radius at which a jar picture is drawn at its natural size. */
 	private static final double NATURAL_RADIUS = 15.0;
 
-	private static final Color OUTLINE = new Color(0x141414);
-	private static final Color INNER = new Color(0xF2F2F2);
+	static final Color OUTLINE = new Color(0x141414);
+	static final Color INNER = new Color(0xF2F2F2);
 	private static final Color GREY = new Color(0x808080);
-	private static final Color DISABLED_GLYPH = new Color(0xD0D0D0);
+	static final Color DISABLED_GLYPH = new Color(0xD0D0D0);
 	private static final Color INFO_GLYPH = new Color(0x0D2B3E);
 	private static final Color INFO_HALO = new Color(0xF2F2F2);
 	private static final Color KNOCKED_OUT = new Color(0xFFD23F);
@@ -235,52 +235,7 @@ final class BubblePainter
 			: d.kind() == BubbleKind.INFO ? JarPalette.INFO_BASE : JarPalette.of(d.jar());
 		Color fill = d.disabled() ? WindowTheme.mix(base, GREY, 0.75) : base;
 		double opacity = d.alpha() * (d.disabled() ? DISABLED_ALPHA : 1.0);
-		alpha(g, opacity);
-		boolean glass = style.theme().glass();
-		if (!glass)
-		{
-			Area shadow = new Area(circle(cx, cy + 2, r));
-			shadow.subtract(new Area(circle(cx, cy, r)));
-			g.setColor(new Color(0, 0, 0, 77));
-			g.fill(shadow);
-		}
-
-		if (d.pulse() > 0)
-		{
-			double p = clamp(d.pulse());
-			g.setColor(withAlpha(KNOCKED_OUT, 0.5 * (1 - p)));
-			g.setStroke(new BasicStroke(2f));
-			g.draw(circle(cx, cy, r + 2 + 3 * p));
-		}
-
-		WindowDepth depth = style.depth();
-		Shape disc = depth.shows(WindowDepth.Element.BUBBLE) ? circle(cx, cy, r) : null;
-		if (disc != null)
-			depth.under(g, WindowDepth.Element.BUBBLE, disc, WindowDepth.Pane.NONE);
-
-		if (glass)
-		{
-			GlassStyle.disc(g, style, cx, cy, r, fill, discWash(g, d, cx, cy, r, style));
-		}
-		else
-		{
-			Area band = new Area(circle(cx, cy, r));
-			band.subtract(new Area(circle(cx, cy, r * INNER_RATIO)));
-			g.setColor(fill);
-			g.fill(band);
-			g.setColor(withAlpha(WindowTheme.mix(fill, Color.WHITE, 0.35), 0.6));
-			g.setStroke(new BasicStroke(1f));
-			g.draw(circle(cx, cy, Math.max(0.5, r - 1.25)));
-			g.setColor(withAlpha(OUTLINE, 0.85));
-			g.setStroke(new BasicStroke(2f));
-			g.draw(circle(cx, cy, r));
-			g.setColor(withAlpha(d.disabled() ? WindowTheme.mix(INNER, GREY, 0.3) : INNER, INNER_OPACITY));
-			g.fill(circle(cx, cy, r * INNER_RATIO));
-		}
-
-		if (disc != null)
-			depth.over(g, WindowDepth.Element.BUBBLE, disc, WindowDepth.Pane.NONE);
-
+		body(g, style, cx, cy, r, fill, opacity, d.disabled(), d.pulse(), () -> discWash(g, d, cx, cy, r, style));
 		if (jar)
 			jarFace(g, d, fill, opacity, style);
 		else if (d.kind() == BubbleKind.BATTLE)
@@ -305,6 +260,119 @@ final class BubblePainter
 
 		if (jar && d.count() > 0)
 			badge(g, d);
+	}
+
+	/**
+	 * Paints a bubble of the quick-nav set round the jar that opens the window, in the look of the bubbles over a wild
+	 * creature: the same glass or coloured band, the same pixel-art pictures with a dark outline, and the same ring
+	 * when hovered. The Battle bubble is the Battle bubble of a wild creature.
+	 *
+	 * @param g the graphics, already prepared; its composite, stroke and transform are restored
+	 * @param style the window's look
+	 * @param tab the page the bubble opens
+	 * @param cx the centre across, in whole pixels
+	 * @param cy the centre down, in whole pixels
+	 * @param r the radius now, growth included
+	 * @param alpha how opaque, from 0 to 1
+	 * @param hover how hovered, from 0 to 1, for the white ring
+	 * @param disabled whether it is greyed
+	 */
+	void navBubble(Graphics2D g, WindowStyle style, WindowTab tab, double cx, double cy, double r, double alpha,
+		double hover, boolean disabled)
+	{
+		if (r < 0.5 || alpha <= 0)
+			return;
+
+		Composite composite = g.getComposite();
+		Stroke stroke = g.getStroke();
+		AffineTransform transform = g.getTransform();
+		try
+		{
+			Color base = tab == WindowTab.BATTLE ? JarPalette.BATTLE_BASE : TabGlyphs.base(tab);
+			Color fill = disabled ? WindowTheme.mix(base, GREY, 0.75) : base;
+			double opacity = alpha * (disabled ? DISABLED_ALPHA : 1.0);
+			body(g, style, cx, cy, r, fill, opacity, disabled, 0, () -> navWash(g, tab, cx, cy, r, style));
+			if (tab == WindowTab.BATTLE)
+				battleFace(g, cx, cy, r, disabled);
+			else
+				TabGlyphs.draw(g, tab, cx, cy, glyphUnit(1.2 * r), disabled);
+
+			if (hover > 0)
+			{
+				g.setStroke(new BasicStroke(2f));
+				g.setColor(withAlpha(Color.WHITE, 0.7 * clamp(hover)));
+				g.draw(circle(cx, cy, r + 2.5));
+			}
+		}
+		finally
+		{
+			g.setComposite(composite);
+			g.setStroke(stroke);
+			g.setTransform(transform);
+		}
+	}
+
+	/**
+	 * Paints everything of a bubble but its picture and rings: its shadow, the pulse, the glass or the coloured band.
+	 * The opacity stays set on the graphics for the picture.
+	 */
+	private void body(Graphics2D g, WindowStyle style, double cx, double cy, double r, Color fill, double opacity,
+		boolean disabled, double pulse, Supplier<BufferedImage> wash)
+	{
+		alpha(g, opacity);
+		boolean glass = style.theme().glass();
+		if (!glass)
+		{
+			Area shadow = new Area(circle(cx, cy + 2, r));
+			shadow.subtract(new Area(circle(cx, cy, r)));
+			g.setColor(new Color(0, 0, 0, 77));
+			g.fill(shadow);
+		}
+
+		if (pulse > 0)
+		{
+			double p = clamp(pulse);
+			g.setColor(withAlpha(KNOCKED_OUT, 0.5 * (1 - p)));
+			g.setStroke(new BasicStroke(2f));
+			g.draw(circle(cx, cy, r + 2 + 3 * p));
+		}
+
+		WindowDepth depth = style.depth();
+		Shape disc = depth.shows(WindowDepth.Element.BUBBLE) ? circle(cx, cy, r) : null;
+		if (disc != null)
+			depth.under(g, WindowDepth.Element.BUBBLE, disc, WindowDepth.Pane.NONE);
+
+		if (glass)
+		{
+			GlassStyle.disc(g, style, cx, cy, r, fill, wash.get());
+		}
+		else
+		{
+			Area band = new Area(circle(cx, cy, r));
+			band.subtract(new Area(circle(cx, cy, r * INNER_RATIO)));
+			g.setColor(fill);
+			g.fill(band);
+			g.setColor(withAlpha(WindowTheme.mix(fill, Color.WHITE, 0.35), 0.6));
+			g.setStroke(new BasicStroke(1f));
+			g.draw(circle(cx, cy, Math.max(0.5, r - 1.25)));
+			g.setColor(withAlpha(OUTLINE, 0.85));
+			g.setStroke(new BasicStroke(2f));
+			g.draw(circle(cx, cy, r));
+			g.setColor(withAlpha(disabled ? WindowTheme.mix(INNER, GREY, 0.3) : INNER, INNER_OPACITY));
+			g.fill(circle(cx, cy, r * INNER_RATIO));
+		}
+
+		if (disc != null)
+			depth.over(g, WindowDepth.Element.BUBBLE, disc, WindowDepth.Pane.NONE);
+	}
+
+	private BufferedImage navWash(Graphics2D g, WindowTab tab, double cx, double cy, double r, WindowStyle style)
+	{
+		int pad = GlassStyle.discPad(style);
+		Rectangle2D footprint = new Rectangle2D.Double(cx - r - pad, cy - r - pad, 2 * (r + pad), 2 * (r + pad));
+		Shape moved = g.getTransform().createTransformedShape(footprint);
+		Rectangle onScreen = moved.getBounds();
+		return washes.wash("bubble:NAV:" + tab, onScreen);
 	}
 
 	private BufferedImage discWash(Graphics2D g, BubbleFrame.Disc d, double cx, double cy, double r,
@@ -344,7 +412,7 @@ final class BubblePainter
 		g.setTransform(saved);
 	}
 
-	private static double glyphUnit(double size)
+	static double glyphUnit(double size)
 	{
 		double unit = size / GRID;
 		return unit >= 0.75 ? Math.max(1, Math.round(unit)) : unit;

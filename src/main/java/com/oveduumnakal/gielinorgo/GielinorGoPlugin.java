@@ -3548,7 +3548,8 @@ public class GielinorGoPlugin extends Plugin
 		windowInput = new WindowInput(window::view, windowToggle::bounds, dragKey, windowSink());
 		quickNavFailed = false;
 		quickNav = new QuickNav();
-		quickNavView = new QuickNavOverlay(client, quickNav, new QuickNavPainter(), this::bubbleStyle,
+		QuickNavPainter navPainter = new QuickNavPainter(new BubblePainter(() -> combatSprite, WashSource.NONE));
+		quickNavView = new QuickNavOverlay(client, quickNav, navPainter, this::bubbleStyle,
 			config::windowAnimations, windowToggle::bounds, this::quickNavAllowed,
 			() -> window.shell().snapshot().storageEnabled(), () -> dragKey.held(),
 			tab -> clientThread.invoke(() -> openWindowOn(tab)), () -> quickNavFailed = true);

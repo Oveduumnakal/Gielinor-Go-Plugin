@@ -124,7 +124,7 @@ final class QuickNavOverlay extends Overlay implements MouseListener
 
 			QuickNav.Dot under = pointer == null ? null : model.at(pointer[0], pointer[1]);
 			WindowStyle look = style.get();
-			painter.paint(graphics, dots, under, look);
+			painter.paint(graphics, dots, look);
 			if (under == null)
 			{
 				tooltip.clear();
