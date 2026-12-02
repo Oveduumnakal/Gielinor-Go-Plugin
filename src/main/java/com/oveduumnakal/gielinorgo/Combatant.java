@@ -252,6 +252,18 @@ final class Combatant
 		return status;
 	}
 
+	/** @return the turns the fighter's status has left, 0 for none */
+	int statusTurns()
+	{
+		return statusTurns;
+	}
+
+	/** @return how many venom ticks have landed, which sets how hard the next one hits */
+	int venomStep()
+	{
+		return venomStep;
+	}
+
 	/** @return the traits of the fighter's species, in a set the caller may change */
 	Set<Trait> traits()
 	{

@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * The Creature Log milestones: a reward at 25, 50, 100, 250, 500, 750 and 1,000 species caught, one for a
@@ -230,7 +231,7 @@ final class Milestones
 	/** @return a species count with a thousands separator, such as {@code 1,000} */
 	static String count(int value)
 	{
-		return String.format("%,d", value);
+		return String.format(Locale.ROOT, "%,d", value);
 	}
 
 	private static Reward countReward(int step)

@@ -173,4 +173,49 @@ public class DuelActingTest
 		assertEquals(Arrays.asList(CreatureBody.Act.SPECIAL), foe.acts);
 		assertEquals(1, shot.launched.size());
 	}
+
+	/** A projectile that always fails to launch. */
+	private static final class BrokenShot implements DuelActing.Shot
+	{
+		@Override
+		public boolean launch(ProjectileLook flight, ProjectilePath route, double casterScale)
+		{
+			throw new IllegalStateException("no model");
+		}
+
+		@Override
+		public void place(int age, WorldView view, int plane)
+		{
+		}
+
+		@Override
+		public void hide()
+		{
+		}
+
+		@Override
+		public void remove()
+		{
+		}
+	}
+
+	@Test
+	public void aProjectileThatFailsIsNotBuiltAgainForTheRestOfTheScene()
+	{
+		int[] built = {0};
+		DuelActing acting = new DuelActing(() ->
+		{
+			built[0]++;
+			return new BrokenShot();
+		}, new FakeSide(), new FakeSide());
+
+		acting.play(spell(BattleTimeline.Beat.LEAD_ATTACKS), false);
+		acting.play(spell(BattleTimeline.Beat.FOE_ATTACKS), false);
+		acting.play(spell(BattleTimeline.Beat.LEAD_ATTACKS), false);
+
+		assertEquals(1, built[0]);
+		acting.release();
+		acting.play(spell(BattleTimeline.Beat.LEAD_ATTACKS), false);
+		assertEquals("a new scene tries again", 2, built[0]);
+	}
 }

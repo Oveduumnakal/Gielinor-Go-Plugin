@@ -179,4 +179,16 @@ public class ResetProgressTest
 
 		assertNull(store.get(GoPersistence.KEY_BEFORE_RESET));
 	}
+
+	@Test
+	public void theSummaryLeavesOutQuestOnlySpeciesLikeThePanel()
+	{
+		SpeciesTable table = new SpeciesTable(Arrays.asList(new Species("Mite", 1, CombatType.STAB),
+			new Species("Ghost", 20, CombatType.MAGIC).asQuestOnly()));
+		GoGame other = new GoGame(table, new Random(7), () -> now, notice -> messages.add(notice.text()));
+		other.data().caught.put("mite", 1);
+		other.data().caught.put("ghost", 1);
+
+		assertTrue(other.resetSummary(), other.resetSummary().contains(" 1 species in the Log"));
+	}
 }

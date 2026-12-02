@@ -1091,6 +1091,8 @@ final class BattleState
 				hash = hash * 31 + (int) Math.round(one.hp() * 100);
 				hash = hash * 31 + (one.fainted() ? 1 : 0);
 				hash = hash * 31 + (held == null ? -1 : held.ordinal());
+				hash = hash * 31 + one.statusTurns();
+				hash = hash * 31 + one.venomStep();
 			}
 		}
 

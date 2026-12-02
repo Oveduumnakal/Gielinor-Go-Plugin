@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.AlphaComposite;
 import java.awt.Composite;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Shape;
@@ -217,11 +218,11 @@ final class BagPainter
 		if (cells == 0)
 			return;
 
-		int most = 0;
+		String widest = "0";
 		for (int i = 0; i < cells; i++)
-			most = Math.max(most, count(state.jars(), shown.get(i)));
+			widest = wider(g, regular, widest, String.valueOf(count(state.jars(), shown.get(i))));
 
-		CountFit fit = fit(g, ctx.style, layout.jarCells[0], String.valueOf(most), regular);
+		CountFit fit = fit(g, ctx.style, layout.jarCells[0], widest, regular);
 		for (int i = 0; i < cells; i++)
 		{
 			JarType type = shown.get(i);
@@ -237,11 +238,11 @@ final class BagPainter
 	private void items(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state, Font regular)
 	{
 		ItemType[] types = ItemType.values();
-		int most = 0;
+		String widest = "0";
 		for (ItemType type : types)
-			most = Math.max(most, count(state.items(), type));
+			widest = wider(g, regular, widest, String.valueOf(count(state.items(), type)));
 
-		CountFit fit = fit(g, ctx.style, layout.itemCells[0], String.valueOf(most), regular);
+		CountFit fit = fit(g, ctx.style, layout.itemCells[0], widest, regular);
 		for (int i = 0; i < types.length; i++)
 		{
 			int count = count(state.items(), types[i]);
@@ -252,13 +253,29 @@ final class BagPainter
 	}
 
 	/**
+	 * Picks the count that is wider when drawn. In the game font the digits are not all the same width, so the
+	 * largest number is not always the widest text.
+	 *
+	 * @param g the graphics
+	 * @param font the font the counts are drawn in
+	 * @param one one count
+	 * @param other another count
+	 * @return whichever of the two is wider, the first on a tie
+	 */
+	static String wider(Graphics2D g, Font font, String one, String other)
+	{
+		FontMetrics metrics = g.getFontMetrics(font);
+		return metrics.stringWidth(other) > metrics.stringWidth(one) ? other : one;
+	}
+
+	/**
 	 * Sizes a grid of cells so its longest count is never cut: the pictures shrink to make room, past their smallest
 	 * size the counts take the small font, then the gaps close up. Every cell of a grid gets the same answer.
 	 *
 	 * @param g the graphics
 	 * @param st the style
 	 * @param box one cell of the grid
-	 * @param widest the longest count in the grid
+	 * @param widest the count in the grid that is widest when drawn
 	 * @param regular the font the counts are drawn in when there is room
 	 * @return the picture size and the font
 	 */

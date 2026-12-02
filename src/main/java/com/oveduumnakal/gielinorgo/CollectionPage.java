@@ -542,12 +542,12 @@ final class CollectionPage
 
 	private void paintLeft(Graphics2D g, WindowStyle st, PageText text, PanelState panel, Font regular, Font small)
 	{
-		int seenW = Math.min(record.width / 2, g.getFontMetrics(small).stringWidth("Seen " + panel.seenSpecies())
-			+ st.metrics().pad);
+		String seen = "Seen " + Milestones.count(panel.seenSpecies());
+		int seenW = Math.min(record.width / 2, g.getFontMetrics(small).stringWidth(seen) + st.metrics().pad);
 		text.draw(g, "Caught " + Milestones.count(panel.caughtSpecies()) + " / "
 			+ Milestones.count(panel.totalSpecies()), new Rectangle(record.x, record.y, record.width - seenW,
 			record.height), regular, ThemeColor.TEXT, PageText.Align.LEFT);
-		text.draw(g, "Seen " + Milestones.count(panel.seenSpecies()), new Rectangle(record.x + record.width - seenW,
+		text.draw(g, seen, new Rectangle(record.x + record.width - seenW,
 			record.y, seenW, record.height), small, ThemeColor.SUBTEXT, PageText.Align.RIGHT);
 		st.bar(g, rect(recordBar), (double) panel.caughtSpecies() / Math.max(1, panel.totalSpecies()),
 			ThemeColor.XP_FILL, ThemeColor.HP_TRACK);

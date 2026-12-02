@@ -401,6 +401,9 @@ final class FollowerPath
 		errand = false;
 		waypoints.clear();
 		trail.clear();
+		steppedX = drawnX;
+		steppedY = drawnY;
+		pace.reset();
 		int[] best = nearestNeighbour(ground);
 
 		List<int[]> way = router == null ? null : router.route((int) Math.round(x), (int) Math.round(y), best[0],

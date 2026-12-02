@@ -551,4 +551,31 @@ public class FollowerPathTest
 		assertEquals(3200, path.x(), 1.5);
 		assertEquals(3200, path.y(), 1.5);
 	}
+
+	@Test
+	public void theFollowerEasesBackAfterAnErrandInsteadOfRunningAtTopSpeed()
+	{
+		FollowerPath lagging = new FollowerPath(new Random(1), 1.0, true);
+		lagging.playerAt(3200, 3200, 0, OPEN);
+		for (int step = 1; step <= 90; step++)
+		{
+			lagging.playerAt(3200, 3200 + step / 6.0, 0, OPEN);
+			lagging.advance();
+		}
+
+		lagging.goTo(3200, 3212, 3200, 3230);
+		for (int tick = 0; tick < 4 * FollowerPath.CLIENT_TICKS; tick++)
+			lagging.advance();
+
+		for (int step = 1; step <= 5 * FollowerPath.CLIENT_TICKS; step++)
+			lagging.playerAt(3200, 3215 + step / (double) FollowerPath.CLIENT_TICKS, 0, OPEN);
+
+		lagging.endErrand(OPEN);
+		double fromX = lagging.x();
+		double fromY = lagging.y();
+		lagging.advance();
+
+		double moved = Math.max(Math.abs(lagging.x() - fromX), Math.abs(lagging.y() - fromY));
+		assertTrue("moved " + moved, moved <= 0.1 / FollowerPath.CLIENT_TICKS + CLOSE);
+	}
 }

@@ -488,7 +488,7 @@ final class GoGame
 	{
 		return data.team.size() + plural(data.team.size(), " creature", " creatures") + " in your team, "
 			+ data.storage.size() + " in Storage, "
-			+ data.caught.size() + " species in the Log, "
+			+ knownCaughtSpecies() + " species in the Log, "
 			+ data.sigils.size() + plural(data.sigils.size(), " sigil", " sigils") + ", "
 			+ data.eggs.size() + plural(data.eggs.size(), " egg", " eggs");
 	}

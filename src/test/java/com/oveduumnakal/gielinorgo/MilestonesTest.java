@@ -223,4 +223,20 @@ public class MilestonesTest
 		assertFalse(third.paid());
 		assertEquals(87, third.current());
 	}
+
+	@Test
+	public void countsReadTheSameWhateverTheSystemLocale()
+	{
+		java.util.Locale saved = java.util.Locale.getDefault();
+		try
+		{
+			java.util.Locale.setDefault(java.util.Locale.GERMANY);
+
+			assertEquals("1,234", Milestones.count(1234));
+		}
+		finally
+		{
+			java.util.Locale.setDefault(saved);
+		}
+	}
 }
