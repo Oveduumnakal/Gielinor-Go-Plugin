@@ -38,8 +38,6 @@ public interface GielinorGoConfig extends Config
 	/** Key of the hidden item that stores whether What's New was cleared. */
 	String WHATS_NEW_DISMISSED = "whatsNewDismissed";
 
-	/** Key of the setting that shows the painted window's jar button. */
-
 	/** Key of the painted window's size preset. */
 	String WINDOW_SIZE = "windowSize";
 

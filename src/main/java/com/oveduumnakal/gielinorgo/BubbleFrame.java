@@ -57,7 +57,8 @@ final class BubbleFrame
 		 *        {@link BubbleKind#CLUSTER_JAR}
 		 * @param x the centre x on the canvas
 		 * @param y the centre y on the canvas
-		 * @param radius the radius at scale 1: 15 for a main bubble, 12 for a cluster jar
+		 * @param radius the radius at scale 1: {@link BubbleLayout#MAIN_RADIUS} for a main bubble,
+		 *        {@link BubbleLayout#CLUSTER_RADIUS} for a cluster jar
 		 * @param scale the size now, a multiple of the radius, hover growth included
 		 * @param alpha how opaque, from 0 to 1
 		 * @param hover how hovered, from 0 to 1, for the white ring

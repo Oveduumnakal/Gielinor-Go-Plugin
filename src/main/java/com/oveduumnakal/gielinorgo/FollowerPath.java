@@ -751,12 +751,6 @@ final class FollowerPath
 	}
 
 	/**
-	 * Works out how far the follower is from being {@link #FOLLOW_GAP} tile behind the player, along the points
-	 * the player passed through, counting a diagonal step as one tile like the game does.
-	 *
-	 * @return the tiles the follower may still walk, or 0 when it is that close or closer
-	 */
-	/**
 	 * Cuts out of the trail the walk the player undid by coming back to where they were, so the follower does not walk
 	 * out to a turning point and back again.
 	 */
@@ -792,6 +786,12 @@ final class FollowerPath
 		return Math.max(Math.abs(atX - drawnX), Math.abs(atY - drawnY)) <= LOOP_REACH;
 	}
 
+	/**
+	 * Works out how far the follower is from being {@link #FOLLOW_GAP} tile behind the player, along the points
+	 * the player passed through, counting a diagonal step as one tile like the game does.
+	 *
+	 * @return the tiles the follower may still walk, or 0 when it is that close or closer
+	 */
 	private double behind()
 	{
 		double length = 0;
