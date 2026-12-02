@@ -5,6 +5,7 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.Rectangle;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -13,7 +14,9 @@ import java.util.List;
  * The bubbles over the player's own follower: Switch, Item and Run, with a cluster that opens from Switch or Item.
  * They come out when the pointer rests on the follower, stay while it is on them or on the follower, and go back a
  * moment after it leaves. While the pointer is on a bubble they hold still, so a walking follower does not carry
- * them away. Times are milliseconds and places are canvas pixels. Holds no RuneLite types.
+ * them away. They pop out one after another along a curve from the follower, as the wild creature's bubbles do, and
+ * go back the same way ({@link #frames(long)}); {@link #dots()} gives where they rest. Times are milliseconds and
+ * places are canvas pixels. Holds no RuneLite types.
  */
 final class FollowerBubbles
 {
@@ -62,9 +65,19 @@ final class FollowerBubbles
 		private final boolean enabled;
 		private final FollowerOffer.Member member;
 		private final FollowerOffer.Item item;
+		private final double restX;
+		private final double restY;
+		private final double scale;
+		private final double alpha;
 
 		private Dot(Kind kind, double x, double y, boolean enabled, FollowerOffer.Member member,
 			FollowerOffer.Item item)
+		{
+			this(kind, x, y, enabled, member, item, x, y, 1.0, 1.0);
+		}
+
+		private Dot(Kind kind, double x, double y, boolean enabled, FollowerOffer.Member member,
+			FollowerOffer.Item item, double restX, double restY, double scale, double alpha)
 		{
 			this.kind = kind;
 			this.x = x;
@@ -72,6 +85,39 @@ final class FollowerBubbles
 			this.enabled = enabled;
 			this.member = member;
 			this.item = item;
+			this.restX = restX;
+			this.restY = restY;
+			this.scale = scale;
+			this.alpha = alpha;
+		}
+
+		private Dot moved(double nx, double ny, double nscale, double nalpha)
+		{
+			return new Dot(kind, nx, ny, enabled, member, item, restX, restY, nscale, nalpha);
+		}
+
+		/** @return where the bubble comes to rest across, which is where a press on it lands */
+		double restX()
+		{
+			return restX;
+		}
+
+		/** @return where the bubble comes to rest down */
+		double restY()
+		{
+			return restY;
+		}
+
+		/** @return the size as a multiple of the radius: small while it pops out, 1 once it is out */
+		double scale()
+		{
+			return scale;
+		}
+
+		/** @return how opaque it is, from 0 to 1 */
+		double alpha()
+		{
+			return alpha;
 		}
 
 		/** @return what it is */
@@ -196,6 +242,12 @@ final class FollowerBubbles
 	private long restSince = -1;
 	private Kind resting;
 	private Rectangle viewport = new Rectangle();
+	private MotionMode mode = MotionMode.OFF;
+	private long lastNow;
+	private volatile Tween[] pop = new Tween[0];
+	private volatile List<Tween> clusterPop = Collections.emptyList();
+	private String clusterKey = "";
+	private volatile boolean closing;
 
 	/** @return whether the bubbles are out */
 	boolean open()
@@ -214,6 +266,20 @@ final class FollowerBubbles
 		restSince = -1;
 		resting = null;
 		offer = null;
+		closing = false;
+		pop = new Tween[0];
+		clusterPop = Collections.emptyList();
+		clusterKey = "";
+	}
+
+	/**
+	 * Sets how the bubbles move. They start at {@link MotionMode#OFF}, where they are simply there.
+	 *
+	 * @param motion the "Window animations" setting
+	 */
+	void motion(MotionMode motion)
+	{
+		mode = motion == null ? MotionMode.OFF : motion;
 	}
 
 	/**
@@ -236,7 +302,8 @@ final class FollowerBubbles
 
 		offer = available;
 		viewport = view;
-		Dot under = open ? at(pointer[0], pointer[1]) : null;
+		lastNow = now;
+		Dot under = open && !closing ? at(pointer[0], pointer[1]) : null;
 		if (!open)
 		{
 			anchorX = head[0];
@@ -244,6 +311,20 @@ final class FollowerBubbles
 			overSince = onBody ? overSince < 0 ? now : overSince : -1;
 			open = onBody && now - overSince >= OPEN_MS;
 			awaySince = -1;
+			if (open)
+				popOut(now, new Tween[0]);
+
+			return;
+		}
+
+		boolean wanted = under != null || onBody || nearGroup(pointer[0], pointer[1]);
+		if (closing)
+		{
+			if (wanted)
+				reopen(now);
+			else if (finished(now))
+				hide();
+
 			return;
 		}
 
@@ -253,7 +334,7 @@ final class FollowerBubbles
 			anchorY = head[1];
 		}
 
-		if (under != null || onBody || nearGroup(pointer[0], pointer[1]))
+		if (wanted)
 		{
 			awaySince = -1;
 		}
@@ -262,12 +343,106 @@ final class FollowerBubbles
 			awaySince = awaySince < 0 ? now : awaySince;
 			if (now - awaySince >= CLOSE_MS)
 			{
-				hide();
+				goBack(now);
 				return;
 			}
 		}
 
 		rest(now, under == null ? null : under.kind());
+		syncCluster(now);
+	}
+
+	/** Sends the main bubbles out one after another, from where they are now (nothing, for a first time). */
+	private void popOut(long now, Tween[] from)
+	{
+		Tween[] out = new Tween[3];
+		for (int i = 0; i < out.length; i++)
+		{
+			double at = i < from.length && from[i] != null ? BubbleMotion.clamp(from[i].value(now)) : 0.0;
+			out[i] = BubbleMotion.appear(at, now, i, mode);
+		}
+
+		pop = out;
+		clusterKey = "";
+		syncCluster(now);
+	}
+
+	/** Starts the bubbles going back to the follower; they are put away once they have arrived. */
+	private void goBack(long now)
+	{
+		if (!mode.moves() && mode.fadeMs(BubbleMotion.RETRACT_MS) <= 0)
+		{
+			hide();
+			return;
+		}
+
+		Tween[] shown = pop;
+		Tween[] back = new Tween[shown.length];
+		for (int i = 0; i < back.length; i++)
+			back[i] = BubbleMotion.retract(BubbleMotion.clamp(shown[i].value(now)), now, i, mode);
+
+		List<Tween> clusterBack = new ArrayList<>();
+		List<Tween> was = clusterPop;
+		for (int j = 0; j < was.size(); j++)
+			clusterBack.add(BubbleMotion.clusterRetract(BubbleMotion.clamp(was.get(j).value(now)), now, j, mode));
+
+		pop = back;
+		clusterPop = clusterBack;
+		closing = true;
+		resting = null;
+	}
+
+	/** The pointer came back while the bubbles were going back, so they come out again from where they are. */
+	private void reopen(long now)
+	{
+		closing = false;
+		awaySince = -1;
+		popOut(now, pop);
+	}
+
+	private boolean finished(long now)
+	{
+		for (Tween one : pop)
+		{
+			if (!one.done(now))
+				return false;
+		}
+
+		return true;
+	}
+
+	/** Pops the cluster's bubbles out in turn when it opens or changes, and sends them back when it closes. */
+	private void syncCluster(long now)
+	{
+		if (offer == null)
+			return;
+
+		String key = cluster + ":" + picked + ":" + clusterSize();
+		if (key.equals(clusterKey))
+			return;
+
+		clusterKey = key;
+		List<Tween> out = new ArrayList<>();
+		for (int j = 0; j < clusterSize(); j++)
+			out.add(BubbleMotion.clusterAppear(0, now, j, mode));
+
+		clusterPop = out;
+	}
+
+	private int clusterSize()
+	{
+		switch (cluster)
+		{
+			case MEMBERS:
+				return offer.others().size();
+			case ITEMS:
+				return offer.items().size();
+			case TARGETS:
+				FollowerOffer.Item item = pickedItem();
+				return item == null ? 0 : item.targets().size();
+			default:
+				return 0;
+		}
 	}
 
 	/** Opens a cluster once the pointer has rested on its bubble, and closes it when another main bubble is met. */
@@ -426,6 +601,83 @@ final class FollowerBubbles
 	}
 
 	/**
+	 * Gives every bubble where it is drawn at a moment: popping out along its curve and growing, or going back, and
+	 * still where it rests once it is out. Each has {@link Dot#restX()} and {@link Dot#restY()} to tell which is which.
+	 *
+	 * @param now the time
+	 * @return the bubbles, the cluster's last; none while they are away
+	 */
+	List<Dot> frames(long now)
+	{
+		List<Dot> rest = dots();
+		int mains = mains().size();
+		Tween[] out = pop;
+		List<Tween> cluster = clusterPop;
+		Point2D.Double home = new Point2D.Double(anchorX, anchorY);
+		List<Dot> drawn = new ArrayList<>();
+		for (int i = 0; i < rest.size(); i++)
+		{
+			Dot dot = rest.get(i);
+			boolean main = i < mains;
+			int slot = main ? i : i - mains;
+			double t = progressOf(main ? out : null, cluster, slot, now);
+			Point2D origin = main ? home : originOfCluster(rest, mains, home);
+			double bend = main ? BubbleMotion.bend(slot, dot.radius()) : -1.4 * dot.radius();
+			Point2D.Double at = BubbleMotion.position(origin, new Point2D.Double(dot.x, dot.y), bend, t, mode);
+			drawn.add(dot.moved(at.x, at.y, BubbleMotion.scale(t, mode), BubbleMotion.alpha(t, mode)));
+		}
+
+		return drawn;
+	}
+
+	private Point2D originOfCluster(List<Dot> rest, int mains, Point2D home)
+	{
+		Kind owner = cluster == Cluster.MEMBERS ? Kind.SWITCH : Kind.ITEM;
+		for (int i = 0; i < mains && i < rest.size(); i++)
+		{
+			if (rest.get(i).kind == owner)
+				return new Point2D.Double(rest.get(i).x, rest.get(i).y);
+		}
+
+		return home;
+	}
+
+	private static double progressOf(Tween[] mains, List<Tween> cluster, int slot, long now)
+	{
+		if (mains != null)
+			return slot < mains.length ? mains[slot].value(now) : 1.0;
+
+		return slot < cluster.size() ? cluster.get(slot).value(now) : 1.0;
+	}
+
+	/**
+	 * Gives the bubbles a press or the pointer can reach: the ones that have come far enough out, and none while they
+	 * are going back.
+	 *
+	 * @return the bubbles where they rest
+	 */
+	List<Dot> reachable()
+	{
+		if (closing)
+			return Collections.emptyList();
+
+		List<Dot> rest = dots();
+		int mains = mains().size();
+		Tween[] out = pop;
+		List<Tween> cluster = clusterPop;
+		List<Dot> reach = new ArrayList<>();
+		for (int i = 0; i < rest.size(); i++)
+		{
+			boolean main = i < mains;
+			double t = progressOf(main ? out : null, cluster, main ? i : i - mains, lastNow);
+			if (t >= WildBubbles.CLICKABLE_AT)
+				reach.add(rest.get(i));
+		}
+
+		return reach;
+	}
+
+	/**
 	 * Finds the bubble under a point.
 	 *
 	 * @param x across
@@ -434,7 +686,7 @@ final class FollowerBubbles
 	 */
 	Dot at(double x, double y)
 	{
-		List<Dot> dots = dots();
+		List<Dot> dots = reachable();
 		for (int i = dots.size() - 1; i >= 0; i--)
 		{
 			if (dots.get(i).contains(x, y))
@@ -453,6 +705,13 @@ final class FollowerBubbles
 	 * @return what the plugin is to do
 	 */
 	Action press(double x, double y, int button)
+	{
+		Action action = pressed(x, y, button);
+		syncCluster(lastNow);
+		return action;
+	}
+
+	private Action pressed(double x, double y, int button)
 	{
 		Dot dot = at(x, y);
 		if (dot == null)

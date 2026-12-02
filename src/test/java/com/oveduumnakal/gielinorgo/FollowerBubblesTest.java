@@ -218,4 +218,74 @@ public class FollowerBubblesTest
 				assertTrue(canvas.getRGB((int) dot.x(), (int) dot.y()) >>> 24 != 0);
 		}
 	}
+
+	private static FollowerBubbles popping()
+	{
+		FollowerBubbles bubbles = new FollowerBubbles();
+		bubbles.motion(MotionMode.FULL);
+		bubbles.tick(0, everything(), HEAD, true, BODY, VIEW);
+		bubbles.tick(FollowerBubbles.OPEN_MS, everything(), HEAD, true, BODY, VIEW);
+		return bubbles;
+	}
+
+	@Test
+	public void theBubblesPopOutOneAfterAnotherLikeTheWildOnes()
+	{
+		FollowerBubbles bubbles = popping();
+		long start = FollowerBubbles.OPEN_MS;
+
+		List<FollowerBubbles.Dot> early = bubbles.frames(start + 50);
+		List<FollowerBubbles.Dot> done = bubbles.frames(start + BubbleMotion.APPEAR_MS + 3 * BubbleMotion.STAGGER_MS);
+
+		FollowerBubbles.Dot first = early.get(0);
+		FollowerBubbles.Dot third = early.get(2);
+		FollowerBubbles.Dot landed = done.get(0);
+		assertTrue("starts small", first.scale() < 0.8);
+		assertTrue("the next one has barely started", third.scale() < first.scale());
+		assertEquals(1.0, landed.scale(), 1e-9);
+		assertEquals(1.0, landed.alpha(), 1e-9);
+		assertEquals("lands on its resting place", dot(bubbles, FollowerBubbles.Kind.SWITCH).x(), landed.x(), 1e-9);
+		assertTrue("flies in from the follower", first.y() > landed.y());
+	}
+
+	@Test
+	public void aBubbleThatIsStillPoppingOutCannotBePressedYet()
+	{
+		FollowerBubbles bubbles = popping();
+		bubbles.tick(FollowerBubbles.OPEN_MS + 1, everything(), HEAD, true, BODY, VIEW);
+
+		assertEquals(0, bubbles.reachable().size());
+
+		bubbles.tick(FollowerBubbles.OPEN_MS + 2000, everything(), HEAD, true, BODY, VIEW);
+
+		assertEquals(3, bubbles.reachable().size());
+	}
+
+	@Test
+	public void theyFlyBackBeforeTheyAreAway()
+	{
+		FollowerBubbles bubbles = popping();
+		long settled = FollowerBubbles.OPEN_MS + 2000;
+		bubbles.tick(settled, everything(), HEAD, true, BODY, VIEW);
+		bubbles.tick(settled + 1, everything(), HEAD, false, AWAY, VIEW);
+		long gone = settled + 1 + FollowerBubbles.CLOSE_MS;
+
+		bubbles.tick(gone, everything(), HEAD, false, AWAY, VIEW);
+
+		assertTrue("still drawn while they fly back", bubbles.open());
+		assertEquals("and cannot be pressed", 0, bubbles.reachable().size());
+		bubbles.tick(gone + 2000, everything(), HEAD, false, AWAY, VIEW);
+		assertFalse(bubbles.open());
+	}
+
+	@Test
+	public void withAnimationsOffTheyAreSimplyThere()
+	{
+		FollowerBubbles bubbles = opened(everything());
+
+		List<FollowerBubbles.Dot> drawn = bubbles.frames(FollowerBubbles.OPEN_MS);
+
+		assertEquals(1.0, drawn.get(0).scale(), 1e-9);
+		assertEquals(3, bubbles.reachable().size());
+	}
 }
