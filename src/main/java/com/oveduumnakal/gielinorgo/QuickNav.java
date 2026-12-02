@@ -228,7 +228,7 @@ final class QuickNav
 		return at;
 	}
 
-	/** How far a row is from the jar's row: none for its own, else {@link #NEAR} for the next and a step on for each after. */
+	/** How far a row is from the jar's row: none for its own, {@link #NEAR} for the next, then a step more each. */
 	private static double offset(int rows)
 	{
 		if (rows == 0)

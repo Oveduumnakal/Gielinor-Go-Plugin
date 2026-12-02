@@ -325,8 +325,11 @@ public class FollowerBubblesTest
 		{
 			for (int j = i + 1; j < members.size(); j++)
 			{
-				assertTrue(Math.hypot(members.get(i).x() - members.get(j).x(),
-						members.get(i).y() - members.get(j).y()) >= BubbleLayout.CLUSTER_SPACING - 0.5);
+				FollowerBubbles.Dot one = members.get(i);
+				FollowerBubbles.Dot two = members.get(j);
+				double across = one.x() - two.x();
+				double down = one.y() - two.y();
+				assertTrue(Math.hypot(across, down) >= BubbleLayout.CLUSTER_SPACING - 0.5);
 			}
 		}
 	}
