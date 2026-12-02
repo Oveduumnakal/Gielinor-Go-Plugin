@@ -288,13 +288,12 @@ final class BubblePainter
 		AffineTransform transform = g.getTransform();
 		try
 		{
-			Color base = tab == WindowTab.BATTLE ? JarPalette.BATTLE_BASE : TabGlyphs.base(tab);
+			Color base = TabGlyphs.base(tab);
 			Color fill = disabled ? WindowTheme.mix(base, GREY, 0.75) : base;
 			double opacity = alpha * (disabled ? DISABLED_ALPHA : 1.0);
 			body(g, style, cx, cy, r, fill, opacity, disabled, 0, () -> navWash(g, tab, cx, cy, r, style));
-			if (tab == WindowTab.BATTLE)
-				battleFace(g, cx, cy, r, disabled);
-			else
+			PopupIcons.Icon icon = PopupIcons.of(tab);
+			if (icon == null || !PopupIcons.draw(g, icon, cx, cy, r, disabled))
 				TabGlyphs.draw(g, tab, cx, cy, glyphUnit(1.2 * r), disabled);
 
 			if (hover > 0)
@@ -459,6 +458,9 @@ final class BubblePainter
 
 	private void battleFace(Graphics2D g, double cx, double cy, double r, boolean disabled)
 	{
+		if (PopupIcons.draw(g, PopupIcons.Icon.COMBAT, cx, cy, r, disabled))
+			return;
+
 		BufferedImage sprite = combatSprite.get();
 		if (sprite != null)
 		{
@@ -479,6 +481,9 @@ final class BubblePainter
 
 	private void infoFace(Graphics2D g, double cx, double cy, double r, boolean disabled)
 	{
+		if (PopupIcons.draw(g, PopupIcons.Icon.INFO, cx, cy, r, disabled))
+			return;
+
 		double unit = glyphUnit(1.1 * r);
 		AffineTransform saved = g.getTransform();
 		g.translate(Math.round(cx - GRID * unit / 2.0), Math.round(cy - GRID * unit / 2.0));

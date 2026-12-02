@@ -164,13 +164,19 @@ final class FollowerBubblePainter
 		switch (dot.kind())
 		{
 			case SWITCH:
-				arrows(g, cx, cy, r);
+				if (!PopupIcons.draw(g, PopupIcons.Icon.SWITCH, cx, cy, r, !dot.enabled()))
+					arrows(g, cx, cy, r);
+
 				break;
 			case ITEM:
-				backpack(g, cx, cy, r);
+				if (!PopupIcons.draw(g, PopupIcons.Icon.ITEM, cx, cy, r, !dot.enabled()))
+					backpack(g, cx, cy, r);
+
 				break;
 			case RUN:
-				runner(g, cx, cy, r);
+				if (!PopupIcons.draw(g, PopupIcons.Icon.RUN, cx, cy, r, !dot.enabled()))
+					runner(g, cx, cy, r);
+
 				break;
 			case POTION:
 				ItemIcons.draw(g, dot.item().type(), cx - r * 0.75, cy - r * 0.75, r * 1.5);

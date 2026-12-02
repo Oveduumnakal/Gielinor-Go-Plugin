@@ -55,6 +55,10 @@ final class TabGlyphs
 		light(3, 2, 10, 1), light(2, 3, 12, 4), light(2, 7, 12, 7),
 		dark(2, 7, 12, 1), dark(7, 6, 2, 4), dark(2, 13, 12, 1)};
 
+	private static final Block[] BATTLE = {
+		light(3, 1, 10, 3), light(3, 4, 10, 6), light(4, 10, 8, 2), light(5, 12, 6, 2), light(6, 14, 4, 1),
+		dark(7, 5, 2, 2), dark(5, 6, 6, 2), dark(7, 8, 2, 2)};
+
 	private TabGlyphs()
 	{
 	}
@@ -83,12 +87,14 @@ final class TabGlyphs
 			case COLLECTION: return new Color(0x7A5CB8);
 			case TASKS: return new Color(0xE0A030);
 			case STORAGE: return new Color(0x3F7FA8);
+			case BATTLE: return new Color(0xC0483C);
 			default: return new Color(0x6C7A89);
 		}
 	}
 
 	/**
-	 * Draws the picture of a page. Battle has none here, and nothing is drawn for it.
+	 * Draws the plain block picture of a page, for when its painted picture ({@link PopupIcons}) cannot be read. Party
+	 * has none, and nothing is drawn for it.
 	 *
 	 * @param g the graphics; its colour and transform are changed and the caller restores them
 	 * @param tab the page
@@ -139,6 +145,7 @@ final class TabGlyphs
 			case COLLECTION: return COLLECTION;
 			case TASKS: return TASKS;
 			case STORAGE: return STORAGE;
+			case BATTLE: return BATTLE;
 			default: return new Block[0];
 		}
 	}
