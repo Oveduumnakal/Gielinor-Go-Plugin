@@ -63,9 +63,9 @@ final class FollowerOffers
 	}
 
 	/**
-	 * What may be done in a battle. A battle that plays itself offers Item and Run, against a wild creature, and only
-	 * Run after a faint. A steered one offers what its battle box does, greyed while no choice is open, and only
-	 * Switch after a faint.
+	 * What may be done in a battle. A battle that plays itself offers Switch, Item and Run, against a wild creature,
+	 * and only Run after a faint. A steered one offers what its battle box does, greyed while no choice is open, and
+	 * only Switch after a faint.
 	 *
 	 * @param session the battle
 	 * @param view the open choice, or null when none is open
@@ -85,16 +85,15 @@ final class FollowerOffers
 				return offer.build();
 
 			if (!state.needsSwitch())
+			{
+				offer.switching(others(state));
 				offer.items(items(state, own));
+			}
 
 			return offer.running(state.fleeChance()).build();
 		}
 
-		List<FollowerOffer.Member> others = new ArrayList<>();
-		for (int place : state.switchTargets())
-			others.add(fighter(state, place));
-
-		offer.switching(others);
+		offer.switching(others(state));
 		if (state.needsSwitch())
 			return offer.build();
 
@@ -103,6 +102,15 @@ final class FollowerOffers
 			offer.running(state.fleeChance());
 
 		return offer.build();
+	}
+
+	private static List<FollowerOffer.Member> others(BattleState state)
+	{
+		List<FollowerOffer.Member> others = new ArrayList<>();
+		for (int place : state.switchTargets())
+			others.add(fighter(state, place));
+
+		return others;
 	}
 
 	private static List<FollowerOffer.Item> items(BattleState state, List<BattleView.ItemOption> options)

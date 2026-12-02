@@ -189,6 +189,9 @@ final class DuelActing
 	private double gap = TurnMotion.GAP_TILES;
 	private final Supplier<Shot> shots;
 	private Shot projectile;
+
+	/** Whether a projectile failed in this scene, so none is built again until {@link #release()}. */
+	private boolean projectileFailed;
 	private BattleTimeline.Step lastAttack;
 	private int turnAge = TurnMotion.TURN_TICKS;
 	private boolean impactPending;
@@ -511,7 +514,7 @@ final class DuelActing
 		impactPending = true;
 		impactMissed = step.missed();
 		impactOnLead = leadIsHit;
-		if (step.melee() || step.look() == null)
+		if (step.melee() || step.look() == null || projectileFailed)
 			return;
 
 		try
@@ -528,6 +531,7 @@ final class DuelActing
 		catch (RuntimeException | AssertionError e)
 		{
 			log.debug("Gielinor Go: could not launch a projectile", e);
+			projectileFailed = true;
 			dropProjectile();
 		}
 	}
@@ -558,6 +562,7 @@ final class DuelActing
 		catch (RuntimeException | AssertionError e)
 		{
 			log.debug("Gielinor Go: could not move the projectile", e);
+			projectileFailed = true;
 			dropProjectile();
 		}
 	}
@@ -612,6 +617,7 @@ final class DuelActing
 		impactPending = false;
 		turnAge = TurnMotion.TURN_TICKS;
 		lastAttack = null;
+		projectileFailed = false;
 		dropProjectile();
 	}
 

@@ -67,7 +67,7 @@ final class FollowerBubblePainter
 			WindowStyle.prepare(copy);
 			for (FollowerBubbles.Dot dot : dots)
 			{
-				boolean hovered = under != null && under.x() == dot.x() && under.y() == dot.y();
+				boolean hovered = under != null && under.x() == dot.restX() && under.y() == dot.restY();
 				disc(copy, dot, hovered, style);
 			}
 		}
@@ -81,12 +81,16 @@ final class FollowerBubblePainter
 	{
 		double cx = Math.round(dot.x());
 		double cy = Math.round(dot.y());
-		double r = dot.radius() * (hovered ? 1.12 : 1.0);
+		double r = dot.radius() * dot.scale() * (hovered ? 1.12 : 1.0);
+		if (r < 0.5 || dot.alpha() <= 0)
+			return;
+
 		Color base = base(dot.kind());
 		Color fill = dot.enabled() ? base : WindowTheme.mix(base, GREY, 0.75);
 		Composite saved = g.getComposite();
-		if (!dot.enabled())
-			g.setComposite(AlphaComposite.SrcOver.derive((float) BubblePainter.DISABLED_ALPHA));
+		double seen = dot.alpha() * (dot.enabled() ? 1.0 : BubblePainter.DISABLED_ALPHA);
+		if (seen < 1.0)
+			g.setComposite(AlphaComposite.SrcOver.derive((float) seen));
 
 		WindowDepth depth = style.depth();
 		Shape disc = depth.shows(WindowDepth.Element.BUBBLE) ? circle(cx, cy, r) : null;

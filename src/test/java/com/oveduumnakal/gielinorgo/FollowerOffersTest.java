@@ -29,7 +29,7 @@ public class FollowerOffersTest
 	}
 
 	@Test
-	public void aBattleThatPlaysItselfOffersItemsAndRun()
+	public void aBattleThatPlaysItselfOffersSwitchItemsAndRun()
 	{
 		BattleView.ItemOption salve = new BattleView.ItemOption(ItemType.SMALL_SALVE, 2,
 			Collections.singletonList(new BattleView.Option(0, "Goblin", 20, 0.5)));
@@ -38,7 +38,9 @@ public class FollowerOffersTest
 
 		assertTrue(offer.runShown());
 		assertTrue(offer.runEnabled());
-		assertFalse(offer.switchShown());
+		assertTrue(offer.switchShown());
+		assertTrue(offer.switchEnabled());
+		assertEquals(1, offer.others().size());
 		assertTrue(offer.itemShown());
 		assertTrue(offer.itemEnabled());
 		assertEquals(1, offer.items().size());

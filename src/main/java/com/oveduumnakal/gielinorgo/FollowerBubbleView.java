@@ -91,8 +91,9 @@ final class FollowerBubbleView extends Overlay implements MouseListener
 	{
 		try
 		{
-			List<FollowerBubbles.Dot> dots = model.dots();
-			shown = new ArrayList<>(dots);
+			long now = System.currentTimeMillis();
+			List<FollowerBubbles.Dot> dots = model.frames(now);
+			shown = new ArrayList<>(model.reachable());
 			if (dots.isEmpty())
 			{
 				tooltip.clear();
@@ -109,7 +110,6 @@ final class FollowerBubbleView extends Overlay implements MouseListener
 				return null;
 			}
 
-			long now = System.currentTimeMillis();
 			tooltip.hover(under.kind() + ":" + under.x(), model.tip(under), mouse.getX(), mouse.getY(), now);
 			Graphics2D copy = (Graphics2D) graphics.create();
 			WindowStyle.prepare(copy);

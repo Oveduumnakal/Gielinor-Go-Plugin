@@ -504,4 +504,30 @@ public class BattleStateTest
 
 		assertEquals(0, state.attacks());
 	}
+
+	@Test
+	public void theDesyncHashSeesHowManyTurnsAStatusHasLeft()
+	{
+		BattleState short1 = frozenFor(0);
+		BattleState long2 = frozenFor(1);
+
+		assertTrue(short1.stateHash() != long2.stateHash());
+	}
+
+	private static BattleState frozenFor(int extra)
+	{
+		Combatant mine = new Combatant(GOBLIN, 20, 1.0);
+		BattleState state = new BattleState(team(mine), team(new Combatant(GOBLIN, 20, 1.0)), new Random(1),
+			BattleState.Mode.WILD);
+		Random rig = new Random()
+		{
+			@Override
+			public int nextInt(int bound)
+			{
+				return extra;
+			}
+		};
+		mine.afflict(Status.FREEZE, rig);
+		return state;
+	}
 }

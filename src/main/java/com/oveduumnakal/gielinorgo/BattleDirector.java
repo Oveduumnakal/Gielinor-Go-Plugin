@@ -206,6 +206,24 @@ final class BattleDirector
 		return true;
 	}
 
+	/**
+	 * Asks to bring another creature into the automatic battle. It steps in in place of the creature's next attack,
+	 * and replaces a try to run or an item that was waiting. Nothing is queued while a fainted creature waits to be
+	 * replaced, since the battle brings the next one in by itself.
+	 *
+	 * @param next a switch choice with the place of the creature that steps in
+	 * @return whether the switch now waits for its turn
+	 */
+	boolean queueSwitch(BattleChoice next)
+	{
+		if (!automatic() || next.kind() != BattleChoice.Kind.SWITCH || session.state().needsSwitch()
+			|| !session.state().switchTargets().contains(next.teamIndex()))
+			return false;
+
+		queued = next;
+		return true;
+	}
+
 	/** @return whether a try to run from the automatic battle waits for its turn */
 	boolean fleeing()
 	{

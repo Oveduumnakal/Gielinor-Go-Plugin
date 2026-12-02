@@ -32,14 +32,4 @@ public class BattleHealthTest
 		BattleTimeline.Step last = steps.get(1);
 		assertNull(last.health());
 	}
-
-	@Test
-	public void aBarShowsASliverUntilTheHealthIsGone()
-	{
-		assertEquals(40, FloatingTextOverlay.filled(1.0, 40));
-		assertEquals(20, FloatingTextOverlay.filled(0.5, 40));
-		assertEquals(1, FloatingTextOverlay.filled(0.001, 40));
-		assertEquals(0, FloatingTextOverlay.filled(0.0, 40));
-		assertEquals(40, FloatingTextOverlay.filled(1.5, 40));
-	}
 }

@@ -9,11 +9,13 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.geom.Rectangle2D;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,9 +51,6 @@ final class FloatingTextOverlay extends Overlay
 	private static final int BAR_WIDTH = 40;
 	private static final int BAR_HEIGHT = 5;
 	private static final int BAR_GAP = 3;
-	private static final Color BAR_EDGE = Color.BLACK;
-	private static final Color BAR_LOST = new Color(0x8B1A1A);
-	private static final Color BAR_LEFT = new Color(0x2ECC40);
 
 	private final Client client;
 	private final NoticeBoard board;
@@ -61,6 +60,9 @@ final class FloatingTextOverlay extends Overlay
 	private final Function<Notice, StageAnchors.Spot> bodies;
 	private final Function<Notice.Anchor, Status> tags;
 	private final Function<Notice.Anchor, Double> health;
+	private final Supplier<WindowTheme> theme;
+	private WindowTheme styled;
+	private WindowStyle style;
 
 	/**
 	 * Creates the overlay.
@@ -69,11 +71,13 @@ final class FloatingTextOverlay extends Overlay
 	 * @param board the lines on screen
 	 * @param bodies finds where the body a line is about is drawn, or null to float over the player's head
 	 * @param tags finds the status a body on a battle stage shows as a tag, or null for none
+	 * @param health finds the share of health a body on a battle stage has left, or null for none
+	 * @param theme the window look, so the health bars follow the chosen UI theme
 	 */
 	FloatingTextOverlay(Client client, NoticeBoard board, Function<Notice, StageAnchors.Spot> bodies,
-		Function<Notice.Anchor, Status> tags,
-		Function<Notice.Anchor, Double> health)
+		Function<Notice.Anchor, Status> tags, Function<Notice.Anchor, Double> health, Supplier<WindowTheme> theme)
 	{
+		this.theme = theme;
 		this.client = client;
 		this.board = board;
 		this.bodies = bodies;
@@ -148,27 +152,30 @@ final class FloatingTextOverlay extends Overlay
 		if (name == null)
 			return;
 
-		int x = name.getX() - BAR_WIDTH / 2;
-		int y = name.getY() + BAR_GAP;
-		graphics.setColor(BAR_EDGE);
-		graphics.fillRect(x - 1, y - 1, BAR_WIDTH + 2, BAR_HEIGHT + 2);
-		graphics.setColor(BAR_LOST);
-		graphics.fillRect(x, y, BAR_WIDTH, BAR_HEIGHT);
-		graphics.setColor(BAR_LEFT);
-		graphics.fillRect(x, y, filled(share, BAR_WIDTH), BAR_HEIGHT);
+		Graphics2D copy = (Graphics2D) graphics.create();
+		try
+		{
+			WindowStyle.prepare(copy);
+			look().hpBar(copy, new Rectangle2D.Double(name.getX() - BAR_WIDTH / 2.0, name.getY() + BAR_GAP, BAR_WIDTH,
+				BAR_HEIGHT), Math.max(0.0, Math.min(1.0, share)));
+		}
+		finally
+		{
+			copy.dispose();
+		}
 	}
 
-	/**
-	 * @param share the share of full health, from 0 to 1
-	 * @param width the bar's width in pixels
-	 * @return the pixels filled: at least one while any health is left, never more than the width
-	 */
-	static int filled(double share, int width)
+	/** @return the look the chosen UI theme gives, kept until the theme changes */
+	private WindowStyle look()
 	{
-		if (share <= 0)
-			return 0;
+		WindowTheme now = theme.get();
+		if (style == null || now != styled)
+		{
+			styled = now;
+			style = WindowStyle.of(now, 1.0);
+		}
 
-		return (int) Math.max(1, Math.min(width, Math.round(share * width)));
+		return style;
 	}
 
 	private void drawTag(Graphics2D graphics, Notice body, Notice.Anchor anchor)

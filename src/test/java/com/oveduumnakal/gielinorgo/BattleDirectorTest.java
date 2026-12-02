@@ -390,6 +390,33 @@ public class BattleDirectorTest
 	}
 
 	@Test
+	public void aQueuedSwitchBringsTheCreatureInInPlaceOfTheNextAttack()
+	{
+		Creature lead = creature("king black dragon", 60);
+		lead.hpFraction = 0.5;
+		lead.hpStampMs = now;
+		game.data().team.add(lead);
+		game.data().team.add(creature("chicken", 3));
+		director.beginAutomatic(game.startAutoBattle(new WildEntry(1, DRAGON, 60, 1)), null);
+		BattleState state = director.session().state();
+		int other = state.switchTargets().get(0);
+
+		assertTrue(director.queueSwitch(BattleChoice.switchTo(other)));
+		ticks(BattleDirector.TEXT_PAUSE);
+
+		assertEquals(other, state.myIndex());
+	}
+
+	@Test
+	public void aSwitchToACreatureThatIsNotThereIsNotQueued()
+	{
+		hurtAutomatic();
+
+		assertFalse(director.queueSwitch(BattleChoice.switchTo(7)));
+		assertFalse(director.queueSwitch(salve()));
+	}
+
+	@Test
 	public void anItemThatWouldDoNothingIsKeptAndTheCreatureAttacks()
 	{
 		hurtAutomatic();
