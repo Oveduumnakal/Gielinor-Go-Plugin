@@ -30,7 +30,8 @@ Then replace this comment with:
 2. Click the jar on the game screen to open the window. The first time, the Wise Old Man explains the game, then you
    choose how battles play and your first creature. You start with 10
    Bronze jars. The starter choices are: an Imp, a Gnome Archer, a Wizard, a Bat or a Frog. Nothing is
-   earned or caught until you do.
+   earned or caught until you do. Rest the mouse on the jar and five small bubbles pop out around it: Bag,
+   Collection, Tasks, Battle and Storage. Click one to open the window on that page.
 3. Walk near monsters until one turns wild: a smaller, outlined copy with a level tag appears beside it.
 4. Move the mouse close to the copy: three bubbles pop out above it. Click the left bubble to throw your selected
    jar. A knocked-out creature is twice as easy to catch.

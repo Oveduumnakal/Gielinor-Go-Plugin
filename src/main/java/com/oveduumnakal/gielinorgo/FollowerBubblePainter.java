@@ -32,8 +32,8 @@ final class FollowerBubblePainter
 	private static final Color RUN_BASE = new Color(0xE0A030);
 	private static final Color MEMBER_BASE = new Color(0x6C7A89);
 	private static final Color GREY = new Color(0x808080);
-	private static final Color OUTLINE = new Color(0x141414);
-	private static final Color GLYPH = new Color(0xF2F2F2);
+	static final Color OUTLINE = new Color(0x141414);
+	static final Color GLYPH = new Color(0xF2F2F2);
 	private static final Color HEALTHY = new Color(0x5BC44A);
 	private static final Color HURT = new Color(0xE0B030);
 	private static final Color LOW = new Color(0xD8463A);
@@ -82,13 +82,33 @@ final class FollowerBubblePainter
 		double cx = Math.round(dot.x());
 		double cy = Math.round(dot.y());
 		double r = dot.radius() * dot.scale() * (hovered ? 1.12 : 1.0);
-		if (r < 0.5 || dot.alpha() <= 0)
-			return;
-
 		Color base = base(dot.kind());
 		Color fill = dot.enabled() ? base : WindowTheme.mix(base, GREY, 0.75);
-		Composite saved = g.getComposite();
 		double seen = dot.alpha() * (dot.enabled() ? 1.0 : BubblePainter.DISABLED_ALPHA);
+		bubble(g, style, cx, cy, r, fill, seen, hovered, () -> face(g, dot, cx, cy, r));
+	}
+
+	/**
+	 * Paints one round bubble: its shadow, the glass or the coloured band, then whatever the caller draws on it, then
+	 * a ring when it is hovered. Nothing is drawn for a bubble that is too small or too faint to see.
+	 *
+	 * @param g the graphics, already prepared
+	 * @param style the window's look
+	 * @param cx the centre across
+	 * @param cy the centre down
+	 * @param r the radius
+	 * @param fill the colour of the glass or band
+	 * @param seen how opaque the bubble and its face are, from 0 to 1
+	 * @param hovered whether the pointer is on it
+	 * @param face draws the picture on it, with the same opacity
+	 */
+	static void bubble(Graphics2D g, WindowStyle style, double cx, double cy, double r, Color fill, double seen,
+		boolean hovered, Runnable face)
+	{
+		if (r < 0.5 || seen <= 0)
+			return;
+
+		Composite saved = g.getComposite();
 		if (seen < 1.0)
 			g.setComposite(AlphaComposite.SrcOver.derive((float) seen));
 
@@ -117,7 +137,7 @@ final class FollowerBubblePainter
 		if (disc != null)
 			depth.over(g, WindowDepth.Element.BUBBLE, disc, WindowDepth.Pane.NONE);
 
-		face(g, dot, cx, cy, r);
+		face.run();
 		g.setComposite(saved);
 		if (hovered)
 		{
@@ -205,7 +225,7 @@ final class FollowerBubblePainter
 	}
 
 	/** A backpack from the front: a handle, side pockets, the body with its flap seam, buckle and front pocket. */
-	private static void backpack(Graphics2D g, double cx, double cy, double r)
+	static void backpack(Graphics2D g, double cx, double cy, double r)
 	{
 		double s = r * 0.62;
 		g.setColor(GLYPH);
@@ -270,7 +290,7 @@ final class FollowerBubblePainter
 		g.drawString(text, x, y);
 	}
 
-	private static Ellipse2D circle(double cx, double cy, double r)
+	static Ellipse2D circle(double cx, double cy, double r)
 	{
 		return new Ellipse2D.Double(cx - r, cy - r, 2 * r, 2 * r);
 	}
