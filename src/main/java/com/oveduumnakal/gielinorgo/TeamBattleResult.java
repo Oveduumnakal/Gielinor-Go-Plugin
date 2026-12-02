@@ -18,10 +18,11 @@ final class TeamBattleResult
 	private final List<BattleLine> lines;
 	private final List<Duel> duels;
 	private final boolean leadFirst;
+	private final boolean rival;
 
 	TeamBattleResult(boolean won, List<BattleLine> lines)
 	{
-		this(won, lines, Collections.emptyList(), false);
+		this(won, lines, Collections.emptyList(), false, false);
 	}
 
 	/**
@@ -33,15 +34,17 @@ final class TeamBattleResult
 	 */
 	TeamBattleResult(boolean won, List<BattleLine> lines, List<Duel> duels)
 	{
-		this(won, lines, duels, false);
+		this(won, lines, duels, false, false);
 	}
 
-	private TeamBattleResult(boolean won, List<BattleLine> lines, List<Duel> duels, boolean leadFirst)
+	private TeamBattleResult(boolean won, List<BattleLine> lines, List<Duel> duels, boolean leadFirst,
+		boolean rival)
 	{
 		this.won = won;
 		this.lines = Collections.unmodifiableList(new ArrayList<>(lines));
 		this.duels = Collections.unmodifiableList(new ArrayList<>(duels));
 		this.leadFirst = leadFirst;
+		this.rival = rival;
 	}
 
 	/**
@@ -52,7 +55,24 @@ final class TeamBattleResult
 	 */
 	TeamBattleResult withLeadFirst(boolean first)
 	{
-		return new TeamBattleResult(won, lines, duels, first);
+		return new TeamBattleResult(won, lines, duels, first, rival);
+	}
+
+	/**
+	 * Says whether the battle was against the rival, who stands in the scene when it is acted out.
+	 *
+	 * @param fought true when it was
+	 * @return a copy of this result with that noted
+	 */
+	TeamBattleResult withRival(boolean fought)
+	{
+		return new TeamBattleResult(won, lines, duels, leadFirst, fought);
+	}
+
+	/** @return whether the battle was against the rival */
+	boolean rival()
+	{
+		return rival;
 	}
 
 	/** @return the duels of the battle, in order; empty when the battle cannot be acted out */

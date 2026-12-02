@@ -23,7 +23,8 @@ import net.runelite.api.coords.LocalPoint;
  * the player, and the lead creature walks up to the first of them. When one of the player's creatures is beaten
  * it fades out and the next one of the team takes its place on the follower; when an opposing creature is beaten
  * the next one fades in. Both sides are drawn pet-sized ({@link CreatureBody#petSized}), and the turns are acted out
- * by the same code as a battle with a wild creature ({@link DuelActing}).
+ * by the same code as a battle with a wild creature ({@link DuelActing}). In a battle with the rival, the rival
+ * stands full size behind the opposing creature, facing the player, until the scene ends ({@link RivalFigure}).
  * The result was decided before the scene starts; the order and pace come from {@link TeamScript}. The scene ends
  * at once, and the lead goes back to the player, when it is cleared, when the follower leaves its errand, or when
  * the game is no longer fully logged in on the same plane. Nothing is sent to the game or the party, and other
@@ -65,6 +66,7 @@ final class ArenaStage implements StageAnchors
 	private int facing;
 	private int foeHeight;
 	private volatile Spot foeSpot;
+	private RivalFigure figure;
 
 	/**
 	 * Creates the stage with nothing playing.
@@ -150,11 +152,24 @@ final class ArenaStage implements StageAnchors
 	 */
 	boolean start(List<Duel> duels, boolean leadFirst)
 	{
+		return start(duels, leadFirst, false);
+	}
+
+	/**
+	 * Starts acting a team battle out, as {@link #start(List, boolean)} does.
+	 *
+	 * @param duels the duels of the battle, in order, seen from the player's side
+	 * @param leadFirst whether the player's first creature to fight is the lead beside the player
+	 * @param rival whether the battle is against the rival, who then stands behind the opposing creature
+	 * @return true when the battle is on stage
+	 */
+	boolean start(List<Duel> duels, boolean leadFirst, boolean rival)
+	{
 		if (duels.isEmpty())
 			return false;
 
 		String firstFoe = duels.get(0).theirSpecies();
-		return begin(firstFoe, TeamScript.of(duels, leadFirst).run());
+		return begin(firstFoe, TeamScript.of(duels, leadFirst).run(), rival);
 	}
 
 	/**
@@ -186,6 +201,24 @@ final class ArenaStage implements StageAnchors
 	 */
 	boolean startOpen(String foeSpecies, String mineSpecies, boolean mineGilded, int mineNpcId, boolean leadFirst)
 	{
+		return startOpen(foeSpecies, mineSpecies, mineGilded, mineNpcId, leadFirst, false);
+	}
+
+	/**
+	 * Starts the scene for a battle the player steers, as {@link #startOpen(String, String, boolean, int, boolean)}
+	 * does.
+	 *
+	 * @param foeSpecies the species key of the first opposing creature
+	 * @param mineSpecies the species key of the player's first creature to fight
+	 * @param mineGilded whether that creature is gilded
+	 * @param mineNpcId the NPC id to draw that creature with, 0 for the species' first
+	 * @param leadFirst whether the player's first creature to fight is the lead beside the player
+	 * @param rival whether the battle is against the rival, who then stands behind the opposing creature
+	 * @return true when the battle is on stage
+	 */
+	boolean startOpen(String foeSpecies, String mineSpecies, boolean mineGilded, int mineNpcId, boolean leadFirst,
+		boolean rival)
+	{
 		TeamScript.Run open = TeamScript.openRun();
 		List<TeamScript.Entry> first = new ArrayList<>();
 		first.add(TeamScript.enterFoe(foeSpecies));
@@ -193,7 +226,7 @@ final class ArenaStage implements StageAnchors
 			first.add(TeamScript.enterMine(mineSpecies, mineGilded, mineNpcId));
 
 		open.append(first);
-		return begin(foeSpecies, open);
+		return begin(foeSpecies, open, rival);
 	}
 
 	/**
@@ -231,7 +264,7 @@ final class ArenaStage implements StageAnchors
 		return current != null && !walking && current.waiting();
 	}
 
-	private boolean begin(String firstFoe, TeamScript.Run script)
+	private boolean begin(String firstFoe, TeamScript.Run script, boolean rival)
 	{
 		WorldView view = client.getTopLevelWorldView();
 		Player player = client.getLocalPlayer();
@@ -269,6 +302,9 @@ final class ArenaStage implements StageAnchors
 			walking = true;
 			walked = 0;
 			acting.release();
+			figure = rival
+				? RivalFigure.stand(client, animations, follower, playerX, playerY, centerX, centerY)
+				: null;
 			run = script;
 			return true;
 		}
@@ -518,6 +554,8 @@ final class ArenaStage implements StageAnchors
 		follower.fadeTo(leadFade.opacity());
 		facing = FollowerPath.turnToward(facing, FollowerPath.angle(follower.x() - centerX, follower.y() - centerY));
 		show(view);
+		if (figure != null)
+			figure.show(view, plane);
 	}
 
 	/**
@@ -624,6 +662,8 @@ final class ArenaStage implements StageAnchors
 		boolean touched = run != null || errandOpen;
 		boolean sendBack = errandOpen;
 		CreatureBody body = foe;
+		RivalFigure rivalFigure = figure;
+		figure = null;
 		run = null;
 		foe = null;
 		foeFresh = false;
@@ -633,6 +673,9 @@ final class ArenaStage implements StageAnchors
 		acting.release();
 		if (body != null)
 			release(body);
+
+		if (rivalFigure != null)
+			rivalFigure.remove();
 
 		if (!touched)
 			return;

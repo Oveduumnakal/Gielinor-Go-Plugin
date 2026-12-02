@@ -1084,7 +1084,8 @@ final class GoGame
 			payChampionWin(foe, again);
 
 		promoteLiving();
-		return new TeamBattleResult(fought.won(), lines, fought.duels()).withLeadFirst(leadFirst);
+		return new TeamBattleResult(fought.won(), lines, fought.duels()).withLeadFirst(leadFirst)
+			.withRival(foe.rival());
 	}
 
 	/** Rewards an OSRS level-up with Bronze jars. */

@@ -45,7 +45,7 @@ final class SpeakerPortraits
 
 	private static final int WISE_OLD_MAN = 2108;
 	private static final int MAN = 3106;
-	private static final int BRYN = 3113;
+	private static final int BRYN = RivalFigure.NPC_ID;
 	private static final int POSES_PER_TICK = 8;
 
 	/**
