@@ -38,6 +38,7 @@ class SaveData {
   eliteClears: int
   gilded: Set<String>
   goldSigils: Set<String>
+  introDone: boolean
   items: Map<String, Integer>
   jars: Map<String, Integer>
   milestones: Set<String>

@@ -149,5 +149,11 @@ enum ThemeColor
 	SCROLL_THUMB,
 
 	/** Gold, for a gilded creature's frame and a new move's star. */
-	GOLD
+	GOLD,
+
+	/** The yellow of words said above a head, as the game writes player chat. */
+	OVERHEAD,
+
+	/** The shadow under words said above a head. */
+	OVERHEAD_SHADOW
 }

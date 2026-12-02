@@ -113,6 +113,12 @@ final class WindowSnapshot
 		return firstRun;
 	}
 
+	/** @return whether the new player's invitation to the intro stands */
+	boolean introOffered()
+	{
+		return firstRun && state.introOffered();
+	}
+
 	/** @return how many creatures are on the team, 0 before the save is read */
 	int teamSize()
 	{

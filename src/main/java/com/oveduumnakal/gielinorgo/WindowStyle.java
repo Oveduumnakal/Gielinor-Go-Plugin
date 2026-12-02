@@ -1083,9 +1083,28 @@ final class WindowStyle
 	void button(Graphics2D g, Rectangle2D box, String label, boolean primary, boolean disabled, double hover,
 		double press, WindowDepth.Pane pane)
 	{
+		button(g, box, label, label, primary, disabled, hover, press, pane);
+	}
+
+	/**
+	 * Paints a button whose text is sized to fit another label, so buttons that stand together use one font.
+	 *
+	 * @param g the graphics
+	 * @param box the button's box
+	 * @param label the button's text
+	 * @param fitAs the text the font is fitted to, usually the longest label of the buttons that stand together
+	 * @param primary whether it is the main choice, which stands out
+	 * @param disabled whether it cannot be pressed
+	 * @param hover how much the pointer is on it, from 0 to 1
+	 * @param press how much it is pressed, from 0 to 1
+	 * @param pane which pane it belongs to
+	 */
+	void button(Graphics2D g, Rectangle2D box, String label, String fitAs, boolean primary, boolean disabled,
+		double hover, double press, WindowDepth.Pane pane)
+	{
 		paintButton(g, box, primary, disabled, hover, press, pane, (gg, color) ->
 		{
-			Font font = fitted(gg, WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS, label,
+			Font font = fitted(gg, WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS, fitAs,
 				(int) box.getWidth() - 2 * metrics.chipSlant);
 			FontMetrics fm = gg.getFontMetrics(font);
 			text(gg, label, (int) Math.round(box.getCenterX() - fm.stringWidth(label) / 2.0), baseline(box, fm), font,

@@ -72,6 +72,8 @@ final class WindowShell
 	private long shakeMs;
 	private Modal modal;
 	private ChangelogPage changelog;
+	private IntroPage intro;
+	private boolean introShown;
 	private TextBox field;
 	private String draft = "";
 	private String draftSubject = "";
@@ -255,6 +257,18 @@ final class WindowShell
 			return false;
 		}
 
+		/** @return where creature pictures are, or null when there are none */
+		default PortraitCache portraits()
+		{
+			return null;
+		}
+
+		/** @return what hears the strings drawn on a page */
+		default PageText.Sink textSink()
+		{
+			return PageText.Sink.NONE;
+		}
+
 		/** @return how many pages deep the window is, 0 on a tab's own page */
 		int depth();
 
@@ -426,6 +440,51 @@ final class WindowShell
 		return changelog;
 	}
 
+	/** @return the intro while it is on screen, else null */
+	IntroPage introPage()
+	{
+		return introShown ? intro : null;
+	}
+
+	/**
+	 * Shows the intro over the page, at the line it was left on. A new one is started when none is held, or the held
+	 * one is of the other kind.
+	 *
+	 * @param replay whether this is a replay
+	 * @param cast who plays it
+	 * @param nowMs the time in milliseconds
+	 */
+	void openIntro(boolean replay, IntroPage.Cast cast, long nowMs)
+	{
+		if (!open)
+			return;
+
+		if (intro == null || intro.flow().replay() != replay)
+		{
+			IntroFlow flow = cast.start(replay, nowMs);
+			intro = flow == null ? null : new IntroPage(flow, cast);
+			if (flow != null)
+				flow.hold(nowMs + host.motion().fadeMs(IntroStage.ENTER_MS));
+		}
+
+		introShown = intro != null;
+		changelog = null;
+		focus.highlightKey(null);
+	}
+
+	/** @return whether an intro is held, on screen or left for later */
+	boolean holdsIntro()
+	{
+		return intro != null;
+	}
+
+	/** Forgets the intro, so the next one starts from its first line: for logout and a reset. */
+	void forgetIntro()
+	{
+		intro = null;
+		introShown = false;
+	}
+
 	/** @return the key focus and the shared highlight */
 	WindowFocus focus()
 	{
@@ -530,6 +589,7 @@ final class WindowShell
 		modal = null;
 		field = null;
 		changelog = null;
+		introShown = false;
 		tooltip.clear();
 		pressedId = null;
 		focus.focus(false);
@@ -591,7 +651,7 @@ final class WindowShell
 		if (menu.isOpen())
 			return WindowKeyRules.KeyMode.MENU;
 
-		return changelog == null && pages.fieldFocused() ? WindowKeyRules.KeyMode.FIELD
+		return !covered() && pages.fieldFocused() ? WindowKeyRules.KeyMode.FIELD
 			: WindowKeyRules.KeyMode.WINDOW;
 	}
 
@@ -639,7 +699,7 @@ final class WindowShell
 			return;
 		}
 
-		if (pages.key(keyCode, modifiers, nowMs))
+		if (introShown ? introKey(keyCode, nowMs) : pages.key(keyCode, modifiers, nowMs))
 			return;
 
 		switch (keyCode)
@@ -671,6 +731,44 @@ final class WindowShell
 		}
 	}
 
+	/** Space and Enter move the intro on and Backspace goes back, unless one of its buttons has the highlight. */
+	private boolean introKey(int keyCode, long nowMs)
+	{
+		if (keyCode == KeyEvent.VK_BACK_SPACE)
+		{
+			intro.back(nowMs);
+			return true;
+		}
+
+		if (keyCode != KeyEvent.VK_ENTER && keyCode != KeyEvent.VK_SPACE)
+			return false;
+
+		Hit highlighted = focus.keyboardLed() ? focus.highlighted() : null;
+		if (highlighted != null && !IntroPage.ID_NEXT.equals(highlighted.id()))
+			return false;
+
+		after(intro.key(nowMs, host.motion()), nowMs);
+		return true;
+	}
+
+	/** Leaves the intro once it is over; the first time through, the window closes so the follower is seen. */
+	private void after(IntroFlow.Step step, long nowMs)
+	{
+		if (step != IntroFlow.Step.END)
+			return;
+
+		boolean replay = intro.flow().replay();
+		forgetIntro();
+		if (!replay)
+			close(nowMs, ShellMotion.Phase.CLOSE);
+	}
+
+	/** @return whether a shell-level page lies over the tab's own page */
+	private boolean covered()
+	{
+		return changelog != null || introShown;
+	}
+
 	/**
 	 * Handles a character typed into a text box.
 	 *
@@ -682,7 +780,7 @@ final class WindowShell
 	{
 		if (open && modalOpen())
 			modal.onKeyTyped(c, modifiers, nowMs);
-		else if (open && !menu.isOpen() && changelog == null)
+		else if (open && !menu.isOpen() && !covered())
 			pages.typed(c, modifiers, nowMs);
 	}
 
@@ -779,7 +877,7 @@ final class WindowShell
 			return;
 		}
 
-		if (changelog != null ? changelog.pressed(x, y) : pages.pointerPressed(x, y))
+		if (changelog != null ? changelog.pressed(x, y) : !introShown && pages.pointerPressed(x, y))
 		{
 			pressedId = null;
 			return;
@@ -826,7 +924,8 @@ final class WindowShell
 			return;
 		}
 
-		if (changelog != null ? changelog.released(x, y, host::openLink) : pages.pointerReleased(x, y))
+		if (changelog != null ? changelog.released(x, y, host::openLink)
+			: !introShown && pages.pointerReleased(x, y))
 			return;
 
 		Hit hit = hitAt(x, y);
@@ -871,7 +970,7 @@ final class WindowShell
 			modal.onMouseDragged(x);
 		else if (!menu.isOpen() && changelog != null)
 			changelog.dragged(x, y);
-		else if (!menu.isOpen())
+		else if (!menu.isOpen() && !introShown)
 			pages.pointerDragged(x, y);
 	}
 
@@ -903,7 +1002,7 @@ final class WindowShell
 	{
 		if (open && !modalOpen() && !menu.isOpen() && changelog != null)
 			changelog.wheel(x, y, rotation);
-		else if (open && !modalOpen() && !menu.isOpen())
+		else if (open && !modalOpen() && !menu.isOpen() && !introShown)
 			pages.wheel(x, y, rotation);
 	}
 
@@ -945,8 +1044,12 @@ final class WindowShell
 			return false;
 		}
 
-		layout = WindowLayout.of(width, height);
-		style = WindowStyle.of(host.theme(), layout.scale);
+		if (introShown && intro.gone(nowMs))
+			after(IntroFlow.Step.END, nowMs);
+
+		layout = introShown ? WindowLayout.bare(width, height) : WindowLayout.of(width, height);
+		WindowTheme preview = introShown ? intro.preview() : null;
+		style = WindowStyle.of(preview != null ? preview : host.theme(), layout.scale);
 		WindowSnapshot shown = snapshot;
 		if (tab.gated() && !shown.storageEnabled())
 			selectTab(WindowTab.PARTY, nowMs);
@@ -998,18 +1101,25 @@ final class WindowShell
 		int pad = st.bodyPad();
 		BufferedImage wash = st.washFor(g, "window", rect(lay.window));
 		st.washUnder(g, lay.window, wash);
-		layers.draw(g, -pad, -pad, "frame", lay.window.width + 2 * pad, lay.window.height + 2 * pad, lay.scale,
+		boolean bare = introShown;
+		String key = bare ? "frame:bare" : "frame";
+		layers.draw(g, -pad, -pad, key, lay.window.width + 2 * pad, lay.window.height + 2 * pad, lay.scale,
 			st.theme(), wash != null ? 1 : 0, layer ->
 			{
 				WindowStyle.prepare(layer);
 				layer.translate(pad, pad);
 				st.windowStill(layer, lay.window, wash != null);
+				if (bare)
+					return;
+
 				Shape saved = layer.getClip();
 				layer.clip(st.outline(WindowStyle.Kind.FRAME, rect(lay.window)));
 				st.header(layer, rect(lay.header));
 				layer.setClip(saved);
 			});
-		paintTabs(g, shown, mode, nowMs);
+		if (!bare)
+			paintTabs(g, shown, mode, nowMs);
+
 		paintPage(g, shown, mode, nowMs);
 		style.grip(g, rect(layout.grip), resizing != WindowLayout.ResizeZone.NONE ? 1.0 : 0.0);
 	}
@@ -1060,6 +1170,10 @@ final class WindowShell
 		{
 			changelog.paint(g, ctx);
 		}
+		else if (introShown)
+		{
+			intro.paint(g, ctx, pages.textSink(), pages.portraits());
+		}
 		else if (!pages.paint(g, page, ctx))
 		{
 			g.setTransform(savedTransform);
@@ -1109,15 +1223,23 @@ final class WindowShell
 	{
 		List<Hit> list = new ArrayList<>();
 		WindowTab[] all = WindowTab.values();
-		for (int i = 0; i < all.length; i++)
+		for (int i = 0; i < all.length && !introShown; i++)
 		{
 			boolean enabled = !all[i].gated() || shown.storageEnabled();
 			list.add(new Hit(all[i].hitId(), Hit.Kind.TAB, layout.tabs[i], i, enabled,
 				enabled ? "" : TeamSwapRule.REFUSAL));
 		}
 
-		list.add(new Hit(ID_CLOSE, Hit.Kind.BUTTON, layout.close, CLOSE_ORDER, true, "Close the window (Esc)"));
-		list.addAll(changelog != null ? changelog.hits(style, layout.body) : pages.hits(tab, layout.body));
+		if (!introShown)
+			list.add(new Hit(ID_CLOSE, Hit.Kind.BUTTON, layout.close, CLOSE_ORDER, true, "Close the window (Esc)"));
+
+		if (changelog != null)
+			list.addAll(changelog.hits(style, layout.body));
+		else if (introShown)
+			list.addAll(intro.hits(style, layout.body, shown.state()));
+		else
+			list.addAll(pages.hits(tab, layout.body));
+
 		hits = Collections.unmodifiableList(list);
 		focus.setHits(hits);
 	}
@@ -1153,6 +1275,7 @@ final class WindowShell
 	private void selectTab(WindowTab next, long nowMs)
 	{
 		changelog = null;
+		introShown = false;
 		if (next == tab)
 			return;
 
@@ -1189,17 +1312,22 @@ final class WindowShell
 
 	private void back(boolean closes, long nowMs)
 	{
-		int depth = pages.depth() + (changelog != null ? 1 : 0);
+		int depth = pages.depth() + (covered() ? 1 : 0);
 		switch (WindowFocus.back(menu.isOpen(), depth, closes))
 		{
 			case MENU:
 				menu.close();
 				break;
 			case PAGE:
-				if (changelog != null)
+				if (covered())
+				{
 					changelog = null;
+					introShown = false;
+				}
 				else
+				{
 					pages.back();
+				}
 
 				break;
 			case CLOSE:
@@ -1222,6 +1350,12 @@ final class WindowShell
 			return;
 		}
 
+		if (introShown && intro.owns(hit.id()))
+		{
+			after(intro.press(hit.id(), snapshot.state(), nowMs, host.motion()), nowMs);
+			return;
+		}
+
 		switch (hit.id())
 		{
 			case ID_CLOSE:
@@ -1229,6 +1363,9 @@ final class WindowShell
 				break;
 			case ChangelogPage.ID_BACK:
 				changelog = null;
+				break;
+			case IntroPage.ID_LEAVE:
+				introShown = false;
 				break;
 			default:
 				pages.press(hit);
@@ -1240,6 +1377,7 @@ final class WindowShell
 	void openChangelog()
 	{
 		host.whatsNewSeen();
+		introShown = false;
 		changelog = new ChangelogPage(Changelog.load());
 	}
 

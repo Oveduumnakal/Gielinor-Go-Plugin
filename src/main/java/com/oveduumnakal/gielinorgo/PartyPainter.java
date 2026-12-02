@@ -13,6 +13,7 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.Rectangle2D;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -47,6 +48,15 @@ final class PartyPainter
 	/** The label of the button that opens the menu with Change log, Feedback and Start over. */
 	static final String MORE = "More";
 
+	/** The words on the invitation to the intro. */
+	static final String INVITATION = "The Wise Old Man wants a word.";
+
+	/** The label of the button that opens the intro. */
+	static final String HEAR = "Hear him out";
+
+	/** The label of the button that goes straight to the starter cards. */
+	static final String SKIP_TO_PICK = "Skip, just pick";
+
 	private final PortraitCache pictures;
 	private final PartyMotion motion;
 	private final PageText.Sink sink;
@@ -74,8 +84,9 @@ final class PartyPainter
 	 * @param g the graphics
 	 * @param ctx the frame's facts
 	 * @param layout where everything is
+	 * @param invited whether the invitation to the intro stands where the starter cards would
 	 */
-	void paint(Graphics2D g, PageContext ctx, PartyLayout layout)
+	void paint(Graphics2D g, PageContext ctx, PartyLayout layout, boolean invited)
 	{
 		Shape savedClip = g.getClip();
 		g.clipRect(ctx.body.x, ctx.body.y, ctx.body.width, ctx.body.height);
@@ -83,6 +94,8 @@ final class PartyPainter
 		List<CreatureView> team = state == null ? Collections.emptyList() : state.team();
 		if (!team.isEmpty())
 			rows(g, ctx, layout, team);
+		else if (invited)
+			invitation(g, ctx, layout);
 		else if (state != null && !state.starters().isEmpty())
 			starters(g, ctx, layout, state.starters());
 		else
@@ -350,6 +363,48 @@ final class PartyPainter
 		int w = Math.min(layout.main.width - 2 * pad, bm.stringWidth(OPEN_STORAGE) + 6 * pad);
 		return new Rectangle(layout.main.x + pad, layout.main.y + layout.main.height - pad - bm.getHeight() - pad,
 			w, bm.getHeight() + pad);
+	}
+
+	/**
+	 * Gives the places of the invitation's two buttons, hearing him out first.
+	 *
+	 * @param layout the layout
+	 * @param st the style
+	 * @param bm the measures of the body font
+	 * @return the two boxes, side by side at the foot of the card
+	 */
+	static List<Rectangle> inviteButtons(PartyLayout layout, WindowStyle st, FontMetrics bm)
+	{
+		int pad = st.metrics().pad;
+		Rectangle card = inviteCard(layout, st, bm);
+		int width = Math.max(1, (card.width - 3 * pad) / 2);
+		int height = bm.getHeight() + pad;
+		int y = card.y + card.height - pad - height;
+		return Arrays.asList(new Rectangle(card.x + pad, y, width, height),
+			new Rectangle(card.x + 2 * pad + width, y, width, height));
+	}
+
+	private static Rectangle inviteCard(PartyLayout layout, WindowStyle st, FontMetrics bm)
+	{
+		int pad = st.metrics().pad;
+		int height = Math.min(layout.main.height, 3 * bm.getHeight() + 4 * pad);
+		return new Rectangle(layout.main.x, layout.main.y, layout.main.width - st.metrics().nudge, height);
+	}
+
+	private void invitation(Graphics2D g, PageContext ctx, PartyLayout layout)
+	{
+		WindowStyle st = ctx.style;
+		PageText text = new PageText(st, sink);
+		Font bold = st.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS);
+		FontMetrics bm = g.getFontMetrics(bold);
+		int pad = st.metrics().pad;
+		Rectangle card = inviteCard(layout, st, bm);
+		st.panel(g, new Rectangle2D.Double(card.x, card.y, card.width, card.height));
+		Rectangle words = new Rectangle(card.x + pad, card.y + pad, card.width - 2 * pad, 2 * bm.getHeight());
+		text.drawWrapped(g, INVITATION, words, bold, ThemeColor.TEXT);
+		List<Rectangle> buttons = inviteButtons(layout, st, bm);
+		button(g, ctx, buttons.get(0), HEAR, WindowPages.ID_INTRO_HEAR);
+		button(g, ctx, buttons.get(1), SKIP_TO_PICK, WindowPages.ID_INTRO_SKIP);
 	}
 
 	/**

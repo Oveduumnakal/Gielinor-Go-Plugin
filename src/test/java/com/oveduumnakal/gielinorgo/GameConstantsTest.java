@@ -51,4 +51,15 @@ public class GameConstantsTest
 		assertEquals("CatchScene.ANGRY no longer matches EMOTE_ANGRY", AnimationID.EMOTE_ANGRY, CatchScene.ANGRY);
 		assertEquals("CatchScene.CRY no longer matches EMOTE_CRY", AnimationID.EMOTE_CRY, CatchScene.CRY);
 	}
+
+	@Test
+	public void introSpeakersStillPlayTheSameAnimations()
+	{
+		assertEquals("HUMAN_READY (a speaker's standing loop)", 808, AnimationID.HUMAN_READY);
+		assertEquals("EMOTE_WAVE", AnimationID.EMOTE_WAVE, SpeakerPortraits.animation(IntroScript.Emote.WAVE));
+		assertEquals("EMOTE_BOW", AnimationID.EMOTE_BOW, SpeakerPortraits.animation(IntroScript.Emote.BOW));
+		assertEquals("EMOTE_SHRUG", AnimationID.EMOTE_SHRUG, SpeakerPortraits.animation(IntroScript.Emote.SHRUG));
+		assertEquals("EMOTE_PANIC", AnimationID.EMOTE_PANIC, SpeakerPortraits.animation(IntroScript.Emote.PANIC));
+		assertEquals("EMOTE_CRY", AnimationID.EMOTE_CRY, SpeakerPortraits.animation(IntroScript.Emote.CRY));
+	}
 }

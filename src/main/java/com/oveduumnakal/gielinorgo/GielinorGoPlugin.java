@@ -98,6 +98,11 @@ import net.runelite.client.util.Text;
 )
 public class GielinorGoPlugin extends Plugin
 {
+	/** The intro's own loops: five starters, and the two creatures of the battle demo. */
+	private static final int INTRO_LOOPS = 8;
+
+	private static final int INTRO_POSES_PER_TICK = 12;
+
 	private static final Logger log = LoggerFactory.getLogger(GielinorGoPlugin.class);
 
 	/** Where the pointer counts as being when it is outside the canvas: far from every bubble and creature. */
@@ -202,6 +207,9 @@ public class GielinorGoPlugin extends Plugin
 	private FollowerBubbles followerModel;
 	private BiomePlayer biomePlayer;
 	private IdleService idleStrips;
+	private IdleService introStrips;
+	private SpeakerPortraits speakers;
+	private IntroScript introScript;
 	private FollowerBubbleView followerView;
 
 	/** Whether the follower bubbles failed this session, which leaves them off. */
@@ -257,7 +265,7 @@ public class GielinorGoPlugin extends Plugin
 	private DragKey dragKey;
 	private volatile boolean chatTyping;
 	private long windowVersion;
-	private boolean firstRunNoticed;
+	private NoticeMessage noticed;
 	private boolean loaded;
 	private boolean unsaved;
 	private String saveProfileKey;
@@ -313,7 +321,7 @@ public class GielinorGoPlugin extends Plugin
 		floatingText = new FloatingTextOverlay(client, noticeBoard, this::spotFor, this::tagFor, this::healthFor);
 		overlayManager.add(wildOverlay);
 		overlayManager.add(floatingText);
-		portraits = new PortraitService(client, clientThread, game::speciesFor);
+		portraits = new PortraitService(client, clientThread, game::speciesFor, animations);
 		follower = new FollowerService(client, animations, game::speciesFor);
 		followerTag = new FollowerTagOverlay(client, follower, () -> follower.showingAs() ? null : leadTag);
 		overlayManager.add(followerTag);
@@ -350,6 +358,7 @@ public class GielinorGoPlugin extends Plugin
 		stopWindow();
 		biomePlayer.clear();
 		idleStrips.clear();
+		introStrips.clear();
 		keyManager.unregisterKeyListener(hotkeys);
 		choiceOpen = false;
 		autoBattleOpen = false;
@@ -524,6 +533,9 @@ public class GielinorGoPlugin extends Plugin
 
 		director.end();
 		closeWindow();
+		if (window != null)
+			window.shell().forgetIntro();
+
 		choiceOpen = false;
 		battleControls.model().show(null, BattleControlsModel.Keys.NONE);
 		clearTracker();
@@ -745,6 +757,8 @@ public class GielinorGoPlugin extends Plugin
 
 		portraits.tick();
 		idleStrips.tick();
+		introStrips.tick();
+		speakers.tick();
 		biomePlayer.sweep(System.currentTimeMillis());
 		countSteps();
 		updateFollower();
@@ -1908,6 +1922,9 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		director.end();
+		if (window != null)
+			window.shell().forgetIntro();
+
 		persistence.save(game.data());
 		persistence.backUp();
 		game.reset();
@@ -2157,9 +2174,12 @@ public class GielinorGoPlugin extends Plugin
 	/** @return whether the player is somewhere other players can attack them, with the setting to play there off */
 	private boolean hiddenForPvp()
 	{
-		if (config.enableInPvp())
-			return false;
+		return !config.enableInPvp() && inPvpArea();
+	}
 
+	/** @return whether the player is on a PvP world or in the Wilderness */
+	private boolean inPvpArea()
+	{
 		Set<WorldType> world = client.getWorldType();
 		boolean pvpWorld = world.contains(WorldType.PVP) || world.contains(WorldType.DEADMAN);
 		return pvpWorld || client.getVarbitValue(VarbitID.INSIDE_WILDERNESS) != 0;
@@ -3466,6 +3486,11 @@ public class GielinorGoPlugin extends Plugin
 		idleStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
 			config::idleAnimation);
 		pages.idle(idleStrips);
+		introStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
+			config::idleAnimation, INTRO_LOOPS, INTRO_POSES_PER_TICK);
+		speakers = new SpeakerPortraits(client, executor);
+		introScript = IntroScript.load(gson);
+		pages.intro(introCast(introScript));
 		window.shell().pages(pages);
 		BufferedImage jar = ImageUtil.loadImageResource(GielinorGoPlugin.class, "panel_icon_large.png");
 		windowToggle = new WindowToggle(this::windowStyle, config::windowAnimations,
@@ -3482,6 +3507,92 @@ public class GielinorGoPlugin extends Plugin
 		keyManager.registerKeyListener(windowKeys);
 	}
 
+	/** @return what plays the first-run intro: its script, the speakers' pictures and the save */
+	private IntroPage.Cast introCast(IntroScript script)
+	{
+		return new IntroPage.Cast()
+		{
+			@Override
+			public boolean ready()
+			{
+				return !script.lines(false).isEmpty();
+			}
+
+			@Override
+			public IntroFlow start(boolean replay, long nowMs)
+			{
+				if (!ready())
+					return null;
+
+				askForSpeakers(script, replay);
+				return new IntroFlow(script, replay, config.chooseBattleActions(), windowStyle(), nowMs);
+			}
+
+			@Override
+			public IdleStrip speaker(IntroScript.Speaker who, IntroScript.Emote emote)
+			{
+				return speakers.strip(who, emote);
+			}
+
+			@Override
+			public IdleStrip creature(String species, int npcId)
+			{
+				return introStrips.strip(species, npcId);
+			}
+
+			@Override
+			public BufferedImage combatSprite()
+			{
+				if (combatSprite == null)
+					clientThread.invokeLater(GielinorGoPlugin.this::loadCombatSprite);
+
+				return combatSprite;
+			}
+
+			@Override
+			public void finish()
+			{
+				onGameThread(game::finishIntro);
+			}
+
+			@Override
+			public void writeBattleType(boolean turnBased)
+			{
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.CHOOSE_BATTLE_ACTIONS,
+					turnBased);
+			}
+
+			@Override
+			public void writeLook(WindowTheme theme)
+			{
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_LOOK, theme.glass());
+				if (theme.glass())
+					configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_BORDER,
+						theme.border());
+			}
+
+			@Override
+			public void pickStarter(int index)
+			{
+				onGameThread(() -> game.pickStarter(index));
+			}
+		};
+	}
+
+	/** Asks for every picture the intro will want, standing ones first, so they are made before their lines. */
+	private void askForSpeakers(IntroScript script, boolean replay)
+	{
+		for (IntroScript.Speaker who : IntroScript.Speaker.values())
+			speakers.strip(who, IntroScript.Emote.NONE);
+
+		for (IntroScript.Line line : script.lines(replay))
+		{
+			speakers.strip(line.speaker(), line.emote());
+			for (IntroScript.Remark remark : line.remarks())
+				speakers.strip(IntroScript.Speaker.MAN, remark.emote());
+		}
+	}
+
 	/** Unregisters the painted window and everything that belongs to it. */
 	private void stopWindow()
 	{
@@ -3493,8 +3604,9 @@ public class GielinorGoPlugin extends Plugin
 		overlayManager.remove(windowNotice);
 		windowNotice.clear();
 		windowPortraits.clear();
+		clientThread.invoke(speakers::clear);
 		chatTyping = false;
-		firstRunNoticed = false;
+		noticed = null;
 	}
 
 	/** Creates the painted battle controls and their mouse input, and registers them. */
@@ -3777,6 +3889,7 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		windowToggle.waiting(shell.waiting());
+		tellNewPlayer(now);
 		boolean typing = chatboxFocused();
 		if (typing && !chatTyping && shell.isOpen())
 			shell.focusLost(now);
@@ -3882,7 +3995,7 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Hands the painted window a fresh snapshot, built here on the game thread, and tells a new player where to click.
+	 * Hands the painted window a fresh snapshot, built here on the game thread.
 	 *
 	 * @param state what the side panel shows
 	 */
@@ -3895,15 +4008,36 @@ public class GielinorGoPlugin extends Plugin
 		boolean storage = WindowRules.storageEnabled(game.inTeamArea(), game.nearBank());
 		WindowSnapshot snapshot = WindowSnapshot.of(windowVersion, state, storage).withFriends(friendsState());
 		window.shell().publish(snapshot);
+	}
+
+	/**
+	 * Tells a new player where to click, once for each of the two messages. Nothing is said during combat, in a PvP
+	 * area or the Wilderness; it is said once the player is out.
+	 *
+	 * @param now the time in milliseconds
+	 */
+	private void tellNewPlayer(long now)
+	{
+		WindowSnapshot snapshot = window.shell().snapshot();
 		if (!snapshot.firstRun())
 		{
-			firstRunNoticed = false;
+			noticed = null;
+			if (!window.shell().holdsIntro())
+				speakers.clear();
+
+			return;
 		}
-		else if (!firstRunNoticed && !window.shell().isOpen())
-		{
-			firstRunNoticed = true;
-			noticeUnderToggle(NoticeMessage.FIRST_RUN);
-		}
+
+		NoticeMessage message = snapshot.introOffered() ? NoticeMessage.INTRO_INVITE : NoticeMessage.FIRST_RUN;
+		if (message == noticed || window.shell().isOpen() || !loaded || !saveLive()
+			|| client.getGameState() != GameState.LOGGED_IN || combatWatch.inCombat(now) || inPvpArea())
+			return;
+
+		noticed = message;
+		if (snapshot.introOffered())
+			askForSpeakers(introScript, false);
+
+		noticeUnderToggle(message);
 	}
 
 	private void onGameThread(Runnable action)

@@ -37,6 +37,12 @@ final class WindowPages implements WindowShell.PageActions
 	/** The id of the Open Storage button of an empty team. */
 	static final String ID_STORAGE = "btn:openStorage";
 
+	/** The id of the invitation's button that opens the intro. */
+	static final String ID_INTRO_HEAR = "btn:intro-hear";
+
+	/** The id of the invitation's button that goes straight to the starter cards. */
+	static final String ID_INTRO_SKIP = "btn:intro-skip-pick";
+
 	/** The id of the More button, which opens the menu with Change log, Feedback and Start over. */
 	static final String ID_MORE = "btn:more";
 
@@ -72,6 +78,9 @@ final class WindowPages implements WindowShell.PageActions
 
 	/** The Controls dialog's only button. */
 	static final String CONTROLS_CLOSE = "Close";
+
+	/** The More menu's item that plays the intro again. */
+	static final String MORE_REPLAY = "Replay intro";
 
 	/** The More menu's item that starts the reset. */
 	static final String MORE_RESET = "Start over";
@@ -115,6 +124,8 @@ final class WindowPages implements WindowShell.PageActions
 	private int anchorY;
 	private CreatureView shown;
 	private CreatureView storedShown;
+	private final PageText.Sink sink;
+	private IntroPage.Cast cast = IntroPage.Cast.NONE;
 
 	/**
 	 * Creates the pages.
@@ -132,6 +143,7 @@ final class WindowPages implements WindowShell.PageActions
 		this.actions = actions;
 		this.pictures = pictures;
 		this.clock = clock;
+		this.sink = sink;
 		this.motion = new PartyMotion(shell.animations());
 		this.party = new PartyPainter(pictures, motion, sink, shell::partyPinned);
 		this.summary = new SummaryPainter(pictures, sink);
@@ -264,6 +276,33 @@ final class WindowPages implements WindowShell.PageActions
 		summary.scenery(backgrounds);
 	}
 
+	/**
+	 * Offers the first-run intro to a new player.
+	 *
+	 * @param players who plays it, or null for none
+	 */
+	void intro(IntroPage.Cast players)
+	{
+		cast = players == null ? IntroPage.Cast.NONE : players;
+	}
+
+	@Override
+	public PortraitCache portraits()
+	{
+		return pictures;
+	}
+
+	@Override
+	public PageText.Sink textSink()
+	{
+		return sink;
+	}
+
+	private boolean invited(PanelState panel)
+	{
+		return panel != null && !panel.starters().isEmpty() && panel.introOffered() && cast.ready();
+	}
+
 	@Override
 	public void closed()
 	{
@@ -391,6 +430,17 @@ final class WindowPages implements WindowShell.PageActions
 	private void emptyHits(List<Hit> hits, PartyLayout layout, PanelState panel, int first)
 	{
 		int order = first;
+		if (invited(panel))
+		{
+			FontMetrics bm = metrics(style.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS));
+			List<Rectangle> buttons = PartyPainter.inviteButtons(layout, style, bm);
+			hits.add(new Hit(ID_INTRO_HEAR, Hit.Kind.BUTTON, buttons.get(0), order++, true,
+				"Meet the Wise Old Man, then choose your first creature"));
+			hits.add(new Hit(ID_INTRO_SKIP, Hit.Kind.BUTTON, buttons.get(1), order, true,
+				"Go straight to choosing your first creature"));
+			return;
+		}
+
 		if (!panel.starters().isEmpty())
 		{
 			FontMetrics bm = metrics(style.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS));
@@ -544,7 +594,7 @@ final class WindowPages implements WindowShell.PageActions
 
 		PartyLayout layout = PartyLayout.of(ctx.body, ctx.style.metrics(), ctx.style.scale());
 		motion.highlight(WindowPages.rowIndex(ctx.highlight), ctx.mode, ctx.now);
-		party.paint(g, ctx, layout);
+		party.paint(g, ctx, layout, invited(ctx.snapshot.state()));
 		return true;
 	}
 
@@ -704,6 +754,12 @@ final class WindowPages implements WindowShell.PageActions
 		{
 			case ID_STORAGE:
 				shell.showTab(WindowTab.STORAGE, now);
+				break;
+			case ID_INTRO_HEAR:
+				shell.openIntro(false, cast, now);
+				break;
+			case ID_INTRO_SKIP:
+				cast.finish();
 				break;
 			case ID_MORE:
 				moreMenu(hit.bounds(), panel);
@@ -870,6 +926,9 @@ final class WindowPages implements WindowShell.PageActions
 		items.add(ContextMenu.Item.of(shell.whatsNew() ? MORE_WHATS_NEW : MORE_CHANGELOG, shell::openChangelog));
 		items.add(ContextMenu.Item.submenu(MORE_FEEDBACK, shell.feedbackItems()));
 		items.add(ContextMenu.Item.of(MORE_CONTROLS, () -> showControls(clock.getAsLong())));
+		if (cast.ready() && panel.starters().isEmpty())
+			items.add(ContextMenu.Item.of(MORE_REPLAY, () -> shell.openIntro(true, cast, clock.getAsLong())));
+
 		if (panel.resetSummary().isEmpty())
 			items.add(ContextMenu.Item.disabled(MORE_RESET, MORE_NOTHING));
 		else

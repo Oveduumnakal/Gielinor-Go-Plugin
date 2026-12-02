@@ -28,6 +28,9 @@ enum NoticeMessage
 	/** A new player has no creature yet and is told where to click. */
 	FIRST_RUN("Click the jar to choose your first creature."),
 
+	/** A new player has not seen the intro yet and is told where to click. */
+	INTRO_INVITE("The Wise Old Man wants a word. Click the jar."),
+
 	/** The player clicked the Storage tab away from a bank and a city. */
 	STORAGE_LOCKED("Go to a city or a bank to open Storage.");
 

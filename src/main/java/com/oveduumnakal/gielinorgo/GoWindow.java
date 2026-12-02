@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
@@ -53,6 +54,9 @@ final class GoWindow extends Overlay
 	private boolean placed;
 	private boolean unsaved;
 	private long resizedMs;
+	private boolean introBig;
+	private Point introReturn;
+	private Point introOffset = new Point();
 
 	/**
 	 * Creates the window, closed.
@@ -275,7 +279,7 @@ final class GoWindow extends Overlay
 			unsaved = false;
 		}
 
-		Dimension size = WindowFit.sizeFor(fraction, cw, ch);
+		Dimension size = introSize(WindowFit.sizeFor(fraction, cw, ch), cw, ch);
 		setPreferredSize(size);
 		lastSize = size;
 		if (recenter || !placed && getPreferredLocation() == null)
@@ -289,6 +293,62 @@ final class GoWindow extends Overlay
 
 		placed = true;
 		return size;
+	}
+
+	/**
+	 * Grows the window while the intro is on screen, centred, so its pictures and the battle demo can be read; a
+	 * window the player made bigger already keeps its size. The player's own size never changes, since it is the
+	 * stored fraction, and their place comes back when the intro ends.
+	 *
+	 * @param own the size the player chose
+	 * @param cw the canvas width
+	 * @param ch the canvas height
+	 * @return the size to draw at
+	 */
+	private Dimension introSize(Dimension own, int cw, int ch)
+	{
+		boolean intro = shell.introPage() != null;
+		if (intro && !introBig)
+		{
+			introBig = true;
+			introReturn = getPreferredLocation();
+			introOffset = anchorOffset();
+		}
+		else if (!intro && introBig)
+		{
+			introBig = false;
+			setPreferredLocation(introReturn);
+			recenter = introReturn == null;
+			introReturn = null;
+		}
+
+		if (!intro)
+			return own;
+
+		shell.introPage()
+			.chromeScale(WindowFit.scale(own.width, own.height));
+		Dimension big = WindowFit.sizeFor(WindowFit.introFraction(cw, ch), cw, ch);
+		Dimension size = big.width > own.width ? big : own;
+		Point centre = WindowFit.centered(size, cw, ch);
+		setPreferredLocation(new Point(centre.x - introOffset.x, centre.y - introOffset.y));
+		return size;
+	}
+
+	/**
+	 * Measures how far RuneLite moves the window from its stored place. Once the window has been dragged, RuneLite
+	 * keeps the place relative to an anchor it picks, such as the middle of the canvas, and gives no way to read the
+	 * anchor; the gap between where the window is drawn and the stored place is that anchor.
+	 *
+	 * @return the gap, or none when the window has no stored place or has not been drawn yet
+	 */
+	private Point anchorOffset()
+	{
+		Point stored = getPreferredLocation();
+		Rectangle drawn = getBounds();
+		if (stored == null || drawn == null || drawn.width <= 0)
+			return new Point();
+
+		return new Point(drawn.x - stored.x, drawn.y - stored.y);
 	}
 
 	private int fitToCanvas(int width, int cw, int ch)

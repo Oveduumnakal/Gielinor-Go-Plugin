@@ -223,7 +223,9 @@ public enum WindowTheme
 		.put(ThemeColor.SCRIM, 0x000000, 150)
 		.put(ThemeColor.SCROLL_TRACK, 0x101010, 160)
 		.put(ThemeColor.SCROLL_THUMB, 0x6E6E6E)
-		.put(ThemeColor.GOLD, 0xFFCC33);
+		.put(ThemeColor.GOLD, 0xFFCC33)
+		.put(ThemeColor.OVERHEAD, 0xFFFF00)
+		.put(ThemeColor.OVERHEAD_SHADOW, 0x000000);
 	}
 
 	/** Collects the colours of one theme while its constant is built. */

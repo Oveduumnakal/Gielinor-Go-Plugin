@@ -169,4 +169,13 @@ public class WindowFitTest
 		assertEquals(new Point(100, 50), WindowFit.centered(new Dimension(100, 50), 300, 150));
 		assertEquals(new Point(0, 0), WindowFit.centered(new Dimension(500, 500), 300, 150));
 	}
+
+	@Test
+	public void theIntroWindowIsSevenTenthsOfTheCanvasHighAndNeverTooWide()
+	{
+		Dimension size = WindowFit.sizeFor(WindowFit.introFraction(1890, 1000), 1890, 1000);
+		assertEquals(700, size.height, 2);
+		assertTrue(WindowFit.introFraction(800, 2000) <= WindowFit.INTRO_WIDTH_SHARE);
+		assertEquals(WindowFit.DEFAULT_FRACTION, WindowFit.introFraction(0, 500), 0.0);
+	}
 }

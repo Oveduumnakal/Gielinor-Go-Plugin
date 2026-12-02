@@ -75,6 +75,10 @@ A Creature Log, daily tasks and daily events give you goals.
 
 ### New in this release
 
+- **First-run intro.** The first time you open the window, the Wise Old Man walks you through the plugin: catching,
+  battles, styles and what they beat. You pick how battles play (Automatic or Turn based) and your window look, then your
+  first creature, and meet Bryn, your rival. **Replay intro** in the More menu plays the explanation again without
+  changing your choices. (#473)
 - **More menu on the Party page.** The "Start over?" box, the footer's Change log and Feedback buttons and the
   key hint line at the bottom of the window are gone, and the page area now fills the window with the same margin
   all round. A More button next to Pin Party opens a menu with Change log, Feedback, Controls (the keys) and
