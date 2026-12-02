@@ -109,10 +109,14 @@ final class IntroChoices
 		int n = Math.max(1, count);
 		int gap = Math.max(2, st.metrics().pad / 2);
 		int width = (stage.width - (n + 1) * gap) / n;
-		int height = Math.max(1, stage.height - detailHeight(st) - gap);
+		int words = st.px(2 * WindowFonts.SMALL_UNITS + 6);
+		int natural = Math.max(1, width - st.metrics().slant - 2 * gap) + words + 2 * gap;
+		int room = Math.max(1, stage.height - detailHeight(st) - 2 * gap);
+		int height = Math.min(room, natural);
+		int top = stage.y + gap + Math.max(0, (room - height) / 2);
 		List<Rectangle> boxes = new ArrayList<>();
 		for (int i = 0; i < count; i++)
-			boxes.add(new Rectangle(stage.x + gap + i * (width + gap), stage.y + gap, width, height));
+			boxes.add(new Rectangle(stage.x + gap + i * (width + gap), top, width, height));
 
 		return boxes;
 	}
@@ -168,8 +172,9 @@ final class IntroChoices
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		int pad = st.metrics().pad;
-		Rectangle line = new Rectangle(stage.x + pad, stage.y + stage.height - 2 * sm.getHeight() - pad / 3,
-			stage.width - 2 * pad, sm.getHeight());
+		int below = boxes.isEmpty() ? stage.y + stage.height - 2 * sm.getHeight() - pad / 3
+			: boxes.get(0).y + boxes.get(0).height + Math.max(2, pad / 2);
+		Rectangle line = new Rectangle(stage.x + pad, below, stage.width - 2 * pad, sm.getHeight());
 		if (picked < 0 || picked >= offer.size())
 		{
 			text.draw(g, PICK, line, small, ThemeColor.SUBTEXT, PageText.Align.CENTER);

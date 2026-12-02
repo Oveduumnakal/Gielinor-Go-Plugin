@@ -4,6 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
@@ -49,6 +50,9 @@ final class IntroPage
 	private static final double SKIP_WIDTH_UNITS = 88;
 	private static final double SKIP_HEIGHT_UNITS = 30;
 	private static final String CONFIRM = "Confirm";
+
+	/** How long one stage picture takes to change over to the next, in milliseconds. */
+	private static final long CROSSFADE_MS = 700;
 
 	/** What the intro asks of the plugin. */
 	interface Cast
@@ -177,15 +181,17 @@ final class IntroPage
 		/** The Skip button on a line that asks for a choice. */
 		final Rectangle beside;
 
-		private Parts(WindowStyle st, Rectangle body, int rowHeight, int nameHeight)
+		private Parts(WindowStyle st, WindowStyle chrome, Rectangle body, int rowHeight, int nameHeight)
 		{
 			int pad = st.metrics().pad;
-			int leaveW = st.px(CLOSE_WIDTH_UNITS);
-			leave = new Rectangle(body.x + body.width - pad - leaveW, body.y + pad, leaveW, st.px(TOP_UNITS));
-			int skipW = st.px(SKIP_WIDTH_UNITS);
-			int skipH = st.px(SKIP_HEIGHT_UNITS);
-			skip = new Rectangle(body.x + body.width - pad - skipW, body.y + body.height - pad - skipH, skipW, skipH);
-			beside = new Rectangle(skip.x - pad / 2 - skipW, skip.y, skipW, skipH);
+			int edge = chrome.metrics().pad;
+			int leaveW = chrome.px(CLOSE_WIDTH_UNITS);
+			leave = new Rectangle(body.x + body.width - edge - leaveW, body.y + edge, leaveW, chrome.px(TOP_UNITS));
+			int skipW = chrome.px(SKIP_WIDTH_UNITS);
+			int skipH = chrome.px(SKIP_HEIGHT_UNITS);
+			skip = new Rectangle(body.x + body.width - edge - skipW, body.y + body.height - edge - skipH, skipW,
+				skipH);
+			beside = new Rectangle(skip.x - edge / 2 - skipW, skip.y, skipW, skipH);
 			int dialogH = nameHeight + TEXT_ROWS * rowHeight + pad;
 			dialog = new Rectangle(body.x + pad, skip.y - pad / 2 - dialogH, body.width - 2 * pad, dialogH);
 			int top = leave.y + leave.height;
@@ -200,6 +206,11 @@ final class IntroPage
 	private long leavingMs = -1;
 	private long demoMs = -1;
 	private int demoShown = -1;
+	private double chromeScale;
+	private WindowStyle chromeStyle;
+	private IntroScript.Picture picture;
+	private IntroScript.Picture before;
+	private long pictureMs;
 
 	/**
 	 * Creates the page.
@@ -212,6 +223,29 @@ final class IntroPage
 		this.flow = flow;
 		this.cast = cast;
 		this.stage = new IntroStage(flow, cast);
+	}
+
+	/**
+	 * Sets how big the X, Skip and Confirm buttons are drawn: at the scale of the window the player chose, not of the
+	 * larger window the intro grows to, so they are as big as every other button.
+	 *
+	 * @param scale the player's own window scale, or 0 to draw them at the window's scale
+	 */
+	void chromeScale(double scale)
+	{
+		chromeScale = scale;
+	}
+
+	/** @return the style of the X, Skip and Confirm buttons: the window's, but never bigger than the player's own */
+	private WindowStyle chrome(WindowStyle st)
+	{
+		if (chromeScale <= 0.0 || chromeScale >= st.scale())
+			return st;
+
+		if (chromeStyle == null || chromeStyle.theme() != st.theme() || chromeStyle.scale() != chromeScale)
+			chromeStyle = WindowStyle.of(st.theme(), chromeScale);
+
+		return chromeStyle;
 	}
 
 	/** @return where the intro stands */
@@ -415,9 +449,19 @@ final class IntroPage
 	 */
 	static Parts parts(WindowStyle st, Rectangle body)
 	{
+		return parts(st, st, body);
+	}
+
+	private Parts layout(WindowStyle st, Rectangle body)
+	{
+		return parts(st, chrome(st), body);
+	}
+
+	private static Parts parts(WindowStyle st, WindowStyle chrome, Rectangle body)
+	{
 		FontMetrics regular = metrics(st.font(WindowFonts.Face.REGULAR, WindowFonts.BODY_UNITS));
 		FontMetrics bold = metrics(st.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS));
-		return new Parts(st, body, regular.getHeight(), bold.getHeight());
+		return new Parts(st, chrome, body, regular.getHeight(), bold.getHeight());
 	}
 
 	/**
@@ -470,7 +514,7 @@ final class IntroPage
 	 */
 	List<Hit> hits(WindowStyle st, Rectangle body, PanelState panel)
 	{
-		Parts parts = parts(st, body);
+		Parts parts = layout(st, body);
 		IntroScript.Kind kind = flow.line().kind();
 		List<Hit> hits = new ArrayList<>(Arrays.asList(
 			new Hit(ID_NEXT, Hit.Kind.AREA, body, -1, true, ""),
@@ -531,16 +575,17 @@ final class IntroPage
 		joined(panel, ctx.now);
 		WindowStyle st = ctx.style;
 		Rectangle body = ctx.body;
-		Parts parts = parts(st, body);
+		Parts parts = layout(st, body);
+		WindowStyle chrome = chrome(st);
 		PageText text = new PageText(st, sink);
 		st.panel(g, new Rectangle2D.Double(body.x, body.y, body.width, body.height));
 
 		Rectangle2D leave = rect(parts.leave);
-		st.closeButton(g, leave, ctx.hoverOf(ID_LEAVE), ctx.pressOf(ID_LEAVE));
-		ring(g, ctx, ID_LEAVE, leave);
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		Rectangle counter = new Rectangle(body.x + st.metrics().pad, parts.leave.y,
-			body.width / 2 - st.metrics().pad, parts.leave.height);
+		chrome.closeButton(g, leave, ctx.hoverOf(ID_LEAVE), ctx.pressOf(ID_LEAVE));
+		ring(g, ctx, chrome, ID_LEAVE, leave);
+		Font small = chrome.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Rectangle counter = new Rectangle(body.x + chrome.metrics().pad, parts.leave.y,
+			body.width / 2 - chrome.metrics().pad, parts.leave.height);
 		text.draw(g, flow.line().section() + " / " + flow.sections(), counter, small, ThemeColor.SUBTEXT,
 			PageText.Align.LEFT);
 
@@ -552,15 +597,17 @@ final class IntroPage
 		{
 			boolean ready = flow.line().kind() != IntroScript.Kind.STARTER || flow.starter() >= 0;
 			Rectangle2D confirm = rect(parts.skip);
-			st.button(g, confirm, CONFIRM, true, !ready, ctx.hoverOf(ID_CONFIRM), ctx.pressOf(ID_CONFIRM));
-			ring(g, ctx, ID_CONFIRM, confirm);
+			chrome.button(g, confirm, CONFIRM, CONFIRM, true, !ready, ctx.hoverOf(ID_CONFIRM),
+				ctx.pressOf(ID_CONFIRM), WindowDepth.Pane.NONE);
+			ring(g, ctx, chrome, ID_CONFIRM, confirm);
 		}
 
 		if (flow.canSkip())
 		{
 			Rectangle2D skip = rect(choosing() ? parts.beside : parts.skip);
-			st.button(g, skip, "Skip", false, false, ctx.hoverOf(ID_SKIP), ctx.pressOf(ID_SKIP));
-			ring(g, ctx, ID_SKIP, skip);
+			chrome.button(g, skip, "Skip", CONFIRM, false, false, ctx.hoverOf(ID_SKIP), ctx.pressOf(ID_SKIP),
+				WindowDepth.Pane.NONE);
+			ring(g, ctx, chrome, ID_SKIP, skip);
 		}
 	}
 
@@ -596,6 +643,13 @@ final class IntroPage
 		PageText text)
 	{
 		IntroScript.Kind kind = flow.line().kind();
+		if (flow.line().picture() != picture)
+		{
+			before = picture;
+			picture = flow.line().picture();
+			pictureMs = ctx.now;
+		}
+
 		IntroStage.backdrop(g, ctx.style, room);
 		int shown = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemo.lit(ctx.highlight, flow.turnBased()) : -1;
 		if (shown != demoShown)
@@ -617,9 +671,22 @@ final class IntroPage
 		{
 			IdleStrip moving = mine == null || !ctx.mode.loops() ? null : cast.creature(mine.name(), mine.npcId());
 			BufferedImage still = mine == null || pictures == null ? null : pictures.image(mine.name(), mine.npcId());
-			BufferedImage picture = moving == null ? still : moving.at(leavingMs < 0 ? ctx.now : leavingMs);
+			BufferedImage creature = moving == null ? still : moving.at(leavingMs < 0 ? ctx.now : leavingMs);
 			double gone = leavingMs < 0 ? 0.0 : (ctx.now - leavingMs) / (double) IntroStage.GO_MS;
-			stage.sendOff(g, ctx, room, picture, Math.min(1.0, gone));
+			double blend = blend(ctx);
+			if (before == IntroScript.Picture.RIVAL && blend < 1.0)
+			{
+				Composite saved = PageContext.fade(g, 1.0 - blend);
+				stage.rival(g, ctx, room);
+				g.setComposite(saved);
+				saved = PageContext.fade(g, blend);
+				stage.sendOff(g, ctx, room, creature, Math.min(1.0, gone));
+				g.setComposite(saved);
+			}
+			else
+			{
+				stage.sendOff(g, ctx, room, creature, Math.min(1.0, gone));
+			}
 		}
 		else
 		{
@@ -627,6 +694,13 @@ final class IntroPage
 			if (!IntroChoices.labels(kind).isEmpty())
 				IntroChoices.paintOptions(g, ctx, room, flow);
 		}
+	}
+
+	/** @return how far the stage has changed over from the picture before it to this line's, from 0 to 1 */
+	private double blend(PageContext ctx)
+	{
+		long fade = ctx.mode.fadeMs(CROSSFADE_MS);
+		return fade <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (ctx.now - pictureMs) / (double) fade));
 	}
 
 	private void dialog(Graphics2D g, PageContext ctx, Parts parts, PageText text)
@@ -672,10 +746,10 @@ final class IntroPage
 		}
 	}
 
-	private static void ring(Graphics2D g, PageContext ctx, String id, Rectangle2D box)
+	private static void ring(Graphics2D g, PageContext ctx, WindowStyle style, String id, Rectangle2D box)
 	{
 		if (ctx.focused && id.equals(ctx.highlight))
-			ctx.style.focusRing(g, ctx.style.outline(WindowStyle.Kind.BUTTON, box));
+			style.focusRing(g, style.outline(WindowStyle.Kind.BUTTON, box));
 	}
 
 	private static Rectangle2D rect(Rectangle r)

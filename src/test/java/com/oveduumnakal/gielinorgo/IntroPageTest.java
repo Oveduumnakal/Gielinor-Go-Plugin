@@ -590,4 +590,20 @@ public class IntroPageTest
 		assertFalse(rig.shell.isOpen());
 		assertFalse(rig.shell.holdsIntro());
 	}
+
+	@Test
+	public void starterCardsAreNoTallerThanTheirPictureAndStayInTheStage()
+	{
+		WindowStyle style = WindowStyle.of(WindowTheme.values()[0], 1.0);
+		Rectangle stage = new Rectangle(0, 0, 700, 600);
+		for (Rectangle card : IntroChoices.cards(style, stage, 3))
+		{
+			assertTrue("the card stays in the stage", stage.contains(card));
+			assertTrue("no empty space under the picture: " + card, card.height < card.width * 2);
+		}
+
+		Rectangle squat = new Rectangle(0, 0, 700, 140);
+		for (Rectangle card : IntroChoices.cards(style, squat, 3))
+			assertTrue("a short stage still holds its cards", squat.contains(card));
+	}
 }

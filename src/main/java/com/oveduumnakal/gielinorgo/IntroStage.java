@@ -177,15 +177,27 @@ final class IntroStage
 				StyleChart.draw(g, ctx.style, right(stage), text, ctx.now, ctx.mode);
 				break;
 			case RIVAL:
-				Rectangle half = new Rectangle(stage.x, stage.y, stage.width / 2, stage.height);
-				host(g, ctx, half, floor(stage));
-				speaker(g, ctx, IntroScript.Speaker.BRYN,
-					new Rectangle(half.x + half.width, stage.y, stage.width - half.width, stage.height), floor(stage));
+				rival(g, ctx, stage);
 				break;
 			default:
 				speaker(g, ctx, flow.line().speaker(), stage, floor(stage));
 				break;
 		}
+	}
+
+	/**
+	 * Draws the host and Bryn, side by side.
+	 *
+	 * @param g the graphics
+	 * @param ctx what the frame needs
+	 * @param stage the room
+	 */
+	void rival(Graphics2D g, PageContext ctx, Rectangle stage)
+	{
+		Rectangle half = new Rectangle(stage.x, stage.y, stage.width / 2, stage.height);
+		host(g, ctx, half, floor(stage));
+		speaker(g, ctx, IntroScript.Speaker.BRYN,
+			new Rectangle(half.x + half.width, stage.y, stage.width - half.width, stage.height), floor(stage));
 	}
 
 	/**

@@ -160,7 +160,7 @@ final class BattleDemoPainter
 			Rectangle2D box = rect(boxes.get(i));
 			st.button(g, box, TITLES[i], flow.turnBased() == (i == 1), false, ctx.hoverOf(id), ctx.pressOf(id));
 			if (ctx.focused && id.equals(ctx.highlight))
-				st.focusRing(g, box);
+				st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, box));
 		}
 
 		boolean turnBased = BattleDemo.lit(ctx.highlight, flow.turnBased()) == 1;

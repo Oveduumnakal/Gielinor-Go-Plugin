@@ -325,6 +325,8 @@ final class GoWindow extends Overlay
 		if (!intro)
 			return own;
 
+		shell.introPage()
+			.chromeScale(WindowFit.scale(own.width, own.height));
 		Dimension big = WindowFit.sizeFor(WindowFit.introFraction(cw, ch), cw, ch);
 		Dimension size = big.width > own.width ? big : own;
 		Point centre = WindowFit.centered(size, cw, ch);
