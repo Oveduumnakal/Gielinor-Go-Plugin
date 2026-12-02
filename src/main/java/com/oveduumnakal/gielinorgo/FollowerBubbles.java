@@ -514,8 +514,9 @@ final class FollowerBubbles
 
 	/**
 	 * Lays the open cluster out as a honeycomb round its main bubble, as the jars are round the Catch bubble: the
-	 * nearest slot to the left of the owner first, then outward, skipping a slot that is off the screen or on a main
-	 * bubble.
+	 * nearest slot first, then outward, skipping a slot that is off the screen or on a main bubble. The creatures go to
+	 * the left of Switch, which has nothing beside it on that side; the potions and their targets go above Item, which
+	 * has Switch on its left.
 	 */
 	private List<Dot> clusterDots()
 	{
@@ -564,8 +565,9 @@ final class FollowerBubbles
 			owner = new Point2D.Double(anchorX, anchorY);
 
 		Rectangle area = viewport.width > 0 ? viewport : new Rectangle(-100000, -100000, 200000, 200000);
+		boolean above = cluster != Cluster.MEMBERS;
 		BubbleLayout.ClusterPlan plan = BubbleLayout.cluster(owner.x, owner.y, kinds.size(), centres,
-			BubbleLayout.MAIN_RADIUS * BubbleLayout.GROUP_GROWTH, area, Collections.emptyList());
+			BubbleLayout.MAIN_RADIUS * BubbleLayout.GROUP_GROWTH, area, Collections.emptyList(), above);
 		for (int i = 0; i < kinds.size() && i < plan.slots().size(); i++)
 		{
 			Point2D.Double slot = plan.slots().get(i);

@@ -359,13 +359,35 @@ final class BubbleLayout
 	static ClusterPlan cluster(double jarX, double jarY, int count, List<Point2D.Double> mains, double mainReach,
 		Rectangle viewport, List<Rectangle> blockers)
 	{
+		return cluster(jarX, jarY, count, mains, mainReach, viewport, blockers, false);
+	}
+
+	/**
+	 * Places a cluster as {@link #cluster(double, double, int, List, double, Rectangle, List)} does, to the left of the
+	 * bubble or, for a bubble with others beside it, above it: the pattern is turned so the first slot is at 12
+	 * o'clock, the next two at 10 and 2, and so on, with the same spacing.
+	 *
+	 * @param jarX the bubble's resting x
+	 * @param jarY the bubble's resting y
+	 * @param count how many bubbles the cluster holds, 1 to {@link #CLUSTER_SLOTS}
+	 * @param mains the centres of the main bubbles
+	 * @param mainReach how far a main bubble reaches, hover growth included
+	 * @param viewport the viewport
+	 * @param blockers rectangles the cluster must not touch
+	 * @param above whether the cluster goes above the bubble instead of to its left
+	 * @return the plan
+	 */
+	static ClusterPlan cluster(double jarX, double jarY, int count, List<Point2D.Double> mains, double mainReach,
+		Rectangle viewport, List<Rectangle> blockers, boolean above)
+	{
 		int wanted = Math.max(0, Math.min(count, CLUSTER_SLOTS));
 		Rectangle2D.Double area = inset(viewport);
 		List<Point2D.Double> fitting = new ArrayList<>();
 		List<Point2D.Double> skipped = new ArrayList<>();
 		for (Point2D.Double offset : clusterOffsets(CLUSTER_CANDIDATES))
 		{
-			Point2D.Double slot = new Point2D.Double(jarX + offset.x, jarY + offset.y);
+			Point2D.Double slot = above ? new Point2D.Double(jarX + offset.y, jarY + offset.x)
+				: new Point2D.Double(jarX + offset.x, jarY + offset.y);
 			if (fitting.size() < wanted && slotFits(slot, mains, mainReach, area, blockers))
 				fitting.add(slot);
 			else

@@ -374,4 +374,27 @@ public class FollowerBubblesTest
 		assertFalse(bubbles.open());
 		assertTrue(bubbles.frames(now).isEmpty());
 	}
+
+	@Test
+	public void thePotionsOpenAboveTheItemBubbleNotOverSwitch()
+	{
+		FollowerOffer offer = new FollowerOffer.Builder()
+				.switching(Arrays.asList(BOB, EVE))
+				.items(Arrays.asList(
+						new FollowerOffer.Item(ItemType.SMALL_SALVE, 3, Arrays.asList(BOB)),
+						new FollowerOffer.Item(ItemType.ANTIDOTE, 1, Arrays.asList(EVE))))
+				.running(0.7)
+				.build();
+		FollowerBubbles bubbles = opened(offer);
+		press(bubbles, FollowerBubbles.Kind.ITEM, FollowerBubbles.LEFT);
+		FollowerBubbles.Dot owner = dot(bubbles, FollowerBubbles.Kind.ITEM);
+		FollowerBubbles.Dot first = dot(bubbles, FollowerBubbles.Kind.POTION);
+		assertEquals(owner.x(), first.x(), BubbleLayout.CLUSTER_SPACING);
+		assertTrue(first.y() < owner.y() - BubbleLayout.CLUSTER_SPACING / 2);
+		for (FollowerBubbles.Dot each : bubbles.dots())
+		{
+			if (each.kind() == FollowerBubbles.Kind.POTION)
+				assertTrue(each.y() < owner.y());
+		}
+	}
 }
