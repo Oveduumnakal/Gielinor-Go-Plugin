@@ -609,6 +609,9 @@ final class FollowerBubbles
 	 */
 	List<Dot> frames(long now)
 	{
+		if (!open || offer == null)
+			return Collections.emptyList();
+
 		List<Dot> rest = dots();
 		int mains = mains().size();
 		Tween[] out = pop;
@@ -658,7 +661,7 @@ final class FollowerBubbles
 	 */
 	List<Dot> reachable()
 	{
-		if (closing)
+		if (closing || !open || offer == null)
 			return Collections.emptyList();
 
 		List<Dot> rest = dots();
