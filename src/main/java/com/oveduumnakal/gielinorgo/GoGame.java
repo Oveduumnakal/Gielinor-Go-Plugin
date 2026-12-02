@@ -181,6 +181,8 @@ final class GoGame
 	private boolean bankOpen;
 	private boolean inTown;
 	private TeamTowns towns = TeamTowns.empty();
+	private AreaNames areas = AreaNames.empty();
+	private String here;
 	private MoveTable moves = MoveTable.empty();
 	private Random starterRandom = new Random();
 	private List<Creature> starters;
@@ -950,6 +952,39 @@ final class GoGame
 	}
 
 	/**
+	 * Sets the list that names where creatures are met. Without it every place is {@link AreaNames#FALLBACK}.
+	 *
+	 * @param names the area names
+	 */
+	void areaNames(AreaNames names)
+	{
+		areas = names == null ? AreaNames.empty() : names;
+	}
+
+	/**
+	 * Names a tile.
+	 *
+	 * @param x world x
+	 * @param y world y
+	 * @return the name of the area it is in
+	 */
+	String areaAt(int x, int y)
+	{
+		return areas.nameAt(x, y);
+	}
+
+	/**
+	 * Tells the game where the player is, so an egg that hatches now remembers the place.
+	 *
+	 * @param x world x
+	 * @param y world y
+	 */
+	void standingAt(int x, int y)
+	{
+		here = areas.nameAt(x, y);
+	}
+
+	/**
 	 * Sets the towns where the team may be changed besides the City Champions' cities. They never let a champion be
 	 * challenged. Without this call only a champion's city, a bank or an open bank allows a change.
 	 *
@@ -1249,6 +1284,7 @@ final class GoGame
 		Creature caught = new Creature(entry.species().key(), entry.level(), clock.getAsLong());
 		caught.gilded = entry.gilded();
 		caught.npcId = entry.npcId();
+		caught.origin = Origin.caught(entry.area());
 		caught.setRolls(StatRolls.roll(random));
 		caught.rollGender(random);
 		MoveLearning.start(caught, entry.species(), moves);
@@ -2856,6 +2892,7 @@ final class GoGame
 
 		Creature creature = new Creature(born.key(), egg.rarityTier().hatchLevel(), clock.getAsLong());
 		creature.gilded = random.nextInt(gildedOneIn()) == 0;
+		creature.origin = Origin.hatched(here);
 		creature.setRolls(StatRolls.roll(random));
 		creature.rollGender(random);
 		MoveLearning.start(creature, born, moves);
@@ -4358,6 +4395,7 @@ final class GoGame
 				.withSpecies(found)
 				.withGender(creature.gender())
 				.withCaught(creature.caughtAtMs)
+				.withOrigin(creature.origin)
 				.withFainted(creature.fainted)
 				.withDetails(examine.textFor(creature.species), found == null ? null : growsInto(found.key()))
 				.withNextForm(found == null ? null : nextFormOf(found.key()));

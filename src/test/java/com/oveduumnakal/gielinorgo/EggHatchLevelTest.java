@@ -134,4 +134,14 @@ public class EggHatchLevelTest
 		assertEquals(1.0, born.hpFractionAt(now), 0.0);
 		assertEquals(20, born.level());
 	}
+
+	@Test
+	public void aHatchedCreatureRemembersWhereYouWereStanding()
+	{
+		game.standingAt(3220, 3220);
+
+		Creature born = hatch(Rarity.COMMON);
+
+		assertEquals("hatched:" + AreaNames.FALLBACK, born.origin);
+	}
 }

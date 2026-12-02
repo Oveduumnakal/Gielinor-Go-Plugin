@@ -669,6 +669,11 @@ Every feature and every number, in detail. For the short version, see the [READM
   **Rename**, **Moves**, **Use item** and **Open wiki**, and **Revive** for a fainted creature, whose row is grey with a **Fainted** tag.
   A small column on the right shows your eggs and top tasks.
 
+  The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
+  `Hatched in Varrock, 3 Dec 2026` or `Gift from the Wise Old Man`. The place is the area the wild creature appeared
+  in (a town, or a wider region such as the Wilderness, `Underground` in a cave and `Gielinor` anywhere else) and
+  never changes. Creatures from before this feature, and creatures that came by trade, show only the day.
+
   Behind the picture on the Summary plays the creature's home biome (twelve of them, from caves to the Wilderness),
   and the two shift a little as your mouse moves. With **Window animations** set to Reduced or Off the scene holds
   still. Switch off **Animated backgrounds** for the plain box. The creature also moves as it does standing in

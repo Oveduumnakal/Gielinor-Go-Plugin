@@ -31,6 +31,12 @@ final class Creature
 	long caughtAtMs;
 
 	/**
+	 * Where the creature came from, see {@link Origin}: the area it was caught or hatched in, or a gift. Null in an
+	 * older save and for a creature that came by trade, which then shows no place. Never changes afterwards.
+	 */
+	String origin;
+
+	/**
 	 * Whether the creature has fainted: it reached 0 health in a battle. A fainted creature never rests back up; it
 	 * comes back only through {@link #revive(double, long)}. False in an older save, so nobody starts fainted.
 	 */

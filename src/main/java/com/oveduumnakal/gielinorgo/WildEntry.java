@@ -20,6 +20,7 @@ final class WildEntry
 	private boolean battled;
 	private boolean weakened;
 	private int npcId;
+	private String area;
 	private boolean firstMeeting;
 	private volatile WildRecord record;
 
@@ -94,6 +95,24 @@ final class WildEntry
 	{
 		this.npcId = id;
 		return this;
+	}
+
+	/**
+	 * Notes the area this creature appeared in, so a creature caught from it remembers where.
+	 *
+	 * @param name the area's name
+	 * @return this entry
+	 */
+	WildEntry withArea(String name)
+	{
+		this.area = name;
+		return this;
+	}
+
+	/** @return the name of the area the creature appeared in, or null when it is not known */
+	String area()
+	{
+		return area;
 	}
 
 	/** @return the monster's NPC id, or 0 when it is not known */

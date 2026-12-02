@@ -9,6 +9,7 @@ class Creature {
   moves: List<String>
   nickname: String
   npcId: int
+  origin: String
   pendingMoves: List<String>
   rollAttack: int
   rollDefence: int

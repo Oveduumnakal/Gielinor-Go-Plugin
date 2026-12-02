@@ -33,6 +33,7 @@ final class CreatureView
 	private String nextForm;
 	private boolean fainted;
 	private long caughtAtMs;
+	private String origin;
 	private int[] stats;
 
 	CreatureView(String name, int level, double xpProgress, double hpFraction, Rarity rarity, CombatType type,
@@ -259,8 +260,28 @@ final class CreatureView
 		return copy;
 	}
 
+	/**
+	 * Notes where this creature came from.
+	 *
+	 * @param text the creature's {@link Origin}, or null for none
+	 * @return a copy of this view that knows its origin
+	 */
+	CreatureView withOrigin(String text)
+	{
+		CreatureView copy = withSpecies(species);
+		copy.origin = text;
+		return copy;
+	}
+
+	/** @return the creature's {@link Origin}, or null when it has none or the view was built without it */
+	String origin()
+	{
+		return origin;
+	}
+
 	private CreatureView copyExtras(CreatureView copy)
 	{
+		copy.origin = origin;
 		copy.caughtAtMs = caughtAtMs;
 		copy.stats = stats;
 		copy.gender = gender;
@@ -474,6 +495,7 @@ final class CreatureView
 			&& Objects.equals(evolvesWhen, that.evolvesWhen)
 			&& Objects.equals(nextForm, that.nextForm)
 			&& caughtAtMs == that.caughtAtMs
+			&& Objects.equals(origin, that.origin)
 			&& rolls.equals(that.rolls);
 	}
 
