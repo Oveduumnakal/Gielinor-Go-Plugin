@@ -17,6 +17,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** A caught creature remembers the NPC variant it was caught as, and everything that draws it uses that id. */
@@ -221,5 +222,42 @@ public class CaughtVariantTest
 	{
 		return GSON.fromJson("{\"name\":\"" + name + "\",\"level\":" + level + ",\"style\":\"STAB\",\"ids\":" + ids
 			+ "}", Species.class);
+	}
+
+	@Test
+	public void aCatchRemembersTheAreaTheWildCreatureAppearedIn()
+	{
+		assertEquals(CatchOutcome.CAUGHT, catchUntilCaught(new WildEntry(1, IMP, 5, 7).withArea("Lumbridge")));
+
+		assertEquals("caught:Lumbridge", only().origin);
+	}
+
+	@Test
+	public void aCatchFromAnEntryWithNoAreaHasNoOrigin()
+	{
+		assertEquals(CatchOutcome.CAUGHT, catchUntilCaught(new WildEntry(1, IMP, 5, 7)));
+
+		assertNull(only().origin);
+	}
+
+	@Test
+	public void anOldSaveLoadsWithNoOrigin()
+	{
+		SaveData loaded = GSON.fromJson("{\"team\":[{\"species\":\"imp\",\"xp\":10}]}", SaveData.class).sanitized();
+
+		assertNull(loaded.team.get(0).origin);
+	}
+
+	@Test
+	public void theOriginSurvivesASaveAndLoad()
+	{
+		Creature creature = new Creature("imp", 5, 1L);
+		creature.origin = Origin.caught("Varrock");
+		SaveData data = new SaveData();
+		data.team.add(creature);
+
+		SaveData back = GSON.fromJson(GSON.toJson(data), SaveData.class).sanitized();
+
+		assertEquals("caught:Varrock", back.team.get(0).origin);
 	}
 }

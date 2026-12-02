@@ -383,4 +383,21 @@ public class SummaryContentTest
 			assertEquals(want.style(), got.style());
 		}
 	}
+
+	@Test
+	public void caughtTextNamesThePlaceWhenItIsKnown()
+	{
+		long ms = 1_794_000_000_000L;
+		ZoneId utc = ZoneId.of("UTC");
+		String day = SummaryContent.caughtText(ms, utc).substring("Caught ".length());
+
+		assertEquals("Caught in Lumbridge, " + day, SummaryContent.caughtText(ms, utc, Origin.caught("Lumbridge")));
+		assertEquals("Hatched in Varrock, " + day, SummaryContent.caughtText(ms, utc, Origin.hatched("Varrock")));
+		assertEquals("Gift from the Wise Old Man, " + day, SummaryContent.caughtText(ms, utc, Origin.GIFT));
+		assertEquals("Caught " + day, SummaryContent.caughtText(ms, utc, null));
+		assertEquals("an origin this version does not know", "Caught " + day,
+			SummaryContent.caughtText(ms, utc, "teleported:Mars"));
+		assertEquals("Caught in Lumbridge", SummaryContent.caughtText(0, utc, Origin.caught("Lumbridge")));
+		assertEquals("", SummaryContent.caughtText(0, utc, null));
+	}
 }

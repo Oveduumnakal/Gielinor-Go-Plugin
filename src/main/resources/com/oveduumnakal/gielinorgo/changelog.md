@@ -242,6 +242,8 @@ A Creature Log, daily tasks and daily events give you goals.
   outline has a hue for each melee style (orange-red stab, red slash, magenta-crimson crush), green for ranged
   and blue for magic. Settings > Glass border picks Bronze (bronze accent,
   the default) or Steel blue (silver accent). (#333)
+- **Where it was caught.** A creature's Summary now says where it was caught or hatched, or that it was a gift from
+  the Wise Old Man. (#477)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

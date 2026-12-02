@@ -272,4 +272,11 @@ public class StarterRulesTest
 
 		assertEquals(5, game.starterOffer().size());
 	}
+
+	@Test
+	public void everyStarterIsAGiftFromTheWiseOldMan()
+	{
+		for (Creature starter : StarterRules.roll(new java.util.Random(3), 1L))
+			assertEquals(Origin.GIFT, starter.origin);
+	}
 }

@@ -259,7 +259,8 @@ final class SummaryContent
 		}
 
 		String pending = view.pending().isEmpty() ? null : "New move: " + view.pending().get(0).name();
-		return new SummaryContent(row, chips, stats, moves, pending, caughtText(view.caughtAtMs(), zone));
+		String caught = caughtText(view.caughtAtMs(), zone, view.origin());
+		return new SummaryContent(row, chips, stats, moves, pending, caught);
 	}
 
 	/**
@@ -291,10 +292,26 @@ final class SummaryContent
 	 */
 	static String caughtText(long ms, ZoneId zone)
 	{
-		if (ms <= 0)
-			return "";
+		return caughtText(ms, zone, null);
+	}
 
-		return "Caught " + DAY.withZone(zone).format(Instant.ofEpochMilli(ms));
+	/**
+	 * Words where and when a creature came to be.
+	 *
+	 * @param ms the time in epoch milliseconds, or 0 when it is unknown
+	 * @param zone the time zone whose day to show
+	 * @param origin the creature's {@link Origin}, or null for none
+	 * @return {@code Caught in Lumbridge, 12 Nov 2026}, or {@code Caught 12 Nov 2026} when the place is unknown, or
+	 *     just the place when the time is unknown, or an empty text when neither is known
+	 */
+	static String caughtText(long ms, ZoneId zone, String origin)
+	{
+		String place = Origin.text(origin);
+		if (ms <= 0)
+			return place == null ? "" : place;
+
+		String day = DAY.withZone(zone).format(Instant.ofEpochMilli(ms));
+		return place == null ? "Caught " + day : place + ", " + day;
 	}
 
 	private static String capitalised(String name)

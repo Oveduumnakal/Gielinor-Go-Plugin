@@ -297,6 +297,7 @@ public class GielinorGoPlugin extends Plugin
 		game.setCues(this::playCue);
 		game.autoPinEggs(config::autoPinEggs);
 		game.teamTowns(loadTeamTowns());
+		game.areaNames(loadAreaNames());
 		bankWatch = new BankWatch(client, bankSpots);
 		game.elite(loadElite(species));
 		game.rival(loadRival(species));
@@ -718,6 +719,9 @@ public class GielinorGoPlugin extends Plugin
 				game.gildedOneIn(calendar.gildedOneIn(species, events, spawnClock)), events);
 			if (entry == null)
 				return;
+
+			if (point != null)
+				entry.withArea(game.areaAt(point.getX(), point.getY()));
 
 			if (bodies.spawnBesidePlayer(entry, now) == null)
 			{
@@ -1555,6 +1559,25 @@ public class GielinorGoPlugin extends Plugin
 		}
 	}
 
+	private AreaNames loadAreaNames()
+	{
+		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(AreaNames.RESOURCE))
+		{
+			if (in == null)
+				return AreaNames.empty();
+
+			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
+			{
+				return AreaNames.load(gson, reader);
+			}
+		}
+		catch (IOException e)
+		{
+			log.warn("Gielinor Go: could not read the area names", e);
+			return AreaNames.empty();
+		}
+	}
+
 	private TeamTowns loadTeamTowns()
 	{
 		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(TeamTowns.RESOURCE))
@@ -2221,6 +2244,9 @@ public class GielinorGoPlugin extends Plugin
 		if (entry == null)
 			return;
 
+		if (point != null)
+			entry.withArea(game.areaAt(point.getX(), point.getY()));
+
 		if (bodies.spawn(entry, npc, now) == null)
 		{
 			tracker.withdraw(entry);
@@ -2273,6 +2299,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 
 		WorldPoint point = player.getWorldLocation();
+		game.standingAt(point.getX(), point.getY());
 		game.addSteps(stepCounter.advance(point.getX(), point.getY(), point.getPlane()));
 		if (game.moveTo(point.getX(), point.getY(), point.getPlane()))
 			refreshPanel();
