@@ -9,7 +9,8 @@ in the NPC definition. Attack, defend (the hit reaction) and death are NOT: the 
 to them. They are found by Jagex's own sequence names (the dump's gamevals/7): an NPC whose walk is named
 `goblin_walk` gets `goblin_attack`, `goblin_death` and `goblin_defend` (or `_block`, `_hit`). Humanoid NPCs
 that walk with the player's skeleton (`human_*`) get the unarmed punch, block and death. Animations that
-are Maya based are skipped, since they are not known to play on a model that is not an NPC.
+are Maya based are skipped, since they are not known to play on a model that is not an NPC; MAYA_COMBAT names the
+exceptions by hand.
 
 The attack also follows the species' combat style (`style` in species.json, which the battle sim uses): a MAGIC
 creature prefers a sequence of its family named for casting (`cast`, `magic`, `spell`, `mage`, `blast`, `breath`,
@@ -28,9 +29,6 @@ A species whose move pool teaches a move of the SECOND slot (moves.json, written
 wyverns that breathe) also gets a second attack, the last column: the breath animation. It is looked up by skeleton in
 SECOND_ATTACKS, so a dragon on the dragon skeleton gets `dragon_firebreath_all_attack` while its attack stays the
 melee bite. This is an animation only; the battle plays it when the creature uses a SECOND slot move.
-
-Some creatures have their idle and walk on a skeleton their combat sequences do not use (a wyrm walks submerged).
-SIBLING_SKELETON_FAMILIES lists the families whose attack may use the skeleton of the family's `_ready` sequence.
 
 Besides the file, the run prints every NPC id whose attack differs from the file it replaces, with the reason.
 
@@ -107,8 +105,9 @@ HUMAN_RANGED_WEAPONS = [
 ]
 # The second attack of a species with a breath move, by name. The one on the NPC's own skeleton is used.
 SECOND_ATTACKS = ["dragon_firebreath_all_attack", "fossil_npc_wyvern_flight_breath", "ds2_vorkath_ranged"]
-# Families that walk on another skeleton than the one of their ready and combat sequences.
-SIBLING_SKELETON_FAMILIES = {"wyrm": "wyrm_ready"}
+# Maya combat sequences picked by hand, as NPC id to (attack, death): they are on the same Maya rig as the NPC's own
+# standing and walking sequences. check-animations-drift.py lists the same sequences.
+MAYA_COMBAT = {15500: (13654, 13652), 15504: (13654, 13652)}
 # Parts of a name that mean the sequence is not a plain attack of the family.
 NOT_ATTACK = {"walk", "run", "ready", "idle", "stand", "death", "die", "dead", "defend", "def", "block", "hit", "hurt",
               "flinch", "special", "spec", "spawn", "emerge", "appear", "transform", "pvn", "walkmerge", "teleport",
@@ -264,17 +263,11 @@ class Sequences:
                 return seq_id, reason
         if style in STYLE_WORDS:
             for prefix, _ in self.families(definition):
-                seq_id = self.styled(prefix, style, self.family_skeletons(prefix, wanted))
+                seq_id = self.styled(prefix, style, wanted)
                 if seq_id >= 0:
                     return seq_id, "style"
         seq_id = self.find(definition, "attack")
         return seq_id, "fallback" if seq_id >= 0 else "none"
-
-    def family_skeletons(self, prefix, wanted):
-        """The skeletons a family's attack may use: its own, plus its ready sequence's for a listed family."""
-        ready = self.by_name.get(SIBLING_SKELETON_FAMILIES.get(prefix, ""), -1)
-        skeleton = self.skeletons.get(ready, -1)
-        return wanted | {skeleton} if skeleton >= 0 else wanted
 
     def second_attack(self, definition):
         """The breath animation of a species with a breath move, from the skeleton the NPC walks on, or -1."""
@@ -397,7 +390,12 @@ def main():
         attack, reason = sequences.pick_attack(definition, styles[npc_id], species_name)
         matched[npc_id] = (attack, reason == "style" or reason.startswith("weapon"))
         second = sequences.second_attack(definition) if has_second else -1
-        combat = [attack, sequences.find(definition, "defend"), sequences.find(definition, "death"), second]
+        death = sequences.find(definition, "death")
+        if npc_id in MAYA_COMBAT:
+            attack, death = MAYA_COMBAT[npc_id]
+            reason = "style"
+            matched[npc_id] = (attack, True)
+        combat = [attack, sequences.find(definition, "defend"), death, second]
         for kind, seq_id in zip(("attack", "defend", "death", "second attack"), combat):
             if seq_id >= 0:
                 found[kind] += 1

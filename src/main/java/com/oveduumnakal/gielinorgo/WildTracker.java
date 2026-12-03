@@ -94,7 +94,7 @@ final class WildTracker
 			level = Math.min(XpRules.MAX_LEVEL, level + ROAMING_LEVELS);
 
 		WildEntry entry = new WildEntry(nextId++, species, level, combatLevel, underground, gilded, roaming)
-			.withNpcId(npcId);
+			.withNpcId(BurrowedForms.awake(npcId));
 		wild.put(entry.wildId(), entry);
 		rolls.put(npcIndex, new Roll(npcId, true, nowMs));
 		previousWildMs = lastWildMs;

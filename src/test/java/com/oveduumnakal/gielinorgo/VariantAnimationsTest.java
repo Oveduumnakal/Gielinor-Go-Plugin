@@ -64,6 +64,18 @@ public class VariantAnimationsTest
 	}
 
 	@Test
+	public void noWyrmIsDrawnInItsBurrowedForm() throws IOException
+	{
+		SpeciesTable species = species();
+
+		assertEquals(8611, species.find("Wyrm").npcIdFor(8610));
+		assertEquals(10399, species.find("Shadow Wyrm").npcIdFor(10398));
+		assertEquals(13032, species.find("Wyrmling").npcIdFor(13031));
+		assertEquals(16296, species.find("Wyrmling").npcIdFor(16297));
+		assertFalse(contains(species.find("Wyrmling").ids(), 16297));
+	}
+
+	@Test
 	public void goblinAndMonkeyGuardVariantsAreListed() throws IOException
 	{
 		SpeciesTable species = species();

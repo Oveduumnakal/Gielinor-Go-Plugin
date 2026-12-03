@@ -496,7 +496,21 @@ final class CreatureBody extends RuneLiteObject
 	private int ticksOf(int animationId)
 	{
 		Animation animation = animationId == AnimationTable.NONE ? null : client.loadAnimation(animationId);
-		return animation == null ? 0 : AttackLength.clientTicks(animation.getFrameLengths());
+		return animation == null ? 0 : length(animation);
+	}
+
+	/**
+	 * Tells how long an animation runs. A Maya animation has no frame lengths: its duration is in client ticks.
+	 *
+	 * @param animation the animation
+	 * @return the length in client ticks (20 ms each)
+	 */
+	static int length(Animation animation)
+	{
+		if (animation.isMayaAnim())
+			return Math.max(0, animation.getDuration());
+
+		return AttackLength.clientTicks(animation.getFrameLengths());
 	}
 
 	/**

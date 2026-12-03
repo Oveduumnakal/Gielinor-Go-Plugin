@@ -55,6 +55,10 @@ QUERY = ("bucket('infobox_monster').select('page_name','name','combat_level','at
 # gen-animations.py), so there is no small cap any more; this only stops a runaway name (Guard has 232).
 MAX_IDS = 300
 
+# The burrowed forms of the wyrms (Wyrm, Shadow Wyrm, Wyrmling). Their model is on another skeleton than the wyrm's
+# attacks, so a creature drawn with one is torn apart when it fights. Never listed; the awake form draws the species.
+DORMANT_IDS = frozenset((8610, 10398, 13031, 16297))
+
 # Trait rules. Each trait makes one specialty jar work better (see JarType.java). CAVE is not listed here:
 # it depends on where the creature is met, not on its species.
 FAST_MAX_ATTACK_SPEED = 3
@@ -371,7 +375,7 @@ def main():
     if len(sys.argv) > 1:
         extra = dump_ids(sys.argv[1])
         entries = [e[:4] + (merge_ids(e[4], extra.get(e[0].lower(), [])),) + e[5:] for e in entries]
-    entries = [e[:4] + (e[4][:MAX_IDS],) + e[5:] for e in entries]
+    entries = [e[:4] + ([i for i in e[4] if i not in DORMANT_IDS][:MAX_IDS],) + e[5:] for e in entries]
     entries += hunter_entries({e[0].lower() for e in entries})
     entries.sort(key=lambda e: e[0].lower())
     stats = kept_stats()

@@ -57,6 +57,17 @@ public class WildTrackerTest
 	}
 
 	@Test
+	public void aBurrowedWyrmTurnsWildInTheFormThatHasComeUp()
+	{
+		WildTracker tracker = new WildTracker(new Random(1));
+
+		WildEntry entry = offer(tracker, 5, 8610, 0, ALWAYS);
+
+		assertEquals(8611, entry.npcId());
+		assertFalse("the monster itself has had its roll", tracker.mayRoll(5, 8610, 1));
+	}
+
+	@Test
 	public void cooldownBlocksASecondCreature()
 	{
 		WildTracker tracker = new WildTracker(new Random(1));
