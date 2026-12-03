@@ -44,7 +44,7 @@ public class QuickNavTest
 	public void roomToSpareLeavesTheBubblesOnTheCompassPointsAroundTheJar()
 	{
 		double[][] cells = QuickNav.cells(500, 400, SCREEN);
-		int step = QuickNav.STEP;
+		double step = QuickNav.NEAR;
 		assertArrayEquals(new double[] {500, 400 - step}, cell(cells, WindowTab.BAG), 0.0);
 		assertArrayEquals(new double[] {500 - step, 400 - step}, cell(cells, WindowTab.COLLECTION), 0.0);
 		assertArrayEquals(new double[] {500 - step, 400}, cell(cells, WindowTab.TASKS), 0.0);
@@ -56,7 +56,7 @@ public class QuickNavTest
 	public void nearTheLeftEdgeTheGridFlipsToTheJarsOtherSide()
 	{
 		double[][] cells = QuickNav.cells(20, 400, SCREEN);
-		int step = QuickNav.STEP;
+		double step = QuickNav.NEAR;
 		assertArrayEquals(new double[] {20, 400 - step}, cell(cells, WindowTab.BAG), 0.0);
 		assertArrayEquals(new double[] {20 + step, 400 - step}, cell(cells, WindowTab.COLLECTION), 0.0);
 		assertArrayEquals(new double[] {20 + step, 400}, cell(cells, WindowTab.TASKS), 0.0);
@@ -90,7 +90,22 @@ public class QuickNavTest
 		for (double[] at : cells)
 		{
 			assertTrue(at[0] - QuickNav.RADIUS >= 0 && at[1] - QuickNav.RADIUS >= 0);
-			assertTrue(Math.hypot(at[0] - 22, at[1] - 22) >= QuickNav.STEP);
+			assertTrue(Math.hypot(at[0] - 22, at[1] - 22) >= QuickNav.NEAR);
+		}
+	}
+
+	@Test
+	public void noBubbleTouchesTheJarsIcon()
+	{
+		double half = WindowToggle.SIZE / 2.0;
+		for (double[] jar : new double[][] {{500, 400}, {20, 400}, {500, 20}, {22, 22}, {980, 780}})
+		{
+			for (double[] at : QuickNav.cells(jar[0], jar[1], SCREEN))
+			{
+				boolean clearAcross = Math.abs(at[0] - jar[0]) - QuickNav.RADIUS >= half;
+				boolean clearDown = Math.abs(at[1] - jar[1]) - QuickNav.RADIUS >= half;
+				assertTrue(clearAcross || clearDown);
+			}
 		}
 	}
 

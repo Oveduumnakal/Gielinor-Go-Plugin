@@ -35,12 +35,6 @@ final class FollowerBubbles
 	/** The button number of a right press. */
 	static final int RIGHT = 3;
 
-	/** The distance between neighbouring cluster bubbles. */
-	private static final int SPACING = 34;
-
-	/** How many cluster bubbles go in a row. */
-	private static final int PER_ROW = 5;
-
 	/** What one bubble is. */
 	enum Kind
 	{
@@ -518,18 +512,31 @@ final class FollowerBubbles
 		return kind == Kind.ITEM ? offer.itemEnabled() : offer.runEnabled();
 	}
 
+	/**
+	 * Lays the open cluster out as a honeycomb round its main bubble, as the jars are round the Catch bubble: the
+	 * nearest slot first, then outward, skipping a slot that is off the screen or on a main bubble. The creatures go to
+	 * the left of Switch, which has nothing beside it on that side; the potions and their targets go above Item, which
+	 * has Switch on its left.
+	 */
 	private List<Dot> clusterDots()
 	{
 		List<Dot> dots = new ArrayList<>();
+		List<Kind> kinds = new ArrayList<>();
+		List<Boolean> enabled = new ArrayList<>();
+		List<FollowerOffer.Member> members = new ArrayList<>();
+		List<FollowerOffer.Item> items = new ArrayList<>();
 		if (cluster == Cluster.MEMBERS)
 		{
 			for (FollowerOffer.Member member : offer.others())
-				add(dots, Kind.MEMBER, offer.switchEnabled(), member, null, offer.others().size());
+				addEntry(kinds, enabled, members, items, Kind.MEMBER, offer.switchEnabled(), member, null);
 		}
 		else if (cluster == Cluster.ITEMS)
 		{
 			for (FollowerOffer.Item item : offer.items())
-				add(dots, Kind.POTION, offer.live() && !item.targets().isEmpty(), null, item, offer.items().size());
+			{
+				addEntry(kinds, enabled, members, items, Kind.POTION, offer.live() && !item.targets().isEmpty(), null,
+					item);
+			}
 		}
 		else if (cluster == Cluster.TARGETS)
 		{
@@ -538,23 +545,45 @@ final class FollowerBubbles
 				return dots;
 
 			for (FollowerOffer.Member member : item.targets())
-				add(dots, Kind.MEMBER, offer.live(), member, item, item.targets().size());
+				addEntry(kinds, enabled, members, items, Kind.MEMBER, offer.live(), member, item);
+		}
+
+		if (kinds.isEmpty())
+			return dots;
+
+		List<Dot> mains = mains();
+		List<Point2D.Double> centres = new ArrayList<>();
+		Point2D.Double owner = null;
+		for (Dot main : mains)
+		{
+			centres.add(new Point2D.Double(main.x, main.y));
+			if (main.kind == (cluster == Cluster.MEMBERS ? Kind.SWITCH : Kind.ITEM))
+				owner = centres.get(centres.size() - 1);
+		}
+
+		if (owner == null)
+			owner = new Point2D.Double(anchorX, anchorY);
+
+		Rectangle area = viewport.width > 0 ? viewport : new Rectangle(-100000, -100000, 200000, 200000);
+		boolean above = cluster != Cluster.MEMBERS;
+		BubbleLayout.ClusterPlan plan = BubbleLayout.cluster(owner.x, owner.y, kinds.size(), centres,
+			BubbleLayout.MAIN_RADIUS * BubbleLayout.GROUP_GROWTH, area, Collections.emptyList(), above);
+		for (int i = 0; i < kinds.size() && i < plan.slots().size(); i++)
+		{
+			Point2D.Double slot = plan.slots().get(i);
+			dots.add(new Dot(kinds.get(i), slot.x, slot.y, enabled.get(i), members.get(i), items.get(i)));
 		}
 
 		return dots;
 	}
 
-	/** Puts the next cluster bubble in rows above the main ones, each row centred. */
-	private void add(List<Dot> dots, Kind kind, boolean enabled, FollowerOffer.Member member, FollowerOffer.Item item,
-		int total)
+	private static void addEntry(List<Kind> kinds, List<Boolean> enabled, List<FollowerOffer.Member> members,
+		List<FollowerOffer.Item> items, Kind kind, boolean on, FollowerOffer.Member member, FollowerOffer.Item item)
 	{
-		int at = dots.size();
-		int row = at / PER_ROW;
-		int inRow = Math.min(PER_ROW, total - row * PER_ROW);
-		double x = anchorX + (at % PER_ROW - (inRow - 1) / 2.0) * SPACING;
-		double drop = BubbleLayout.ARC_RADIUS * (1 - Math.cos(Math.toRadians(BubbleLayout.ARC_STEP_DEG)));
-		double y = anchorY - BubbleLayout.TAG_CLEARANCE - BubbleLayout.MAIN_RADIUS - drop - SPACING * (row + 1.1);
-		dots.add(new Dot(kind, x, y, enabled, member, item));
+		kinds.add(kind);
+		enabled.add(on);
+		members.add(member);
+		items.add(item);
 	}
 
 	/** Moves the whole group so that none of it hangs outside the viewport. */

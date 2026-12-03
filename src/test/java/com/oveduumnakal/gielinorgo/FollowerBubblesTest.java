@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -291,6 +292,50 @@ public class FollowerBubblesTest
 	}
 
 	@Test
+	public void theCreaturesOpenAsAHoneycombRoundTheSwitchBubbleLikeTheJars()
+	{
+		FollowerOffer offer = new FollowerOffer.Builder()
+				.switching(Arrays.asList(BOB, EVE, new FollowerOffer.Member(3, "Cy", "rat", 0, 5, 1.0)))
+				.items(Arrays.asList(new FollowerOffer.Item(ItemType.SMALL_SALVE, 3, Arrays.asList(BOB))))
+				.running(0.7)
+				.build();
+		FollowerBubbles bubbles = opened(offer);
+		press(bubbles, FollowerBubbles.Kind.SWITCH, FollowerBubbles.LEFT);
+		FollowerBubbles.Dot owner = dot(bubbles, FollowerBubbles.Kind.SWITCH);
+		List<FollowerBubbles.Dot> members = new ArrayList<>();
+		for (FollowerBubbles.Dot each : bubbles.dots())
+		{
+			if (each.kind() == FollowerBubbles.Kind.MEMBER)
+				members.add(each);
+		}
+
+		assertEquals(3, members.size());
+		double nearest = Double.MAX_VALUE;
+		for (FollowerBubbles.Dot each : members)
+		{
+			nearest = Math.min(nearest, Math.hypot(each.x() - owner.x(), each.y() - owner.y()));
+			for (FollowerBubbles.Dot main : bubbles.dots())
+			{
+				if (main.kind() != FollowerBubbles.Kind.MEMBER)
+					assertTrue(Math.hypot(each.x() - main.x(), each.y() - main.y()) >= 2 * BubbleLayout.MAIN_RADIUS);
+			}
+		}
+
+		assertEquals(BubbleLayout.CLUSTER_SPACING, nearest, 0.5);
+		for (int i = 0; i < members.size(); i++)
+		{
+			for (int j = i + 1; j < members.size(); j++)
+			{
+				FollowerBubbles.Dot one = members.get(i);
+				FollowerBubbles.Dot two = members.get(j);
+				double across = one.x() - two.x();
+				double down = one.y() - two.y();
+				assertTrue(Math.hypot(across, down) >= BubbleLayout.CLUSTER_SPACING - 0.5);
+			}
+		}
+	}
+
+	@Test
 	public void aModelWithNoOfferDrawsNothingAndDoesNotThrow()
 	{
 		FollowerBubbles bubbles = new FollowerBubbles();
@@ -328,5 +373,28 @@ public class FollowerBubblesTest
 
 		assertFalse(bubbles.open());
 		assertTrue(bubbles.frames(now).isEmpty());
+	}
+
+	@Test
+	public void thePotionsOpenAboveTheItemBubbleNotOverSwitch()
+	{
+		FollowerOffer offer = new FollowerOffer.Builder()
+				.switching(Arrays.asList(BOB, EVE))
+				.items(Arrays.asList(
+						new FollowerOffer.Item(ItemType.SMALL_SALVE, 3, Arrays.asList(BOB)),
+						new FollowerOffer.Item(ItemType.ANTIDOTE, 1, Arrays.asList(EVE))))
+				.running(0.7)
+				.build();
+		FollowerBubbles bubbles = opened(offer);
+		press(bubbles, FollowerBubbles.Kind.ITEM, FollowerBubbles.LEFT);
+		FollowerBubbles.Dot owner = dot(bubbles, FollowerBubbles.Kind.ITEM);
+		FollowerBubbles.Dot first = dot(bubbles, FollowerBubbles.Kind.POTION);
+		assertEquals(owner.x(), first.x(), BubbleLayout.CLUSTER_SPACING);
+		assertTrue(first.y() < owner.y() - BubbleLayout.CLUSTER_SPACING / 2);
+		for (FollowerBubbles.Dot each : bubbles.dots())
+		{
+			if (each.kind() == FollowerBubbles.Kind.POTION)
+				assertTrue(each.y() < owner.y());
+		}
 	}
 }

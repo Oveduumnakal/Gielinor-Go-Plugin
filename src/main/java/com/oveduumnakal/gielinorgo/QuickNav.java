@@ -38,6 +38,12 @@ final class QuickNav
 	/** The distance between the centres of neighbouring cells of the grid. */
 	static final int STEP = 36;
 
+	/** The clear space between the jar's icon and the nearest bubble. */
+	static final int JAR_GAP = 6;
+
+	/** The distance from the jar's centre to the centre of the bubbles next to it, so they clear the icon. */
+	static final double NEAR = WindowToggle.SIZE / 2.0 + JAR_GAP + RADIUS;
+
 	/** How much room is kept between a bubble and the edge of the screen. */
 	static final int EDGE = 4;
 
@@ -213,13 +219,22 @@ final class QuickNav
 				if (column == COLUMNS - 1 && row == jarRow)
 					continue;
 
-				double dx = (column - (COLUMNS - 1)) * STEP * (mirrored ? -1 : 1);
-				double dy = (row - jarRow) * STEP;
+				double dx = column == COLUMNS - 1 ? 0 : -NEAR * (mirrored ? -1 : 1);
+				double dy = offset(row - jarRow);
 				at[rank(CELLS[read++])] = new double[] {jarX + dx, jarY + dy};
 			}
 		}
 
 		return at;
+	}
+
+	/** How far a row is from the jar's row: none for its own, {@link #NEAR} for the next, then a step more each. */
+	private static double offset(int rows)
+	{
+		if (rows == 0)
+			return 0;
+
+		return Math.signum(rows) * (NEAR + (Math.abs(rows) - 1) * STEP);
 	}
 
 	/** Whether the grid goes to the right of the jar: only when it does not fit on the left and does on the right. */
@@ -228,7 +243,7 @@ final class QuickNav
 		if (view.width <= 0)
 			return false;
 
-		double reach = STEP + RADIUS + EDGE;
+		double reach = NEAR + RADIUS + EDGE;
 		boolean fitsLeft = jarX - reach >= view.x;
 		boolean fitsRight = jarX + reach <= view.x + view.width;
 		return !fitsLeft && fitsRight;
@@ -249,8 +264,8 @@ final class QuickNav
 		double least = Double.MAX_VALUE;
 		for (int row : prefer)
 		{
-			double above = Math.max(0, view.y + reach - (jarY - row * STEP));
-			double below = Math.max(0, jarY + (ROWS - 1 - row) * STEP + reach - (view.y + view.height));
+			double above = Math.max(0, view.y + reach - (jarY + offset(-row)));
+			double below = Math.max(0, jarY + offset(ROWS - 1 - row) + reach - (view.y + view.height));
 			if (above + below < least)
 			{
 				least = above + below;
