@@ -764,7 +764,7 @@ Shadow	4004
 Shadow Hound	3449
 Shadow spider	3016
 Shadow warrior	2853
-Shadow Wyrm	10398
+Shadow Wyrm	10399
 Shaeded Beast	8709
 Shantay Guard	4643
 Shellbane gryphon	15010
@@ -980,8 +980,8 @@ Wolf	106
 Woman	3015
 Wormbrain	820
 Wyrd	16212
-Wyrm	8610
-Wyrmling	13031
+Wyrm	8611
+Wyrmling	13032
 Xarpus	10772
 Xarth	16684
 Yadviga	2628

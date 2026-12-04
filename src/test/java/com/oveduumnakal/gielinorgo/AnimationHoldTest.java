@@ -87,4 +87,15 @@ public class AnimationHoldTest
 
 		assertEquals(0, controller.getFrame());
 	}
+
+	@Test
+	public void aMayaAnimationRunsForItsDuration()
+	{
+		Animation maya = mock(Animation.class);
+		when(maya.isMayaAnim()).thenReturn(true);
+		when(maya.getDuration()).thenReturn(90);
+
+		assertEquals(90, CreatureBody.length(maya));
+		assertEquals(5, CreatureBody.length(animation(2, 3)));
+	}
 }

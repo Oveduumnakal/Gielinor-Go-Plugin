@@ -7,7 +7,8 @@ on a model that is not an NPC). This script reads a newer dump and reports, for 
   - the NPC is gone from the dump,
   - its standing or walking sequence differs from the file,
   - any sequence of its row is missing from the dump, or its attack, defend, death or second attack is Maya based
-    (gen-animations.py never picks one of those; a standing or walking sequence may be, as the live NPC plays it).
+    (gen-animations.py never picks one of those, except the ones in MAYA_ALLOWED; a standing or walking sequence may be,
+    as the live NPC plays it).
 Run from the repo root:
     python3 -I scripts/check-animations-drift.py dump.tar.gz
 The dump is the `dump-*.tar.gz` asset of the latest release of https://github.com/abextm/osrs-cache. The exit code is
@@ -26,6 +27,8 @@ import zlib
 ANIMATIONS = "src/main/resources/com/oveduumnakal/gielinorgo/animations.json"
 NPC_DEF = re.compile(r"(?:^|/)npc_defs/(\d+)\.json$")
 SEQUENCE_DEF = re.compile(r"(?:^|/)sequences/(\d+)\.json$")
+# The Maya combat sequences gen-animations.py picks by hand (its MAYA_COMBAT).
+MAYA_ALLOWED = frozenset((13652, 13654))
 SLOTS = ("standing", "walking", "attack", "defend", "death", "second attack")
 
 
@@ -72,7 +75,7 @@ def drift(rows, defs, sequences, maya):
                 continue
             if seq_id not in sequences:
                 found.append("npc %d: %s sequence %d is missing from the dump" % (npc_id, SLOTS[slot], seq_id))
-            elif slot >= 2 and seq_id in maya:
+            elif slot >= 2 and seq_id in maya and seq_id not in MAYA_ALLOWED:
                 found.append("npc %d: %s sequence %d is Maya based now" % (npc_id, SLOTS[slot], seq_id))
     return found
 

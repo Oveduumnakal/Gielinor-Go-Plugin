@@ -261,12 +261,13 @@ final class Species
 		if (ids == null || ids.length == 0)
 			return 0;
 
-		if (saved > 0)
+		int wanted = BurrowedForms.awake(saved);
+		if (wanted > 0)
 		{
 			for (int id : ids)
 			{
-				if (id == saved)
-					return saved;
+				if (id == wanted)
+					return wanted;
 			}
 		}
 

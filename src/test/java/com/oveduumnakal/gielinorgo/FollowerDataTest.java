@@ -101,7 +101,19 @@ public class FollowerDataTest
 		assertEquals("a thrower throws", 385, table.attack(13664));
 		assertEquals("a melee monkey does not shoot a bow", 1392, table.attack(5258));
 		assertEquals("a skeletal wyvern has an attack", 2989, table.attack(468));
-		assertEquals("a wyrm casts", 8271, table.attack(8610));
+		assertEquals("a wyrm casts", 8271, table.attack(8611));
+	}
+
+	@Test
+	public void aStrykewyrmAttacksAndDies() throws IOException
+	{
+		AnimationTable table = bundled();
+
+		for (int id : new int[]{15500, 15504})
+		{
+			assertEquals(13654, table.attack(id));
+			assertEquals(13652, table.death(id));
+		}
 	}
 
 	@Test
