@@ -719,6 +719,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   means something waits for you: a creature has a move to decide on, an egg is ready, a task was completed, or you
   have a creature to choose. While you fight, every tab stays shut until the fighting stops.
 
+  Until a new player has chosen a first creature, the jar rings like an incoming call each time they log in, until
+  they open the window: in short bursts it rocks side to side with ring arcs on both sides. With **Window
+  animations** on Reduced the jar keeps still and the arcs stay lit; with Off it does not ring.
+
 - **Moving and resizing**
 
   Hold RuneLite's drag key (Alt unless you changed it) and drag the window or the jar button to move them. To resize

@@ -271,6 +271,8 @@ public class GielinorGoPlugin extends Plugin
 	private volatile boolean chatTyping;
 	private long windowVersion;
 	private NoticeMessage noticed;
+	/** Whether the window has opened since the last login; until then a new player's jar rings. */
+	private boolean windowOpened;
 	private boolean loaded;
 	private boolean unsaved;
 	private String saveProfileKey;
@@ -571,6 +573,7 @@ public class GielinorGoPlugin extends Plugin
 		noticeBoard.clear();
 		if (state == GameState.LOGIN_SCREEN)
 		{
+			windowOpened = false;
 			lastXp.clear();
 			lastLevel.clear();
 			ledger.reset();
@@ -3941,6 +3944,7 @@ public class GielinorGoPlugin extends Plugin
 		if (blocked == null)
 		{
 			window.shell().open(now);
+			windowOpened = true;
 			return true;
 		}
 
@@ -3990,6 +3994,7 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		windowToggle.waiting(shell.waiting());
+		windowToggle.ringing(WindowRules.rings(shell.snapshot().firstRun(), windowOpened, locked));
 		tellNewPlayer(now);
 		boolean typing = chatboxFocused();
 		if (typing && !chatTyping && shell.isOpen())

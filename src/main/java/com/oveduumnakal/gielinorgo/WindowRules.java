@@ -45,6 +45,20 @@ final class WindowRules
 	}
 
 	/**
+	 * Decides whether the jar toggle rings to show a new player where to click: while they have no creature yet and
+	 * have not opened the window since logging in, and never while the window cannot open.
+	 *
+	 * @param firstRun whether the player has no creature yet and is offered starters
+	 * @param opened whether the window has opened since the last login
+	 * @param locked whether the window cannot open now (combat, a battle, the save not read)
+	 * @return true while the jar should ring
+	 */
+	static boolean rings(boolean firstRun, boolean opened, boolean locked)
+	{
+		return firstRun && !opened && !locked;
+	}
+
+	/**
 	 * Decides whether the window may be open.
 	 *
 	 * @param realCombat whether the player is fighting a real monster, or did within the last few seconds
