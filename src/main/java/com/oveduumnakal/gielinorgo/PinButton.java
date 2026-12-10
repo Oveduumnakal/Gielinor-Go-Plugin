@@ -75,14 +75,15 @@ final class PinButton
 	/**
 	 * Decides why a button cannot be pressed.
 	 *
+	 * @param kind whether the button pins a task or an egg
 	 * @param pinned whether the thing is pinned now
 	 * @param finished whether it is a finished task
-	 * @param used how many things are pinned
+	 * @param used how many things of that kind are pinned
 	 * @return null when the button can be pressed, otherwise the reason
 	 */
-	static String refusal(boolean pinned, boolean finished, int used)
+	static String refusal(TrackerView.Kind kind, boolean pinned, boolean finished, int used)
 	{
-		return PinRules.canPin(used, pinned, finished);
+		return PinRules.canPin(kind, used, pinned, finished);
 	}
 
 	/**

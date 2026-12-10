@@ -235,7 +235,8 @@ public class GielinorGoPlugin extends Plugin
 	private BattleDirector director;
 	private BattleControls battleControls;
 	private WindowInput controlsInput;
-	private TrackerOverlay trackerOverlay;
+	private TrackerOverlay taskBoxOverlay;
+	private TrackerOverlay eggBoxOverlay;
 	private PartyBoxOverlay partyBoxOverlay;
 	private PartyBoxInput partyBoxInput;
 	private volatile List<CreatureView> partyShown = Collections.emptyList();
@@ -1769,7 +1770,7 @@ public class GielinorGoPlugin extends Plugin
 		PanelState state = game.snapshot().withBattle(director.view());
 		publishWindow(state);
 		lastTracker = state.tracker();
-		trackerOverlay.publish(trackerModel.frame(lastTracker, System.currentTimeMillis()));
+		publishPins(trackerModel.frame(lastTracker, System.currentTimeMillis()));
 		partyShown = state.team();
 		publishPartyBox();
 	}
@@ -1842,7 +1843,14 @@ public class GielinorGoPlugin extends Plugin
 		for (String id : trackerModel.expired(now))
 			game.unpinTask(TrackerView.taskSlot(id));
 
-		trackerOverlay.publish(trackerModel.frame(lastTracker, now));
+		publishPins(trackerModel.frame(lastTracker, now));
+	}
+
+	/** Hands both pinned boxes the lines; each keeps its own kind. */
+	private void publishPins(List<TrackerView.Line> lines)
+	{
+		taskBoxOverlay.publish(lines);
+		eggBoxOverlay.publish(lines);
 	}
 
 	/** Forgets what the tracker shows, for when there is no save to show it from. */
@@ -1850,7 +1858,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		trackerModel.clear();
 		lastTracker = TrackerView.NONE;
-		trackerOverlay.publish(Collections.emptyList());
+		publishPins(Collections.emptyList());
 		partyBoxOverlay.publish(Collections.emptyList());
 	}
 
@@ -3746,8 +3754,11 @@ public class GielinorGoPlugin extends Plugin
 	private List<Rectangle> pinnedBoxes()
 	{
 		List<Rectangle> boxes = new ArrayList<>();
-		if (trackerOverlay != null)
-			boxes.add(trackerOverlay.drawnBounds());
+		if (taskBoxOverlay != null)
+			boxes.add(taskBoxOverlay.drawnBounds());
+
+		if (eggBoxOverlay != null)
+			boxes.add(eggBoxOverlay.drawnBounds());
 
 		if (partyBoxOverlay != null)
 			boxes.add(partyBoxOverlay.drawnBounds());
@@ -3768,13 +3779,20 @@ public class GielinorGoPlugin extends Plugin
 		mouseManager.registerMouseWheelListener(controlsInput);
 	}
 
-	/** Creates the pinned tracker and registers it. It takes no mouse input, so every click goes to the game. */
+	/** Creates the two pinned boxes and registers them. They take no mouse input, so every click goes to the game. */
 	private void startTracker()
 	{
 		trackerModel = new TrackerModel();
-		trackerOverlay = new TrackerOverlay(this::windowStyle, config::windowFraction, client::getCanvasWidth,
-			client::getCanvasHeight, config::showTracker, () -> loaded, () -> onGameThread(game::unpinAll));
-		overlayManager.add(trackerOverlay);
+		taskBoxOverlay = pinBox(TrackerView.Kind.TASK, () -> onGameThread(game::unpinTasks));
+		eggBoxOverlay = pinBox(TrackerView.Kind.EGG, () -> onGameThread(game::unpinEggs));
+		overlayManager.add(taskBoxOverlay);
+		overlayManager.add(eggBoxOverlay);
+	}
+
+	private TrackerOverlay pinBox(TrackerView.Kind kind, Runnable clear)
+	{
+		return new TrackerOverlay(kind, this::windowStyle, config::windowFraction, client::getCanvasWidth,
+			client::getCanvasHeight, config::showTracker, () -> loaded, clear);
 	}
 
 	/** Creates the pinned party box and the mouse input that reorders the party from it, and registers both. */
@@ -3817,11 +3835,12 @@ public class GielinorGoPlugin extends Plugin
 		partyBoxOverlay.publish(Collections.emptyList());
 	}
 
-	/** Unregisters the pinned tracker. */
+	/** Unregisters the pinned boxes. */
 	private void stopTracker()
 	{
-		overlayManager.remove(trackerOverlay);
-		trackerOverlay.publish(Collections.emptyList());
+		overlayManager.remove(taskBoxOverlay);
+		overlayManager.remove(eggBoxOverlay);
+		publishPins(Collections.emptyList());
 	}
 
 	/** Unregisters the painted battle controls. */

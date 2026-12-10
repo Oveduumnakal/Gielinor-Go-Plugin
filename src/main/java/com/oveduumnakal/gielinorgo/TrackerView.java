@@ -136,10 +136,30 @@ final class TrackerView
 		return lines;
 	}
 
-	/** @return how many things are pinned */
-	int count()
+	/**
+	 * @param kind tasks or eggs
+	 * @return how many things of that kind are pinned
+	 */
+	int count(Kind kind)
 	{
-		return lines.size();
+		return only(lines, kind).size();
+	}
+
+	/**
+	 * @param lines lines of both kinds
+	 * @param kind the kind to keep
+	 * @return the lines of that kind, in the order they came
+	 */
+	static List<Line> only(List<Line> lines, Kind kind)
+	{
+		List<Line> kept = new ArrayList<>();
+		for (Line line : lines)
+		{
+			if (line.kind() == kind)
+				kept.add(line);
+		}
+
+		return kept;
 	}
 
 	/**

@@ -177,8 +177,7 @@ public class TasksPageTest
 	{
 		List<TrackerView.Line> list = new ArrayList<>();
 		for (int i = 0; i < count; i++)
-			list.add(new TrackerView.Line(TrackerView.Kind.EGG, "egg:" + i, "Rare egg", "5 steps", 0.5, Rarity.RARE,
-				false));
+			list.add(new TrackerView.Line(TrackerView.Kind.TASK, "task:" + i, "Walk", "5 / 10", 0.5, null, false));
 
 		return new TrackerView(list);
 	}
@@ -259,7 +258,7 @@ public class TasksPageTest
 		PartyRig rig = page(state(5).withTracker(lines(5)), 765, 497);
 
 		assertFalse(rig.hit("tasks:pin:2").enabled());
-		assertEquals("Tracker is full (5)", rig.hit("tasks:pin:2").tip());
+		assertEquals("Pinned tasks are full (5)", rig.hit("tasks:pin:2").tip());
 		rig.click("tasks:pin:2");
 		assertTrue(rig.calls.isEmpty());
 	}

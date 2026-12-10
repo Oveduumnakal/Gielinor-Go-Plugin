@@ -275,7 +275,7 @@ public class BagPageTest
 		PartyRig rig = bagWith(pinnedEgg(state(3, false), 2, 5));
 
 		assertFalse(rig.hit("bag:pin:0").enabled());
-		assertEquals("Tracker is full (5)", rig.hit("bag:pin:0").tip());
+		assertEquals("Pinned eggs are full (5)", rig.hit("bag:pin:0").tip());
 		rig.click("bag:pin:0");
 		assertTrue(rig.calls.isEmpty());
 	}

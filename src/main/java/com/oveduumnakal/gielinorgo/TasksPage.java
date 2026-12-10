@@ -130,11 +130,11 @@ final class TasksPage
 		List<Hit> hits = new ArrayList<>();
 		List<TaskView.Row> rows = panel.tasks() == null ? new ArrayList<>() : panel.tasks().rows();
 		int order = WindowShell.PAGE_ORDER;
-		int used = panel.tracker().count();
+		int used = panel.tracker().count(TrackerView.Kind.TASK);
 		for (int i = 0; i < rows.size() && i < taskRows.length; i++)
 		{
 			TaskView.Row row = rows.get(i);
-			String refusal = PinButton.refusal(row.pinned(), row.done(), used);
+			String refusal = PinButton.refusal(TrackerView.Kind.TASK, row.pinned(), row.done(), used);
 			Rectangle pin = PinButton.bounds(style, taskRows[i], taskRows[i].height / 2);
 			hits.add(PinButton.hit(PIN_PREFIX + i, pin, order++, row.pinned(), refusal));
 		}
@@ -213,7 +213,7 @@ final class TasksPage
 			text.draw(g, "Weekly · resets in " + TaskView.duration(tasks.millisToWeeklyReset()), headings[1],
 				small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 
-		int used = panel.tracker().count();
+		int used = panel.tracker().count(TrackerView.Kind.TASK);
 		for (int i = 0; i < rows.size() && i < taskRows.length; i++)
 			task(g, ctx, text, i, rows.get(i), small, used);
 
@@ -239,7 +239,7 @@ final class TasksPage
 		st.bar(g, new Rectangle2D.Double(box.x, box.y + half + 1, box.width, Math.max(3, st.metrics().bar / 2)),
 			row.fraction(), row.done() ? ThemeColor.HP_FILL : ThemeColor.XP_FILL, ThemeColor.HP_TRACK);
 		PinButton.paint(g, ctx, PinButton.bounds(st, taskRows[index], half), PIN_PREFIX + index, row.pinned(),
-			PinButton.refusal(row.pinned(), row.done(), used) == null);
+			PinButton.refusal(TrackerView.Kind.TASK, row.pinned(), row.done(), used) == null);
 	}
 
 	private void milestones(Graphics2D g, WindowStyle st, PageText text, MilestoneView view, Font regular, Font small)

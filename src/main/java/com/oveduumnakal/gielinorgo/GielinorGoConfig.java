@@ -699,16 +699,16 @@ public interface GielinorGoConfig extends Config
 	}
 
 	/**
-	 * Whether the pinned tracker box shows on the game screen.
+	 * Whether the pinned tasks and pinned eggs boxes show on the game screen.
 	 *
-	 * @return true to show the tracker
+	 * @return true to show the boxes
 	 */
 	@ConfigItem(
 		keyName = "showTracker",
 		name = "Pinned tracker",
-		description = "Shows the tasks and eggs you pinned in a small box on the game screen.\n"
+		description = "Shows the tasks and eggs you pinned, each in a small box on the game screen.\n"
 			+ "Pin them with the pin button on the Tasks and Bag tabs.\n"
-			+ "Hold RuneLite's drag key to move it.",
+			+ "Hold RuneLite's drag key to move a box.",
 		section = SECTION_PINNED,
 		position = 0
 	)
@@ -720,12 +720,12 @@ public interface GielinorGoConfig extends Config
 	/**
 	 * Whether a newly acquired egg is pinned to the on-screen tracker.
 	 *
-	 * @return true to pin new eggs while the tracker has room
+	 * @return true to pin new eggs while the eggs box has room
 	 */
 	@ConfigItem(
 		keyName = "autoPinEggs",
 		name = "Auto Pin Eggs",
-		description = "Pins each new egg to the Pinned tracker, while it has room.\n"
+		description = "Pins each new egg to the pinned eggs box, while it has room.\n"
 			+ "Eggs you already carry are left as they are.",
 		section = SECTION_PINNED,
 		position = 1

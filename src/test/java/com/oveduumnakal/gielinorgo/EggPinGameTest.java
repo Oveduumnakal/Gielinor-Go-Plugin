@@ -75,26 +75,20 @@ public class EggPinGameTest
 
 		assertTrue(egg(2).pinned);
 		assertFalse("eggs already carried are left as they are", egg(0).pinned);
-		assertEquals(1, game.pinCount());
+		assertEquals(1, game.eggPinCount());
 	}
 
 	@Test
-	public void autoPinLeavesAFullTrackerAsItIs()
+	public void autoPinStillWorksWithEveryTaskPinned()
 	{
-		game.data().eggs.remove(2);
 		for (int slot = 0; slot <= TaskCalendar.DAILY_COUNT; slot++)
 			assertTrue(game.pinTask(slot));
 
-		assertTrue(game.pinEgg(egg(0)));
-		assertEquals(PinRules.MAX_PINS, game.pinCount());
-		messages.clear();
-
 		game.autoPinEggs(() -> true);
+		game.data().eggs.remove(2);
 		assertTrue(game.receive(new Egg(Rarity.RARE)));
 
-		assertEquals(PinRules.MAX_PINS, game.pinCount());
-		assertFalse(egg(2).pinned);
-		assertTrue(messages.isEmpty());
+		assertTrue(egg(2).pinned);
 	}
 
 	@Test
@@ -148,7 +142,7 @@ public class EggPinGameTest
 
 		game.addSteps(5);
 
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.eggPinCount());
 		assertEquals(Arrays.asList("Common egg"), game.takePinNews());
 		assertTrue(game.takePinNews().isEmpty());
 		assertTrue(trackerLines().isEmpty());
@@ -162,7 +156,7 @@ public class EggPinGameTest
 
 		game.giveAway(egg);
 
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.eggPinCount());
 		assertTrue(game.takePinNews().isEmpty());
 	}
 
@@ -172,10 +166,10 @@ public class EggPinGameTest
 		Egg egg = egg(2);
 		game.pinEgg(egg);
 		game.unpinEgg(egg);
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.eggPinCount());
 
 		assertFalse(game.pinEgg(new Egg(Rarity.RARE)));
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.eggPinCount());
 	}
 
 	@Test
