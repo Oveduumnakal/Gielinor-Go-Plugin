@@ -708,6 +708,14 @@ final class WindowPages implements WindowShell.PageActions
 			return;
 
 		String id = hit.id();
+		if (CollectionPage.ID_CHAIN_PIN.equals(id))
+		{
+			if (panel.chain() != null)
+				actions.pinChain(!panel.chain().pinned());
+
+			return;
+		}
+
 		if (id.startsWith(CollectionPage.PREFIX))
 		{
 			collection.press(id);

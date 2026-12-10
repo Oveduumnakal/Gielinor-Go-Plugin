@@ -42,6 +42,9 @@ final class CollectionPage
 	/** The most characters the search box holds. */
 	static final int SEARCH_LENGTH = 24;
 
+	/** The id of the pin button beside the catch chain. */
+	static final String ID_CHAIN_PIN = PREFIX + "chainpin";
+
 	/** The id of the details strip. */
 	static final String ID_DETAIL = PREFIX + "detail";
 
@@ -76,6 +79,9 @@ final class CollectionPage
 	private Rectangle record = new Rectangle();
 	private Rectangle recordBar = new Rectangle();
 	private Rectangle reward = new Rectangle();
+	private Rectangle chainRow = new Rectangle();
+	private ChainView chain;
+	private WindowStyle laidOut;
 	private Rectangle todayHeading = new Rectangle();
 	private Rectangle[] todayRows = new Rectangle[0];
 	private Rectangle event = new Rectangle();
@@ -257,6 +263,10 @@ final class CollectionPage
 		y += recordBar.height + gap;
 		reward = rewardText(panel).isEmpty() ? new Rectangle() : new Rectangle(x, y, w, line);
 		y += reward.isEmpty() ? 0 : line + gap / 2;
+		chain = panel.chain();
+		laidOut = style;
+		chainRow = chain == null ? new Rectangle() : fit(x, y, w, line, limit);
+		y += chainRow.isEmpty() ? 0 : line + gap / 2;
 		TodayView today = panel.today();
 		todayHeading = new Rectangle();
 		todayRows = new Rectangle[0];
@@ -345,6 +355,10 @@ final class CollectionPage
 			if (box != null)
 				hits.add(new Hit(rowId(i), Hit.Kind.ROW, box, -1, true, tip(shown.get(i))));
 		}
+
+		if (!chainRow.isEmpty() && chain != null)
+			hits.add(PinButton.hit(ID_CHAIN_PIN, PinButton.bounds(laidOut, chainRow, chainRow.height),
+				WindowShell.PAGE_ORDER, chain.pinned(), null));
 
 		LogEntry entry = selectedEntry();
 		if (!detail.isEmpty() && entry != null)
@@ -561,12 +575,24 @@ final class CollectionPage
 		st.panel(g, rect(left), WindowDepth.Pane.COLLECTION_SUMMARY);
 		st.panel(g, rect(right), WindowDepth.Pane.COLLECTION_LIST);
 		paintLeft(g, st, text, panel, regular, small);
+		paintChain(g, ctx, text, small);
 		paintFilter(g, ctx, text, small);
 		paintSearch(g, ctx);
 		list.paint(g, st, (gr, index, box) -> row(gr, ctx, text, index, box, small));
 		LogEntry entry = selectedEntry();
 		if (!detail.isEmpty() && entry != null)
 			paintDetail(g, st, text, entry, regular, small);
+	}
+
+	private void paintChain(Graphics2D g, PageContext ctx, PageText text, Font small)
+	{
+		if (chainRow.isEmpty() || chain == null)
+			return;
+
+		text.draw(g, chain.text(), PinButton.rest(ctx.style, chainRow, chainRow.height), small, ThemeColor.TEXT,
+			PageText.Align.LEFT);
+		PinButton.paint(g, ctx, PinButton.bounds(ctx.style, chainRow, chainRow.height), ID_CHAIN_PIN, chain.pinned(),
+			true);
 	}
 
 	private void paintLeft(Graphics2D g, WindowStyle st, PageText text, PanelState panel, Font regular, Font small)

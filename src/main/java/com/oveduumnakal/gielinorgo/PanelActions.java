@@ -185,6 +185,13 @@ interface PanelActions
 	void pinTask(int slot, boolean pinned);
 
 	/**
+	 * Pins the catch chain to the on-screen tasks box, or unpins it.
+	 *
+	 * @param pinned true to pin it, false to unpin it
+	 */
+	void pinChain(boolean pinned);
+
+	/**
 	 * Pins a carried egg to the on-screen tracker, or unpins it. The pick is checked again on the game thread, and a
 	 * pick that no longer matches changes nothing. A pin is refused when the tracker is full.
 	 *

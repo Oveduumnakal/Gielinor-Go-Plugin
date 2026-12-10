@@ -159,6 +159,9 @@ final class BubblePainter
 		if (content.knockedOutLine() != null)
 			height += line;
 
+		if (content.chainLine() != null)
+			height += line;
+
 		return new Dimension(width, height + pad);
 	}
 
@@ -623,7 +626,14 @@ final class BubblePainter
 			PageText.Align.LEFT);
 		y += line;
 		if (content.knockedOutLine() != null)
+		{
 			text.draw(g, content.knockedOutLine(), new Rectangle(left, y, inner, line), small, KNOCKED_OUT,
+				PageText.Align.LEFT);
+			y += line;
+		}
+
+		if (content.chainLine() != null)
+			text.draw(g, content.chainLine(), new Rectangle(left, y, inner, line), small, ThemeColor.GOLD,
 				PageText.Align.LEFT);
 	}
 

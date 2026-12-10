@@ -36,6 +36,7 @@ final class PanelState
 	private EliteView elite = EliteView.NONE;
 	private RivalView rival = RivalView.NONE;
 	private TrackerView tracker = TrackerView.NONE;
+	private ChainView chain;
 	private String shownTitle;
 	private List<String> titles = Collections.emptyList();
 	private String resetSummary = "";
@@ -143,6 +144,7 @@ final class PanelState
 		copy.introOffered = introOffered;
 		copy.rival = rival;
 		copy.tracker = tracker;
+		copy.chain = chain;
 		return copy.withGoals(milestones, elite).withTitle(shownTitle, titles);
 	}
 
@@ -357,6 +359,24 @@ final class PanelState
 	{
 		this.tracker = pinned;
 		return this;
+	}
+
+	/**
+	 * Adds the catch chain, to a state that is still being built.
+	 *
+	 * @param now the chain, or null for none
+	 * @return this snapshot
+	 */
+	PanelState withChain(ChainView now)
+	{
+		this.chain = now;
+		return this;
+	}
+
+	/** @return the catch chain, or null when there is none */
+	ChainView chain()
+	{
+		return chain;
 	}
 
 	/** @return the pinned tasks and eggs the on-screen tracker shows; also tells the pages how many pins are used */

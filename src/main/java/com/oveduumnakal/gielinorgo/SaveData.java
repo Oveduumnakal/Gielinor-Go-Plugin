@@ -115,6 +115,15 @@ final class SaveData
 	 */
 	boolean introDone;
 
+	/** Species key of the catch chain, or null for none. Null in saves from before chains existed. */
+	String chainSpecies;
+
+	/** Catches of {@link #chainSpecies} in a row. 0 for no chain, and in older saves. */
+	int chainCount;
+
+	/** Whether the catch chain is pinned to the game screen. False in older saves. */
+	boolean chainPinned;
+
 	/** The key the Warrior jar was saved under before it became the Stab, Slash and Crush jars. */
 	private static final String OLD_WARRIOR = "WARRIOR";
 
@@ -169,6 +178,10 @@ final class SaveData
 			if (rival.starter == null)
 				rival = null;
 		}
+
+		chainCount = chainSpecies == null ? 0 : Math.max(0, chainCount);
+		if (chainCount == 0)
+			chainSpecies = null;
 
 		splitWarriorJars();
 		if (selectedJar == null || selectedJar.equals(OLD_WARRIOR))
