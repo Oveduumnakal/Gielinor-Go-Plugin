@@ -13,14 +13,14 @@ changed. This page is the short version: every rule and number is in the [full g
 
 <!--
 IMAGE 01 · docs/img/01-wild-creature.png · full width · THE HERO SHOT, the first thing a new reader sees
-Capture: the whole RuneLite window with the Gielinor Go side panel open on the Team tab. In the game view, a wild
-creature (outlined, with its level tag) stands near its real monster, and your lead creature stands behind you.
-Pick a place people know (Lumbridge goblins or cows) in daylight, with the camera zoomed in enough that the outline
-and the level tag are easy to read.
+Capture: the whole RuneLite window with the Gielinor Go window open on the Party tab (Small size, moved aside so it
+does not cover the creature). In the game view, a wild creature (outlined, with its level tag) stands near its real
+monster, and your lead creature stands behind you. Pick a place people know (Lumbridge goblins or cows) in daylight,
+with the camera zoomed in enough that the outline and the level tag are easy to read.
 Then replace this comment with:
 
 <p align="center">
-  <img src="docs/img/01-wild-creature.png" alt="A wild goblin with a soft outline and a level tag beside the real goblin, the player's lead creature behind them and the Gielinor Go panel open on the Team tab" width="100%">
+  <img src="docs/img/01-wild-creature.png" alt="A wild goblin with a soft outline and a level tag beside the real goblin, the player's lead creature behind them and the Gielinor Go window open on the Party tab" width="100%">
 </p>
 -->
 
@@ -110,10 +110,10 @@ Then replace this comment with:
   eggs"). One wild creature in 500 is gilded, with a gold outline and a gold name.
 
 <!--
-IMAGE 04 · docs/img/04-team-tab.png · about 45% width (the panel is narrow), sits beside IMAGE 05
-Capture: the side panel on the Team tab with a full team of six. Show portraits, health and XP bars, at least one
-nickname, one rated creature (Strong or Exceptional), a gold "New move" line if you can, the eggs row and the daily
-tasks under it. Crop to the panel only.
+IMAGE 04 · docs/img/04-party-tab.png · about 45% width, sits beside IMAGE 05
+Capture: the Gielinor Go window on the Party tab with a full team of six. Show portraits, health and XP bars, at
+least one nickname, one rated creature (Strong or Exceptional), a gold "New move" line if you can, and the eggs and top
+tasks in the column on the right. Crop to the window only.
 
 IMAGE 05 · docs/img/05-follower.png · about 45% width, sits beside IMAGE 04
 Capture: your lead creature following your character, with its name floating above it. A recognisable creature
@@ -121,7 +121,7 @@ Capture: your lead creature following your character, with its name floating abo
 Then replace this comment with:
 
 <p align="center">
-  <img src="docs/img/04-team-tab.png" alt="The Team tab with six creatures, their portraits, health and XP bars, eggs and daily tasks" width="45%"> <img src="docs/img/05-follower.png" alt="The lead creature following the player with its name above it" width="45%">
+  <img src="docs/img/04-party-tab.png" alt="The Party tab with six creatures, their portraits, health and XP bars, eggs and daily tasks" width="45%"> <img src="docs/img/05-follower.png" alt="The lead creature following the player with its name above it" width="45%">
 </p>
 -->
 
@@ -156,13 +156,13 @@ Then replace this comment with:
 
 <!--
 IMAGE 07 · docs/img/07-battle-box.png · about 45% width
-Capture: the battle box at the top of the side panel during a battle with "Choose battle actions" on. Show both
+Capture: the battle controls box on the game screen during a battle with "Choose battle actions" on. Show both
 health bars, the countdown bar, the five buttons and, if you can, a status tag (PSN, BRN) beside a name and the
-move list open under Attack. Crop to the panel only.
+move list open under Attack. Crop to the box only.
 Then replace this comment with:
 
 <p align="center">
-  <img src="docs/img/07-battle-box.png" alt="The battle box with both creatures' health, a countdown bar and the Attack, Switch, Catch, Item and Run buttons" width="45%">
+  <img src="docs/img/07-battle-box.png" alt="The battle controls box with both creatures' health, a countdown bar and the Attack, Switch, Catch, Item and Run buttons" width="45%">
 </p>
 -->
 
@@ -196,16 +196,17 @@ Then replace this comment with:
 
 <!--
 IMAGE 08 · docs/img/08-creature-log.png · about 45% width, sits beside IMAGE 09
-Capture: the Log tab with the Today section at the top (featured species and the weekend event), the "Next: N
-species" progress bar, and a mix of caught, seen and missing species below. Crop to the panel only.
+Capture: the Collection tab (the Creature Log) with the Today section at the top (featured species and the weekend
+event), the "Next: N species" progress bar, and a mix of caught, seen and missing species below. Crop to the window
+only.
 
 IMAGE 09 · docs/img/09-battle-tab.png · about 45% width, sits beside IMAGE 08
 Capture: the Battle tab showing City Champion cards, with at least one sigil already won and one champion you can
-challenge. If you hold all eight sigils, include the Elite challenge card. Crop to the panel only.
+challenge. If you hold all eight sigils, include the Elite challenge card. Crop to the window only.
 Then replace this comment with:
 
 <p align="center">
-  <img src="docs/img/08-creature-log.png" alt="The Creature Log tab with today's featured species, the next milestone bar and the species list" width="45%"> <img src="docs/img/09-battle-tab.png" alt="The Battle tab listing City Champions with their teams and sigils" width="45%">
+  <img src="docs/img/08-creature-log.png" alt="The Collection tab with today's featured species, the next milestone bar and the species list" width="45%"> <img src="docs/img/09-battle-tab.png" alt="The Battle tab listing City Champions with their teams and sigils" width="45%">
 </p>
 -->
 
@@ -217,7 +218,7 @@ team, or trade creatures and eggs.
 <!--
 IMAGE 10 · docs/img/10-friends.png · about 45% width · optional, needs a second player in your party
 Capture: the Battle tab with a friend's card showing their name, trainer level and team, with the Challenge and
-Trade buttons. An open trade offer with Accept and Decline is the best frame. Crop to the panel only, and check
+Trade buttons. An open trade offer with Accept and Decline is the best frame. Crop to the window only, and check
 that the friend is happy for their name to be shown.
 Then replace this comment with:
 
