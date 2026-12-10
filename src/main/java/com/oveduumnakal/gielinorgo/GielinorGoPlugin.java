@@ -489,7 +489,8 @@ public class GielinorGoPlugin extends Plugin
 	 * Saves when the client is closed, because RuneLite does not stop plugins then. The event does not arrive on the
 	 * client thread, which may still be changing the game, so the save is handed to that thread and the shutdown waits
 	 * for it. The config is flushed to disk afterwards: the config manager's own handler may have run first, and
-	 * without the flush the save would stay in memory.
+	 * without the flush the save would stay in memory. When that handler's save still holds the file, the flush tries
+	 * again for a few seconds ({@link SaveFlush#flush}).
 	 *
 	 * @param event the shutdown
 	 */
@@ -506,7 +507,8 @@ public class GielinorGoPlugin extends Plugin
 			director.settle();
 			trades.settleHeld();
 			saveNow();
-			configManager.sendConfig();
+			if (!SaveFlush.flush(configManager::sendConfig, Thread::sleep))
+				log.warn("Gielinor Go: could not write the save to disk on shutdown, the file stayed locked");
 		}
 		catch (RuntimeException e)
 		{
