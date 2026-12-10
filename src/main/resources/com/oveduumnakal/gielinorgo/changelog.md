@@ -72,6 +72,8 @@ A Creature Log, daily tasks and daily events give you goals.
 ### Panel
 
 - **Change log.** This window, with a What's New badge after an update. (#80)
+- **Settings in sections.** The settings are grouped: Wild creatures, Battles, Follower, Window, Pinned boxes,
+  Messages and sounds, Progress and Hotkeys (closed at first). Every setting keeps its value. (#511)
 
 ### New in this release
 
