@@ -159,9 +159,18 @@ final class CatchRules
 	 */
 	static int wildLevel(int combatLevel, Random random)
 	{
-		int base = (int) Math.round(Math.sqrt(Math.max(1, combatLevel)) * 3);
 		int spread = random.nextInt(3) - 1;
-		return Math.max(1, Math.min(XpRules.MAX_LEVEL, base + spread));
+		return Math.max(1, Math.min(XpRules.MAX_LEVEL, usualWildLevel(combatLevel) + spread));
+	}
+
+	/**
+	 * @param combatLevel the monster's combat level
+	 * @return the level in the middle of the spread {@link #wildLevel} rolls
+	 */
+	static int usualWildLevel(int combatLevel)
+	{
+		int base = (int) Math.round(Math.sqrt(Math.max(1, combatLevel)) * 3);
+		return Math.max(1, Math.min(XpRules.MAX_LEVEL, base));
 	}
 
 	/**

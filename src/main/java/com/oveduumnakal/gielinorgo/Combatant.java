@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -27,6 +28,7 @@ final class Combatant
 	private int npcId;
 	private List<Move> moves;
 	private Status status;
+	private final Set<String> movesUsed = new HashSet<>();
 	private int statusTurns;
 	private int venomStep;
 	private final MoveEffects effects = new MoveEffects();
@@ -269,6 +271,32 @@ final class Combatant
 	void hit(int damage)
 	{
 		hp = Math.max(0, hp - damage);
+	}
+
+	/** @return the fighter's species */
+	Species species()
+	{
+		return species;
+	}
+
+	/**
+	 * Notes that the fighter has used a move, for the research tasks.
+	 *
+	 * @param move the move's name, or null for the basic attack
+	 */
+	void used(String move)
+	{
+		if (move != null)
+			movesUsed.add(move);
+	}
+
+	/**
+	 * @param move a move's name
+	 * @return whether the fighter has used it in this battle
+	 */
+	boolean hasUsed(String move)
+	{
+		return movesUsed.contains(move);
 	}
 
 	/** @return the status the fighter has, or null for none */

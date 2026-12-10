@@ -118,6 +118,8 @@ A Creature Log, daily tasks and daily events give you goals.
   open as an even honeycomb with easier-to-read counts. (#266)
 - **Pinned boxes in battle.** The pinned party and tracker stay on screen during a battle, the party's health
   follows the fight, and the battle box opens beside them. (#527)
+- **Research tasks.** Each species has a few tasks in the Creature Log that pay a jar and trainer XP, and 50
+  finished species earn the Researcher title. (#521)
 - **Catch chains.** Catch one species many times in a row and it turns up gilded more often. (#523)
 - **Found near.** The Creature Log says where to get each species, also the ones you have never met. (#519)
 - **Two pinned boxes.** Pinned tasks and pinned eggs have a box each, with room for 5 in each. (#528)

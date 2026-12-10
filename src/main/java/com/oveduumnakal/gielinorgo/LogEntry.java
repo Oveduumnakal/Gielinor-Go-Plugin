@@ -22,6 +22,7 @@ final class LogEntry
 	private final String examine;
 	private final List<Stage> line;
 	private String found;
+	private ResearchView research;
 
 	/** One stage of an evolution line: its name, and whether the player has met it. */
 	static final class Stage
@@ -118,9 +119,36 @@ final class LogEntry
 	 */
 	LogEntry withFound(String text)
 	{
+		LogEntry copy = copy();
+		copy.found = text;
+		return copy;
+	}
+
+	/**
+	 * Copies the entry with the species' research tasks.
+	 *
+	 * @param tasks the research, or null to show none
+	 * @return the copy
+	 */
+	LogEntry withResearch(ResearchView tasks)
+	{
+		LogEntry copy = copy();
+		copy.research = tasks;
+		return copy;
+	}
+
+	/** @return the species' research, or null when the Log shows none */
+	ResearchView research()
+	{
+		return research;
+	}
+
+	private LogEntry copy()
+	{
 		LogEntry copy = new LogEntry(name, speciesLevel, rarity, type, caughtCount, seen, gilded, retired, examine,
 			line);
-		copy.found = text;
+		copy.found = found;
+		copy.research = research;
 		return copy;
 	}
 

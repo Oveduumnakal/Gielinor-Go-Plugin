@@ -383,6 +383,7 @@ final class BattleState
 			move = Move.basic(attacker.type());
 		}
 
+		attacker.used(move.name());
 		if (!move.damaging())
 		{
 			useSupport(mineAttacks, move, turn);

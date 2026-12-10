@@ -509,6 +509,15 @@ Every feature and every number, in detail. For the short version, see the [READM
   creature of the chained species shows the count in its tooltip and info card. The Collection page shows the chain
   too, with a pin button that puts it in the pinned tasks box.
 
+- **Research**
+
+  Every species you have met has three to five research tasks, shown in the Creature Log's bottom strip (hover it for
+  the whole list): catch 3 of it (one for an Epic or Legendary), win 5 battles against it, see it use its strongest
+  attack, catch one at night (unholy creatures) or underground (species that live there), and evolve one if it can. A
+  boss asks you to own one and to win 5 wild battles with it. Finishing a species pays one jar of your best tier and
+  100 trainer XP. Finish 50 species for the **Researcher** title. Catches you made before count; wins and the rest
+  start from now.
+
 ### Creature Log milestones
 
 - **Rewards for a growing Log**

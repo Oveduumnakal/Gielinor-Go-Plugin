@@ -37,6 +37,9 @@ final class GoGame
 	/** The title for a complete Creature Log. */
 	static final String TITLE_MASTER_COLLECTOR = "MASTER_COLLECTOR";
 
+	/** The title for finishing the research of {@link ResearchRules#TITLE_AT} species. */
+	static final String TITLE_RESEARCHER = "RESEARCHER";
+
 	/** Tiles the player walks to find one Bronze jar. */
 	static final int TILES_PER_JAR = 300;
 
@@ -1311,6 +1314,9 @@ final class GoGame
 		caught.rollGender(random);
 		MoveLearning.start(caught, entry.species(), moves);
 		keep(caught);
+		ResearchRecord record = researchRecord(caught.species);
+		record.night |= conditions.night();
+		record.cave |= entry.traits().contains(Trait.CAVE);
 		recordOwned(caught);
 		if (caught.gilded)
 			tell(entry, "Caught gilded " + name + " (Lv " + entry.level() + ")!", Tone.FIND);
@@ -1794,6 +1800,7 @@ final class GoGame
 			return turn;
 
 		writeHealth(session);
+		noteMoves(session.state());
 		if (turn.status().over())
 			settle(session, turn.status());
 
@@ -1815,6 +1822,7 @@ final class GoGame
 
 		session.settled();
 		writeHealth(session);
+		noteMoves(session.state());
 		TurnResult.Status status = session.state().ended();
 		if (status != null)
 			settle(session, status);
@@ -2903,6 +2911,7 @@ final class GoGame
 		log = null;
 		dirty = true;
 		milestonesDue = true;
+		finishResearch(creature.species);
 	}
 
 	/**
@@ -2968,11 +2977,14 @@ final class GoGame
 		{
 			Species grown = species.find(step.to());
 			String before = nameOf(creature);
+			String from = creature.species;
+			researchRecord(from).evolved = true;
 			creature.evolveInto(grown.key());
 			creature.npcId = 0;
 			MoveLearning.evolved(creature, grown, moves);
 			recordOwned(creature);
 			tell(before + " evolved into " + grown.name() + "!", Tone.GOOD);
+			finishResearch(from);
 			evolved = true;
 			step = evolutions.next(creature.species, conditions);
 		}
@@ -3386,6 +3398,106 @@ final class GoGame
 		return new ChainView(chainName(), data.chainCount, data.chainPinned);
 	}
 
+	/** @return how many species' research is finished and paid */
+	int researched()
+	{
+		int count = 0;
+		for (ResearchRecord record : data.research.values())
+		{
+			if (record.paid)
+				count++;
+		}
+
+		return count;
+	}
+
+	/**
+	 * @param entry a species
+	 * @return its research tasks and how far each is
+	 */
+	ResearchView research(Species entry)
+	{
+		ResearchRules.Facts facts = new ResearchRules.Facts();
+		facts.boss = bossTable.isBoss(entry);
+		facts.move = signatureOf(entry);
+		facts.places = locations.placesOf(entry.key());
+		facts.evolves = !evolutions.steps(entry.key()).isEmpty();
+		ResearchRecord record = data.research.get(entry.key());
+		return new ResearchView(ResearchRules.tasks(entry, facts, data.caught.getOrDefault(entry.key(), 0),
+			record == null ? new ResearchRecord() : record));
+	}
+
+	private String signatureOf(Species entry)
+	{
+		return ResearchRules.signature(moves.movesAt(entry, CatchRules.usualWildLevel(entry.level())));
+	}
+
+	private ResearchRecord researchRecord(String key)
+	{
+		return data.research.computeIfAbsent(key, k -> new ResearchRecord());
+	}
+
+	private void countWin(String key)
+	{
+		ResearchRecord record = researchRecord(key);
+		if (record.wins >= ResearchRules.WIN_TARGET)
+			return;
+
+		record.wins++;
+		log = null;
+		dirty = true;
+		finishResearch(key);
+	}
+
+	/** Marks every species in a battle whose signature move it has used. */
+	private void noteMoves(BattleState state)
+	{
+		List<Combatant> fighters = new ArrayList<>(state.team());
+		fighters.addAll(state.opponents());
+		for (Combatant fighter : fighters)
+			noteMove(fighter);
+	}
+
+	private void noteMove(Combatant fighter)
+	{
+		Species entry = fighter.species();
+		ResearchRecord record = data.research.get(entry.key());
+		if (record != null && record.move)
+			return;
+
+		String signature = signatureOf(entry);
+		if (signature == null || !fighter.hasUsed(signature))
+			return;
+
+		researchRecord(entry.key()).move = true;
+		log = null;
+		dirty = true;
+		finishResearch(entry.key());
+	}
+
+	/** Pays a species' research once, the first time every task of it is done. */
+	private void finishResearch(String key)
+	{
+		Species entry = species.find(key);
+		if (entry == null || entry.questOnly() || locked())
+			return;
+
+		ResearchRecord record = data.research.get(entry.key());
+		if (record == null || record.paid || !research(entry).complete())
+			return;
+
+		record.paid = true;
+		log = null;
+		dirty = true;
+		JarType jar = bestUnlockedJar();
+		data.addJars(jar, 1);
+		tell("Research complete: " + entry.name() + "! +1 " + jar.label() + " jar, +" + ResearchRules.REWARD_XP
+			+ " trainer XP", Tone.FIND);
+		addTrainerXp(ResearchRules.REWARD_XP);
+		if (researched() == ResearchRules.TITLE_AT)
+			tell("Title earned: Researcher", Tone.FIND);
+	}
+
 	/** @return whether the Gilded charm is owned, which is milestone {@link Milestones#CHARM_ID} being paid */
 	boolean hasGildedCharm()
 	{
@@ -3503,6 +3615,9 @@ final class GoGame
 		if (data.milestones.contains(Milestones.COMPLETE_ID))
 			earned.add(TITLE_MASTER_COLLECTOR);
 
+		if (researched() >= ResearchRules.TITLE_AT)
+			earned.add(TITLE_RESEARCHER);
+
 		return earned;
 	}
 
@@ -3522,7 +3637,7 @@ final class GoGame
 	/**
 	 * Picks which earned title the header shows. A title that is not earned is ignored.
 	 *
-	 * @param title {@link #TITLE_GRAND_CHAMPION} or {@link #TITLE_MASTER_COLLECTOR}
+	 * @param title {@link #TITLE_GRAND_CHAMPION}, {@link #TITLE_MASTER_COLLECTOR} or {@link #TITLE_RESEARCHER}
 	 */
 	void pickTitle(String title)
 	{
@@ -3977,6 +4092,13 @@ final class GoGame
 	private void rewardWin(Creature lead, Species leadSpecies, WildEntry entry)
 	{
 		data.battlesWon++;
+		Species beaten = entry.species();
+		if (!bossTable.isBoss(beaten))
+			countWin(beaten.key());
+
+		if (leadSpecies != null && bossTable.isBoss(leadSpecies))
+			countWin(leadSpecies.key());
+
 		int before = lead.level();
 		long won = BondRules.withBonus(20L + 5L * entry.level(), BondRules.hearts(lead.bond));
 		lead.xp = XpRules.capped(lead.xp + won);
@@ -4605,6 +4727,13 @@ final class GoGame
 		return step.when() == null ? null : step.when().phrase();
 	}
 
+	/** @return the research the Creature Log shows: only for a species the player has met and can still catch */
+	private ResearchView shownResearch(Species entry)
+	{
+		boolean met = data.seen.contains(entry.key()) || data.caught.containsKey(entry.key());
+		return met && !entry.questOnly() ? research(entry) : null;
+	}
+
 	private String foundLine(Species entry)
 	{
 		return FoundLine.of(entry, bossTable.isBoss(entry), locations.placesOf(entry.key()), skilling.sourceOf(entry),
@@ -4625,7 +4754,8 @@ final class GoGame
 
 			entries.add(new LogEntry(entry.name(), entry.level(), entry.rarity(), entry.style(),
 				count == null ? 0 : count, data.seen.contains(entry.key()), data.gilded.contains(entry.key()),
-				entry.questOnly(), examine.textFor(entry.key()), evolutionLine(entry)).withFound(foundLine(entry)));
+				entry.questOnly(), examine.textFor(entry.key()), evolutionLine(entry)).withFound(foundLine(entry))
+				.withResearch(shownResearch(entry)));
 		}
 
 		log = Collections.unmodifiableList(entries);
