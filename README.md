@@ -34,7 +34,7 @@ Then replace this comment with:
    Collection, Tasks, Battle and Storage. Click one to open the window on that page.
 3. Walk near monsters until one turns wild: a smaller, outlined copy with a level tag appears beside it.
 4. Move the mouse close to the copy: three bubbles pop out above it. Click the left bubble to throw your selected
-   jar. A knocked-out creature is twice as easy to catch.
+   jar. A knocked-out creature is 1.5 times as easy to catch.
 5. Click the middle red bubble to **Battle** it. The right bubble shows a short summary card.
 
 ## Features
@@ -54,8 +54,8 @@ Then replace this comment with:
 - **Catch them with jars**
 
   Right-click a wild creature to see your odds before you throw. Stronger monsters are harder to catch, a
-  knocked-out creature is twice as easy, and better jars (Bronze, Iron, Rune, Dragon) improve your chance. Walking,
-  level-ups and battle wins earn more jars.
+  knocked-out creature is 1.5 times as easy, and better jars (Bronze, Iron, Rune, Dragon) improve your chance.
+  Walking, level-ups and battle wins earn more jars.
 
 - **Specialty jars**
 

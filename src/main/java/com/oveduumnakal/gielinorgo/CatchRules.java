@@ -22,9 +22,10 @@ final class CatchRules
 
 	/**
 	 * Multiplier on the catch chance while a wild creature that just lost a battle still lies knocked out. It
-	 * replaces {@link #WEAKENED_BONUS}; the two are never multiplied together.
+	 * replaces {@link #WEAKENED_BONUS}; the two are never multiplied together. It matches the best odds a throw
+	 * can have in the middle of a battle, so winning first is no better than catching a creature you weakened.
 	 */
-	static final double KNOCKED_OUT_BONUS = 2.0;
+	static final double KNOCKED_OUT_BONUS = 1.5;
 
 	/** Most a catch chance grows while a battle is on: the share of health lost times this, added to 1. */
 	static final double BATTLE_BONUS = 0.5;

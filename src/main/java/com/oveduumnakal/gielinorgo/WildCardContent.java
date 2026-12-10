@@ -16,7 +16,7 @@ import java.util.List;
 final class WildCardContent
 {
 	/** The line a knocked-out creature adds. */
-	static final String KNOCKED_OUT_LINE = "Knocked out: twice as easy to catch";
+	static final String KNOCKED_OUT_LINE = "Knocked out: 1.5x as easy to catch";
 
 	/** The odds line when the player has no jar. */
 	static final String NO_JARS = "No jars";
