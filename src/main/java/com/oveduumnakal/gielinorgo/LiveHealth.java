@@ -10,9 +10,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The health the pinned party box shows while a battle that played itself is still being shown. Its result is not
- * written to the save until later, so each line that appears hands over the health it leaves. It is display only and
- * free of RuneLite types.
+ * The health the pinned party box shows while a battle is on. A battle's health is not written to the save until it
+ * ends, so the box is handed the health of each of the battle's creatures as it goes. It is display only and free of
+ * RuneLite types.
  */
 final class LiveHealth
 {

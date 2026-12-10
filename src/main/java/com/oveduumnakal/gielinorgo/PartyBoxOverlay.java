@@ -34,8 +34,9 @@ import net.runelite.client.ui.overlay.OverlayPosition;
  * The pinned party as a RuneLite overlay on the game screen: a small box with the team's portraits, names, levels and
  * health. Like the pinned tracker it sits top left and RuneLite owns its place, so it moves with RuneLite's drag key
  * and the place is remembered by RuneLite. It handles no mouse input itself: it tells {@link PartyBoxInput} where its
- * rows are while they may be dragged. It hides while a Go battle is on and while there is no team. What it shows is
- * decided elsewhere: the plugin publishes the rows from {@link PartyBoxModel} and this class only reads them.
+ * rows are while they may be dragged. It stays up during a Go battle, following the team's health, and hides only
+ * while there is no team. What it shows is decided elsewhere: the plugin publishes the rows from
+ * {@link PartyBoxModel} and this class only reads them.
  */
 final class PartyBoxOverlay extends Overlay
 {
@@ -47,11 +48,11 @@ final class PartyBoxOverlay extends Overlay
 	private final IntSupplier canvasWidth;
 	private final IntSupplier canvasHeight;
 	private final BooleanSupplier enabled;
-	private final BooleanSupplier battleOn;
 	private final BooleanSupplier loaded;
 	private final LongSupplier clock;
 	private volatile List<RowModel> frame = Collections.emptyList();
 	private volatile List<Rectangle> draggable = Collections.emptyList();
+	private volatile boolean drawn;
 	private BooleanSupplier reorderable = () -> false;
 	private PartyBoxInput input;
 
@@ -64,13 +65,12 @@ final class PartyBoxOverlay extends Overlay
 	 * @param canvasWidth the game canvas width
 	 * @param canvasHeight the game canvas height
 	 * @param enabled the "Pin Party to UI" setting
-	 * @param battleOn whether a Go battle is on
 	 * @param loaded whether the save is loaded and live
 	 * @param clock the time in milliseconds
 	 */
 	PartyBoxOverlay(PortraitCache pictures, Supplier<WindowTheme> theme, DoubleSupplier fraction,
-		IntSupplier canvasWidth, IntSupplier canvasHeight, BooleanSupplier enabled, BooleanSupplier battleOn,
-		BooleanSupplier loaded, LongSupplier clock)
+		IntSupplier canvasWidth, IntSupplier canvasHeight, BooleanSupplier enabled, BooleanSupplier loaded,
+		LongSupplier clock)
 	{
 		this.painter = new PartyBoxPainter(pictures, PageText.Sink.NONE);
 		this.theme = theme;
@@ -78,7 +78,6 @@ final class PartyBoxOverlay extends Overlay
 		this.canvasWidth = canvasWidth;
 		this.canvasHeight = canvasHeight;
 		this.enabled = enabled;
-		this.battleOn = battleOn;
 		this.loaded = loaded;
 		this.clock = clock;
 		setPosition(OverlayPosition.TOP_LEFT);
@@ -121,14 +120,21 @@ final class PartyBoxOverlay extends Overlay
 		return draggable;
 	}
 
+	/** @return where the box was last drawn on the canvas, or an empty box while it is hidden */
+	Rectangle drawnBounds()
+	{
+		Rectangle box = getBounds();
+		return drawn && box != null ? new Rectangle(box) : new Rectangle();
+	}
+
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
 		try
 		{
 			List<RowModel> rows = frame;
-			boolean show = PartyBoxModel.visible(enabled.getAsBoolean(), battleOn.getAsBoolean(),
-				loaded.getAsBoolean(), rows.size());
+			boolean show = PartyBoxModel.visible(enabled.getAsBoolean(), loaded.getAsBoolean(), rows.size());
+			drawn = show;
 			if (!show)
 			{
 				draggable = Collections.emptyList();

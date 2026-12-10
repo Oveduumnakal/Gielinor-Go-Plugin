@@ -41,16 +41,15 @@ final class PartyBoxModel
 	}
 
 	/**
-	 * Decides whether the box is drawn at all. Real combat does not hide it, only a Go battle does.
+	 * Decides whether the box is drawn at all. Neither real combat nor a Go battle hides it.
 	 *
 	 * @param enabled the "Pin Party to UI" setting
-	 * @param battleOn whether a Go battle is on
 	 * @param loaded whether the save is loaded and live
 	 * @param creatures how many creatures there are to show
 	 * @return true when the box shows
 	 */
-	static boolean visible(boolean enabled, boolean battleOn, boolean loaded, int creatures)
+	static boolean visible(boolean enabled, boolean loaded, int creatures)
 	{
-		return enabled && !battleOn && loaded && creatures > 0;
+		return enabled && loaded && creatures > 0;
 	}
 }

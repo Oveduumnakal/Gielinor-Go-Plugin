@@ -15,17 +15,16 @@ final class TrackerRules
 	}
 
 	/**
-	 * Decides whether the tracker is drawn at all. Real combat does not hide it, only a Go battle does.
+	 * Decides whether the tracker is drawn at all. Neither real combat nor a Go battle hides it.
 	 *
 	 * @param enabled the "Pinned tracker" setting
-	 * @param battleOn whether a Go battle is on
 	 * @param loaded whether the save is loaded and live
 	 * @param lines how many lines there are to show
 	 * @return true when the tracker shows
 	 */
-	static boolean visible(boolean enabled, boolean battleOn, boolean loaded, int lines)
+	static boolean visible(boolean enabled, boolean loaded, int lines)
 	{
-		return enabled && !battleOn && loaded && lines > 0;
+		return enabled && loaded && lines > 0;
 	}
 
 	/**

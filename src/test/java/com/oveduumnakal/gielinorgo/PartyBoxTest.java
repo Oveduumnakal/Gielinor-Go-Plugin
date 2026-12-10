@@ -54,11 +54,10 @@ public class PartyBoxTest
 	@Test
 	public void theBoxShowsOnlyWhenEnabledLoadedOutOfBattleAndNotEmpty()
 	{
-		assertTrue(PartyBoxModel.visible(true, false, true, 1));
-		assertFalse(PartyBoxModel.visible(false, false, true, 1));
-		assertFalse(PartyBoxModel.visible(true, true, true, 1));
-		assertFalse(PartyBoxModel.visible(true, false, false, 1));
-		assertFalse(PartyBoxModel.visible(true, false, true, 0));
+		assertTrue(PartyBoxModel.visible(true, true, 1));
+		assertFalse(PartyBoxModel.visible(false, true, 1));
+		assertFalse(PartyBoxModel.visible(true, false, 1));
+		assertFalse(PartyBoxModel.visible(true, true, 0));
 	}
 
 	@Test

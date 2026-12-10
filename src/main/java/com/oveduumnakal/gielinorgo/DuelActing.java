@@ -201,6 +201,7 @@ final class DuelActing
 	private volatile Status foeTag;
 	private volatile Double leadHealth;
 	private volatile Double foeHealth;
+	private volatile int shownPlace = -1;
 	private BattleHealth struck;
 
 	/**
@@ -437,6 +438,15 @@ final class DuelActing
 	}
 
 	/**
+	 * @param place a creature's place in the player's battle team
+	 * @return the share of full health the scene shows for it, or null when it is not the one on stage
+	 */
+	Double teamHealth(int place)
+	{
+		return place == shownPlace ? leadHealth : null;
+	}
+
+	/**
 	 * Sets what the scene shows for one creature, as one comes in or leaves.
 	 *
 	 * @param onLead whether it is the creature on the player's side
@@ -445,9 +455,14 @@ final class DuelActing
 	void showHealth(boolean onLead, Double share)
 	{
 		if (onLead)
+		{
 			leadHealth = share;
+			shownPlace = -1;
+		}
 		else
+		{
 			foeHealth = share;
+		}
 	}
 
 	/**
@@ -456,12 +471,16 @@ final class DuelActing
 	private void startHealth(BattleTimeline.Step step)
 	{
 		if (step.beat() == BattleTimeline.Beat.LEAD_ENTERS)
+		{
 			leadHealth = null;
+			shownPlace = -1;
+		}
 
 		BattleHealth around = step.health();
 		if (around == null)
 			return;
 
+		shownPlace = around.minePlace();
 		if (isAttack(step))
 		{
 			leadHealth = around.leadBefore();
@@ -625,6 +644,7 @@ final class DuelActing
 		foeTag = null;
 		leadHealth = null;
 		foeHealth = null;
+		shownPlace = -1;
 		struck = null;
 		impactPending = false;
 		turnAge = TurnMotion.TURN_TICKS;
