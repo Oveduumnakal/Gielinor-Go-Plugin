@@ -479,6 +479,15 @@ final class BattleStage implements StageAnchors
 	}
 
 	/**
+	 * @param place a creature's place in the player's battle team
+	 * @return the share of full health the scene shows for it, or null when it is not the one on stage
+	 */
+	Double teamHealth(int place)
+	{
+		return acting.teamHealth(place);
+	}
+
+	/**
 	 * @param anchor which body
 	 * @return the share of full health its bar shows, or null for no bar or when no battle is on stage
 	 */

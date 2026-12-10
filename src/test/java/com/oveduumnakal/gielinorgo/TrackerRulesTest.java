@@ -16,11 +16,10 @@ public class TrackerRulesTest
 	@Test
 	public void itShowsOnlyWhenEnabledOutsideABattleLoadedAndWithALine()
 	{
-		assertTrue(TrackerRules.visible(true, false, true, 1));
-		assertFalse(TrackerRules.visible(false, false, true, 1));
-		assertFalse(TrackerRules.visible(true, true, true, 1));
-		assertFalse(TrackerRules.visible(true, false, false, 1));
-		assertFalse(TrackerRules.visible(true, false, true, 0));
+		assertTrue(TrackerRules.visible(true, true, 1));
+		assertFalse(TrackerRules.visible(false, true, 1));
+		assertFalse(TrackerRules.visible(true, false, 1));
+		assertFalse(TrackerRules.visible(true, true, 0));
 	}
 
 	@Test

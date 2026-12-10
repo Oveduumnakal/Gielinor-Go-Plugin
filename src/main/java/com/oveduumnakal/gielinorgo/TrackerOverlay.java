@@ -10,6 +10,7 @@ import java.awt.Composite;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
@@ -33,9 +34,9 @@ import net.runelite.client.ui.overlay.OverlayPosition;
  * and their live progress. It sits top left under the jar button and RuneLite owns its place, so it moves with
  * RuneLite's drag key and the place is remembered by RuneLite, not by this plugin. It takes no mouse input of its own:
  * RuneLite overlays only catch the mouse while the drag key is held, so every other click goes through to the game. It
- * hides while a Go battle is on, and while there is nothing to show. What it shows is decided elsewhere: the plugin
- * publishes the lines from {@link TrackerModel} and this class only reads them, so painting never touches the game
- * thread's state.
+ * stays up during a Go battle and hides only while there is nothing to show. What it shows is decided elsewhere: the
+ * plugin publishes the lines from {@link TrackerModel} and this class only reads them, so painting never touches the
+ * game thread's state.
  */
 final class TrackerOverlay extends Overlay
 {
@@ -49,9 +50,9 @@ final class TrackerOverlay extends Overlay
 	private final IntSupplier canvasWidth;
 	private final IntSupplier canvasHeight;
 	private final BooleanSupplier enabled;
-	private final BooleanSupplier battleOn;
 	private final BooleanSupplier loaded;
 	private volatile List<TrackerView.Line> frame = Collections.emptyList();
+	private volatile boolean drawn;
 
 	/**
 	 * Creates the tracker, showing nothing.
@@ -61,20 +62,17 @@ final class TrackerOverlay extends Overlay
 	 * @param canvasWidth the game canvas width
 	 * @param canvasHeight the game canvas height
 	 * @param enabled the "Pinned tracker" setting
-	 * @param battleOn whether a Go battle is on
 	 * @param loaded whether the save is loaded and live
 	 * @param clear what the "Clear pins" entry of the right-click menu does
 	 */
 	TrackerOverlay(Supplier<WindowTheme> theme, DoubleSupplier fraction, IntSupplier canvasWidth,
-		IntSupplier canvasHeight, BooleanSupplier enabled, BooleanSupplier battleOn, BooleanSupplier loaded,
-		Runnable clear)
+		IntSupplier canvasHeight, BooleanSupplier enabled, BooleanSupplier loaded, Runnable clear)
 	{
 		this.theme = theme;
 		this.fraction = fraction;
 		this.canvasWidth = canvasWidth;
 		this.canvasHeight = canvasHeight;
 		this.enabled = enabled;
-		this.battleOn = battleOn;
 		this.loaded = loaded;
 		setPosition(OverlayPosition.TOP_LEFT);
 		setLayer(OverlayLayer.ABOVE_WIDGETS);
@@ -95,14 +93,21 @@ final class TrackerOverlay extends Overlay
 		frame = Collections.unmodifiableList(lines);
 	}
 
+	/** @return where the tracker was last drawn on the canvas, or an empty box while it is hidden */
+	Rectangle drawnBounds()
+	{
+		Rectangle box = getBounds();
+		return drawn && box != null ? new Rectangle(box) : new Rectangle();
+	}
+
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
 		try
 		{
 			List<TrackerView.Line> lines = frame;
-			boolean show = TrackerRules.visible(enabled.getAsBoolean(), battleOn.getAsBoolean(),
-				loaded.getAsBoolean(), lines.size());
+			boolean show = TrackerRules.visible(enabled.getAsBoolean(), loaded.getAsBoolean(), lines.size());
+			drawn = show;
 			if (!show)
 				return null;
 

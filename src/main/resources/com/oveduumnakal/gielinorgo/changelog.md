@@ -116,6 +116,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Sharper icons and bubbles.** Text and icons stay crisp at any window size or UI scale. The wild creature
   bubbles became rings with a clear middle, the Battle bubble shows the game's Combat tab icon, and the jars you own
   open as an even honeycomb with easier-to-read counts. (#266)
+- **Pinned boxes in battle.** The pinned party and tracker stay on screen during a battle, the party's health
+  follows the fight, and the battle box opens beside them. (#527)
 - **Pin Party.** A button on the Party page, and a setting, show your team
   (portraits, names, levels and health) in a box on the game screen. Drag one creature onto another there to swap
   them. (#268, #362)

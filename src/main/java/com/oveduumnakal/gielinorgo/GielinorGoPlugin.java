@@ -239,6 +239,7 @@ public class GielinorGoPlugin extends Plugin
 	private PartyBoxOverlay partyBoxOverlay;
 	private PartyBoxInput partyBoxInput;
 	private volatile List<CreatureView> partyShown = Collections.emptyList();
+	private boolean partyInBattle;
 	private TrackerModel trackerModel;
 	private TrackerView lastTracker = TrackerView.NONE;
 	private BattleHotkeys hotkeys;
@@ -791,6 +792,7 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		trackerTick();
+		partyTick();
 		if (!battleBusy())
 		{
 			game.reviveHere();
@@ -1769,7 +1771,62 @@ public class GielinorGoPlugin extends Plugin
 		lastTracker = state.tracker();
 		trackerOverlay.publish(trackerModel.frame(lastTracker, System.currentTimeMillis()));
 		partyShown = state.team();
-		partyBoxOverlay.publish(PartyBoxModel.rows(state.team()));
+		publishPartyBox();
+	}
+
+	/** Hands the pinned party box the team, with the health a battle has left each creature while one is on. */
+	private void publishPartyBox()
+	{
+		partyBoxOverlay.publish(PartyBoxModel.rows(duringBattle(partyShown)));
+	}
+
+	/**
+	 * Lays the health of the battle in progress over the saved team, which only learns of it when the battle ends. The
+	 * creature on stage shows what its bar in the scene shows, so the box does not run ahead of the blows.
+	 *
+	 * @param team the team as saved, in team order
+	 * @return the team as it should be shown
+	 */
+	private List<CreatureView> duringBattle(List<CreatureView> team)
+	{
+		BattleSession battle = director.session();
+		if (battle == null)
+			return team;
+
+		LiveHealth live = new LiveHealth();
+		live.follow(battle);
+		List<Creature> fighters = battle.fighters();
+		BattleState state = battle.state();
+		List<Combatant> combatants = state.team();
+		for (int i = 0; i < fighters.size() && i < combatants.size(); i++)
+		{
+			Combatant combatant = combatants.get(i);
+			Double staged = stagedHealth(i);
+			double health = staged == null ? combatant.hpFraction() : staged;
+			live.show(new LiveHealth.Step(battle, game.teamPlace(fighters.get(i)), health));
+		}
+
+		return live.over(team);
+	}
+
+	private Double stagedHealth(int place)
+	{
+		if (stage != null && stage.active())
+			return stage.teamHealth(place);
+
+		return arena != null && arena.active() ? arena.teamHealth(place) : null;
+	}
+
+	/** Keeps the pinned party box up with a battle each tick, and redraws everything once it is over. */
+	private void partyTick()
+	{
+		boolean battle = director.session() != null;
+		if (battle)
+			publishPartyBox();
+		else if (partyInBattle)
+			refreshPanel();
+
+		partyInBattle = battle;
 	}
 
 	/**
@@ -3685,12 +3742,26 @@ public class GielinorGoPlugin extends Plugin
 		noticed = null;
 	}
 
+	/** @return where the pinned boxes are drawn now, for the battle controls to open clear of */
+	private List<Rectangle> pinnedBoxes()
+	{
+		List<Rectangle> boxes = new ArrayList<>();
+		if (trackerOverlay != null)
+			boxes.add(trackerOverlay.drawnBounds());
+
+		if (partyBoxOverlay != null)
+			boxes.add(partyBoxOverlay.drawnBounds());
+
+		return boxes;
+	}
+
 	/** Creates the painted battle controls and their mouse input, and registers them. */
 	private void startControls()
 	{
 		BattleControlsModel model = new BattleControlsModel(this::chooseBattle);
 		battleControls = new BattleControls(model, this::windowStyle, config::windowFraction,
 			client::getCanvasWidth, client::getCanvasHeight);
+		battleControls.avoid(this::pinnedBoxes);
 		controlsInput = new WindowInput(battleControls::view, () -> null, dragKey, controlsSink(model));
 		overlayManager.add(battleControls);
 		mouseManager.registerMouseListener(controlsInput);
@@ -3702,8 +3773,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		trackerModel = new TrackerModel();
 		trackerOverlay = new TrackerOverlay(this::windowStyle, config::windowFraction, client::getCanvasWidth,
-			client::getCanvasHeight, config::showTracker, director::active, () -> loaded,
-			() -> onGameThread(game::unpinAll));
+			client::getCanvasHeight, config::showTracker, () -> loaded, () -> onGameThread(game::unpinAll));
 		overlayManager.add(trackerOverlay);
 	}
 
@@ -3711,7 +3781,7 @@ public class GielinorGoPlugin extends Plugin
 	private void startPartyBox()
 	{
 		partyBoxOverlay = new PartyBoxOverlay(windowPortraits, this::windowStyle, config::windowFraction,
-			client::getCanvasWidth, client::getCanvasHeight, config::pinParty, director::active, () -> loaded,
+			client::getCanvasWidth, client::getCanvasHeight, config::pinParty, () -> loaded,
 			System::currentTimeMillis);
 		partyBoxInput = new PartyBoxInput(partyBoxOverlay::draggableRows, () -> partyShown, dragKey,
 			point -> bubbleOverlay != null && bubbleOverlay.hits().at(point.x, point.y) != null,
