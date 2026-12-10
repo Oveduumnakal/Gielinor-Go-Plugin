@@ -655,8 +655,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Opening it**
 
-  Click the Gielinor Go jar in RuneLite's sidebar, or the jar button at the top left of the game screen, to open and
-  close the window. It has six tabs: **Party**, **Bag**, **Storage**, **Collection**, **Tasks** and **Battle**, and a
+  Click the jar button at the top left of the game screen to open and close the window, or set **Open window key**
+  to do it from the keyboard. Rest the mouse on the jar and five small bubbles pop out around it: Bag, Collection,
+  Tasks, Battle and Storage; click one to open the window on that page. The window has six tabs: **Party**, **Bag**, **Storage**, **Collection**, **Tasks** and **Battle**, and a
   footer with the change log, and the Feedback menu. Alt + right-click on the window puts it
   back to its normal size and place. Nothing is shown before your save has loaded; the jar says "Still loading your save." instead.
 
@@ -714,7 +715,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Real combat (and the five seconds after it) and any Gielinor Go battle close the window with a short pop-up
   message, and the jar button turns grey until they end. Click it again after that to reopen. A click on the grey
-  jar shows why it cannot open (the sidebar jar cannot grey, so it shows the same message). A pulsing dot on the jar
+  jar shows why it cannot open, and so does the **Open window key**. A pulsing dot on the jar
   means something waits for you: a creature has a move to decide on, an egg is ready, a task was completed, or you
   have a creature to choose. While you fight, every tab stays shut until the fighting stops.
 
