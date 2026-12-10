@@ -777,15 +777,16 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Pinned tracker**
 
-  Press the pin button on a task row (Tasks tab) or an egg row (Bag tab) to pin it to a small box on the game screen,
-  top left under the jar button. It shows each pinned thing with its progress and a bar: `340 / 1.2k` for a task and
-  `780 steps` for an egg, whose name is in its rarity colour. Up to 5 things fit; press the pin again to unpin, or
-  right-click the box for **Clear pins**. A finished task cannot be pinned. When a pinned task finishes or a pinned egg
+  Press the pin button on a task row (Tasks tab) or an egg row (Bag tab) to pin it to a small box on the game screen.
+  Tasks and eggs have a box each: the tasks box top left under the jar button and the eggs box just below it. A box
+  shows each pinned thing with its progress and a bar: `340 / 1.2k` for a task and `780 steps` for an egg, whose name
+  is in its rarity colour. Each box holds up to 5; press the pin again to unpin, or right-click a box for
+  **Clear pins**. A finished task cannot be pinned. When a pinned task finishes or a pinned egg
   hatches, its line says **Done!** or **Hatched!** for about 4 seconds and then leaves. Pins are saved with your
   progress; the day's task pins end when the day does and the weekly pin when the week does, while egg pins stay. The
-  box stays on screen during battles. It has no buttons of its own, so clicks on it go
-  through to the game; hold RuneLite's drag key and drag to move it. The **Pinned tracker** setting turns it off.
-  Turn on **Auto Pin Eggs** to pin each new egg by itself while the box has room.
+  boxes stay on screen during battles. They have no buttons of their own, so clicks on them go
+  through to the game; hold RuneLite's drag key and drag to move one. The **Pinned tracker** setting turns both off.
+  Turn on **Auto Pin Eggs** to pin each new egg by itself while the eggs box has room.
 
 - **Starting over**
 

@@ -64,7 +64,8 @@ final class TrackerPainter
 	{
 		PageText text = new PageText(style, sink);
 		Dimension size = size(style, lines.size());
-		style.pinnedOn(g, new Rectangle(size), "tracker");
+		boolean eggs = !lines.isEmpty() && lines.get(0).kind() == TrackerView.Kind.EGG;
+		style.pinnedOn(g, new Rectangle(size), eggs ? "egg-tracker" : "tracker");
 		Font small = style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		int pad = style.metrics().pad;
 		int inner = Math.max(0, size.width - 2 * pad);

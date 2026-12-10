@@ -110,7 +110,7 @@ public class TaskPinGameTest
 
 		assertFalse(game.pinTask(slot));
 
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.taskPinCount());
 		assertTrue(messages.toString(), messages.contains("Already done"));
 	}
 
@@ -123,9 +123,9 @@ public class TaskPinGameTest
 		game.addSteps(TaskKind.WALK.dailyGoal());
 
 		assertTrue(line("task:" + slot).done());
-		assertEquals(1, game.pinCount());
+		assertEquals(1, game.taskPinCount());
 		game.unpinTask(slot);
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.taskPinCount());
 	}
 
 	@Test
@@ -134,7 +134,7 @@ public class TaskPinGameTest
 		now = dayInsideAWeek() * DAY + 1000L;
 		game.pinTask(0);
 		game.pinTask(3);
-		assertEquals(2, game.pinCount());
+		assertEquals(2, game.taskPinCount());
 
 		now += DAY;
 
@@ -150,42 +150,46 @@ public class TaskPinGameTest
 	public void aNewWeekClearsTheWeeklyPin()
 	{
 		game.pinTask(3);
-		assertEquals(1, game.pinCount());
+		assertEquals(1, game.taskPinCount());
 
 		now += 7 * DAY;
 
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.taskPinCount());
 		assertTrue(trackerLines().isEmpty());
 	}
 
 	@Test
-	public void theSixthPinIsRefusedWithTheFullNotice()
+	public void pinnedTasksLeaveTheEggsBoxItsOwnRoom()
 	{
 		for (int slot = 0; slot < 4; slot++)
 			assertTrue(game.pinTask(slot));
 
-		game.data().eggs.add(new Egg(Rarity.RARE));
-		game.data().eggs.add(new Egg(Rarity.COMMON));
-		assertTrue(game.pinEgg(game.data().eggs.get(0)));
-		assertFalse(game.pinEgg(game.data().eggs.get(1)));
+		for (int i = 0; i <= PinRules.MAX_PINS; i++)
+			game.data().eggs.add(new Egg(Rarity.RARE));
 
-		assertEquals(5, game.pinCount());
-		assertTrue(messages.toString(), messages.contains("Tracker is full (5)"));
 		List<Egg> eggs = game.data().eggs;
-		assertFalse(eggs.get(1).pinned);
+		for (int i = 0; i < PinRules.MAX_PINS; i++)
+			assertTrue(game.pinEgg(eggs.get(i)));
+
+		assertFalse(game.pinEgg(eggs.get(PinRules.MAX_PINS)));
+
+		assertEquals(4, game.taskPinCount());
+		assertEquals(PinRules.MAX_PINS, game.eggPinCount());
+		assertTrue(messages.toString(), messages.contains("Pinned eggs are full (5)"));
+		assertFalse(eggs.get(PinRules.MAX_PINS).pinned);
 	}
 
 	@Test
-	public void unpinningFreesTheRoomAndUnpinAllClears()
+	public void unpinningFreesTheRoomAndClearingTheTasksBoxClears()
 	{
 		for (int slot = 0; slot < 4; slot++)
 			game.pinTask(slot);
 
 		game.unpinTask(1);
-		assertEquals(3, game.pinCount());
-		game.unpinAll();
+		assertEquals(3, game.taskPinCount());
+		game.unpinTasks();
 
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.taskPinCount());
 		assertTrue(trackerLines().isEmpty());
 	}
 
@@ -196,7 +200,7 @@ public class TaskPinGameTest
 		assertFalse(game.pinTask(4));
 		game.unpinTask(9);
 
-		assertEquals(0, game.pinCount());
+		assertEquals(0, game.taskPinCount());
 	}
 
 	@Test

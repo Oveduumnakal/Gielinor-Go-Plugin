@@ -136,13 +136,13 @@ final class BagPainter
 			hits.add(new Hit(jarId(i), Hit.Kind.BUTTON, layout.jarCells[i], order++, true,
 				BagText.jarTip(shown.get(i))));
 
-		int used = state.tracker().count();
+		int used = state.tracker().count(TrackerView.Kind.EGG);
 		for (int i = 0; i < layout.eggRows.length; i++)
 		{
 			EggView egg = state.eggs().get(i);
 			Rectangle pin = PinButton.bounds(style, layout.eggRows[i], layout.eggLine);
 			hits.add(PinButton.hit(PIN_PREFIX + i, pin, order++, egg.pinned(),
-				PinButton.refusal(egg.pinned(), false, used)));
+				PinButton.refusal(TrackerView.Kind.EGG, egg.pinned(), false, used)));
 		}
 
 		ItemType[] types = ItemType.values();
@@ -339,7 +339,7 @@ final class BagPainter
 			return;
 		}
 
-		int used = state.tracker().count();
+		int used = state.tracker().count(TrackerView.Kind.EGG);
 		for (int i = 0; i < layout.eggRows.length; i++)
 		{
 			EggView egg = eggs.get(i);
@@ -353,7 +353,7 @@ final class BagPainter
 			Rectangle bar = new Rectangle(row.x, row.y + half + 1, row.width, Math.max(3, st.metrics().bar / 2));
 			st.xpBar(g, rect(bar), egg.progress());
 			PinButton.paint(g, ctx, PinButton.bounds(st, layout.eggRows[i], layout.eggLine), PIN_PREFIX + i,
-				egg.pinned(), PinButton.refusal(egg.pinned(), false, used) == null);
+				egg.pinned(), PinButton.refusal(TrackerView.Kind.EGG, egg.pinned(), false, used) == null);
 		}
 
 		if (layout.eggsMore.width > 0)

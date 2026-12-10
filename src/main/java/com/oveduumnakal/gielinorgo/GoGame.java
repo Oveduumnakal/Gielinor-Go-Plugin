@@ -2480,14 +2480,14 @@ final class GoGame
 	}
 
 	/**
-	 * Adds a newly acquired egg, pinned when the player wants that and the tracker has room. A full tracker keeps
-	 * what it has and says nothing.
+	 * Adds a newly acquired egg, pinned when the player wants that and the eggs box has room. A full box keeps what
+	 * it has and says nothing.
 	 *
 	 * @param egg the egg
 	 */
 	private void addEgg(Egg egg)
 	{
-		if (autoPinEggs.getAsBoolean() && PinRules.canPin(pinCount(), false, false) == null)
+		if (autoPinEggs.getAsBoolean() && eggRefusal() == null)
 			egg.pinned = true;
 
 		data.eggs.add(egg);
@@ -2575,7 +2575,7 @@ final class GoGame
 			return true;
 
 		boolean finished = slot == TaskCalendar.DAILY_COUNT ? data.tasks.weeklyPaid : data.tasks.dailyPaid[slot];
-		String reason = PinRules.canPin(pinCount(), false, finished);
+		String reason = PinRules.canPin(TrackerView.Kind.TASK, taskPinCount(), false, finished);
 		if (reason != null)
 		{
 			tell(reason, Tone.BAD);
@@ -2615,7 +2615,7 @@ final class GoGame
 		if (egg.pinned)
 			return true;
 
-		String reason = PinRules.canPin(pinCount(), false, false);
+		String reason = eggRefusal();
 		if (reason != null)
 		{
 			tell(reason, Tone.BAD);
@@ -2662,19 +2662,23 @@ final class GoGame
 			unpinEgg(egg);
 	}
 
-	/** Takes everything off the on-screen tracker. */
-	void unpinAll()
+	/** Takes every task off its on-screen box. */
+	void unpinTasks()
 	{
 		startTasks();
 		for (int slot = 0; slot <= TaskCalendar.DAILY_COUNT; slot++)
 			unpinTask(slot);
+	}
 
+	/** Takes every egg off its on-screen box. */
+	void unpinEggs()
+	{
 		for (Egg egg : data.eggs)
 			unpinEgg(egg);
 	}
 
-	/** @return how many tasks and eggs are pinned to the on-screen tracker */
-	int pinCount()
+	/** @return how many tasks are pinned */
+	int taskPinCount()
 	{
 		startTasks();
 		int count = 0;
@@ -2684,6 +2688,13 @@ final class GoGame
 				count++;
 		}
 
+		return count;
+	}
+
+	/** @return how many eggs are pinned */
+	int eggPinCount()
+	{
+		int count = 0;
 		for (Egg egg : data.eggs)
 		{
 			if (egg.pinned)
@@ -2691,6 +2702,12 @@ final class GoGame
 		}
 
 		return count;
+	}
+
+	/** @return why one more egg cannot be pinned, or null when it can */
+	private String eggRefusal()
+	{
+		return PinRules.canPin(TrackerView.Kind.EGG, eggPinCount(), false, false);
 	}
 
 	/**
