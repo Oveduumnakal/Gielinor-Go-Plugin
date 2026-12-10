@@ -111,6 +111,9 @@ final class BattleView
 	private final double foeHp;
 	private final Status mineStatus;
 	private final Status foeStatus;
+	private final String mineEffects;
+	private final String foeEffects;
+	private final List<Integer> usesLeft = new ArrayList<>();
 	private final boolean forcedSwitch;
 	private final boolean canCatch;
 	private double fleeChance = 1.0;
@@ -170,6 +173,8 @@ final class BattleView
 		this.foeHp = foe.hpFraction();
 		this.mineStatus = mine.status();
 		this.foeStatus = foe.status();
+		this.mineEffects = mine.effects().tags();
+		this.foeEffects = foe.effects().tags();
 		this.forcedSwitch = forcedSwitch;
 		this.canCatch = canCatch;
 		this.jarLabel = jar == null ? null : jar.label();
@@ -178,6 +183,8 @@ final class BattleView
 		this.timeLeft = timeLeft;
 		this.options = Collections.unmodifiableList(new ArrayList<>(options));
 		this.moves = mine.moves();
+		for (Move move : moves)
+			usesLeft.add(mine.effects().usesLeft(move));
 	}
 
 	/**
@@ -240,6 +247,38 @@ final class BattleView
 	List<Move> moves()
 	{
 		return moves;
+	}
+
+	/**
+	 * @param index the place of a move in {@link #moves}
+	 * @return how many more times it can be used this battle, or {@link Integer#MAX_VALUE} for no limit
+	 */
+	int usesLeft(int index)
+	{
+		return index >= 0 && index < usesLeft.size() ? usesLeft.get(index) : Integer.MAX_VALUE;
+	}
+
+	/** @return the tags of the support effects on the player's creature, such as "ATK+ PRAY", or an empty text */
+	String mineEffects()
+	{
+		return mineEffects;
+	}
+
+	/** @return the tags of the support effects on the opposing creature, or an empty text */
+	String foeEffects()
+	{
+		return foeEffects;
+	}
+
+	/**
+	 * Words the support effects on a creature as tags to put after its name and status.
+	 *
+	 * @param tags the tags, such as "ATK+ PRAY", or an empty text
+	 * @return a space and the tags in square brackets, or an empty text for none
+	 */
+	static String effectText(String tags)
+	{
+		return tags == null || tags.isEmpty() ? "" : " [" + tags + "]";
 	}
 
 	/** @return whether there is a real choice of move: the creature knows more than one */

@@ -536,6 +536,10 @@ final class BattleControlsModel
 			{
 				Move move = view.moves().get(i);
 				String text = move.plain() ? "Attack" : move.name() + " · " + move.describe();
+				int left = view.usesLeft(i);
+				if (left != Integer.MAX_VALUE)
+					text += " (" + left + " left)";
+
 				rows.add(new String[] {MOVE_PREFIX + i, text, ""});
 			}
 		}

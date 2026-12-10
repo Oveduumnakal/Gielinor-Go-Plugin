@@ -241,6 +241,24 @@ Every feature and every number, in detail. For the short version, see the [READM
   automatic battle picks a move for your creature by power, accuracy and the style match-up. Friends see the same
   moves, and a friend's creature can only use moves its species could really know.
 
+- **Support moves**
+
+  21 moves deal no damage. They heal (**Mend** 30%, **Eat** 40%, **Soul leech** 1/12 of full health each round for
+  5 rounds, **Purify** cures a status and keeps new ones off for 3 rounds), raise your own stats (**Focus**, **Stone
+  skin**, **Quicken**, **Piety**), pray (**Protect from Melee**, **Missiles** or **Magic**: 60% less damage from that
+  style for 2 rounds), lower the foe's (**Intimidate**, **Weaken**, **Curse**, **Confuse**, **Ink cloud**, **Web**),
+  put a status on it (**Entangle** stuns, **Toxic spit** poisons, **Scorch** burns) or **Taunt** it into plain
+  attacks for 2 rounds. Every family learns at least one; `docs/MOVESETS.md` lists who learns what. A creature
+  learns them as it reaches their levels, so one that was already past a level when they arrived does not get that
+  move. A move whose
+  effect is already on fails and wastes the turn ("Bob uses Focus, but it is already on"), as does a status move on
+  a foe that has a status or is immune. Mend and Eat work twice a battle; in the Elite challenge the two uses last
+  the whole run. Effects end when the creature leaves the fight or the battle ends, and are never saved. The battle
+  box shows them as tags after the name (ATK+, DEF-, PRAY, LEECH, WARD, TAUNT). A creature starts with at most two
+  support moves, and an automatic battle uses one only when it helps: it heals when low, prays against the foe's
+  strongest style and buffs on its first turn, never when it can win with an attack. Friend battles need party
+  protocol 11.
+
 - **Status effects**
 
   Some moves can leave a creature **poisoned** (PSN), **envenomed** (VNM), **burned** (BRN), **frozen** (FRZ) or

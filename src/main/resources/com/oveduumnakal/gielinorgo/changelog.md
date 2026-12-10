@@ -77,6 +77,9 @@ A Creature Log, daily tasks and daily events give you goals.
 
 ### New in this release
 
+- **Support moves.** 21 new moves deal no damage: heal, raise your stats, pray against a style, weaken or curse the
+  foe, put a status on it or taunt it. Every family learns at least one. Using a move whose effect is already on
+  fails and wastes the turn. Mend and Eat work twice a battle, and twice in a whole Elite run. (#520)
 - **The jar rings for new players.** Until you choose your first creature, the jar on the game screen rings like
   an incoming call when you log in, so you know where to start. It stops once you open the window. (#525)
 - **First-run intro.** The first time you open the window, the Wise Old Man walks you through the plugin: catching,

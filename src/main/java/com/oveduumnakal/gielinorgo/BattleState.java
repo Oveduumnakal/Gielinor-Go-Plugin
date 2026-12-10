@@ -374,12 +374,26 @@ final class BattleState
 			note(turn, BattleSim.shookOff(attacker, wordingOf(mineAttacks)), mineAttacks, null);
 
 		Move move = pick(attacker, defender, mineAttacks ? moveIndex : foeMoveChoice);
+		attacker.effects().act();
+		if (attacker.effects().taunted() && !move.plain())
+		{
+			turn.lines.add(new BattleLine(attacker.name() + " is taunted and can only attack",
+				wordingOf(mineAttacks) ? Tone.BAD : Tone.GOOD, wordingOf(mineAttacks)));
+			move = Move.basic(attacker.type());
+		}
+
+		if (!move.damaging())
+		{
+			useSupport(mineAttacks, move, turn);
+			return;
+		}
+
 		double mineBefore = mine().hpFraction();
 		double foeBefore = foe().hpFraction();
 		boolean wording = mineAttacks == mode.mineFirstWording;
 		BattleLine line;
 		Status inflicted = null;
-		if (move.accuracy() < 1.0 && random.nextDouble() >= move.accuracy())
+		if (misses(attacker, move))
 		{
 			line = BattleSim.miss(attacker, wording, move);
 		}
@@ -399,6 +413,93 @@ final class BattleState
 		totalAttacks++;
 		if (inflicted != null)
 			note(turn, BattleSim.afflicted(defender, inflicted, wordingOf(!mineAttacks)), !mineAttacks, inflicted);
+	}
+
+	/**
+	 * Rolls whether a move misses: its accuracy, times the attacker's accuracy while a lowering is on. A move that
+	 * cannot miss makes no roll, so battles without support moves roll as they always did.
+	 */
+	private boolean misses(Combatant attacker, Move move)
+	{
+		double chance = move.accuracy() * attacker.effects().accuracyFactor();
+		return chance < 1.0 && random.nextDouble() >= chance;
+	}
+
+	/**
+	 * Makes a move that deals no damage (issue 520). It fails, wasting the turn, when {@link SupportRules#failure}
+	 * says so; a move on the foe can miss; otherwise it heals, cures, puts an effect on its user or on the foe, or puts
+	 * a status on the foe. A change of speed lets the order of the next round be decided again.
+	 */
+	private void useSupport(boolean mineAttacks, Move move, Turn turn)
+	{
+		Combatant user = mineAttacks ? mine() : foe();
+		Combatant target = mineAttacks ? foe() : mine();
+		Support what = move.support();
+		double mineBefore = mine().hpFraction();
+		double foeBefore = foe().hpFraction();
+		boolean wording = wordingOf(mineAttacks);
+		String failed = SupportRules.failure(user, target, move);
+		Status inflicted = null;
+		BattleLine line;
+		if (failed != null)
+		{
+			line = BattleSim.supportFailed(user, move, failed, wording);
+		}
+		else if (!what.kind().onSelf() && misses(user, move))
+		{
+			line = BattleSim.supportMissed(user, move, wording);
+		}
+		else
+		{
+			user.effects().spend(move);
+			String outcome = applySupport(user, target, move);
+			inflicted = what.kind() == Support.Kind.AFFLICT ? target.status() : null;
+			line = BattleSim.supportUsed(user, move, outcome, wording);
+			if (what.speed() != 0)
+				orderKnown = false;
+		}
+
+		record(turn, stamped(tagsNow(line), mineBefore, foeBefore));
+		attacks++;
+		totalAttacks++;
+		if (inflicted != null)
+			note(turn, BattleSim.afflicted(target, inflicted, wordingOf(!mineAttacks)), !mineAttacks, inflicted);
+	}
+
+	/**
+	 * Does what a support move does, once it is known to work.
+	 *
+	 * @return the end of the battle line, such as ": +30 (80/100)", or an empty text
+	 */
+	private String applySupport(Combatant user, Combatant target, Move move)
+	{
+		Support what = move.support();
+		switch (what.kind())
+		{
+			case HEAL:
+				int healed = user.heal(what.heal());
+				return ": +" + healed + " (" + (int) Math.ceil(user.hp()) + "/" + user.maxHp() + ")";
+
+			case PURIFY:
+				Status cured = user.status();
+				user.clearStatus();
+				user.effects().add(move);
+				return cured == null ? ": no status can land" : ": cured of " + cured.noun();
+
+			case AFFLICT:
+				target.afflict(what.status(), random);
+				return "";
+
+			case LOWER:
+			case TAUNT:
+				target.effects().add(move);
+				return what.kind() == Support.Kind.TAUNT ? ": " + target.name() + " is taunted"
+					: ": " + target.name() + "'s " + what.shortChanges();
+
+			default:
+				user.effects().add(move);
+				return what.kind() == Support.Kind.RAISE ? ": " + what.shortChanges() : "";
+		}
 	}
 
 	/**
@@ -489,6 +590,59 @@ final class BattleState
 		hurtByStatus(turn, mineFirstNow);
 		if (!mine().fainted() && !foe().fainted())
 			hurtByStatus(turn, !mineFirstNow);
+
+		if (mine().fainted() || foe().fainted())
+			return;
+
+		drain(turn, mineFirstNow);
+		drain(turn, !mineFirstNow);
+		double mineSpeed = mine().speedNow();
+		double foeSpeed = foe().speedNow();
+		wearOff(turn, mineFirstNow);
+		wearOff(turn, !mineFirstNow);
+		if (mineSpeed != mine().speedNow() || foeSpeed != foe().speedNow())
+			orderKnown = false;
+	}
+
+	/** @return the line with the status each side has now, turned as the scene is */
+	private BattleLine tagsNow(BattleLine line)
+	{
+		Status mineShows = mine().status();
+		Status foeShows = foe().status();
+		return mode.mineFirstWording ? line.withTags(mineShows, foeShows) : line.withTags(foeShows, mineShows);
+	}
+
+	/** Records a line that is acted out as a beat of the fight. */
+	private void record(Turn turn, BattleLine line)
+	{
+		turn.hits.add(line);
+		turn.lines.add(line);
+		duelHits.add(line);
+	}
+
+	/** Heals a creature whose life drain is on, at the end of a round. */
+	private void drain(Turn turn, boolean aboutMine)
+	{
+		Combatant drinker = aboutMine ? mine() : foe();
+		double share = drinker.effects().regen();
+		if (share <= 0 || drinker.hpFraction() >= 1.0)
+			return;
+
+		double mineBefore = mine().hpFraction();
+		double foeBefore = foe().hpFraction();
+		int healed = drinker.heal(share);
+		BattleLine line = new BattleLine(drinker.name() + " drains life +" + healed + " ("
+			+ (int) Math.ceil(drinker.hp()) + "/" + drinker.maxHp() + ")",
+			wordingOf(aboutMine) ? Tone.GOOD : Tone.BAD, wordingOf(aboutMine), BattleLine.Kind.STATUS);
+		record(turn, stamped(tagsNow(line), mineBefore, foeBefore));
+	}
+
+	/** Ends a round for the effects on a creature, telling which ran out. */
+	private void wearOff(Turn turn, boolean aboutMine)
+	{
+		Combatant one = aboutMine ? mine() : foe();
+		for (String name : one.effects().endRound())
+			turn.lines.add(new BattleLine(one.name() + "'s " + name + " wore off", Tone.INFO, wordingOf(aboutMine)));
 	}
 
 	private static boolean bites(Combatant one)
@@ -510,9 +664,10 @@ final class BattleState
 	}
 
 	/**
-	 * Picks the move an attacker uses. A move the player chose is used as it is; a creature with one move uses it; any
-	 * other picks by one weighted draw, so the stronger and the more accurate moves, and those the combat triangle
-	 * favours against the defender, come up more often.
+	 * Picks the move an attacker uses. A move the player chose is used as it is. Otherwise a support move is used when
+	 * {@link SupportRules#autoPick} calls for one; else a creature with one attack uses it, and any other picks among
+	 * its attacks by one weighted draw, so the stronger and the more accurate moves, and those the combat triangle
+	 * favours against the defender, come up more often. A creature that knows no attack uses a plain one.
 	 */
 	private Move pick(Combatant attacker, Combatant defender, int chosen)
 	{
@@ -520,14 +675,28 @@ final class BattleState
 		if (chosen >= 0 && chosen < known.size())
 			return known.get(chosen);
 
-		if (known.size() == 1)
-			return known.get(0);
+		Move support = SupportRules.autoPick(attacker, defender, known);
+		if (support != null)
+			return support;
 
-		double[] weights = new double[known.size()];
+		List<Move> attacking = new ArrayList<>();
+		for (Move move : known)
+		{
+			if (move.damaging())
+				attacking.add(move);
+		}
+
+		if (attacking.isEmpty())
+			return Move.basic(attacker.type());
+
+		if (attacking.size() == 1)
+			return attacking.get(0);
+
+		double[] weights = new double[attacking.size()];
 		double total = 0;
 		for (int i = 0; i < weights.length; i++)
 		{
-			Move move = known.get(i);
+			Move move = attacking.get(i);
 			weights[i] = move.power() * move.accuracy() * move.style().multiplierAgainst(defender.type());
 			total += weights[i];
 		}
@@ -537,10 +706,10 @@ final class BattleState
 		{
 			roll -= weights[i];
 			if (roll < 0)
-				return known.get(i);
+				return attacking.get(i);
 		}
 
-		return known.get(known.size() - 1);
+		return attacking.get(attacking.size() - 1);
 	}
 
 	private void switchTo(int place, Turn turn)
@@ -551,6 +720,7 @@ final class BattleState
 		boolean free = needsSwitch;
 		Combatant before = mine();
 		before.clearStatus();
+		before.effects().clear();
 		myIndex = place;
 		needsSwitch = false;
 		orderKnown = false;
@@ -770,6 +940,8 @@ final class BattleState
 		Combatant opponent = foe();
 		fighter.clearStatus();
 		opponent.clearStatus();
+		Combatant gone = won ? opponent : fighter;
+		gone.effects().clear();
 		if (mode.knockOutLoser)
 		{
 			if (won)
@@ -1008,6 +1180,7 @@ final class BattleState
 		List<Combatant> side = forMine ? mine : theirs;
 		Combatant before = side.get(forMine ? myIndex : foeIndex);
 		before.clearStatus();
+		before.effects().clear();
 		if (forMine)
 		{
 			myIndex = place;

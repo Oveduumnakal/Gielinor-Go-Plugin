@@ -304,9 +304,21 @@ public class GameDataTest
 			JsonObject move = element.getAsJsonObject();
 			String id = move.get("id").getAsString();
 			assertTrue("repeated move " + id, ids.add(id));
-			double power = move.get("power").getAsDouble();
 			double accuracy = move.get("accuracy").getAsDouble();
-			assertTrue(id + ": power " + power, power > 0 && power <= 3.0);
+			if (move.has("support"))
+			{
+				assertFalse(id + " deals no damage, so it has no power", move.has("power"));
+				String kind = move.getAsJsonObject("support")
+					.get("kind")
+					.getAsString();
+				assertNotNull(id + ": support kind", Support.Kind.valueOf(kind));
+			}
+			else
+			{
+				double power = move.get("power").getAsDouble();
+				assertTrue(id + ": power " + power, power > 0 && power <= 3.0);
+			}
+
 			assertTrue(id + ": accuracy " + accuracy, accuracy >= 0.5 && accuracy <= 1.0);
 			assertNotNull(id + ": style", CombatType.valueOf(move.get("style").getAsString()));
 			assertTrue(id + ": name", move.get("name").getAsString().length() > 0);
@@ -424,7 +436,9 @@ public class GameDataTest
 		}
 
 		List<Move> green = table.movesAt(species.find("Green dragon"), 40);
-		assertEquals("Bite", green.get(0).name());
+		assertEquals("Intimidate", green.get(0).name());
+		assertEquals("Dragonfire", green.get(1).name());
+		assertEquals("Scorch", green.get(2).name());
 		assertTrue("Dragonfire is a breath", table.find("dragonfire").second());
 		assertEquals(CombatType.MAGIC, table.find("dragonfire").style());
 		assertTrue("Icy breath is icy", table.find("icy_breath").icy());

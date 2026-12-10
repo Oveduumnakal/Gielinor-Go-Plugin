@@ -20,7 +20,8 @@ level], ...]}}, "species": {species key: pool}}.
 
 The run aborts, writing nothing, when the table is empty, a rule or a pool names something that does not exist, a
 pool does not start with a power 1.0, accuracy 1.0 move at level 1, a pool's levels do not rise, a move is out of
-range, a pool is never used, or no species at all matched a rule.
+range, a move that deals no damage (a support, issue 520) lacks the numbers its kind needs, a pool is never used, or
+no species at all matched a rule.
 """
 import json
 import os
@@ -33,6 +34,9 @@ POOLS = os.path.join(HERE, "move-pools.json")
 STYLES = ("STAB", "SLASH", "CRUSH", "RANGED", "MAGIC")
 SLOTS = ("ATTACK", "SECOND")
 STATUSES = ("POISON", "VENOM", "BURN", "FREEZE", "STUN")
+SUPPORT_KINDS = ("HEAL", "REGEN", "PURIFY", "RAISE", "PRAY", "LOWER", "AFFLICT", "TAUNT")
+GUARDS = ("MELEE", "RANGED", "MAGIC")
+CHANGES = ("attack", "defence", "speed", "accuracy")
 MAX_POWER = 3.0
 MIN_ACCURACY = 0.5
 MAX_MOVES_PER_POOL = 12
@@ -60,7 +64,10 @@ def check_moves(moves):
             fail("move %s has an unknown style %r" % (mid, move.get("style")))
         if not move.get("name"):
             fail("move %s has no name" % mid)
-        if not 0.0 < move.get("power", 0) <= MAX_POWER:
+        support = move.get("support")
+        if support is not None:
+            check_support(mid, move, support)
+        elif not 0.0 < move.get("power", 0) <= MAX_POWER:
             fail("move %s has a power out of range" % mid)
         if not MIN_ACCURACY <= move.get("accuracy", 0) <= 1.0:
             fail("move %s has an accuracy out of range" % mid)
@@ -71,6 +78,32 @@ def check_moves(moves):
             fail("move %s has a broken effect" % mid)
         by_id[mid] = move
     return by_id
+
+
+def check_support(mid, move, support):
+    """Checks a move that deals no damage (issue 520): no power, no effect, a known kind and the numbers it needs."""
+    kind = support.get("kind")
+    if kind not in SUPPORT_KINDS:
+        fail("move %s has an unknown support kind %r" % (mid, kind))
+    if move.get("power", 0) != 0 or move.get("effect") is not None:
+        fail("move %s deals no damage, so it has no power and no effect" % mid)
+    if kind in ("HEAL", "REGEN") and not 0.0 < support.get("heal", 0) <= 1.0:
+        fail("move %s heals out of range" % mid)
+    if kind == "HEAL" and not 1 <= support.get("uses", 0) <= 9:
+        fail("move %s has no use limit" % mid)
+    if kind not in ("HEAL", "AFFLICT") and not 1 <= support.get("turns", 0) <= 9:
+        fail("move %s lasts no rounds" % mid)
+    changes = [support.get(name, 0) for name in CHANGES]
+    if kind == "RAISE" and (not any(c > 0 for c in changes) or any(c < 0 for c in changes)):
+        fail("move %s raises nothing or lowers something" % mid)
+    if kind == "LOWER" and (not any(c < 0 for c in changes) or any(c > 0 for c in changes)):
+        fail("move %s lowers nothing or raises something" % mid)
+    if any(not -0.9 <= c <= 1.0 for c in changes):
+        fail("move %s changes a stat out of range" % mid)
+    if kind == "PRAY" and support.get("guard") not in GUARDS:
+        fail("move %s guards against nothing" % mid)
+    if kind == "AFFLICT" and support.get("status") not in STATUSES:
+        fail("move %s puts no known status on the foe" % mid)
 
 
 def check_pools(table, by_id):

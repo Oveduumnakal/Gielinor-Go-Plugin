@@ -5,7 +5,10 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -61,6 +64,7 @@ final class EliteRun
 	private int stage;
 	private State state = State.OPEN;
 	private MoveTable moves = MoveTable.empty();
+	private final Map<Creature, Map<String, Integer>> healsUsed = new IdentityHashMap<>();
 
 	/**
 	 * Opens a run that plays its battles automatically.
@@ -85,6 +89,18 @@ final class EliteRun
 		this.table = table;
 		this.species = species;
 		this.fighter = fight;
+	}
+
+	/**
+	 * The heal uses of one creature in this run (issue 520). Heals with a use limit do not come back between the
+	 * battles of a run, as health does not; the count lives only as long as the run.
+	 *
+	 * @param creature a creature of the team
+	 * @return its uses so far by move id, written to as it heals
+	 */
+	Map<String, Integer> healsUsed(Creature creature)
+	{
+		return healsUsed.computeIfAbsent(creature, one -> new HashMap<>());
 	}
 
 	/**

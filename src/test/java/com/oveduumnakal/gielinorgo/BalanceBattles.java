@@ -385,7 +385,8 @@ final class BalanceBattles
 	 */
 	static boolean dominated(Move earlier, Move later)
 	{
-		if (earlier.style() != later.style() || earlier.id().equals(later.id()))
+		if (earlier.style() != later.style() || earlier.id().equals(later.id()) || !earlier.damaging()
+			|| !later.damaging())
 			return false;
 
 		boolean noWorse = earlier.power() >= later.power() && earlier.accuracy() >= later.accuracy();
@@ -423,7 +424,9 @@ final class BalanceBattles
 				Move move = table.find(entry.substring(0, entry.indexOf('@')));
 				if (move != null)
 				{
-					all.putIfAbsent(move.id(), move);
+					if (move.damaging())
+						all.putIfAbsent(move.id(), move);
+
 					learned.add(move);
 					levels.add(Integer.parseInt(entry.substring(entry.indexOf('@') + 1)));
 				}
@@ -446,8 +449,8 @@ final class BalanceBattles
 		out.append("Expected damage per round of each move for a level ").append(LEVEL).append(" creature against an ")
 			.append("equal-level creature of the same style (so no triangle), as the mean of ").append(DAMAGE_SAMPLES)
 			.append(" real `BattleSim.damage` rolls times the move's accuracy. ").append(all.size())
-			.append(" moves in ").append(table.poolCount()).append(" pools. The effect column is the chance a hit ")
-			.append("causes a status.\n\n");
+			.append(" moves that deal damage in ").append(table.poolCount()).append(" pools; support moves (issue ")
+			.append("520) deal none and are left out. The effect column is the chance a hit causes a status.\n\n");
 		List<Move> ordered = new ArrayList<>(all.values());
 		ordered.sort(Comparator.comparingDouble(BalanceBattles::expectedDamage).reversed());
 		BalanceTable moves = new BalanceTable("Move", "Style", "Power", "Accuracy", "Damage per round", "Effect");

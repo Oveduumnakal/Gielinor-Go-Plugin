@@ -64,9 +64,10 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	 * challenge and its answer. Version 9 added the {@link #READY} message, which lets both players time a turn of
 	 * such a battle from the same moment, and made every ending of it send {@link #LEAVE}. Version 10 retuned the
 	 * battle data (the Hex move, the stat factors of Rare Magic species and the wild level spread), and both players
-	 * run the same simulation of a friend battle, so a build from before it would roll another winner.
+	 * run the same simulation of a friend battle, so a build from before it would roll another winner. Version 11
+	 * added moves that deal no damage (issue 520), which a build from before it cannot play.
 	 */
-	static final int PROTOCOL = 10;
+	static final int PROTOCOL = 11;
 
 	/** One creature or one egg named in a trade. Exactly one of the species and the egg rarity is set. */
 	static final class Item
