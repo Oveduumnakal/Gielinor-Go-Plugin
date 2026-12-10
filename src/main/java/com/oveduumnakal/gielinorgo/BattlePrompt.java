@@ -50,11 +50,12 @@ final class BattlePrompt
 
 	/**
 	 * @param view the battle that waits
-	 * @return the player's creature with its level and any status, such as {@code Imp Lv 9}
+	 * @return the player's creature with its level, any status and any support effects, such as {@code Imp Lv 9}
 	 */
 	static String mineLine(BattleView view)
 	{
-		return view.mineName() + " Lv " + view.mineLevel() + BattleView.tagText(view.mineStatus());
+		return view.mineName() + " Lv " + view.mineLevel() + BattleView.tagText(view.mineStatus())
+			+ BattleView.effectText(view.mineEffects());
 	}
 
 	/**
@@ -64,7 +65,8 @@ final class BattlePrompt
 	static String foeLine(BattleView view)
 	{
 		String owner = view.friendName() == null ? "" : view.friendName() + "'s ";
-		return owner + view.foeName() + " Lv " + view.foeLevel() + BattleView.tagText(view.foeStatus());
+		return owner + view.foeName() + " Lv " + view.foeLevel() + BattleView.tagText(view.foeStatus())
+			+ BattleView.effectText(view.foeEffects());
 	}
 
 	/**

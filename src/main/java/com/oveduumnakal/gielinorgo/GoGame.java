@@ -3560,10 +3560,14 @@ final class GoGame
 				continue;
 
 			fighters.add(creature);
-			mine.add(new Combatant(found, nameOf(creature), creature.level(), health, creature.rolls())
+			Combatant fighter = new Combatant(found, nameOf(creature), creature.level(), health, creature.rolls())
 				.gilded(creature.gilded)
 				.npc(creature.npcId)
-				.moves(MoveLearning.known(creature, found, moves)));
+				.moves(MoveLearning.known(creature, found, moves));
+			if (run != null)
+				fighter.effects().shareUses(run.healsUsed(creature));
+
+			mine.add(fighter);
 		}
 
 		return mine;

@@ -349,7 +349,7 @@ final class TeamScript
 		for (BattleLine line : lines)
 		{
 			BattleLine.Kind kind = line.kind();
-			if (kind == BattleLine.Kind.SKIPPED || kind == BattleLine.Kind.STATUS)
+			if (kind == BattleLine.Kind.SKIPPED || kind == BattleLine.Kind.STATUS || kind == BattleLine.Kind.SUPPORT)
 			{
 				run = 0;
 				side = null;

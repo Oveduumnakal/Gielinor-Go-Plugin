@@ -81,7 +81,7 @@ public class FiveStylesDataTest
 	}
 
 	@Test
-	public void everyStyleHasItsOwnDefaultPoolOfFourMoves() throws IOException
+	public void everyStyleHasItsOwnDefaultPoolOfFourAttacks() throws IOException
 	{
 		MoveTable table = moves();
 
@@ -91,7 +91,12 @@ public class FiveStylesDataTest
 			String pool = table.poolOf(plain);
 
 			assertEquals(style.name(), "default_" + style.name().toLowerCase(), pool);
-			assertEquals(style.name(), 4, table.describePool(pool).size());
+			int attacks = 0;
+			for (Move move : table.pool(plain))
+				attacks += move.damaging() ? 1 : 0;
+
+			assertEquals(style.name(), 4, attacks);
+			assertTrue(style.name() + " learns a support move", table.pool(plain).size() > attacks);
 			Move first = table.movesAt(plain, 1).get(0);
 			assertEquals(style.name(), style, first.style());
 			assertEquals(style.name(), 1.0, first.power(), 0);

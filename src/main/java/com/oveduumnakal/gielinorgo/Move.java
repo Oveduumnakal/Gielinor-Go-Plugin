@@ -54,6 +54,7 @@ final class Move
 	private String slot;
 	private boolean icy;
 	private Effect effect;
+	private Support support;
 
 	/** Used by Gson. */
 	Move()
@@ -101,6 +102,18 @@ final class Move
 	{
 		this.slot = newSlot;
 		this.icy = isIcy;
+		return this;
+	}
+
+	/**
+	 * Makes the move one that deals no damage, for tests and for building moves in code.
+	 *
+	 * @param what what it does instead
+	 * @return this move
+	 */
+	Move withSupport(Support what)
+	{
+		this.support = what;
 		return this;
 	}
 
@@ -152,6 +165,18 @@ final class Move
 		return icy;
 	}
 
+	/** @return what the move does instead of damage, or null for a move that deals damage */
+	Support support()
+	{
+		return support != null && support.kind() != null ? support : null;
+	}
+
+	/** @return whether the move deals damage; a move with a {@link Support} never does */
+	boolean damaging()
+	{
+		return support() == null;
+	}
+
 	/** @return what the move can do besides damage, or null for nothing */
 	Effect effect()
 	{
@@ -161,10 +186,21 @@ final class Move
 	/**
 	 * Describes the move for a tooltip.
 	 *
-	 * @return the style, power and accuracy, and the effect when there is one
+	 * @return the style, power and accuracy, and the effect when there is one; for a move that deals no damage,
+	 *     what it does, with its accuracy when it can miss
 	 */
 	String describe()
 	{
+		Support what = support();
+		if (what != null)
+		{
+			String text = "Support: " + what.describe();
+			if (!what.kind().onSelf() && accuracy() < 1.0)
+				text += ", accuracy " + Math.round(accuracy() * 100) + "%";
+
+			return text;
+		}
+
 		String text = style().label() + ", power " + trim(power()) + ", accuracy " + Math.round(accuracy() * 100) + "%";
 		if (effect != null && effect.status() != null)
 			text += ", " + Math.round(effect.chance() * 100) + "% " + effect.status().toLowerCase(Locale.ROOT);

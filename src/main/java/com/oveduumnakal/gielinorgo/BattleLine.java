@@ -31,6 +31,12 @@ final class BattleLine
 		/** A status was put on a creature or wore off. It is a quiet beat in which only the tags change. */
 		STATUS,
 
+		/**
+		 * A creature used a move that deals no damage, or such a move failed or missed (issue 520): it acts in place
+		 * and nobody reacts.
+		 */
+		SUPPORT,
+
 		/** Any other line, which is only text. */
 		OTHER
 	}

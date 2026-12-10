@@ -322,6 +322,14 @@ final class DuelActing
 			case TAG:
 				break;
 
+			case CAST:
+				if (step.onLead())
+					lead.act(CreatureBody.Act.ATTACK);
+				else
+					foe.act(CreatureBody.Act.ATTACK);
+
+				break;
+
 			case LEAD_FELL:
 				lead.act(CreatureBody.Act.DEFEATED);
 				break;
@@ -391,6 +399,10 @@ final class DuelActing
 				case SKIP:
 					Side flinching = step.onLead() ? lead : foe;
 					return AttackLength.flinchTicks(flinching.actTicks(CreatureBody.Act.HIT));
+
+				case CAST:
+					Side casting = step.onLead() ? lead : foe;
+					return AttackLength.flinchTicks(casting.actTicks(CreatureBody.Act.ATTACK));
 
 				default:
 					return BattleTimeline.BEAT_TICKS;

@@ -27,6 +27,9 @@ final class MoveTable
 	/** Most moves a creature knows at once. */
 	static final int MAX_KNOWN = 4;
 
+	/** The most moves that deal no damage {@link #movesAt} hands out while there are attacks to fill the rest. */
+	static final int MAX_SUPPORT = 2;
+
 	private static final MoveTable EMPTY = new MoveTable(new Raw());
 
 	/** The shape of the file. */
@@ -202,7 +205,8 @@ final class MoveTable
 
 	/**
 	 * Finds the moves a wild creature of a level knows, and what an old creature is given: the newest four moves its
-	 * level has unlocked.
+	 * level has unlocked, of which at most {@link #MAX_SUPPORT} deal no damage while there are attacks to take their
+	 * place (issue 520), so no creature is handed a set of buffs it cannot win with.
 	 *
 	 * @param species the species
 	 * @param level the creature level
@@ -211,14 +215,29 @@ final class MoveTable
 	List<Move> movesAt(Species species, int level)
 	{
 		List<Move> unlocked = new ArrayList<>();
+		int attacks = 0;
 		for (Learn learn : learnsOf(species))
 		{
-			if (learn.level <= level)
-				unlocked.add(learn.move);
+			if (learn.level > level)
+				continue;
+
+			unlocked.add(learn.move);
+			if (learn.move.damaging())
+				attacks++;
 		}
 
-		int from = Math.max(0, unlocked.size() - MAX_KNOWN);
-		return new ArrayList<>(unlocked.subList(from, unlocked.size()));
+		int supports = unlocked.size() - attacks;
+		int supportRoom = Math.max(Math.min(supports, MAX_SUPPORT), MAX_KNOWN - attacks);
+		int attackRoom = MAX_KNOWN - Math.min(supports, supportRoom);
+		List<Move> kept = new ArrayList<>();
+		for (int i = unlocked.size() - 1; i >= 0 && kept.size() < MAX_KNOWN; i--)
+		{
+			Move move = unlocked.get(i);
+			if (move.damaging() ? attackRoom-- > 0 : supportRoom-- > 0)
+				kept.add(0, move);
+		}
+
+		return kept;
 	}
 
 	/**

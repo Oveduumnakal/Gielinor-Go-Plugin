@@ -29,6 +29,7 @@ final class Combatant
 	private Status status;
 	private int statusTurns;
 	private int venomStep;
+	private final MoveEffects effects = new MoveEffects();
 
 	/**
 	 * Builds a fighter.
@@ -212,6 +213,30 @@ final class Combatant
 		return speed;
 	}
 
+	/** @return the effects of support moves on the fighter in this battle */
+	MoveEffects effects()
+	{
+		return effects;
+	}
+
+	/** @return attack with the raises and lowerings that are on */
+	double attackNow()
+	{
+		return attack * effects.attackFactor();
+	}
+
+	/** @return defence with the raises and lowerings that are on */
+	double defenceNow()
+	{
+		return defence * effects.defenceFactor();
+	}
+
+	/** @return speed with the raises and lowerings that are on */
+	double speedNow()
+	{
+		return speed * effects.speedFactor();
+	}
+
 	/** @return health left */
 	double hp()
 	{
@@ -274,11 +299,12 @@ final class Combatant
 	 * Tells whether a status could be put on the fighter now: it has none and its traits do not block it.
 	 *
 	 * @param wanted the status
-	 * @return true when {@link #afflict} would put it on
+	 * @return true when {@link #afflict} would put it on: the fighter has no status, is not immune and no ward of
+	 *     Purify is on
 	 */
 	boolean canAfflict(Status wanted)
 	{
-		return status == null && !wanted.blockedBy(species.traits());
+		return status == null && !effects.warded() && !wanted.blockedBy(species.traits());
 	}
 
 	/**

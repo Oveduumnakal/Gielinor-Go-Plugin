@@ -93,6 +93,9 @@ final class BattleTimeline
 		/** A status starts or wears off: nothing moves, and the tags change. */
 		TAG,
 
+		/** A creature uses a move that deals no damage (issue 520): it acts in place and nobody reacts. */
+		CAST,
+
 		/** The result is out and the loser goes down. */
 		FINISH,
 
@@ -358,7 +361,8 @@ final class BattleTimeline
 	 * Turns battle lines into steps. The opening line is a beat where nobody strikes ({@link Beat#FACE_OFF}), so text
 	 * and blows stay one to one; a line that is only text makes no step. A hit keeps the style of the move that made
 	 * it, and a miss is marked so the target does not react. Status lines are beats too: hurt ({@link Beat#DOT}),
-	 * lost turn ({@link Beat#SKIP}) and a status that starts or ends ({@link Beat#TAG}).
+	 * lost turn ({@link Beat#SKIP}) and a status that starts or ends ({@link Beat#TAG}). A move that deals no damage is
+	 * acted in place ({@link Beat#CAST}).
 	 *
 	 * @param lines the lines of the battle, in order
 	 * @return one step per line that is something to see
@@ -397,6 +401,10 @@ final class BattleTimeline
 
 				case STATUS:
 					steps.add(Step.ofStatus(Beat.TAG, line));
+					break;
+
+				case SUPPORT:
+					steps.add(Step.ofStatus(Beat.CAST, line));
 					break;
 
 				case CLOSING:

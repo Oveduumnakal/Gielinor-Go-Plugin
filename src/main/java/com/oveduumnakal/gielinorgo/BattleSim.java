@@ -128,8 +128,8 @@ final class BattleSim
 	 */
 	static boolean movesFirst(Combatant mine, Combatant foe, Random random)
 	{
-		if (mine.speed() != foe.speed())
-			return mine.speed() > foe.speed();
+		if (mine.speedNow() != foe.speedNow())
+			return mine.speedNow() > foe.speedNow();
 
 		return mine.level() > foe.level() || (mine.level() == foe.level() && random.nextBoolean());
 	}
@@ -177,7 +177,9 @@ final class BattleSim
 	/**
 	 * Damage of one attack with a move: the attacker's attack stat, times the combat triangle for the move's style
 	 * against the defender's style, times the move's power, times a spread of 0.85 to 1.15, less half the defender's
-	 * defence. A power of 1 leaves the formula exactly as it was before moves existed.
+	 * defence. A power of 1 leaves the formula exactly as it was before moves existed. Raised and lowered attack and
+	 * defence count (issue 520), and a protection prayer on the defender that covers the move's style cuts the result
+	 * by {@link Support#GUARD_CUT}.
 	 *
 	 * @param attacker the creature attacking
 	 * @param move the move used
@@ -188,11 +190,30 @@ final class BattleSim
 	static int damage(Combatant attacker, Move move, Combatant defender, Random random)
 	{
 		double spread = VARIANCE_FLOOR + VARIANCE_RANGE * random.nextDouble();
-		double raw = attacker.attack() * move.style().multiplierAgainst(defender.type()) * move.power() * spread;
+		double raw = attacker.attackNow() * move.style().multiplierAgainst(defender.type()) * move.power() * spread;
 		if (attacker.status() == Status.BURN && move.style().melee())
 			raw *= Status.BURN_MELEE;
 
-		return Math.max(1, (int) Math.round(raw - defender.defence() / 2.0));
+		double guard = defender.effects().guardAgainst(move.style());
+		return Math.max(1, (int) Math.round((raw - defender.defenceNow() / 2.0) * guard));
+	}
+
+	/**
+	 * The damage a move would usually do, with no spread: what automatic play weighs before it picks a support move.
+	 *
+	 * @param attacker the creature attacking
+	 * @param move a move that deals damage
+	 * @param defender the creature that would be hit
+	 * @return the damage, at least 1
+	 */
+	static double expectedDamage(Combatant attacker, Move move, Combatant defender)
+	{
+		double raw = attacker.attackNow() * move.style().multiplierAgainst(defender.type()) * move.power();
+		if (attacker.status() == Status.BURN && move.style().melee())
+			raw *= Status.BURN_MELEE;
+
+		double guard = defender.effects().guardAgainst(move.style());
+		return Math.max(1.0, (raw - defender.defenceNow() / 2.0) * guard) * move.accuracy();
 	}
 
 	/**
@@ -258,6 +279,50 @@ final class BattleSim
 		BattleLine.Kind kind = mine ? BattleLine.Kind.LEAD_HIT : BattleLine.Kind.FOE_HIT;
 		return new BattleLine(text, Tone.INFO, !mine, kind, move.second(), move.style(), move.icy(), true,
 			move.id());
+	}
+
+	/**
+	 * The line of a support move that worked.
+	 *
+	 * @param user the creature that used it
+	 * @param move the move
+	 * @param outcome the end of the line, such as ": attack up", or an empty text
+	 * @param lead whether the user is the lead creature of the scene
+	 * @return the line, acted out over the user
+	 */
+	static BattleLine supportUsed(Combatant user, Move move, String outcome, boolean lead)
+	{
+		return new BattleLine(user.name() + " uses " + move.name() + outcome, lead ? Tone.GOOD : Tone.BAD, lead,
+			BattleLine.Kind.SUPPORT, false, move.style(), false, false, move.id());
+	}
+
+	/**
+	 * The line of a support move that failed and wasted the turn.
+	 *
+	 * @param user the creature that used it
+	 * @param move the move
+	 * @param why why it failed, such as "it is already on"
+	 * @param lead whether the user is the lead creature of the scene
+	 * @return the line, acted out over the user
+	 */
+	static BattleLine supportFailed(Combatant user, Move move, String why, boolean lead)
+	{
+		return new BattleLine(user.name() + " uses " + move.name() + ", but " + why, Tone.INFO, lead,
+			BattleLine.Kind.SUPPORT, false, move.style(), false, true, move.id());
+	}
+
+	/**
+	 * The line of a support move on the foe that missed.
+	 *
+	 * @param user the creature that used it
+	 * @param move the move
+	 * @param lead whether the user is the lead creature of the scene
+	 * @return the line, acted out over the user
+	 */
+	static BattleLine supportMissed(Combatant user, Move move, boolean lead)
+	{
+		return new BattleLine(user.name() + "'s " + move.name() + " missed", Tone.INFO, lead,
+			BattleLine.Kind.SUPPORT, false, move.style(), false, true, move.id());
 	}
 
 	/**
