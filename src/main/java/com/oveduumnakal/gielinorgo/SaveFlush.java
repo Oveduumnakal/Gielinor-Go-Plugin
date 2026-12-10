@@ -4,6 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.nio.channels.OverlappingFileLockException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
@@ -15,8 +16,66 @@ import java.util.function.Consumer;
  */
 final class SaveFlush
 {
+	/**
+	 * Tries a flush to disk makes before it gives up. RuneLite's own save on shutdown holds the profile file for about
+	 * a second, network sync included; twelve tries a quarter second apart wait about three seconds, well inside the
+	 * ten seconds RuneLite allows for shutdown work.
+	 */
+	static final int FLUSH_TRIES = 12;
+
+	/** Wait between two tries of a flush, in milliseconds. */
+	static final long FLUSH_WAIT_MS = 250L;
+
+	/** Waits between two tries of a flush. A seam, so tests do not sleep. */
+	interface Sleeper
+	{
+		/**
+		 * Waits.
+		 *
+		 * @param ms how long, in milliseconds
+		 * @throws InterruptedException when the thread is interrupted while it waits
+		 */
+		void sleep(long ms) throws InterruptedException;
+	}
+
 	private SaveFlush()
 	{
+	}
+
+	/**
+	 * Writes the config to disk, trying again while another save of the same file holds it. RuneLite saves the profile
+	 * on shutdown too, and a second save of the same file in the same program throws
+	 * {@link OverlappingFileLockException} instead of waiting for the first to finish.
+	 *
+	 * @param send writes the config to disk, such as {@code ConfigManager::sendConfig}
+	 * @param sleeper waits between tries
+	 * @return true once a try went through, false when every try met a locked file or the wait was interrupted
+	 */
+	static boolean flush(Runnable send, Sleeper sleeper)
+	{
+		for (int attempt = 1; ; attempt++)
+		{
+			try
+			{
+				send.run();
+				return true;
+			}
+			catch (OverlappingFileLockException e)
+			{
+				if (attempt >= FLUSH_TRIES)
+					return false;
+			}
+
+			try
+			{
+				sleeper.sleep(FLUSH_WAIT_MS);
+			}
+			catch (InterruptedException e)
+			{
+				Thread.currentThread().interrupt();
+				return false;
+			}
+		}
 	}
 
 	/**

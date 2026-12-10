@@ -4,6 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.nio.channels.OverlappingFileLockException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -130,6 +131,83 @@ public class SaveFlushTest
 		queued.get(0).run();
 		assertTrue(done.isDone());
 		assertEquals(1, ran.size());
+	}
+
+	@Test
+	public void aFlushThatGoesThroughFirstTimeDoesNotWait()
+	{
+		List<Long> waits = new ArrayList<>();
+		int[] sends = {0};
+
+		assertTrue(SaveFlush.flush(() -> sends[0]++, waits::add));
+
+		assertEquals(1, sends[0]);
+		assertTrue(waits.isEmpty());
+	}
+
+	@Test
+	public void aFlushTriesAgainWhileTheFileIsLocked()
+	{
+		List<Long> waits = new ArrayList<>();
+		int[] sends = {0};
+
+		boolean flushed = SaveFlush.flush(() ->
+		{
+			sends[0]++;
+			if (sends[0] < 3)
+				throw new OverlappingFileLockException();
+		}, waits::add);
+
+		assertTrue(flushed);
+		assertEquals(3, sends[0]);
+		assertEquals(Arrays.asList(SaveFlush.FLUSH_WAIT_MS, SaveFlush.FLUSH_WAIT_MS), waits);
+	}
+
+	@Test
+	public void aFlushGivesUpAfterTheLastTry()
+	{
+		List<Long> waits = new ArrayList<>();
+		int[] sends = {0};
+
+		boolean flushed = SaveFlush.flush(() ->
+		{
+			sends[0]++;
+			throw new OverlappingFileLockException();
+		}, waits::add);
+
+		assertFalse(flushed);
+		assertEquals(SaveFlush.FLUSH_TRIES, sends[0]);
+		assertEquals(SaveFlush.FLUSH_TRIES - 1, waits.size());
+	}
+
+	@Test
+	public void anInterruptedFlushStopsAndKeepsTheInterrupt()
+	{
+		int[] sends = {0};
+
+		boolean flushed = SaveFlush.flush(() ->
+		{
+			sends[0]++;
+			throw new OverlappingFileLockException();
+		}, ms ->
+		{
+			throw new InterruptedException();
+		});
+
+		assertFalse(flushed);
+		assertEquals(1, sends[0]);
+		assertTrue(Thread.interrupted());
+	}
+
+	@Test(expected = IllegalStateException.class)
+	public void aFlushDoesNotHideOtherErrors()
+	{
+		SaveFlush.flush(() ->
+		{
+			throw new IllegalStateException("disk full");
+		}, ms ->
+		{
+		});
 	}
 
 	@Test
