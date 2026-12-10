@@ -1292,6 +1292,9 @@ final class GoGame
 			{
 				tell(entry, "Broke free and ran away!", Tone.BAD);
 				cues.accept(Cue.BROKE_FREE);
+				if (chainCount(entry.species()) > 0)
+					endChain();
+
 				return CatchOutcome.FLED;
 			}
 
@@ -1319,6 +1322,7 @@ final class GoGame
 		if (!rating.isEmpty())
 			tell(entry, rating, Tone.FIND);
 
+		extendChain(entry);
 		addTrainerXp(CatchRules.catchXp(entry.level()));
 		payCatch(entry);
 		settleMilestones();
@@ -2677,9 +2681,10 @@ final class GoGame
 			unpinEgg(egg);
 	}
 
-	/** Takes every task off its on-screen box. */
+	/** Takes every task, and the catch chain, off the on-screen tasks box. */
 	void unpinTasks()
 	{
+		pinChain(false);
 		startTasks();
 		for (int slot = 0; slot <= TaskCalendar.DAILY_COUNT; slot++)
 			unpinTask(slot);
@@ -2757,9 +2762,10 @@ final class GoGame
 	 *
 	 * @param tasks the Tasks view, whose rows are the day's three tasks and then the week's
 	 * @param eggs the egg views, in the order the player carries them
-	 * @return the pinned tasks and then the pinned eggs
+	 * @param chain the catch chain, or null for none
+	 * @return the pinned tasks, the chain if pinned, and then the pinned eggs
 	 */
-	private static TrackerView trackerView(TaskView tasks, List<EggView> eggs)
+	private static TrackerView trackerView(TaskView tasks, List<EggView> eggs, ChainView chain)
 	{
 		List<TrackerView.Line> lines = new ArrayList<>();
 		List<TaskView.Row> rows = tasks.rows();
@@ -2770,6 +2776,9 @@ final class GoGame
 				lines.add(new TrackerView.Line(TrackerView.Kind.TASK, TrackerView.taskId(slot), row.label(),
 					row.count(), row.fraction(), null, row.done()));
 		}
+
+		if (chain != null && chain.pinned())
+			lines.add(chain.trackerLine());
 
 		for (int place = 0; place < eggs.size(); place++)
 		{
@@ -2814,7 +2823,8 @@ final class GoGame
 			.withStarters(starterOffer())
 			.withIntroOffered(introOffered())
 			.withTitle(shownTitle(), titles())
-			.withTracker(trackerView(tasks, eggs));
+			.withTracker(trackerView(tasks, eggs, chainView()))
+			.withChain(chainView());
 	}
 
 	/** @return how many caught species count toward the Log: known ones that are not quest-only */
@@ -3310,6 +3320,72 @@ final class GoGame
 		}
 	}
 
+	/**
+	 * @param entry a species
+	 * @return how many of it were caught in a row, 0 when the chain is of another species or there is none
+	 */
+	int chainCount(Species entry)
+	{
+		return entry.key().equals(data.chainSpecies) ? data.chainCount : 0;
+	}
+
+	/**
+	 * Pins the catch chain to the on-screen tasks box, or takes it off. The pin stays when one chain ends and the
+	 * next begins.
+	 *
+	 * @param pinned true to pin it
+	 */
+	void pinChain(boolean pinned)
+	{
+		if (data.chainPinned != pinned)
+		{
+			data.chainPinned = pinned;
+			dirty = true;
+		}
+	}
+
+	/** Adds a catch to the chain, starting a new one when it is of another species. */
+	private void extendChain(WildEntry entry)
+	{
+		Species caught = entry.species();
+		if (!caught.key().equals(data.chainSpecies))
+		{
+			endChain();
+			data.chainSpecies = caught.key();
+		}
+
+		data.chainCount++;
+		int multiplier = ChainRules.multiplier(data.chainCount);
+		if (multiplier > ChainRules.multiplier(data.chainCount - 1))
+			tell(entry, ChainRules.line(caught.name(), data.chainCount) + "!", Tone.FIND);
+	}
+
+	/** Ends the chain, saying so when it had made the odds better. */
+	private void endChain()
+	{
+		if (ChainRules.multiplier(data.chainCount) > 1)
+			tell(chainName() + " chain ended at " + data.chainCount, Tone.INFO);
+
+		data.chainSpecies = null;
+		data.chainCount = 0;
+		dirty = true;
+	}
+
+	private String chainName()
+	{
+		Species chained = species.find(data.chainSpecies);
+		return chained == null ? data.chainSpecies : chained.name();
+	}
+
+	/** @return the catch chain for the window, or null when there is none */
+	private ChainView chainView()
+	{
+		if (data.chainSpecies == null || data.chainCount < 1)
+			return null;
+
+		return new ChainView(chainName(), data.chainCount, data.chainPinned);
+	}
+
 	/** @return whether the Gilded charm is owned, which is milestone {@link Milestones#CHARM_ID} being paid */
 	boolean hasGildedCharm()
 	{
@@ -3331,6 +3407,18 @@ final class GoGame
 	int gildedOneIn(int base)
 	{
 		return hasGildedCharm() ? Math.max(1, base / 2) : base;
+	}
+
+	/**
+	 * Applies the Gilded charm and the catch chain to a species' odds.
+	 *
+	 * @param entry the species that is turning wild
+	 * @param base its odds without either: one in this many
+	 * @return one in this many
+	 */
+	int gildedOneIn(Species entry, int base)
+	{
+		return Math.max(1, gildedOneIn(base) / ChainRules.multiplier(chainCount(entry)));
 	}
 
 	/**

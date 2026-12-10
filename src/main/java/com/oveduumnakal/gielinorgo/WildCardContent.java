@@ -70,6 +70,7 @@ final class WildCardContent
 	private final String words;
 	private final String odds;
 	private final String knockedOutLine;
+	private String chainLine;
 
 	private WildCardContent(String name, int nameRgb, String level, List<SummaryContent.Chip> chips,
 		String recordLabel, int recordRgb, List<StatRow> stats, String words, String odds, String knockedOutLine)
@@ -115,6 +116,26 @@ final class WildCardContent
 		return new WildCardContent(entry.prefix() + species.name(), rgb, "Lv " + entry.level(), chips,
 			record == null ? null : record.label(), record == null ? 0 : record.rgb(), rows,
 			String.join(" · ", species.words(2)), odds, knockedOut ? KNOCKED_OUT_LINE : null);
+	}
+
+	/**
+	 * Adds the catch chain to the card, for a creature of the species being chained. Call it while the card is still
+	 * being made.
+	 *
+	 * @param count catches of the species in a row; 0 adds nothing
+	 * @return this content
+	 */
+	WildCardContent withChain(int count)
+	{
+		chainLine = count > 0 ? "Chain: " + count + (ChainRules.multiplier(count) > 1
+			? " (gilded x" + ChainRules.multiplier(count) + ")" : "") : null;
+		return this;
+	}
+
+	/** @return the chain's line, or null when the species is not being chained */
+	String chainLine()
+	{
+		return chainLine;
 	}
 
 	/** @return the creature's name with any Gilded or Roaming prefix */

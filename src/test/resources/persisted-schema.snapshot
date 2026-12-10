@@ -35,6 +35,9 @@ class SaveData {
   battlesWon: int
   bossKills: Set<String>
   caught: Map<String, Integer>
+  chainCount: int
+  chainPinned: boolean
+  chainSpecies: String
   eggs: List<Egg>
   eliteClears: int
   gilded: Set<String>

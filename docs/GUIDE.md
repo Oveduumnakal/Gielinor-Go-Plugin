@@ -501,6 +501,14 @@ Every feature and every number, in detail. For the short version, see the [READM
   **Found near:** two or three places with the most of them, the skill that brings it, or **Egg from ... kills** for a
   boss. The places come from the OSRS Wiki; a few raid and minigame monsters have none.
 
+- **Catch chains**
+
+  Catch the same species again and again and it turns up gilded more often: twice as often from 10 catches in a row,
+  three times from 20 and four times from 31, on top of the Gilded charm and weekend events. Catching another species
+  ends the chain, and so does the chained species running away; a creature that only breaks free does not. A wild
+  creature of the chained species shows the count in its tooltip and info card. The Collection page shows the chain
+  too, with a pin button that puts it in the pinned tasks box.
+
 ### Creature Log milestones
 
 - **Rewards for a growing Log**

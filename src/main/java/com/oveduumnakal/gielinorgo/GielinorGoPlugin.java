@@ -729,7 +729,7 @@ public class GielinorGoPlugin extends Plugin
 			WorldPoint point = player == null ? null : player.getWorldLocation();
 			boolean underground = point != null && Terrain.underground(point.getX(), point.getY());
 			WildEntry entry = tracker.offerLoose(species, underground,
-				game.gildedOneIn(calendar.gildedOneIn(species, events, spawnClock)), events);
+				game.gildedOneIn(species, calendar.gildedOneIn(species, events, spawnClock)), events);
 			if (entry == null)
 				return;
 
@@ -964,7 +964,8 @@ public class GielinorGoPlugin extends Plugin
 
 			if (tracked != null && !bubbles.showing(tracked.wildId())
 				&& WildHover.wanted(config.wildTooltip(), false, true, director.active()))
-				wildHover.update(tracked.wildId(), WildTip.text(tracked), System.currentTimeMillis());
+				wildHover.update(tracked.wildId(), WildTip.text(tracked, game.chainCount(tracked.species())),
+					System.currentTimeMillis());
 			else
 				wildHover.clear();
 		}
@@ -1108,7 +1109,9 @@ public class GielinorGoPlugin extends Plugin
 		boolean knockedOut = knockedOut(wildId);
 		boolean ready = !entry.battled() && game.canBattle(now, config.chooseBattleActions())
 			&& !body.life().leaving();
-		return new BubbleOffer(wildId, jar, owned, ready, knockedOut, WildCardContent.of(entry, shown, knockedOut));
+		WildCardContent card = WildCardContent.of(entry, shown, knockedOut)
+			.withChain(game.chainCount(entry.species()));
+		return new BubbleOffer(wildId, jar, owned, ready, knockedOut, card);
 	}
 
 	/**
@@ -2335,7 +2338,7 @@ public class GielinorGoPlugin extends Plugin
 		WildEntry entry = tracker.offer(npc.getIndex(), npc.getId(), species,
 			WildEligibility.combatLevel(species, npc.getCombatLevel()), underground,
 			now, calendar.monsterChance(species, config.wildChance(), events, spawnClock),
-			game.gildedOneIn(calendar.gildedOneIn(species, events, spawnClock)), events);
+			game.gildedOneIn(species, calendar.gildedOneIn(species, events, spawnClock)), events);
 		if (entry == null)
 			return;
 
@@ -3518,6 +3521,12 @@ public class GielinorGoPlugin extends Plugin
 			public void challenge(String championId)
 			{
 				onGameThread(() -> GielinorGoPlugin.this.challenge(championId));
+			}
+
+			@Override
+			public void pinChain(boolean pinned)
+			{
+				onGameThread(() -> game.pinChain(pinned));
 			}
 
 			@Override

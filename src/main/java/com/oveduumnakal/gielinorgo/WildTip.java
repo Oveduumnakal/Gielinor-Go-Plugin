@@ -31,6 +31,18 @@ final class WildTip
 	 */
 	static String text(WildEntry entry)
 	{
+		return text(entry, 0);
+	}
+
+	/**
+	 * Builds the tooltip text of a creature that may be of the species the player is chaining.
+	 *
+	 * @param entry the wild creature
+	 * @param chain catches of its species in a row, 0 for none
+	 * @return {@link #text(WildEntry)}, with a line for the chain
+	 */
+	static String text(WildEntry entry, int chain)
+	{
 		Species species = entry.species();
 		Rarity rarity = species.rarity();
 		Color nameColor = entry.gilded() ? GILDED_COLOR : rarity.color();
@@ -42,6 +54,9 @@ final class WildTip
 		WildRecord record = entry.record();
 		if (record != null)
 			text.append(LINE_BREAK).append(colored(record.rgb(), record.tipText()));
+
+		if (chain > 0)
+			text.append(LINE_BREAK).append(clean(ChainRules.line(species.name(), chain)));
 
 		return text.toString();
 	}
