@@ -495,6 +495,12 @@ Every feature and every number, in detail. For the short version, see the [READM
   and how many days are left to the next egg. The plugin goes by your computer's clock, so changing the clock would
   cheat; nothing stops that in a single-player side game.
 
+- **Where to find each species**
+
+  Click a row of the Creature Log, also one you have never met, and the strip at the bottom says where to get it:
+  **Found near:** two or three places with the most of them, the skill that brings it, or **Egg from ... kills** for a
+  boss. The places come from the OSRS Wiki; a few raid and minigame monsters have none.
+
 ### Creature Log milestones
 
 - **Rewards for a growing Log**

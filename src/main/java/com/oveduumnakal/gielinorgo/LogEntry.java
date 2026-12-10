@@ -21,6 +21,7 @@ final class LogEntry
 	private final boolean retired;
 	private final String examine;
 	private final List<Stage> line;
+	private String found;
 
 	/** One stage of an evolution line: its name, and whether the player has met it. */
 	static final class Stage
@@ -107,6 +108,26 @@ final class LogEntry
 		this.type = type;
 		this.caughtCount = caughtCount;
 		this.seen = seen;
+	}
+
+	/**
+	 * Copies the entry with the line that says where to get the species.
+	 *
+	 * @param text the line, such as {@code Found near: Lumbridge}, or null for none
+	 * @return the copy
+	 */
+	LogEntry withFound(String text)
+	{
+		LogEntry copy = new LogEntry(name, speciesLevel, rarity, type, caughtCount, seen, gilded, retired, examine,
+			line);
+		copy.found = text;
+		return copy;
+	}
+
+	/** @return the line that says where to get the species, or null when there is none */
+	String found()
+	{
+		return found;
 	}
 
 	/** @return the species name */

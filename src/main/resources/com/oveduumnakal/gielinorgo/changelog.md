@@ -118,6 +118,7 @@ A Creature Log, daily tasks and daily events give you goals.
   open as an even honeycomb with easier-to-read counts. (#266)
 - **Pinned boxes in battle.** The pinned party and tracker stay on screen during a battle, the party's health
   follows the fight, and the battle box opens beside them. (#527)
+- **Found near.** The Creature Log says where to get each species, also the ones you have never met. (#519)
 - **Two pinned boxes.** Pinned tasks and pinned eggs have a box each, with room for 5 in each. (#528)
 - **Pin Party.** A button on the Party page, and a setting, show your team
   (portraits, names, levels and health) in a box on the game screen. Drag one creature onto another there to swap

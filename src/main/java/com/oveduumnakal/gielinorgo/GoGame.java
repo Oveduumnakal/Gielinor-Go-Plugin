@@ -137,6 +137,8 @@ final class GoGame
 	private final EvolutionTable evolutions;
 	private Conditions conditions = Conditions.NONE;
 	private ExamineTable examine = ExamineTable.empty();
+	private LocationTable locations = LocationTable.empty();
+	private SkillingTable skilling = SkillingTable.empty();
 	private final ChampionTable champions;
 	private RematchTable rematches = RematchTable.empty();
 	private final Random random;
@@ -230,6 +232,19 @@ final class GoGame
 	void examine(ExamineTable table)
 	{
 		this.examine = table;
+		this.log = null;
+	}
+
+	/**
+	 * Sets what the Creature Log says about where to get each species.
+	 *
+	 * @param places the places each species spawns
+	 * @param skills the species gathering skills bring
+	 */
+	void whereFound(LocationTable places, SkillingTable skills)
+	{
+		this.locations = places;
+		this.skilling = skills;
 		this.log = null;
 	}
 
@@ -3241,6 +3256,7 @@ final class GoGame
 	void bosses(BossTable table)
 	{
 		bossTable = table == null ? BossTable.empty() : table;
+		log = null;
 	}
 
 	/** @return the bosses whose kills give an egg */
@@ -4501,6 +4517,12 @@ final class GoGame
 		return step.when() == null ? null : step.when().phrase();
 	}
 
+	private String foundLine(Species entry)
+	{
+		return FoundLine.of(entry, bossTable.isBoss(entry), locations.placesOf(entry.key()), skilling.sourceOf(entry),
+			skilling.exclusive(entry));
+	}
+
 	private List<LogEntry> log()
 	{
 		if (log != null)
@@ -4515,7 +4537,7 @@ final class GoGame
 
 			entries.add(new LogEntry(entry.name(), entry.level(), entry.rarity(), entry.style(),
 				count == null ? 0 : count, data.seen.contains(entry.key()), data.gilded.contains(entry.key()),
-				entry.questOnly(), examine.textFor(entry.key()), evolutionLine(entry)));
+				entry.questOnly(), examine.textFor(entry.key()), evolutionLine(entry)).withFound(foundLine(entry)));
 		}
 
 		log = Collections.unmodifiableList(entries);
