@@ -4,6 +4,9 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -80,5 +83,38 @@ public class CatchOddsTest
 
 		assertEquals(CatchOdds.of(JarType.IRON, foe, false, CatchOdds.NOT_IN_BATTLE),
 			CatchOdds.of(JarType.IRON, foe, false, -0.25), EPS);
+	}
+
+	@Test
+	public void aStatusMakesACreatureEasierToCatchInBattle()
+	{
+		Set<Trait> none = EnumSet.noneOf(Trait.class);
+		double plain = CatchRules.inBattle(JarType.BRONZE, 200, none, 0.5, null);
+
+		assertEquals(plain * 1.5, CatchRules.inBattle(JarType.BRONZE, 200, none, 0.5, Status.FREEZE), EPS);
+		assertEquals(plain * 1.5, CatchRules.inBattle(JarType.BRONZE, 200, none, 0.5, Status.STUN), EPS);
+		assertEquals(plain * 1.25, CatchRules.inBattle(JarType.BRONZE, 200, none, 0.5, Status.POISON), EPS);
+		assertEquals(plain * 1.25, CatchRules.inBattle(JarType.BRONZE, 200, none, 0.5, Status.VENOM), EPS);
+		assertEquals(plain * 1.25, CatchRules.inBattle(JarType.BRONZE, 200, none, 0.5, Status.BURN), EPS);
+	}
+
+	@Test
+	public void aStatusStaysInsideTheCatchLimits()
+	{
+		Set<Trait> none = EnumSet.noneOf(Trait.class);
+
+		assertEquals(CatchRules.MAX_CHANCE, CatchRules.inBattle(JarType.DRAGON, 1, none, 0.0, Status.FREEZE), EPS);
+		assertEquals(CatchRules.MIN_CHANCE, CatchRules.inBattle(JarType.BRONZE, 5000, none, 1.0, Status.STUN), EPS);
+	}
+
+	@Test
+	public void theShownOddsIncludeTheStatusOnlyDuringABattle()
+	{
+		WildEntry foe = entry(80);
+
+		assertEquals(CatchRules.inBattle(JarType.IRON, 80, foe.traits(), 0.5, Status.BURN),
+			CatchOdds.of(JarType.IRON, foe, false, 0.5, Status.BURN), EPS);
+		assertEquals(CatchOdds.of(JarType.IRON, foe, false, CatchOdds.NOT_IN_BATTLE),
+			CatchOdds.of(JarType.IRON, foe, false, CatchOdds.NOT_IN_BATTLE, Status.BURN), EPS);
 	}
 }

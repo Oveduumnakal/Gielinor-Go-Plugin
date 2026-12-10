@@ -2406,13 +2406,14 @@ public class GielinorGoPlugin extends Plugin
 	{
 		boolean knockedOut = knockedOut(entry.wildId());
 		double healthLeft = inBattleWith(entry) ? foeHealthLeft() : CatchOdds.NOT_IN_BATTLE;
+		Status status = inBattleWith(entry) ? foeStatus() : null;
 		List<JarSuggest.JarChoice> choices = new ArrayList<>();
 		for (Map.Entry<JarType, Integer> owned : game.ownedJars().entrySet())
 		{
 			JarType jar = owned.getKey();
 			boolean matching = jar.specialty() && entry.traits().contains(jar.trait());
 			choices.add(new JarSuggest.JarChoice(jar, owned.getValue(),
-				CatchOdds.of(jar, entry, knockedOut, healthLeft), matching));
+				CatchOdds.of(jar, entry, knockedOut, healthLeft, status), matching));
 		}
 
 		return choices;
@@ -2480,8 +2481,9 @@ public class GielinorGoPlugin extends Plugin
 		String odds = " - no jars";
 		if (jar != null)
 		{
-			double chance = CatchOdds.of(jar, entry, knockedOut(wildId),
-				inBattleWith(entry) ? foeHealthLeft() : CatchOdds.NOT_IN_BATTLE);
+			double healthLeft = inBattleWith(entry) ? foeHealthLeft() : CatchOdds.NOT_IN_BATTLE;
+			Status status = inBattleWith(entry) ? foeStatus() : null;
+			double chance = CatchOdds.of(jar, entry, knockedOut(wildId), healthLeft, status);
 			odds = " - " + jar.label() + " jar " + percent(chance);
 		}
 
@@ -2856,6 +2858,14 @@ public class GielinorGoPlugin extends Plugin
 		BattleState state = director.session().state();
 		Combatant foe = state.foe();
 		return foe.hpFraction();
+	}
+
+	/** @return the status of the creature in the battle the player steers, or null for none */
+	private Status foeStatus()
+	{
+		BattleState state = director.session().state();
+		Combatant foe = state.foe();
+		return foe.status();
 	}
 
 	/**

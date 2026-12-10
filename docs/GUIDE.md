@@ -271,7 +271,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   time, when the creature is switched out and when the battle ends; it is never saved. The battle text says it
   ("Bob is poisoned!", "Bob is hurt by poison -3 (12/40)", "Bob is frozen solid", "Bob shook it off"), a small
   coloured tag floats over an affected creature in a battle that is acted out, and the battle box shows the tag next
-  to each name. Friends see the same statuses (party protocol 4).
+  to each name. A wild creature with a status is easier to catch while it lasts (see **Catch** below). Friends see the same statuses (party protocol 4).
 
 - **Fainting**
 
@@ -364,8 +364,9 @@ Every feature and every number, in detail. For the short version, see the [READM
     The battle is lost when your whole team is down. Only creatures rested to a quarter of their health or more
     take part, and a creature that fainted in an earlier battle sits out.
   - **Catch** (wild creatures only): throws the jar chosen in the header. The chance grows with the health the
-    creature has lost, from the normal chance at full health up to 1.5 times it near zero (the right-click menu shows
-    the odds). A jar that does not hold costs your turn and the creature attacks; a catch or a creature that runs off
+    creature has lost, from the normal chance at full health up to 1.5 times it near zero. A status helps too: x1.5
+    while the creature is frozen or stunned, x1.25 while it is poisoned, envenomed or burned (the right-click menu
+    shows the odds). A jar that does not hold costs your turn and the creature attacks; a catch or a creature that runs off
     ends the battle with the usual catch scene.
   - **Item**: uses a healing item you own as your turn, so the other creature attacks. A Small or Large salve heals
     a creature of your team that is still up and hurt, a Revive draught brings back a creature that fainted in this
