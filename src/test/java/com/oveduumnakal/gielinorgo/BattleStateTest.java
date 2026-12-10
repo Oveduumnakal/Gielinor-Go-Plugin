@@ -260,7 +260,7 @@ public class BattleStateTest
 	{
 		List<Double> seen = new ArrayList<>();
 		BattleState state = wild(team(new Combatant(GOBLIN, 20, 1.0)), new Combatant(GOBLIN, 20, 0.4), 1,
-			(jar, healthLeft) ->
+			(jar, healthLeft, status) ->
 			{
 				seen.add(healthLeft);
 				return CatchOutcome.CAUGHT;
@@ -280,7 +280,7 @@ public class BattleStateTest
 	public void aJarThatBreaksFreeLetsTheFoeAttack()
 	{
 		BattleState state = wild(team(new Combatant(GOBLIN, 20, 1.0)), new Combatant(GOBLIN, 20, 1.0), 1,
-			(jar, healthLeft) -> CatchOutcome.BROKE_FREE);
+			(jar, healthLeft, status) -> CatchOutcome.BROKE_FREE);
 
 		TurnResult turn = state.step(BattleChoice.catching(null));
 
@@ -294,7 +294,7 @@ public class BattleStateTest
 	public void aCreatureThatRunsOffEndsTheBattle()
 	{
 		BattleState state = wild(team(new Combatant(GOBLIN, 20, 1.0)), new Combatant(GOBLIN, 20, 1.0), 1,
-			(jar, healthLeft) -> CatchOutcome.FLED);
+			(jar, healthLeft, status) -> CatchOutcome.FLED);
 
 		assertEquals(TurnResult.Status.FOE_FLED, state.step(BattleChoice.catching(null)).status());
 	}
@@ -305,7 +305,7 @@ public class BattleStateTest
 		for (CatchOutcome outcome : new CatchOutcome[]{CatchOutcome.NO_JARS, CatchOutcome.FULL})
 		{
 			BattleState state = wild(team(new Combatant(GOBLIN, 20, 1.0)), new Combatant(GOBLIN, 20, 1.0), 1,
-				(jar, healthLeft) -> outcome);
+				(jar, healthLeft, status) -> outcome);
 
 			TurnResult turn = state.step(BattleChoice.catching(null));
 

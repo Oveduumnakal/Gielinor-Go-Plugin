@@ -30,6 +30,12 @@ final class CatchRules
 	/** Most a catch chance grows while a battle is on: the share of health lost times this, added to 1. */
 	static final double BATTLE_BONUS = 0.5;
 
+	/** Multiplier on the catch chance in a battle while the creature is frozen or stunned. */
+	static final double SKIPPING_STATUS_BONUS = 1.5;
+
+	/** Multiplier on the catch chance in a battle while the creature is poisoned, envenomed or burned. */
+	static final double DAMAGING_STATUS_BONUS = 1.25;
+
 	/** Chance that a creature runs away after breaking out of a jar. */
 	static final double FLEE_CHANCE = 0.3;
 
@@ -107,9 +113,40 @@ final class CatchRules
 	 */
 	static double inBattle(JarType jar, int combatLevel, Set<Trait> traits, double healthLeft)
 	{
+		return inBattle(jar, combatLevel, traits, healthLeft, null);
+	}
+
+	/**
+	 * Chance that a jar thrown in the middle of a battle catches a creature that may have a status. The health bonus
+	 * of {@link #inBattle(JarType, int, Set, double)} is multiplied by {@link #statusBonus}.
+	 *
+	 * @param jar the jar thrown
+	 * @param combatLevel the monster's combat level
+	 * @param traits the monster's traits, which a specialty jar may be good at
+	 * @param healthLeft the share of full health the monster has left, from 0 to 1
+	 * @param status the status the monster has, or null for none
+	 * @return the chance, from {@link #MIN_CHANCE} to {@link #MAX_CHANCE}
+	 */
+	static double inBattle(JarType jar, int combatLevel, Set<Trait> traits, double healthLeft, Status status)
+	{
 		double lost = Math.max(0.0, Math.min(1.0, 1.0 - healthLeft));
 		double base = jar.bonusAgainst(traits) * CHANCE_PIVOT / (CHANCE_PIVOT + Math.max(0, combatLevel));
-		return Math.max(MIN_CHANCE, Math.min(MAX_CHANCE, base * (1.0 + BATTLE_BONUS * lost)));
+		double bonus = (1.0 + BATTLE_BONUS * lost) * statusBonus(status);
+		return Math.max(MIN_CHANCE, Math.min(MAX_CHANCE, base * bonus));
+	}
+
+	/**
+	 * What a status multiplies the catch chance by.
+	 *
+	 * @param status the status, or null for none
+	 * @return {@link #SKIPPING_STATUS_BONUS}, {@link #DAMAGING_STATUS_BONUS} or 1
+	 */
+	static double statusBonus(Status status)
+	{
+		if (status == null)
+			return 1.0;
+
+		return status.skipping() ? SKIPPING_STATUS_BONUS : DAMAGING_STATUS_BONUS;
 	}
 
 	/**

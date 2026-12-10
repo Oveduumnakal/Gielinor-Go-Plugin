@@ -29,8 +29,24 @@ final class CatchOdds
 	 */
 	static double of(JarType jar, WildEntry entry, boolean knockedOut, double healthLeft)
 	{
+		return of(jar, entry, knockedOut, healthLeft, null);
+	}
+
+	/**
+	 * Works out the chance of one jar on one creature that may have a status in the battle.
+	 *
+	 * @param jar the jar thrown
+	 * @param entry the wild creature
+	 * @param knockedOut whether it lies knocked out after losing a battle
+	 * @param healthLeft the share of full health it has left in the battle the player steers, or
+	 *        {@link #NOT_IN_BATTLE} (any negative number) when no battle with it is on
+	 * @param status the status it has in that battle, or null for none; ignored outside a battle
+	 * @return the chance, from {@link CatchRules#MIN_CHANCE} to {@link CatchRules#MAX_CHANCE}
+	 */
+	static double of(JarType jar, WildEntry entry, boolean knockedOut, double healthLeft, Status status)
+	{
 		if (healthLeft >= 0)
-			return CatchRules.inBattle(jar, entry.combatLevel(), entry.traits(), healthLeft);
+			return CatchRules.inBattle(jar, entry.combatLevel(), entry.traits(), healthLeft, status);
 
 		return CatchRules.chance(jar, entry.combatLevel(), entry.weakened(), entry.traits(), knockedOut);
 	}

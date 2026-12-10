@@ -1232,17 +1232,20 @@ final class GoGame
 
 	/**
 	 * Throws a jar in the middle of a battle, at a creature that is still standing: the chance grows with the health
-	 * it has lost ({@link CatchRules#inBattle}). The jar, the room and the trade locks are checked as for any throw.
+	 * it has lost and with a status ({@link CatchRules#inBattle}). The jar, the room and the trade locks are checked
+	 * as for any throw.
 	 *
 	 * @param entry the wild creature
 	 * @param jar the jar to throw, or null for the one {@link #jarToThrow()} picks
 	 * @param healthLeft the share of full health the creature has left
+	 * @param status the status the creature has, or null for none
 	 * @return what happened, see {@link #tryCatch(WildEntry, JarType)}
 	 */
-	private CatchOutcome tryCatchInBattle(WildEntry entry, JarType jar, double healthLeft)
+	private CatchOutcome tryCatchInBattle(WildEntry entry, JarType jar, double healthLeft, Status status)
 	{
 		JarType use = jar == null ? jarToThrow() : jar;
-		return throwJar(entry, use, () -> CatchRules.inBattle(use, entry.combatLevel(), entry.traits(), healthLeft));
+		return throwJar(entry, use,
+			() -> CatchRules.inBattle(use, entry.combatLevel(), entry.traits(), healthLeft, status));
 	}
 
 	private CatchOutcome throwJar(WildEntry entry, JarType jar, DoubleSupplier chance)
@@ -1464,7 +1467,7 @@ final class GoGame
 		List<Combatant> mine = restedTeam(now, fighters);
 		Combatant foe = foeOf(entry.species(), entry.level());
 		BattleState state = new BattleState(mine, Collections.singletonList(foe), random, BattleState.Mode.WILD,
-			(jar, healthLeft) -> tryCatchInBattle(entry, jar, healthLeft));
+			(jar, healthLeft, status) -> tryCatchInBattle(entry, jar, healthLeft, status));
 		return new BattleSession(state, fighters, entry, null, BattleSim.opening(mine.get(0), foe));
 	}
 

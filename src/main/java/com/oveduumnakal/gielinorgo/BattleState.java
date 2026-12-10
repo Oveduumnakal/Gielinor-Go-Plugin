@@ -50,9 +50,10 @@ final class BattleState
 		 *
 		 * @param jar the jar chosen, or null to let the game pick one
 		 * @param foeHealthLeft the share of full health the opposing creature has left, from 0 to 1
+		 * @param foeStatus the status the opposing creature has, or null for none
 		 * @return what the throw did; {@link CatchOutcome#NO_JARS} and {@link CatchOutcome#FULL} use no turn
 		 */
-		CatchOutcome throwJar(JarType jar, double foeHealthLeft);
+		CatchOutcome throwJar(JarType jar, double foeHealthLeft, Status foeStatus);
 	}
 
 	/** How a battle words its lines and what it does to the loser of a pairing. */
@@ -867,7 +868,8 @@ final class BattleState
 		if (judge == null)
 			throw new IllegalArgumentException("Jars cannot be thrown in this battle");
 
-		CatchOutcome outcome = judge.throwJar(jar, foe().hpFraction());
+		Combatant target = foe();
+		CatchOutcome outcome = judge.throwJar(jar, target.hpFraction(), target.status());
 		turn.thrown = outcome;
 		switch (outcome)
 		{
