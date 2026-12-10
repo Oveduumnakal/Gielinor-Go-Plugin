@@ -10,6 +10,7 @@ import net.runelite.client.config.Alpha;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.ConfigSection;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.config.Range;
 
@@ -47,6 +48,71 @@ public interface GielinorGoConfig extends Config
 	/** The key of {@link #pinParty()}. */
 	String PIN_PARTY = "pinParty";
 
+	/** The wild creatures section of the settings. */
+	@ConfigSection(
+		name = "Wild creatures",
+		description = "How often wild creatures appear, where, and how they look and respond to the mouse.",
+		position = 0
+	)
+	String SECTION_WILD = "wild";
+
+	/** The battles section of the settings. */
+	@ConfigSection(
+		name = "Battles",
+		description = "How battles play: on their own or turn by turn, acted out or as text, and with friends.",
+		position = 1
+	)
+	String SECTION_BATTLES = "battles";
+
+	/** The follower section of the settings. */
+	@ConfigSection(
+		name = "Follower",
+		description = "Your lead creature walking with you, its name and its bubbles.",
+		position = 2
+	)
+	String SECTION_FOLLOWER = "follower";
+
+	/** The window section of the settings. */
+	@ConfigSection(
+		name = "Window",
+		description = "The Gielinor Go window: its size, look, animations and keyboard.",
+		position = 3
+	)
+	String SECTION_WINDOW = "window";
+
+	/** The pinned boxes section of the settings. */
+	@ConfigSection(
+		name = "Pinned boxes",
+		description = "The small boxes on the game screen: pinned tasks and eggs, and your party.",
+		position = 4
+	)
+	String SECTION_PINNED = "pinned";
+
+	/** The messages and sounds section of the settings. */
+	@ConfigSection(
+		name = "Messages and sounds",
+		description = "Floating text, chat lines, catch effects and sounds.",
+		position = 5
+	)
+	String SECTION_MESSAGES = "messages";
+
+	/** The progress section of the settings. */
+	@ConfigSection(
+		name = "Progress",
+		description = "XP gained away from the plugin, and skilling toward your eggs.",
+		position = 6
+	)
+	String SECTION_PROGRESS = "progress";
+
+	/** The hotkeys section of the settings. */
+	@ConfigSection(
+		name = "Hotkeys",
+		description = "Keys for the window and for battle choices. None are set at first.",
+		position = 7,
+		closedByDefault = true
+	)
+	String SECTION_HOTKEYS = "hotkeys";
+
 	/**
 	 * How rare wild creatures are.
 	 *
@@ -59,6 +125,7 @@ public interface GielinorGoConfig extends Config
 		description = "A nearby Common monster turns wild one time in this many.\n"
 			+ "Stronger monsters are rarer: Legendary ones 20 times less often.\n"
 			+ "Lower numbers mean more wild creatures.",
+		section = SECTION_WILD,
 		position = 0
 	)
 	default int wildChance()
@@ -76,6 +143,7 @@ public interface GielinorGoConfig extends Config
 		keyName = "outlineColor",
 		name = "Wild outline colour",
 		description = "Colour of the outline around wild creatures you can catch or battle.",
+		section = SECTION_WILD,
 		position = 1
 	)
 	default Color outlineColor()
@@ -93,7 +161,8 @@ public interface GielinorGoConfig extends Config
 		name = "Show floating text",
 		description = "Shows catches and battles as text over the wild creature, and things you find or earn over"
 			+ " your own head.",
-		position = 2
+		section = SECTION_MESSAGES,
+		position = 0
 	)
 	default boolean showResults()
 	{
@@ -109,7 +178,8 @@ public interface GielinorGoConfig extends Config
 		keyName = "chatMessages",
 		name = "Also print to chat",
 		description = "Also writes catches, battles and rewards to your chatbox. Only you can see these messages.",
-		position = 3
+		section = SECTION_MESSAGES,
+		position = 1
 	)
 	default boolean chatMessages()
 	{
@@ -128,7 +198,8 @@ public interface GielinorGoConfig extends Config
 			+ " stamps when the creature breaks free or cries when it runs away.\nThe creature reacts too: a catch"
 			+ " shrinks it into the jar, one that breaks free attacks you and one that"
 			+ " flees runs off.\nOnly you can see this, and no real monster is changed.",
-		position = 4
+		section = SECTION_MESSAGES,
+		position = 2
 	)
 	default boolean catchEffects()
 	{
@@ -147,7 +218,8 @@ public interface GielinorGoConfig extends Config
 		description = "Your lead creature walks up to the wild creature in a battle. They attack and react to each"
 			+ " hit,\nand the loser lies down for a few seconds.\nCity Champion and friend battles are acted out too."
 			+ "\nOnly you can see this, and no real monster is changed.",
-		position = 5
+		section = SECTION_BATTLES,
+		position = 2
 	)
 	default boolean battleAnimations()
 	{
@@ -164,7 +236,8 @@ public interface GielinorGoConfig extends Config
 		name = "Lead creature follows you",
 		description = "Shows your lead creature walking behind you, shrunk to fit beside you. Only you can see it,"
 			+ " and clicks pass through it.",
-		position = 6
+		section = SECTION_FOLLOWER,
+		position = 0
 	)
 	default boolean showFollower()
 	{
@@ -181,7 +254,8 @@ public interface GielinorGoConfig extends Config
 		name = "Accept friend battles",
 		description = "Lets friends in your RuneLite party battle your team. The battle plays itself and nothing is"
 			+ " won or lost.\nTurn this off to turn every challenge down.",
-		position = 7
+		section = SECTION_BATTLES,
+		position = 3
 	)
 	default boolean friendBattles()
 	{
@@ -198,7 +272,8 @@ public interface GielinorGoConfig extends Config
 		name = "Play in PvP areas",
 		description = "Lets wild creatures and your follower appear in the Wilderness and on PvP worlds.\nOff by"
 			+ " default so nothing extra is on your screen or in your menus where other players can attack you.",
-		position = 8
+		section = SECTION_WILD,
+		position = 6
 	)
 	default boolean enableInPvp()
 	{
@@ -215,7 +290,8 @@ public interface GielinorGoConfig extends Config
 		name = "Show lead's name",
 		description = "Shows your lead creature's name above it while it follows you, at half opacity. Only you can"
 			+ " see it.\nIt shows the nickname you gave it, or the species name when it has none.",
-		position = 9
+		section = SECTION_FOLLOWER,
+		position = 2
 	)
 	default boolean showLeadName()
 	{
@@ -232,7 +308,8 @@ public interface GielinorGoConfig extends Config
 		name = "Spawn events",
 		description = "Turns on today's featured species, night and weekend events, and stronger roaming"
 			+ " creatures.\nOff means every monster has the same odds and nothing roams.",
-		position = 10
+		section = SECTION_WILD,
+		position = 5
 	)
 	default boolean spawnEvents()
 	{
@@ -252,7 +329,8 @@ public interface GielinorGoConfig extends Config
 			+ " in time, your creature attacks by itself.\nOff means a battle is one click and plays itself, with your"
 			+ " next creature stepping in when one faints.\nA friend battle is played turn by turn only when both"
 			+ " players have this on.",
-		position = 11
+		section = SECTION_BATTLES,
+		position = 0
 	)
 	default boolean chooseBattleActions()
 	{
@@ -270,7 +348,8 @@ public interface GielinorGoConfig extends Config
 		name = "Seconds per turn",
 		description = "How long you have to choose before your creature attacks by itself.\nOnly used when Choose"
 			+ " battle actions is on.",
-		position = 12
+		section = SECTION_BATTLES,
+		position = 1
 	)
 	default int turnSeconds()
 	{
@@ -287,7 +366,8 @@ public interface GielinorGoConfig extends Config
 		name = "Attack hotkey",
 		description = "Attacks while a battle waits for your choice. Unset by default, so no key is taken from"
 			+ " chat or dialogue.",
-		position = 13
+		section = SECTION_HOTKEYS,
+		position = 1
 	)
 	default Keybind attackKey()
 	{
@@ -304,7 +384,8 @@ public interface GielinorGoConfig extends Config
 		name = "Switch hotkey",
 		description = "Steps in the next creature that can fight while a battle waits for your choice. Unset by"
 			+ " default.\nTo pick a particular creature, use the Switch button in the battle controls box.",
-		position = 14
+		section = SECTION_HOTKEYS,
+		position = 2
 	)
 	default Keybind switchKey()
 	{
@@ -321,7 +402,8 @@ public interface GielinorGoConfig extends Config
 		name = "Catch hotkey",
 		description = "Throws the selected jar while a battle with a wild creature waits for your choice. Unset by"
 			+ " default.",
-		position = 15
+		section = SECTION_HOTKEYS,
+		position = 3
 	)
 	default Keybind catchKey()
 	{
@@ -338,7 +420,8 @@ public interface GielinorGoConfig extends Config
 		name = "Run hotkey",
 		description = "Runs away while a battle waits for your choice.\nNothing is won and the creature cannot be"
 			+ " battled again. Unset by default.",
-		position = 16
+		section = SECTION_HOTKEYS,
+		position = 4
 	)
 	default Keybind runKey()
 	{
@@ -356,7 +439,8 @@ public interface GielinorGoConfig extends Config
 		description = "Uses the first healing item that would help, while a battle waits for your choice or a wild"
 			+ " battle\nplays itself: Small salve, Large salve, Revive draught, then Antidote.\nIt costs your turn. To"
 			+ " pick the item and the creature, use the Item bubble or button. Unset by default.",
-		position = 17
+		section = SECTION_HOTKEYS,
+		position = 5
 	)
 	default Keybind itemKey()
 	{
@@ -405,7 +489,8 @@ public interface GielinorGoConfig extends Config
 		name = "Skilling encounters",
 		description = "Fishing, Woodcutting, Mining, Farming and Hunter XP drops sometimes bring a wild creature"
 			+ " beside you.\nThe Wild creature rarity setting scales how often.",
-		position = 19
+		section = SECTION_WILD,
+		position = 4
 	)
 	default boolean skillingEncounters()
 	{
@@ -423,7 +508,8 @@ public interface GielinorGoConfig extends Config
 		description = "Plays a short game sound for a catch, a creature breaking free, a level-up, an evolution, a"
 			+ " hatched egg,\na gilded creature appearing, a sigil or a milestone. They use the game's sound effect"
 			+ " volume.",
-		position = 20
+		section = SECTION_MESSAGES,
+		position = 3
 	)
 	default boolean sounds()
 	{
@@ -440,7 +526,8 @@ public interface GielinorGoConfig extends Config
 		name = "Window animations",
 		description = "Full: the window eases open, tabs slide and icons pulse.\nReduced: only fades.\nOff: nothing"
 			+ " moves.",
-		position = 22
+		section = SECTION_WINDOW,
+		position = 1
 	)
 	default MotionMode windowAnimations()
 	{
@@ -457,7 +544,8 @@ public interface GielinorGoConfig extends Config
 		name = "Animated backgrounds",
 		description = "Plays the creature's home biome behind it on the Summary page.\n"
 			+ "Window animations set to Reduced or Off holds it still.",
-		position = 40
+		section = SECTION_WINDOW,
+		position = 2
 	)
 	default boolean animatedBackgrounds()
 	{
@@ -474,7 +562,8 @@ public interface GielinorGoConfig extends Config
 		name = "Idle animation",
 		description = "Plays the creature's own standing motion on the Summary page.\n"
 			+ "It needs you to be logged in, and plays only with Window animations set to Full.",
-		position = 41
+		section = SECTION_WINDOW,
+		position = 3
 	)
 	default boolean idleAnimation()
 	{
@@ -491,7 +580,8 @@ public interface GielinorGoConfig extends Config
 		name = "Window size",
 		description = "Sets the painted window to a size and centres it.\nYou can also drag the window's edge or"
 			+ " its bottom-right corner,\nor Alt + right-click the window to reset it.",
-		position = 23
+		section = SECTION_WINDOW,
+		position = 0
 	)
 	default WindowSizePreset windowSize()
 	{
@@ -510,7 +600,8 @@ public interface GielinorGoConfig extends Config
 			+ "\nLeft and Right change tab, Up and Down move the highlight, Enter or Space select, Esc goes back."
 			+ "\nKeys go to the window only while it has focus; click the window to give it focus."
 			+ "\nChat typing is never touched.",
-		position = 25
+		section = SECTION_WINDOW,
+		position = 6
 	)
 	default boolean windowKeyboard()
 	{
@@ -526,7 +617,8 @@ public interface GielinorGoConfig extends Config
 		keyName = "windowKey",
 		name = "Open window key",
 		description = "Opens and closes the painted window. Unset by default, so no key is taken from the game.",
-		position = 26
+		section = SECTION_HOTKEYS,
+		position = 0
 	)
 	default Keybind windowKey()
 	{
@@ -543,7 +635,8 @@ public interface GielinorGoConfig extends Config
 		name = "Wild creature tooltip",
 		description = "Shows a small tooltip with the name, level, style and Creature Log record when you hover a wild"
 			+ " creature.\nIt hides while a menu is open and during a battle, and while its bubbles show.",
-		position = 29
+		section = SECTION_WILD,
+		position = 2
 	)
 	default boolean wildTooltip()
 	{
@@ -560,7 +653,8 @@ public interface GielinorGoConfig extends Config
 		name = "Wild creature bubbles",
 		description = "Shows Catch, Battle and Info bubbles above a wild creature when your mouse comes near it.\n"
 			+ "Off: use Battle and Catch in the creature's right-click menu instead.",
-		position = 30
+		section = SECTION_WILD,
+		position = 3
 	)
 	default boolean wildBubbles()
 	{
@@ -577,7 +671,8 @@ public interface GielinorGoConfig extends Config
 		name = "Follower bubbles",
 		description = "Shows Switch, Item and Run bubbles above your lead creature when your mouse rests on it.\n"
 			+ "Run shows only in a wild battle.",
-		position = 39
+		section = SECTION_FOLLOWER,
+		position = 3
 	)
 	default boolean followerBubbles()
 	{
@@ -595,7 +690,8 @@ public interface GielinorGoConfig extends Config
 		description = "Counts the XP you gained since the last time you played with this plugin,\n"
 			+ "for example on mobile, and trains your team with it when you log in.\n"
 			+ "No web request is made. The XP is read from the game when you log in.",
-		position = 32
+		section = SECTION_PROGRESS,
+		position = 0
 	)
 	default boolean offlineProgress()
 	{
@@ -613,7 +709,8 @@ public interface GielinorGoConfig extends Config
 		description = "Shows the tasks and eggs you pinned in a small box on the game screen.\n"
 			+ "Pin them with the pin button on the Tasks and Bag tabs.\n"
 			+ "Hold RuneLite's drag key to move it.",
-		position = 33
+		section = SECTION_PINNED,
+		position = 0
 	)
 	default boolean showTracker()
 	{
@@ -630,7 +727,8 @@ public interface GielinorGoConfig extends Config
 		name = "Auto Pin Eggs",
 		description = "Pins each new egg to the Pinned tracker, while it has room.\n"
 			+ "Eggs you already carry are left as they are.",
-		position = 38
+		section = SECTION_PINNED,
+		position = 1
 	)
 	default boolean autoPinEggs()
 	{
@@ -649,7 +747,8 @@ public interface GielinorGoConfig extends Config
 			+ "The Party page has a Pin Party to UI button too.\n"
 			+ "Drag one creature onto another in the box to swap them.\n"
 			+ "Hold RuneLite's drag key to move it.",
-		position = 34
+		section = SECTION_PINNED,
+		position = 2
 	)
 	default boolean pinParty()
 	{
@@ -666,7 +765,8 @@ public interface GielinorGoConfig extends Config
 		name = "Lead wanders when you stop",
 		description = "When you stand still, your lead creature wanders around within 3 tiles of you\n"
 			+ "instead of waiting one tile behind you. Only you can see it.",
-		position = 31
+		section = SECTION_FOLLOWER,
+		position = 1
 	)
 	default boolean followerWander()
 	{
@@ -683,7 +783,8 @@ public interface GielinorGoConfig extends Config
 		name = "Glass look",
 		description = "Shows the windows, boxes and bubbles as tinted glass the game shows through."
 			+ "\nOff: the solid look.",
-		position = 35
+		section = SECTION_WINDOW,
+		position = 4
 	)
 	default boolean glassLook()
 	{
@@ -700,7 +801,8 @@ public interface GielinorGoConfig extends Config
 		name = "Glass border",
 		description = "The thin metal edge round buttons, tooltips and menus in the Glass look.\nBronze: warm brass."
 			+ "\nSteel blue: the blue of the Info card's edge.",
-		position = 37
+		section = SECTION_WINDOW,
+		position = 5
 	)
 	default GlassBorder glassBorder()
 	{
@@ -718,7 +820,8 @@ public interface GielinorGoConfig extends Config
 		description = "An XP drop in a skill that is not a combat skill counts as one step for the eggs you carry."
 			+ "\nAt most one a game tick and 1,200 an hour; walking is much faster and still counts for jars, tasks"
 			+ " and bond.\nOff: only walking hatches eggs.",
-		position = 36
+		section = SECTION_PROGRESS,
+		position = 1
 	)
 	default boolean skillingHatchesEggs()
 	{
