@@ -319,7 +319,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   **Catch a knocked-out creature.** When your lead wins, the wild creature lies knocked out and stays down until its
   time as a wild creature runs out, at least 10 seconds.
   The jar bubble, or **Catch** in the right-click menu, throws your selected jar (you can also do this
-  while it fights). A knocked-out creature is twice as easy to catch (x2.0). Caught: the jar
+  while it fights). A knocked-out creature is 1.5 times as easy to catch (x1.5), the same as one you have
+  worn down to almost nothing mid-battle. Caught: the jar
   flies to the lying creature, which shrinks into it (it does not get up to flinch). Broke free: it stays down. Ran away: it gets up and runs off fading out, and it
   is no longer wild. A jar thrown while it still fights is played on the creature the same way.
 
@@ -391,7 +392,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   teams in a champion battle) stand ready, a creature that steps in takes the lead's place and one that faints lies
   down and is replaced. With it off, the same battle is played with floating text only. Winning pays the same as an
   automatic win (XP for the creature that won, jar and egg drops, the champion's sigil, tasks), and a beaten wild
-  creature lies knocked out and can be caught at the x2.0 odds. A friend battle is played turn by turn only when you and the friend both choose (see Friends below).
+  creature lies knocked out and can be caught at the x1.5 odds. A friend battle is played turn by turn only when you and the friend both choose (see Friends below).
 
 - **Creatures evolve**
 

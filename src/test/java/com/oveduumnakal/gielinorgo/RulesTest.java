@@ -72,18 +72,25 @@ public class RulesTest
 	}
 
 	@Test
-	public void aKnockedOutCreatureIsEvenEasierAndTheBonusesAreNotMultiplied()
+	public void aKnockedOutCreatureIsEasierAndTheBonusesAreNotMultiplied()
 	{
 		Set<Trait> none = EnumSet.noneOf(Trait.class);
 		double normal = CatchRules.chance(JarType.BRONZE, 100, false);
 
-		assertEquals(2.0, CatchRules.KNOCKED_OUT_BONUS, 0);
+		assertEquals(1.5, CatchRules.KNOCKED_OUT_BONUS, 0);
 		assertEquals(normal * CatchRules.KNOCKED_OUT_BONUS,
 			CatchRules.chance(JarType.BRONZE, 100, false, none, true), EPSILON);
 		assertEquals(normal * CatchRules.KNOCKED_OUT_BONUS,
 			CatchRules.chance(JarType.BRONZE, 100, true, none, true), EPSILON);
-		assertTrue(CatchRules.chance(JarType.BRONZE, 100, true, none, true)
-			> CatchRules.chance(JarType.BRONZE, 100, true, none, false));
+	}
+
+	@Test
+	public void knockingACreatureOutIsNoBetterThanWeakeningItMidBattle()
+	{
+		Set<Trait> none = EnumSet.noneOf(Trait.class);
+
+		assertEquals(CatchRules.inBattle(JarType.BRONZE, 100, none, 0.0),
+			CatchRules.chance(JarType.BRONZE, 100, true, none, true), EPSILON);
 	}
 
 	@Test

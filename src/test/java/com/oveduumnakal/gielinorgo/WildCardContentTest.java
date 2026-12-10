@@ -176,7 +176,7 @@ public class WildCardContentTest
 		WildCardContent hurt = WildCardContent.of(entry(imp(), false), null, true);
 		WildCardContent well = WildCardContent.of(entry(imp(), false), null, false);
 
-		assertEquals("Knocked out: twice as easy to catch", hurt.knockedOutLine());
+		assertEquals("Knocked out: 1.5x as easy to catch", hurt.knockedOutLine());
 		assertNull(well.knockedOutLine());
 	}
 }

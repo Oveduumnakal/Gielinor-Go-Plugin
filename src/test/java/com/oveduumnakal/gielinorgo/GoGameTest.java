@@ -74,15 +74,15 @@ public class GoGameTest
 	}
 
 	@Test
-	public void aKnockedOutCreatureIsCaughtOnARollThatFailsOnceItIsBackUp()
+	public void aKnockedOutCreatureIsCaughtOnARollThatFailsWhenItWasNeverBattled()
 	{
 		double roll = new Random(11).nextDouble();
-		double standing = CatchRules.chance(JarType.BRONZE, 90, true, CHICKEN.traits());
-		double down = CatchRules.chance(JarType.BRONZE, 90, true, CHICKEN.traits(), true);
-		assertTrue("the first roll fails at the weakened odds", roll >= standing);
+		double fresh = CatchRules.chance(JarType.BRONZE, 40, false, CHICKEN.traits());
+		double down = CatchRules.chance(JarType.BRONZE, 40, true, CHICKEN.traits(), true);
+		assertTrue("the first roll fails at the plain odds", roll >= fresh);
 		assertTrue("and succeeds at the knocked-out odds", roll < down);
 
-		WildEntry beaten = wild(CHICKEN, 3, 90);
+		WildEntry beaten = wild(CHICKEN, 3, 40);
 		beaten.markBattled(true);
 
 		assertEquals(CatchOutcome.CAUGHT, game.tryCatch(beaten, JarType.BRONZE, true));
@@ -90,12 +90,9 @@ public class GoGameTest
 	}
 
 	@Test
-	public void theSameRollFailsOnABeatenCreatureThatHasGotUp()
+	public void theSameRollFailsOnACreatureThatWasNeverBattled()
 	{
-		WildEntry beaten = wild(CHICKEN, 3, 90);
-		beaten.markBattled(true);
-
-		CatchOutcome outcome = game.tryCatch(beaten, JarType.BRONZE);
+		CatchOutcome outcome = game.tryCatch(wild(CHICKEN, 3, 40), JarType.BRONZE);
 
 		assertTrue(outcome == CatchOutcome.BROKE_FREE || outcome == CatchOutcome.FLED);
 		assertTrue(game.data().team.isEmpty());
