@@ -146,6 +146,21 @@ public class CollectionPageTest
 	}
 
 	@Test
+	public void aSpeciesNeverMetStillSaysWhereToFindIt()
+	{
+		List<LogEntry> log = log(SPECIES);
+		log.set(2, log.get(2).withFound("Found near: Lumbridge Swamp"));
+		PartyRig rig = page(state(log, false), 1344, 874);
+
+		rig.click(CollectionPage.rowId(2));
+		List<String> words = words(rig);
+
+		assertTrue(words.toString(), words.contains("Found near: Lumbridge Swamp"));
+		assertTrue(words.toString(), words.contains("Not met yet"));
+		assertEquals("???\nFound near: Lumbridge Swamp", rig.hit(CollectionPage.ID_DETAIL).tip());
+	}
+
+	@Test
 	public void theFilterButtonCyclesThroughTheFiltersAndCountsTheRows()
 	{
 		List<LogEntry> log = log(SPECIES);

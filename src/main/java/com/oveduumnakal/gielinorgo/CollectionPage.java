@@ -229,9 +229,13 @@ final class CollectionPage
 		int top = searchY + line + gap / 2;
 		int bottom = right.y + right.height - pad / 2;
 		int rowH = style.px(ROW_UNITS);
-		int detailH = pad + 3 * line;
-		boolean room = bottom - top - detailH >= MIN_ROWS * rowH;
-		boolean showDetail = selectedEntry() != null && CollectionFilter.known(selectedEntry()) && room;
+		LogEntry chosen = selectedEntry();
+		int lines = chosen == null ? 0 : detailLines(chosen).size();
+		int fit = (bottom - top - MIN_ROWS * rowH - pad) / Math.max(1, line) - 1;
+		int shownLines = Math.min(lines, Math.max(0, fit));
+		boolean something = chosen != null && (CollectionFilter.known(chosen) || lines > 0);
+		boolean showDetail = something && fit >= Math.min(1, lines);
+		int detailH = pad + (1 + shownLines) * line;
 		detail = showDetail ? new Rectangle(x, bottom - detailH, w, detailH) : new Rectangle();
 		int listBottom = showDetail ? detail.y - gap / 2 : bottom;
 		list.layout(new Rectangle(right.x + pad / 2, top, right.width - pad, Math.max(0, listBottom - top)), rowH,
@@ -368,19 +372,44 @@ final class CollectionPage
 	}
 
 	/**
-	 * @param entry a known species
-	 * @return the details strip's tooltip: the whole examine text and the evolution line
+	 * @param entry a species
+	 * @return the details strip's tooltip: every line of the strip in full
 	 */
 	static String detailTip(LogEntry entry)
 	{
-		StringBuilder text = new StringBuilder(entry.name());
-		if (entry.examine() != null)
-			text.append('\n').append(entry.examine());
-
-		if (!entry.lineText().isEmpty())
-			text.append('\n').append(entry.lineText());
+		StringBuilder text = new StringBuilder(shownName(entry));
+		for (String line : detailLines(entry))
+			text.append('\n').append(line);
 
 		return text.toString();
+	}
+
+	/**
+	 * @param entry a species
+	 * @return the lines under the name in the details strip: where to get it, then, for a species the player has met,
+	 *         its examine text and its evolution line
+	 */
+	static List<String> detailLines(LogEntry entry)
+	{
+		List<String> lines = new ArrayList<>();
+		if (entry.found() != null)
+			lines.add(entry.found());
+
+		if (!CollectionFilter.known(entry))
+			return lines;
+
+		if (entry.examine() != null)
+			lines.add(entry.examine());
+
+		if (!entry.lineText().isEmpty())
+			lines.add(entry.lineText());
+
+		return lines;
+	}
+
+	private static String shownName(LogEntry entry)
+	{
+		return CollectionFilter.known(entry) ? entry.name() : "???";
 	}
 
 	/**
@@ -656,18 +685,16 @@ final class CollectionPage
 		int x = detail.x + pad;
 		int w = detail.width - 2 * pad;
 		int y = detail.y + pad / 2;
-		String caught = entry.recordText();
+		String caught = CollectionFilter.known(entry) ? entry.recordText() : "Not met yet";
 		int recordW = Math.min(w / 2, g.getFontMetrics(small).stringWidth(caught) + pad);
-		text.draw(g, entry.name(), new Rectangle(x, y, w - recordW, line), regular, ThemeColor.TEXT,
+		text.draw(g, shownName(entry), new Rectangle(x, y, w - recordW, line), regular, ThemeColor.TEXT,
 			PageText.Align.LEFT);
 		text.draw(g, caught, new Rectangle(x + w - recordW, y, recordW, line), small,
 			entry.gilded() ? ThemeColor.GOLD : ThemeColor.SUBTEXT, PageText.Align.RIGHT);
-		if (entry.examine() != null)
-			text.draw(g, entry.examine(), new Rectangle(x, y + line, w, line), small, ThemeColor.SUBTEXT,
-				PageText.Align.LEFT);
-
-		if (!entry.lineText().isEmpty())
-			text.draw(g, entry.lineText(), new Rectangle(x, y + 2 * line, w, line), small, ThemeColor.SUBTEXT,
+		List<String> lines = detailLines(entry);
+		int room = (detail.height - pad) / Math.max(1, line) - 1;
+		for (int i = 0; i < Math.min(room, lines.size()); i++)
+			text.draw(g, lines.get(i), new Rectangle(x, y + (i + 1) * line, w, line), small, ThemeColor.SUBTEXT,
 				PageText.Align.LEFT);
 	}
 

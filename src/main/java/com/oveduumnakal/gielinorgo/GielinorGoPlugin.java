@@ -324,6 +324,7 @@ public class GielinorGoPlugin extends Plugin
 		persistence = new GoPersistence(configManager, gson);
 		AnimationTable animations = loadAnimations();
 		skilling = loadSkilling(species, animations);
+		game.whereFound(loadLocations(), skilling);
 		lastSkillingMs = -SkillingRules.COOLDOWN_MS;
 		bodies = new WildBodies(client, animations, random);
 		wildHover = new WildHover();
@@ -1474,6 +1475,25 @@ public class GielinorGoPlugin extends Plugin
 		{
 			log.warn("Gielinor Go: could not read the examine lines", e);
 			return ExamineTable.empty();
+		}
+	}
+
+	private LocationTable loadLocations()
+	{
+		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(LocationTable.RESOURCE))
+		{
+			if (in == null)
+				return LocationTable.empty();
+
+			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
+			{
+				return LocationTable.load(gson, reader);
+			}
+		}
+		catch (IOException e)
+		{
+			log.warn("Gielinor Go: could not read the species places", e);
+			return LocationTable.empty();
 		}
 	}
 

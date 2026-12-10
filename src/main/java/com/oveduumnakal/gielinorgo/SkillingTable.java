@@ -6,10 +6,12 @@ package com.oveduumnakal.gielinorgo;
 
 import java.io.Reader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -224,6 +226,41 @@ final class SkillingTable
 		}
 
 		return null;
+	}
+
+	/**
+	 * Names the lowest skill level that brings a species, for the Creature Log.
+	 *
+	 * @param species the species
+	 * @return words such as {@code Fishing level 10+}, or null when no skill brings it
+	 */
+	String sourceOf(Species species)
+	{
+		String best = null;
+		int lowest = Integer.MAX_VALUE;
+		for (Map<String, List<Row>> table : Arrays.asList(bySkill, exclusiveBySkill))
+		{
+			for (Map.Entry<String, List<Row>> skill : table.entrySet())
+			{
+				for (Row row : skill.getValue())
+				{
+					boolean same = row.species.key().equals(species.key());
+					boolean better = row.minLevel < lowest
+						|| row.minLevel == lowest && best != null && skill.getKey().compareTo(best) < 0;
+					if (same && better)
+					{
+						best = skill.getKey();
+						lowest = row.minLevel;
+					}
+				}
+			}
+		}
+
+		if (best == null)
+			return null;
+
+		String name = best.charAt(0) + best.substring(1).toLowerCase(Locale.ROOT);
+		return name + " level " + lowest + "+";
 	}
 
 	/** @return how many exclusive species the table holds */
