@@ -77,6 +77,8 @@ A Creature Log, daily tasks and daily events give you goals.
 
 ### New in this release
 
+- **The jar rings for new players.** Until you choose your first creature, the jar on the game screen rings like
+  an incoming call when you log in, so you know where to start. It stops once you open the window. (#525)
 - **First-run intro.** The first time you open the window, the Wise Old Man walks you through the plugin: catching,
   battles, styles and what they beat. You pick how battles play (Automatic or Turn based) and your window look, then your
   first creature, and meet Bryn, your rival. **Replay intro** in the More menu plays the explanation again without

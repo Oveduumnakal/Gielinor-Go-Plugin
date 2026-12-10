@@ -24,6 +24,15 @@ public class WindowRulesTest
 	}
 
 	@Test
+	public void theJarRingsOnlyForANewPlayerWhoHasNotOpenedTheWindow()
+	{
+		assertTrue(WindowRules.rings(true, false, false));
+		assertFalse(WindowRules.rings(true, true, false));
+		assertFalse(WindowRules.rings(true, false, true));
+		assertFalse(WindowRules.rings(false, false, false));
+	}
+
+	@Test
 	public void opensOnlyWhenLoadedAndNothingIsFighting()
 	{
 		assertTrue(WindowRules.mayOpen(false, false, true));

@@ -15,6 +15,7 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -33,7 +34,8 @@ import net.runelite.client.util.ImageUtil;
  * The jar icon on the game screen that opens and closes the painted window. It is an overlay RuneLite can move (hold
  * the drag key and drag it), top left by default. RuneLite gives an overlay no left click, so {@link WindowInput} reads
  * {@link #bounds()} and reports the click. While the window cannot open (combat, a battle) the icon is grey and shakes
- * when clicked; a pulsing dot shows when something is waiting. It is drawn in the window's style.
+ * when clicked; a pulsing dot shows when something is waiting, and the jar rings ({@link RingMotion}) until a new
+ * player first opens the window. It is drawn in the window's style.
  */
 final class WindowToggle extends Overlay
 {
@@ -45,6 +47,9 @@ final class WindowToggle extends Overlay
 	private static final int DOT_PX = 11;
 	private static final float LOCKED_ALPHA = 0.55f;
 	private static final double SHAKE_PX = 4;
+	private static final double[] RING_GAPS = {5, 11};
+	private static final double RING_SWEEP = 70;
+	private static final float RING_STROKE = 2.5f;
 
 	private final Supplier<WindowTheme> theme;
 	private final Supplier<MotionMode> motion;
@@ -54,6 +59,8 @@ final class WindowToggle extends Overlay
 	private volatile boolean locked;
 	private volatile boolean waiting;
 	private volatile long shakeMs = Long.MIN_VALUE / 2;
+	private volatile boolean ringing;
+	private volatile long ringMs;
 	private volatile Rectangle bounds;
 
 	/**
@@ -109,6 +116,25 @@ final class WindowToggle extends Overlay
 		return waiting;
 	}
 
+	/**
+	 * Starts or stops the ringing that shows a new player where to click ({@link RingMotion}). It starts with a burst.
+	 *
+	 * @param value true while the jar should ring
+	 */
+	void ringing(boolean value)
+	{
+		if (value && !ringing)
+			ringMs = clock.getAsLong();
+
+		ringing = value;
+	}
+
+	/** @return whether the jar is ringing */
+	boolean isRinging()
+	{
+		return ringing;
+	}
+
 	/** Starts the short shake a click on the greyed icon makes. */
 	void shake()
 	{
@@ -152,8 +178,15 @@ final class WindowToggle extends Overlay
 			MotionMode mode = motion.get();
 			WindowStyle.prepare(g);
 			g.translate(ShellMotion.shake(mode, nowMs - shakeMs, SHAKE_PX), 0);
+			boolean ring = ringing && !locked;
+			if (ring)
+				g.rotate(RingMotion.angle(mode, nowMs - ringMs), SIZE / 2.0, SIZE / 2.0);
+
 			paintFace(g, look, locked);
 			g.setTransform(savedTransform);
+			if (ring)
+				paintRings(g, look, mode, nowMs - ringMs);
+
 			if (waiting && !locked)
 				paintDot(g, look, mode, nowMs);
 		}
@@ -190,6 +223,33 @@ final class WindowToggle extends Overlay
 
 		BufferedImage picture = off ? greyIcon : icon;
 		CrispImages.draw(g, picture, (SIZE - ICON_PX) / 2.0, (SIZE - ICON_PX) / 2.0, ICON_PX);
+	}
+
+	/**
+	 * Draws the ring arcs, two on each side of the jar, just outside its box.
+	 *
+	 * @param g the graphics
+	 * @param look the window style
+	 * @param mode the "Window animations" setting
+	 * @param sinceMs time since the ringing started
+	 */
+	private void paintRings(Graphics2D g, WindowTheme look, MotionMode mode, long sinceMs)
+	{
+		g.setStroke(new BasicStroke(RING_STROKE, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+		Color accent = look.color(ThemeColor.ACCENT);
+		for (int i = 0; i < RING_GAPS.length; i++)
+		{
+			double strength = RingMotion.arcStrength(mode, sinceMs, i > 0);
+			if (strength <= 0.0)
+				continue;
+
+			double radius = SIZE / 2.0 + RING_GAPS[i];
+			double corner = SIZE / 2.0 - radius;
+			g.setColor(WindowTheme.fade(accent, strength));
+			g.draw(new Arc2D.Double(corner, corner, radius * 2, radius * 2, -RING_SWEEP / 2, RING_SWEEP, Arc2D.OPEN));
+			g.draw(new Arc2D.Double(corner, corner, radius * 2, radius * 2, 180 - RING_SWEEP / 2, RING_SWEEP,
+				Arc2D.OPEN));
+		}
 	}
 
 	private void paintDot(Graphics2D g, WindowTheme look, MotionMode mode, long nowMs)
