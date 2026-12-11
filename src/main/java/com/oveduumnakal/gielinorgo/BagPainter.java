@@ -16,6 +16,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Paints the Bag page and lists its hits: the trainer box, the jars to pick from, the healing items, and the eggs
@@ -40,15 +41,22 @@ final class BagPainter
 	/** The gap left round a picture inside its cell, in pixels. */
 	private static final int CELL_PAD = 2;
 
-	/** How far across its picture a count starts, so it sits against the lower right of what is drawn. */
-	private static final double COUNT_AT = 0.72;
+	/** The gap between what a picture draws and its count, in pixels. */
+	private static final int COUNT_GAP = 1;
 
 	/** The least room kept clear between a count and its cell's slanted right side, in pixels. */
 	private static final int MIN_COUNT_MARGIN = 4;
 
+	/** The smallest picture a very long count may leave, in pixels. */
+	private static final int MIN_ICON = 8;
+
+	/** A pixel of a picture counts as drawn when it is more opaque than this. */
+	private static final int DRAWN_ALPHA = 40;
+
 	private static final double DIM = 0.4;
 
 	private final PageText.Sink sink;
+	private final Map<BufferedImage, double[]> spans = new WeakHashMap<>();
 
 	/**
 	 * Creates the painter.
@@ -268,9 +276,95 @@ final class BagPainter
 		return Math.max(1, Math.min(cell.width, cell.height) - CELL_PAD);
 	}
 
+	/** Where a cell's picture and count go, side by side. */
+	static final class Spot
+	{
+		/** The side of the picture's square. */
+		final int size;
+
+		/** The left edge of the picture's square, which may reach past what it draws. */
+		final double left;
+
+		/** The left edge of the count. */
+		final int countX;
+
+		private Spot(int size, double left, int countX)
+		{
+			this.size = size;
+			this.left = left;
+			this.countX = countX;
+		}
+	}
+
 	/**
-	 * Draws one thing in the Bag: its picture, with its count against the picture's lower right. A count of one is
-	 * not written. Only the selected jar, and a jar under the mouse or the keyboard, gets a box behind it.
+	 * Places a picture and its count side by side, so the count never covers the picture. The picture keeps its full
+	 * size unless the count leaves too little room.
+	 *
+	 * @param cell the cell
+	 * @param span where the picture starts and stops drawing, each as a share of its width
+	 * @param wide the width of the count
+	 * @param usual the width of a one-digit count, which every picture is centred for, so a column stays straight
+	 * @param margin the room to keep clear at the cell's right side
+	 * @return where they go
+	 */
+	static Spot spot(Rectangle cell, double[] span, int wide, int usual, int margin)
+	{
+		double drawn = Math.max(0.01, span[1] - span[0]);
+		int size = side(cell);
+		int room = cell.width - margin - COUNT_GAP - wide - 1;
+		if (drawn * size > room)
+			size = Math.max(MIN_ICON, (int) Math.floor(room / drawn));
+
+		double picture = drawn * size;
+		double centred = cell.x + (cell.width - picture - COUNT_GAP - usual) / 2.0;
+		double furthest = cell.x + cell.width - margin - wide - COUNT_GAP - picture - 1;
+		double start = Math.max(cell.x, Math.min(centred, furthest));
+		int countX = (int) Math.ceil(start + picture) + COUNT_GAP;
+		return new Spot(size, start - span[0] * size, countX);
+	}
+
+	/**
+	 * @param count how many the player has
+	 * @return what is written beside the picture: nothing for one, and thousands as {@code 1k}, so it always fits
+	 */
+	static String countLabel(int count)
+	{
+		if (count == 1)
+			return "";
+
+		return count < 1000 ? String.valueOf(count) : count / 1000 + "k";
+	}
+
+	/**
+	 * @param image a picture
+	 * @return where it starts and stops drawing, left to right, each as a share of its width
+	 */
+	static double[] drawnSpan(BufferedImage image)
+	{
+		int first = image.getWidth();
+		int last = -1;
+		for (int x = 0; x < image.getWidth(); x++)
+		{
+			for (int y = 0; y < image.getHeight(); y++)
+			{
+				if (image.getRGB(x, y) >>> 24 > DRAWN_ALPHA)
+				{
+					first = Math.min(first, x);
+					last = x;
+					break;
+				}
+			}
+		}
+
+		if (last < 0)
+			return new double[] {0, 1};
+
+		return new double[] {first / (double) image.getWidth(), (last + 1) / (double) image.getWidth()};
+	}
+
+	/**
+	 * Draws one thing in the Bag: its picture, with its count beside the picture's lower right. A count of one is not
+	 * written. Only the selected jar, and a jar under the mouse or the keyboard, gets a box behind it.
 	 */
 	private void cell(Graphics2D g, PageContext ctx, PageText text, Rectangle box, String id, boolean selected,
 		BufferedImage icon, int count, boolean bright)
@@ -287,23 +381,23 @@ final class BagPainter
 				st.focusRing(g, shape);
 		}
 
-		int size = side(box);
-		double left = box.x + (box.width - size) / 2.0;
+		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		FontMetrics metrics = g.getFontMetrics(small);
+		String label = countLabel(count);
+		int usual = metrics.stringWidth("0") + 1;
+		int wide = label.isEmpty() ? usual : metrics.stringWidth(label) + 1;
+		int margin = Math.max(MIN_COUNT_MARGIN, selected ? st.metrics().slant * 3 / 4 + 1 : st.metrics().slant / 2 + 1);
+		Spot spot = spot(box, spans.computeIfAbsent(icon, BagPainter::drawnSpan), wide, usual, margin);
 		Composite saved = g.getComposite();
 		if (!bright)
 			g.setComposite(AlphaComposite.SrcOver.derive((float) DIM));
 
-		CrispImages.draw(g, icon, left, box.y + (box.height - size) / 2.0, size);
+		CrispImages.draw(g, icon, spot.left, box.y + (box.height - spot.size) / 2.0, spot.size);
 		g.setComposite(saved);
-		if (count == 1)
+		if (label.isEmpty())
 			return;
 
-		String label = String.valueOf(count);
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-		int wide = g.getFontMetrics(small).stringWidth(label) + 1;
-		int margin = st.metrics().slant / 2 + MIN_COUNT_MARGIN;
-		int x = Math.min((int) Math.round(left + size * COUNT_AT), box.x + box.width - margin - wide);
-		Rectangle words = new Rectangle(x, box.y + box.height / 2, wide, box.height - box.height / 2);
+		Rectangle words = new Rectangle(spot.countX, box.y + box.height / 2, wide, box.height - box.height / 2);
 		ThemeColor ink = bright ? WindowStyle.rowText(selected) : ThemeColor.SUBTEXT;
 		text.draw(g, label, words, small, ink, PageText.Align.LEFT);
 	}

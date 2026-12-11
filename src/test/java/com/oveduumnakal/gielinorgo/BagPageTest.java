@@ -86,8 +86,9 @@ public class BagPageTest
 				rig.drawn.clear();
 				rig.paint();
 
+				String label = BagPainter.countLabel(count);
 				long whole = rig.drawn.stream()
-					.filter(d -> d.text.equals(String.valueOf(count)))
+					.filter(d -> d.text.equals(label))
 					.count();
 				assertTrue(canvas[0] + " count " + count, whole >= JarType.values().length + ItemType.values().length);
 				for (Hit cell : rig.shell.hits())
@@ -97,7 +98,7 @@ public class BagPageTest
 
 					Rectangle bounds = cell.bounds();
 					for (PartyRig.Drawn d : rig.drawn)
-						if (d.text.equals(String.valueOf(count)) && bounds.contains(d.box))
+						if (d.text.equals(label) && bounds.contains(d.box))
 							assertTrue(canvas[0] + " " + cell.id() + " count touches the right side",
 								bounds.x + bounds.width - (d.box.x + d.box.width) >= 4);
 				}
@@ -275,5 +276,33 @@ public class BagPageTest
 		assertEquals("Pinned eggs are full (5)", rig.hit("bag:pin:0").tip());
 		rig.click("bag:pin:0");
 		assertTrue(rig.calls.isEmpty());
+	}
+
+	@Test
+	public void aCountOfAThousandOrMoreIsShortened()
+	{
+		assertEquals("999", BagPainter.countLabel(999));
+		assertEquals("1k", BagPainter.countLabel(1_000));
+		assertEquals("12k", BagPainter.countLabel(12_345));
+		assertEquals("", BagPainter.countLabel(1));
+		assertEquals("0", BagPainter.countLabel(0));
+	}
+
+	@Test
+	public void aCountNeverCoversItsPicture()
+	{
+		double[] span = {0.2, 0.8};
+		for (Rectangle cell : new Rectangle[] {new Rectangle(0, 0, 53, 34), new Rectangle(10, 0, 36, 22),
+			new Rectangle(0, 0, 90, 46)})
+		{
+			for (int wide : new int[] {7, 13, 19})
+			{
+				BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 7, 6);
+
+				assertTrue(spot.countX > spot.left + span[1] * spot.size);
+				assertTrue(spot.left + span[0] * spot.size >= cell.x);
+				assertTrue(spot.countX + wide <= cell.x + cell.width - 4);
+			}
+		}
 	}
 }
