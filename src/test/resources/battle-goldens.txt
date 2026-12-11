@@ -1,595 +1,622 @@
 == plain 0
-won=true turns=7 hpLeft=0.88 hp 88.0 0.0
+won=true turns=7 hpLeft=0.8648648648648649 hp 96.0 0.0
 Your Wizard (Lv 21) attacks! | INFO false OPENING false null false
--19 (47/66) | GOOD false LEAD_HIT false MAGIC false
-Wizard -3 (97/100) | BAD true FOE_HIT false MAGIC false
--19 (28/66) | GOOD false LEAD_HIT false MAGIC false
-Wizard -5 (92/100) | BAD true FOE_HIT false MAGIC false
--18 (10/66) | GOOD false LEAD_HIT false MAGIC false
-Wizard -4 (88/100) | BAD true FOE_HIT false MAGIC false
--17 (0/66) | GOOD false LEAD_HIT false MAGIC false
+-21 (51/72) | GOOD false LEAD_HIT false MAGIC false
+Wizard -4 (107/111) | BAD true FOE_HIT false MAGIC false
+-21 (30/72) | GOOD false LEAD_HIT false MAGIC false
+Wizard -6 (101/111) | BAD true FOE_HIT false MAGIC false
+-20 (10/72) | GOOD false LEAD_HIT false MAGIC false
+Wizard -5 (96/111) | BAD true FOE_HIT false MAGIC false
+-19 (0/72) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 1
-won=false turns=1 hpLeft=0.0 hp 0.0 142.0
+won=false turns=1 hpLeft=0.0 hp 0.0 159.0
 Your Wizard (Lv 2) attacks! | INFO false OPENING false null false
-Wizard -34 (0/28) | BAD true FOE_HIT false MAGIC false
+Wizard -39 (0/29) | BAD true FOE_HIT false MAGIC false
 Your Wizard lost to the Wizard. | BAD false CLOSING false null false
 == plain 2
-won=false turns=1 hpLeft=0.0 hp 0.0 731.0
+won=false turns=3 hpLeft=0.0 hp 0.0 468.0
 Your Wizard (Lv 31) attacks! Magic beats Stab! | GOOD false OPENING false null false
-Wizard -141 (0/138) | BAD true FOE_HIT false STAB false
+Wizard -83 (72/155) | BAD true FOE_HIT false STAB false
+-4 (468/472) | GOOD false LEAD_HIT false MAGIC false
+Wizard -77 (0/155) | BAD true FOE_HIT false STAB false
 Your Wizard lost to the King Black Dragon. | BAD false CLOSING false null false
 == plain 3
-won=true turns=9 hpLeft=0.7023809523809523 hp 177.0 0.0
+won=true turns=9 hpLeft=0.7052631578947368 hp 201.0 0.0
 Your Wizard (Lv 61) attacks! | INFO false OPENING false null false
--45 (150/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -14 (238/252) | BAD true FOE_HIT false MAGIC false
--32 (118/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -24 (214/252) | BAD true FOE_HIT false MAGIC false
--35 (83/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -23 (191/252) | BAD true FOE_HIT false MAGIC false
--46 (37/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -14 (177/252) | BAD true FOE_HIT false MAGIC false
--46 (0/195) | GOOD false LEAD_HIT false MAGIC false
+-51 (169/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -16 (269/285) | BAD true FOE_HIT false MAGIC false
+-37 (132/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -27 (242/285) | BAD true FOE_HIT false MAGIC false
+-40 (92/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -26 (216/285) | BAD true FOE_HIT false MAGIC false
+-53 (39/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -15 (201/285) | BAD true FOE_HIT false MAGIC false
+-53 (0/220) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 4
-won=true turns=3 hpLeft=0.9891304347826086 hp 91.0 0.0
+won=true turns=1 hpLeft=1.0 hp 103.0 0.0
 Your Wizard (Lv 19) attacks! Magic beats Stab! | GOOD false OPENING false null false
--27 (3/30) | GOOD false LEAD_HIT false MAGIC false
-Wizard -1 (91/92) | BAD true FOE_HIT false STAB false
--29 (0/30) | GOOD false LEAD_HIT false MAGIC false
+-32 (0/27) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 5
-won=true turns=7 hpLeft=0.8601398601398601 hp 246.0 0.0
+won=true turns=3 hpLeft=0.9969230769230769 hp 324.0 0.0
 Your Wizard (Lv 70) attacks! Magic beats Stab! | GOOD false OPENING false null false
--71 (165/236) | GOOD false LEAD_HIT false MAGIC false
-Wizard -9 (277/286) | BAD true FOE_HIT false STAB false
--65 (100/236) | GOOD false LEAD_HIT false MAGIC false
-Wizard -14 (263/286) | BAD true FOE_HIT false STAB false
--64 (36/236) | GOOD false LEAD_HIT false MAGIC false
-Wizard -17 (246/286) | BAD true FOE_HIT false STAB false
--59 (0/236) | GOOD false LEAD_HIT false MAGIC false
+-91 (67/158) | GOOD false LEAD_HIT false MAGIC false
+Wizard -1 (324/325) | BAD true FOE_HIT false STAB false
+-83 (0/158) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 6
-won=true turns=12 hpLeft=0.35795454545454547 hp 63.0 0.0
+won=true turns=12 hpLeft=0.35353535353535354 hp 70.0 0.0
 Your Wizard (Lv 41) attacks! Magic beats Stab! | GOOD false OPENING false null false
-Wizard -22 (154/176) | BAD true FOE_HIT false STAB false
--34 (161/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -22 (132/176) | BAD true FOE_HIT false STAB false
--26 (135/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -17 (115/176) | BAD true FOE_HIT false STAB false
--35 (100/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -20 (95/176) | BAD true FOE_HIT false STAB false
--39 (61/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -13 (82/176) | BAD true FOE_HIT false STAB false
--40 (21/195) | GOOD false LEAD_HIT false MAGIC false
-Wizard -19 (63/176) | BAD true FOE_HIT false STAB false
--34 (0/195) | GOOD false LEAD_HIT false MAGIC false
+Wizard -25 (173/198) | BAD true FOE_HIT false STAB false
+-39 (181/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -25 (148/198) | BAD true FOE_HIT false STAB false
+-30 (151/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -19 (129/198) | BAD true FOE_HIT false STAB false
+-41 (110/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -22 (107/198) | BAD true FOE_HIT false STAB false
+-45 (65/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -15 (92/198) | BAD true FOE_HIT false STAB false
+-46 (19/220) | GOOD false LEAD_HIT false MAGIC false
+Wizard -22 (70/198) | BAD true FOE_HIT false STAB false
+-39 (0/220) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 7
-won=true turns=11 hpLeft=0.39344262295081966 hp 96.0 0.0
+won=true turns=5 hpLeft=0.9458483754512635 hp 262.0 0.0
 Your Wizard (Lv 59) attacks! Magic beats Stab! | GOOD false OPENING false null false
--53 (214/267) | GOOD false LEAD_HIT false MAGIC false
-Wizard -30 (214/244) | BAD true FOE_HIT false STAB false
--44 (170/267) | GOOD false LEAD_HIT false MAGIC false
-Wizard -32 (182/244) | BAD true FOE_HIT false STAB false
--53 (117/267) | GOOD false LEAD_HIT false MAGIC false
-Wizard -23 (159/244) | BAD true FOE_HIT false STAB false
--39 (78/267) | GOOD false LEAD_HIT false MAGIC false
-Wizard -31 (128/244) | BAD true FOE_HIT false STAB false
--38 (40/267) | GOOD false LEAD_HIT false MAGIC false
-Wizard -32 (96/244) | BAD true FOE_HIT false STAB false
--51 (0/267) | GOOD false LEAD_HIT false MAGIC false
+-73 (104/177) | GOOD false LEAD_HIT false MAGIC false
+Wizard -7 (270/277) | BAD true FOE_HIT false STAB false
+-63 (41/177) | GOOD false LEAD_HIT false MAGIC false
+Wizard -8 (262/277) | BAD true FOE_HIT false STAB false
+-72 (0/177) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 8
-won=true turns=1 hpLeft=1.0 hp 229.0 0.0
+won=true turns=1 hpLeft=1.0 hp 259.0 0.0
 Your Wizard (Lv 55) attacks! Ranged beats Magic. | BAD false OPENING false null false
--45 (0/28) | GOOD false LEAD_HIT false MAGIC false
+-52 (0/29) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == plain 9
-won=true turns=9 hpLeft=0.6273291925465838 hp 101.0 0.0
+won=true turns=9 hpLeft=0.6243093922651933 hp 113.0 0.0
 Your Wizard (Lv 37) attacks! Ranged beats Magic. | BAD false OPENING false null false
--22 (82/104) | GOOD false LEAD_HIT false MAGIC false
-Wizard -17 (144/161) | BAD true FOE_HIT false RANGED false
--23 (59/104) | GOOD false LEAD_HIT false MAGIC false
-Wizard -15 (129/161) | BAD true FOE_HIT false RANGED false
--24 (35/104) | GOOD false LEAD_HIT false MAGIC false
-Wizard -13 (116/161) | BAD true FOE_HIT false RANGED false
--21 (14/104) | GOOD false LEAD_HIT false MAGIC false
-Wizard -15 (101/161) | BAD true FOE_HIT false RANGED false
--20 (0/104) | GOOD false LEAD_HIT false MAGIC false
+-25 (91/116) | GOOD false LEAD_HIT false MAGIC false
+Wizard -19 (162/181) | BAD true FOE_HIT false RANGED false
+-26 (65/116) | GOOD false LEAD_HIT false MAGIC false
+Wizard -17 (145/181) | BAD true FOE_HIT false RANGED false
+-28 (37/116) | GOOD false LEAD_HIT false MAGIC false
+Wizard -15 (130/181) | BAD true FOE_HIT false RANGED false
+-24 (13/116) | GOOD false LEAD_HIT false MAGIC false
+Wizard -17 (113/181) | BAD true FOE_HIT false RANGED false
+-23 (0/116) | GOOD false LEAD_HIT false MAGIC false
 Your Wizard won! | GOOD false CLOSING false null false
 == dragon is mine 0
-won=true turns=12 hpLeft=0.502262443438914 hp 111.0 0.0
+won=true turns=12 hpLeft=0.15104166666666666 hp 29.0 0.0
 Your Green dragon (Lv 30) attacks! | INFO false OPENING false null false
-Green dragon -22 (199/221) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -38 (134/172) | GOOD false LEAD_HIT false STAB false
-Green dragon -20 (179/221) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -87 (47/172) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -25 (154/221) | BAD true FOE_HIT false STAB false
+Green dragon -31 (161/192) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -28 (166/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -29 (132/192) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -71 (95/194) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -35 (97/192) | BAD true FOE_HIT false STAB false
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Green dragon -16 (138/221) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -30 (17/172) | GOOD false LEAD_HIT false STAB false
-Green dragon -13 (125/221) | BAD true FOE_HIT false STAB false
+Green dragon -25 (72/192) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -21 (74/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -21 (51/192) | BAD true FOE_HIT false STAB false
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Green dragon -14 (111/221) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -100 (0/172) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -22 (29/192) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -82 (0/194) | GOOD false LEAD_HIT true MAGIC false
 Your Green dragon won! | GOOD false CLOSING false null false
 == dragon is theirs 0
-won=false turns=8 hpLeft=0.0 hp 0.0 161.0
+won=false turns=10 hpLeft=0.0 hp 0.0 68.0
 Your Wizard (Lv 35) attacks! Magic beats Stab! | GOOD false OPENING false null false
--25 (229/254) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -73 (80/153) | BAD true FOE_HIT true MAGIC false
--24 (205/254) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Bite: -35 (45/153) | BAD true FOE_HIT false STAB false
--27 (178/254) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Bite: -29 (16/153) | BAD true FOE_HIT false STAB false
--17 (161/254) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -70 (0/153) | BAD true FOE_HIT true MAGIC false
+-35 (186/221) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -58 (114/172) | BAD true FOE_HIT true MAGIC false
+-34 (152/221) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -26 (88/172) | BAD true FOE_HIT false STAB false
+-37 (115/221) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -20 (68/172) | BAD true FOE_HIT false STAB false
+-26 (89/221) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -55 (13/172) | BAD true FOE_HIT true MAGIC false
+-21 (68/221) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -63 (0/172) | BAD true FOE_HIT true MAGIC false
 Your Wizard lost to the Green dragon. | BAD false CLOSING false null false
 == dragon is mine 1
-won=true turns=8 hpLeft=0.6842105263157895 hp 169.0 0.0
+won=true turns=12 hpLeft=0.20465116279069767 hp 44.0 0.0
 Your Green dragon (Lv 34) attacks! | INFO false OPENING false null false
-Green dragon -19 (228/247) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -98 (74/172) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -22 (206/247) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -51 (23/172) | GOOD false LEAD_HIT false STAB false
-Green dragon -22 (184/247) | BAD true FOE_HIT false STAB false
+Green dragon -29 (186/215) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -81 (113/194) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -32 (154/215) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -40 (73/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -32 (122/215) | BAD true FOE_HIT false STAB false
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Green dragon -15 (169/247) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -39 (0/172) | GOOD false LEAD_HIT false STAB false
+Green dragon -24 (98/215) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -29 (44/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -26 (72/215) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -36 (8/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -28 (44/215) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -30 (0/194) | GOOD false LEAD_HIT false STAB false
 Your Green dragon won! | GOOD false CLOSING false null false
 == dragon is theirs 1
-won=false turns=3 hpLeft=0.0 hp 0.0 244.0
+won=false turns=9 hpLeft=0.0 hp 0.0 108.0
 Your Wizard (Lv 35) attacks! Magic beats Stab! | GOOD false OPENING false null false
-Green dragon uses Dragonfire: -77 (76/153) | BAD true FOE_HIT true MAGIC false
--17 (244/261) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -101 (0/153) | BAD true FOE_HIT true MAGIC false
+Green dragon uses Dragonfire: -64 (108/172) | BAD true FOE_HIT true MAGIC false
+-26 (200/226) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -84 (24/172) | BAD true FOE_HIT true MAGIC false
+-36 (164/226) | GOOD false LEAD_HIT false MAGIC false
+Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
+-27 (137/226) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -23 (1/172) | BAD true FOE_HIT false STAB false
+-29 (108/226) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -30 (0/172) | BAD true FOE_HIT false STAB false
 Your Wizard lost to the Green dragon. | BAD false CLOSING false null false
 == dragon is mine 2
-won=true turns=4 hpLeft=0.8759124087591241 hp 240.0 0.0
+won=true turns=4 hpLeft=0.773109243697479 hp 184.0 0.0
 Your Green dragon (Lv 38) attacks! | INFO false OPENING false null false
-Green dragon -16 (258/274) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -139 (33/172) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -18 (240/274) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -101 (0/172) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -26 (212/238) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -113 (81/194) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -28 (184/238) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -81 (0/194) | GOOD false LEAD_HIT true MAGIC false
 Your Green dragon won! | GOOD false CLOSING false null false
 == dragon is theirs 2
-won=false turns=7 hpLeft=0.0 hp 0.0 210.0
+won=false turns=9 hpLeft=0.0 hp 0.0 111.0
 Your Wizard (Lv 35) attacks! Magic beats Stab! | GOOD false OPENING false null false
 Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
--18 (250/268) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -105 (48/153) | BAD true FOE_HIT true MAGIC false
--15 (235/268) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Bite: -40 (8/153) | BAD true FOE_HIT false STAB false
--25 (210/268) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Bite: -39 (0/153) | BAD true FOE_HIT false STAB false
+-28 (204/232) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -87 (85/172) | BAD true FOE_HIT true MAGIC false
+-24 (180/232) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -30 (55/172) | BAD true FOE_HIT false STAB false
+-35 (145/232) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -30 (25/172) | BAD true FOE_HIT false STAB false
+-34 (111/232) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -26 (0/172) | BAD true FOE_HIT false STAB false
 Your Wizard lost to the Green dragon. | BAD false CLOSING false null false
 == dragon is mine 3
-won=true turns=5 hpLeft=0.9069767441860465 hp 273.0 0.0
+won=true turns=7 hpLeft=0.7088122605363985 hp 185.0 0.0
 Your Green dragon (Lv 42) attacks! | INFO false OPENING false null false
-Green dragon uses Dragonfire: -111 (61/172) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -14 (287/301) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -59 (2/172) | GOOD false LEAD_HIT false STAB false
-Green dragon -14 (273/301) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -63 (0/172) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -91 (103/194) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -24 (237/261) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -46 (57/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -25 (212/261) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -49 (8/194) | GOOD false LEAD_HIT false STAB false
+Green dragon -27 (185/261) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -51 (0/194) | GOOD false LEAD_HIT false STAB false
 Your Green dragon won! | GOOD false CLOSING false null false
 == dragon is theirs 3
-won=false turns=5 hpLeft=0.0 hp 0.0 231.0
+won=false turns=11 hpLeft=0.0 hp 0.0 80.0
 Your Wizard (Lv 35) attacks! Magic beats Stab! | GOOD false OPENING false null false
-Green dragon uses Dragonfire: -79 (74/153) | BAD true FOE_HIT true MAGIC false
--21 (253/274) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Bite: -40 (34/153) | BAD true FOE_HIT false STAB false
--22 (231/274) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Bite: -43 (0/153) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -63 (109/172) | BAD true FOE_HIT true MAGIC false
+-32 (206/238) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -30 (79/172) | BAD true FOE_HIT false STAB false
+-33 (173/238) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -32 (47/172) | BAD true FOE_HIT false STAB false
+-35 (138/238) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -34 (13/172) | BAD true FOE_HIT false STAB false
+-36 (102/238) | GOOD false LEAD_HIT false MAGIC false
+Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
+-22 (80/238) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -73 (0/172) | BAD true FOE_HIT true MAGIC false
 Your Wizard lost to the Green dragon. | BAD false CLOSING false null false
 == dragon is mine 4
-won=true turns=5 hpLeft=0.9298780487804879 hp 305.0 0.0
+won=true turns=5 hpLeft=0.8415492957746479 hp 239.0 0.0
 Your Green dragon (Lv 46) attacks! | INFO false OPENING false null false
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Green dragon -13 (315/328) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -121 (51/172) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -10 (305/328) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -165 (0/172) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -24 (260/284) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -100 (94/194) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -21 (239/284) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -138 (0/194) | GOOD false LEAD_HIT true MAGIC false
 Your Green dragon won! | GOOD false CLOSING false null false
 == dragon is theirs 4
-won=false turns=5 hpLeft=0.0 hp 0.0 238.0
+won=false turns=7 hpLeft=0.0 hp 0.0 148.0
 Your Wizard (Lv 35) attacks! Magic beats Stab! | GOOD false OPENING false null false
 Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
--23 (258/281) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -79 (74/153) | BAD true FOE_HIT true MAGIC false
--20 (238/281) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -109 (0/153) | BAD true FOE_HIT true MAGIC false
+-34 (209/243) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -64 (108/172) | BAD true FOE_HIT true MAGIC false
+-30 (179/243) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -91 (17/172) | BAD true FOE_HIT true MAGIC false
+-31 (148/243) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -33 (0/172) | BAD true FOE_HIT false STAB false
 Your Wizard lost to the Green dragon. | BAD false CLOSING false null false
 == dragon is mine 5
-won=true turns=3 hpLeft=0.9887323943661972 hp 351.0 0.0
+won=true turns=3 hpLeft=0.9509803921568627 hp 291.0 0.0
 Your Green dragon (Lv 50) attacks! | INFO false OPENING false null false
-Green dragon uses Dragonfire: -158 (14/172) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -4 (351/355) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -147 (0/172) | GOOD false LEAD_HIT true MAGIC false
+Green dragon uses Dragonfire: -131 (63/194) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -15 (291/306) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -122 (0/194) | GOOD false LEAD_HIT true MAGIC false
 Your Green dragon won! | GOOD false CLOSING false null false
 == dragon is theirs 5
-won=false turns=3 hpLeft=0.0 hp 0.0 273.0
+won=false turns=5 hpLeft=0.0 hp 0.0 193.0
 Your Wizard (Lv 35) attacks! Magic beats Stab! | GOOD false OPENING false null false
-Green dragon uses Dragonfire: -97 (56/153) | BAD true FOE_HIT true MAGIC false
--15 (273/288) | GOOD false LEAD_HIT false MAGIC false
-Green dragon uses Dragonfire: -90 (0/153) | BAD true FOE_HIT true MAGIC false
+Green dragon uses Dragonfire: -79 (93/172) | BAD true FOE_HIT true MAGIC false
+-26 (223/249) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Dragonfire: -73 (20/172) | BAD true FOE_HIT true MAGIC false
+-30 (193/249) | GOOD false LEAD_HIT false MAGIC false
+Green dragon uses Bite: -36 (0/172) | BAD true FOE_HIT false STAB false
 Your Wizard lost to the Green dragon. | BAD false CLOSING false null false
 == wyvern 0
-won=true turns=8 hpLeft=0.963855421686747 hp 400.0 0.0
+won=true turns=12 hpLeft=0.7120743034055728 hp 230.0 0.0
 Your Spitting Wyvern (Lv 50) attacks! Stab beats Ranged! | GOOD false OPENING false null false
-Spitting Wyvern -4 (411/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -109 (120/229) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern -2 (409/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Icy breath: -103 (17/229) | GOOD false LEAD_HIT true MAGIC true
-Spitting Wyvern -8 (401/415) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern -20 (303/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -76 (183/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -17 (286/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Icy breath: -71 (112/259) | GOOD false LEAD_HIT true MAGIC true
+Spitting Wyvern -24 (262/323) | BAD true FOE_HIT false RANGED false
 Spitting Wyvern's Icy breath missed | INFO false LEAD_HIT true MAGIC true
-Spitting Wyvern -1 (400/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -90 (0/229) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -13 (249/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -62 (50/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -9 (240/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern's Icy breath missed | INFO false LEAD_HIT true MAGIC true
+Spitting Wyvern -10 (230/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Icy breath: -83 (0/259) | GOOD false LEAD_HIT true MAGIC true
 Your Spitting Wyvern won! | GOOD false CLOSING false null false
 == two dragons 0
-won=false turns=6 hpLeft=0.0 hp 0.0 187.0
+won=false turns=8 hpLeft=0.0 hp 0.0 25.0
 Your Green dragon (Lv 45) attacks! | INFO false OPENING false null false
-Green dragon uses Dragonfire: -110 (265/375) | GOOD false LEAD_HIT true MAGIC false
-Spitting Wyvern uses Bite: -67 (254/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -42 (223/375) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern uses Icy breath: -135 (119/321) | BAD true FOE_HIT true MAGIC true
-Green dragon uses Bite: -36 (187/375) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern uses Icy breath: -125 (0/321) | BAD true FOE_HIT true MAGIC true
+Green dragon uses Dragonfire: -98 (195/293) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Bite: -49 (229/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -39 (156/293) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern uses Icy breath: -101 (128/278) | BAD true FOE_HIT true MAGIC true
+Green dragon uses Bite: -34 (122/293) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern uses Icy breath: -94 (34/278) | BAD true FOE_HIT true MAGIC true
+Green dragon uses Dragonfire: -97 (25/293) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Bite: -53 (0/278) | BAD true FOE_HIT false STAB false
 Your Green dragon lost to the Spitting Wyvern. | BAD false CLOSING false null false
 == wyvern 1
-won=true turns=8 hpLeft=0.9686746987951808 hp 402.0 0.0
+won=true turns=10 hpLeft=0.7244582043343654 hp 234.0 0.0
 Your Spitting Wyvern (Lv 50) attacks! Stab beats Ranged! | GOOD false OPENING false null false
-Spitting Wyvern -4 (411/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -93 (136/229) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern -1 (410/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Icy breath: -126 (10/229) | GOOD false LEAD_HIT true MAGIC true
-Spitting Wyvern -7 (403/415) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern -20 (303/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -63 (196/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -14 (289/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Icy breath: -89 (107/259) | GOOD false LEAD_HIT true MAGIC true
+Spitting Wyvern -23 (266/323) | BAD true FOE_HIT false RANGED false
 Spitting Wyvern's Icy breath missed | INFO false LEAD_HIT true MAGIC true
-Spitting Wyvern -1 (402/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -96 (0/229) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -15 (251/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -66 (41/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -17 (234/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -80 (0/259) | GOOD false LEAD_HIT false STAB false
 Your Spitting Wyvern won! | GOOD false CLOSING false null false
 == two dragons 1
-won=true turns=9 hpLeft=0.42679127725856697 hp 137.0 0.0
+won=true turns=9 hpLeft=0.5179856115107914 hp 144.0 0.0
 Your Green dragon (Lv 45) attacks! | INFO false OPENING false null false
-Green dragon uses Bite: -37 (338/375) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern uses Bite: -63 (258/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -103 (235/375) | GOOD false LEAD_HIT true MAGIC false
+Green dragon uses Bite: -35 (258/293) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern uses Bite: -46 (232/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -92 (166/293) | GOOD false LEAD_HIT true MAGIC false
 Spitting Wyvern's Icy breath missed | INFO true FOE_HIT true MAGIC true
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Spitting Wyvern uses Bite: -55 (203/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -124 (111/375) | GOOD false LEAD_HIT true MAGIC false
-Spitting Wyvern uses Bite: -66 (137/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -117 (0/375) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Bite: -40 (192/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -109 (57/293) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Bite: -48 (144/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -104 (0/293) | GOOD false LEAD_HIT true MAGIC false
 Your Green dragon won! | GOOD false CLOSING false null false
 == wyvern 2
-won=true turns=6 hpLeft=0.9662650602409638 hp 401.0 0.0
+won=true turns=8 hpLeft=0.739938080495356 hp 239.0 0.0
 Your Spitting Wyvern (Lv 50) attacks! Stab beats Ranged! | GOOD false OPENING false null false
-Spitting Wyvern -4 (411/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Icy breath: -127 (102/229) | GOOD false LEAD_HIT true MAGIC true
-Spitting Wyvern -6 (405/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Icy breath: -90 (12/229) | GOOD false LEAD_HIT true MAGIC true
-Spitting Wyvern -4 (401/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Icy breath: -115 (0/229) | GOOD false LEAD_HIT true MAGIC true
+Spitting Wyvern -20 (303/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Icy breath: -90 (169/259) | GOOD false LEAD_HIT true MAGIC true
+Spitting Wyvern -22 (281/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Icy breath: -61 (108/259) | GOOD false LEAD_HIT true MAGIC true
+Spitting Wyvern -20 (261/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Icy breath: -81 (27/259) | GOOD false LEAD_HIT true MAGIC true
+Spitting Wyvern -22 (239/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -69 (0/259) | GOOD false LEAD_HIT false STAB false
 Your Spitting Wyvern won! | GOOD false CLOSING false null false
 == two dragons 2
-won=false turns=6 hpLeft=0.0 hp 0.0 165.0
+won=false turns=6 hpLeft=0.0 hp 0.0 103.0
 Your Green dragon (Lv 45) attacks! | INFO false OPENING false null false
-Green dragon uses Bite: -28 (347/375) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern uses Icy breath: -177 (144/321) | BAD true FOE_HIT true MAGIC true
-Green dragon uses Dragonfire: -136 (211/375) | GOOD false LEAD_HIT true MAGIC false
-Spitting Wyvern uses Bite: -61 (83/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -46 (165/375) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern uses Icy breath: -178 (0/321) | BAD true FOE_HIT true MAGIC true
+Green dragon uses Bite: -27 (266/293) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern uses Icy breath: -134 (144/278) | BAD true FOE_HIT true MAGIC true
+Green dragon uses Dragonfire: -120 (146/293) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Bite: -44 (100/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -43 (103/293) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern uses Icy breath: -135 (0/278) | BAD true FOE_HIT true MAGIC true
 Your Green dragon lost to the Spitting Wyvern. | BAD false CLOSING false null false
 == wyvern 3
-won=true turns=6 hpLeft=0.9662650602409638 hp 401.0 0.0
+won=true turns=8 hpLeft=0.7368421052631579 hp 238.0 0.0
 Your Spitting Wyvern (Lv 50) attacks! Stab beats Ranged! | GOOD false OPENING false null false
-Spitting Wyvern -4 (411/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -87 (142/229) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern -5 (406/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -110 (32/229) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern -5 (401/415) | BAD true FOE_HIT false RANGED false
-Spitting Wyvern uses Bite: -116 (0/229) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -20 (303/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -59 (200/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -21 (282/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -77 (123/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -21 (261/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -82 (41/259) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern -23 (238/323) | BAD true FOE_HIT false RANGED false
+Spitting Wyvern uses Bite: -85 (0/259) | GOOD false LEAD_HIT false STAB false
 Your Spitting Wyvern won! | GOOD false CLOSING false null false
 == two dragons 3
-won=true turns=7 hpLeft=0.1526479750778816 hp 49.0 0.0
+won=true turns=7 hpLeft=0.27697841726618705 hp 77.0 0.0
 Your Green dragon (Lv 45) attacks! | INFO false OPENING false null false
-Green dragon uses Dragonfire: -123 (252/375) | GOOD false LEAD_HIT true MAGIC false
-Spitting Wyvern uses Icy breath: -145 (176/321) | BAD true FOE_HIT true MAGIC true
-Green dragon uses Bite: -37 (215/375) | GOOD false LEAD_HIT false STAB false
-Spitting Wyvern uses Bite: -69 (107/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -97 (118/375) | GOOD false LEAD_HIT true MAGIC false
-Spitting Wyvern uses Bite: -58 (49/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -134 (0/375) | GOOD false LEAD_HIT true MAGIC false
+Green dragon uses Dragonfire: -109 (184/293) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Icy breath: -109 (169/278) | BAD true FOE_HIT true MAGIC true
+Green dragon uses Bite: -35 (149/293) | GOOD false LEAD_HIT false STAB false
+Spitting Wyvern uses Bite: -50 (119/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -87 (62/293) | GOOD false LEAD_HIT true MAGIC false
+Spitting Wyvern uses Bite: -42 (77/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -119 (0/293) | GOOD false LEAD_HIT true MAGIC false
 Your Green dragon won! | GOOD false CLOSING false null false
 == same species same level 0
-won=true turns=15 hpLeft=0.13541666666666666 hp 13.0 0.0
+won=true turns=15 hpLeft=0.09345794392523364 hp 10.0 0.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--15 (81/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (82/96) | BAD true FOE_HIT false STAB false
--12 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (72/96) | BAD true FOE_HIT false STAB false
--15 (54/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (61/96) | BAD true FOE_HIT false STAB false
--14 (40/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (45/96) | BAD true FOE_HIT false STAB false
--10 (30/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (34/96) | BAD true FOE_HIT false STAB false
--12 (18/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (22/96) | BAD true FOE_HIT false STAB false
--14 (4/96) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (13/96) | BAD true FOE_HIT false STAB false
--9 (0/96) | GOOD false LEAD_HIT false STAB false
+-18 (89/107) | GOOD false LEAD_HIT false STAB false
+Goblin -16 (91/107) | BAD true FOE_HIT false STAB false
+-13 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (79/107) | BAD true FOE_HIT false STAB false
+-17 (59/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (66/107) | BAD true FOE_HIT false STAB false
+-16 (43/107) | GOOD false LEAD_HIT false STAB false
+Goblin -19 (47/107) | BAD true FOE_HIT false STAB false
+-11 (32/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (35/107) | BAD true FOE_HIT false STAB false
+-13 (19/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (21/107) | BAD true FOE_HIT false STAB false
+-17 (2/107) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (10/107) | BAD true FOE_HIT false STAB false
+-11 (0/107) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same level other species 0
-won=true turns=9 hpLeft=0.6695652173913044 hp 77.0 0.0
+won=true turns=11 hpLeft=0.5891472868217055 hp 76.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--26 (89/115) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (105/115) | BAD true FOE_HIT false RANGED false
--21 (68/115) | GOOD false LEAD_HIT false STAB false
-Goblin -7 (98/115) | BAD true FOE_HIT false RANGED false
--26 (42/115) | GOOD false LEAD_HIT false STAB false
-Goblin -8 (90/115) | BAD true FOE_HIT false RANGED false
--24 (18/115) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (77/115) | BAD true FOE_HIT false RANGED false
--18 (0/115) | GOOD false LEAD_HIT false STAB false
+-29 (100/129) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (117/129) | BAD true FOE_HIT false RANGED false
+-23 (77/129) | GOOD false LEAD_HIT false STAB false
+Goblin -8 (109/129) | BAD true FOE_HIT false RANGED false
+-29 (48/129) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (100/129) | BAD true FOE_HIT false RANGED false
+-27 (21/129) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (85/129) | BAD true FOE_HIT false RANGED false
+-20 (1/129) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (76/129) | BAD true FOE_HIT false RANGED false
+-23 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 1
-won=true turns=15 hpLeft=0.07291666666666667 hp 7.0 0.0
+won=true turns=15 hpLeft=0.04672897196261682 hp 5.0 0.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--10 (86/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (84/96) | BAD true FOE_HIT false STAB false
--10 (76/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (70/96) | BAD true FOE_HIT false STAB false
--15 (61/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (60/96) | BAD true FOE_HIT false STAB false
--11 (50/96) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (47/96) | BAD true FOE_HIT false STAB false
--16 (34/96) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (34/96) | BAD true FOE_HIT false STAB false
--16 (18/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (23/96) | BAD true FOE_HIT false STAB false
--12 (6/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (7/96) | BAD true FOE_HIT false STAB false
--13 (0/96) | GOOD false LEAD_HIT false STAB false
+-12 (95/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (93/107) | BAD true FOE_HIT false STAB false
+-11 (84/107) | GOOD false LEAD_HIT false STAB false
+Goblin -16 (77/107) | BAD true FOE_HIT false STAB false
+-17 (67/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (65/107) | BAD true FOE_HIT false STAB false
+-12 (55/107) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (50/107) | BAD true FOE_HIT false STAB false
+-18 (37/107) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (35/107) | BAD true FOE_HIT false STAB false
+-18 (19/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (23/107) | BAD true FOE_HIT false STAB false
+-14 (5/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (5/107) | BAD true FOE_HIT false STAB false
+-15 (0/107) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same level other species 1
-won=true turns=11 hpLeft=0.591304347826087 hp 68.0 0.0
+won=true turns=11 hpLeft=0.5891472868217055 hp 76.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--18 (97/115) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (106/115) | BAD true FOE_HIT false RANGED false
--18 (79/115) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (95/115) | BAD true FOE_HIT false RANGED false
--25 (54/115) | GOOD false LEAD_HIT false STAB false
-Goblin -7 (88/115) | BAD true FOE_HIT false RANGED false
--19 (35/115) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (78/115) | BAD true FOE_HIT false RANGED false
--27 (8/115) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (68/115) | BAD true FOE_HIT false RANGED false
--27 (0/115) | GOOD false LEAD_HIT false STAB false
+-21 (108/129) | GOOD false LEAD_HIT false STAB false
+Goblin -10 (119/129) | BAD true FOE_HIT false RANGED false
+-20 (88/129) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (107/129) | BAD true FOE_HIT false RANGED false
+-28 (60/129) | GOOD false LEAD_HIT false STAB false
+Goblin -8 (99/129) | BAD true FOE_HIT false RANGED false
+-21 (39/129) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (87/129) | BAD true FOE_HIT false RANGED false
+-30 (9/129) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (76/129) | BAD true FOE_HIT false RANGED false
+-30 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 2
-won=true turns=15 hpLeft=0.10416666666666667 hp 10.0 0.0
+won=true turns=15 hpLeft=0.06542056074766354 hp 7.0 0.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--12 (84/96) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (87/96) | BAD true FOE_HIT false STAB false
--16 (68/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (77/96) | BAD true FOE_HIT false STAB false
--16 (52/96) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (64/96) | BAD true FOE_HIT false STAB false
--13 (39/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (49/96) | BAD true FOE_HIT false STAB false
--11 (28/96) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (36/96) | BAD true FOE_HIT false STAB false
--10 (18/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (21/96) | BAD true FOE_HIT false STAB false
--12 (6/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (10/96) | BAD true FOE_HIT false STAB false
--16 (0/96) | GOOD false LEAD_HIT false STAB false
+-13 (94/107) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (96/107) | BAD true FOE_HIT false STAB false
+-18 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (85/107) | BAD true FOE_HIT false STAB false
+-18 (58/107) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (70/107) | BAD true FOE_HIT false STAB false
+-15 (43/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (52/107) | BAD true FOE_HIT false STAB false
+-13 (30/107) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (37/107) | BAD true FOE_HIT false STAB false
+-12 (18/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (20/107) | BAD true FOE_HIT false STAB false
+-14 (4/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (7/107) | BAD true FOE_HIT false STAB false
+-19 (0/107) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same level other species 2
-won=true turns=9 hpLeft=0.7130434782608696 hp 82.0 0.0
+won=true turns=9 hpLeft=0.689922480620155 hp 89.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--21 (94/115) | GOOD false LEAD_HIT false STAB false
-Goblin -6 (109/115) | BAD true FOE_HIT false RANGED false
--27 (67/115) | GOOD false LEAD_HIT false STAB false
-Goblin -6 (103/115) | BAD true FOE_HIT false RANGED false
--27 (40/115) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (94/115) | BAD true FOE_HIT false RANGED false
--23 (17/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (82/115) | BAD true FOE_HIT false RANGED false
--20 (0/115) | GOOD false LEAD_HIT false STAB false
+-23 (106/129) | GOOD false LEAD_HIT false STAB false
+Goblin -7 (122/129) | BAD true FOE_HIT false RANGED false
+-30 (76/129) | GOOD false LEAD_HIT false STAB false
+Goblin -8 (114/129) | BAD true FOE_HIT false RANGED false
+-31 (45/129) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (103/129) | BAD true FOE_HIT false RANGED false
+-26 (19/129) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (89/129) | BAD true FOE_HIT false RANGED false
+-22 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 3
-won=true turns=15 hpLeft=0.03125 hp 3.0 0.0
+won=false turns=14 hpLeft=0.0 hp 0.0 6.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--13 (83/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (81/96) | BAD true FOE_HIT false STAB false
--14 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (67/96) | BAD true FOE_HIT false STAB false
--16 (53/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (55/96) | BAD true FOE_HIT false STAB false
--10 (43/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (43/96) | BAD true FOE_HIT false STAB false
--10 (33/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (27/96) | BAD true FOE_HIT false STAB false
--15 (18/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (13/96) | BAD true FOE_HIT false STAB false
--10 (8/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (3/96) | BAD true FOE_HIT false STAB false
--13 (0/96) | GOOD false LEAD_HIT false STAB false
-Your Goblin won! | GOOD false CLOSING false null false
+-16 (91/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (90/107) | BAD true FOE_HIT false STAB false
+-16 (75/107) | GOOD false LEAD_HIT false STAB false
+Goblin -16 (74/107) | BAD true FOE_HIT false STAB false
+-18 (57/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (60/107) | BAD true FOE_HIT false STAB false
+-11 (46/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (46/107) | BAD true FOE_HIT false STAB false
+-12 (34/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (28/107) | BAD true FOE_HIT false STAB false
+-17 (17/107) | GOOD false LEAD_HIT false STAB false
+Goblin -16 (12/107) | BAD true FOE_HIT false STAB false
+-11 (6/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (0/107) | BAD true FOE_HIT false STAB false
+Your Goblin lost to the Goblin. | BAD false CLOSING false null false
 == same level other species 3
-won=true turns=11 hpLeft=0.5478260869565217 hp 63.0 0.0
+won=true turns=11 hpLeft=0.5426356589147286 hp 70.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--23 (92/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (103/115) | BAD true FOE_HIT false RANGED false
--24 (68/115) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (93/115) | BAD true FOE_HIT false RANGED false
--27 (41/115) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (84/115) | BAD true FOE_HIT false RANGED false
--18 (23/115) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (75/115) | BAD true FOE_HIT false RANGED false
--19 (4/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (63/115) | BAD true FOE_HIT false RANGED false
--25 (0/115) | GOOD false LEAD_HIT false STAB false
+-26 (103/129) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (116/129) | BAD true FOE_HIT false RANGED false
+-26 (77/129) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (104/129) | BAD true FOE_HIT false RANGED false
+-30 (47/129) | GOOD false LEAD_HIT false STAB false
+Goblin -10 (94/129) | BAD true FOE_HIT false RANGED false
+-20 (27/129) | GOOD false LEAD_HIT false STAB false
+Goblin -10 (84/129) | BAD true FOE_HIT false RANGED false
+-21 (6/129) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (70/129) | BAD true FOE_HIT false RANGED false
+-28 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 4
-won=true turns=13 hpLeft=0.1875 hp 18.0 0.0
+won=true turns=13 hpLeft=0.14953271028037382 hp 16.0 0.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--16 (80/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (81/96) | BAD true FOE_HIT false STAB false
--11 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (70/96) | BAD true FOE_HIT false STAB false
--13 (56/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (54/96) | BAD true FOE_HIT false STAB false
--15 (41/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (43/96) | BAD true FOE_HIT false STAB false
--14 (27/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (31/96) | BAD true FOE_HIT false STAB false
--15 (12/96) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (18/96) | BAD true FOE_HIT false STAB false
--12 (0/96) | GOOD false LEAD_HIT false STAB false
+-18 (89/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (89/107) | BAD true FOE_HIT false STAB false
+-13 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (76/107) | BAD true FOE_HIT false STAB false
+-15 (61/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (58/107) | BAD true FOE_HIT false STAB false
+-17 (44/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (45/107) | BAD true FOE_HIT false STAB false
+-16 (28/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (31/107) | BAD true FOE_HIT false STAB false
+-17 (11/107) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (16/107) | BAD true FOE_HIT false STAB false
+-14 (0/107) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same level other species 4
-won=true turns=9 hpLeft=0.6521739130434783 hp 75.0 0.0
+won=true turns=9 hpLeft=0.6511627906976745 hp 84.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--27 (88/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (103/115) | BAD true FOE_HIT false RANGED false
--20 (68/115) | GOOD false LEAD_HIT false STAB false
-Goblin -8 (95/115) | BAD true FOE_HIT false RANGED false
--23 (45/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (83/115) | BAD true FOE_HIT false RANGED false
--26 (19/115) | GOOD false LEAD_HIT false STAB false
-Goblin -8 (75/115) | BAD true FOE_HIT false RANGED false
--24 (0/115) | GOOD false LEAD_HIT false STAB false
+-30 (99/129) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (116/129) | BAD true FOE_HIT false RANGED false
+-22 (77/129) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (107/129) | BAD true FOE_HIT false RANGED false
+-25 (52/129) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (93/129) | BAD true FOE_HIT false RANGED false
+-29 (23/129) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (84/129) | BAD true FOE_HIT false RANGED false
+-26 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 5
-won=false turns=14 hpLeft=0.0 hp 0.0 10.0
+won=false turns=14 hpLeft=0.0 hp 0.0 8.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--11 (85/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (82/96) | BAD true FOE_HIT false STAB false
--16 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (67/96) | BAD true FOE_HIT false STAB false
--12 (57/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (52/96) | BAD true FOE_HIT false STAB false
--12 (45/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (37/96) | BAD true FOE_HIT false STAB false
--13 (32/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (22/96) | BAD true FOE_HIT false STAB false
--12 (20/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (10/96) | BAD true FOE_HIT false STAB false
--10 (10/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (0/96) | BAD true FOE_HIT false STAB false
+-12 (95/107) | GOOD false LEAD_HIT false STAB false
+Goblin -16 (91/107) | BAD true FOE_HIT false STAB false
+-19 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (73/107) | BAD true FOE_HIT false STAB false
+-14 (62/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (56/107) | BAD true FOE_HIT false STAB false
+-14 (48/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (38/107) | BAD true FOE_HIT false STAB false
+-15 (33/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (21/107) | BAD true FOE_HIT false STAB false
+-14 (19/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (7/107) | BAD true FOE_HIT false STAB false
+-11 (8/107) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (0/107) | BAD true FOE_HIT false STAB false
 Your Goblin lost to the Goblin. | BAD false CLOSING false null false
 == same level other species 5
-won=true turns=11 hpLeft=0.5130434782608696 hp 59.0 0.0
+won=true turns=11 hpLeft=0.4883720930232558 hp 63.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--19 (96/115) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (105/115) | BAD true FOE_HIT false RANGED false
--28 (68/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (93/115) | BAD true FOE_HIT false RANGED false
--22 (46/115) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (82/115) | BAD true FOE_HIT false RANGED false
--21 (25/115) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (70/115) | BAD true FOE_HIT false RANGED false
--22 (3/115) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (59/115) | BAD true FOE_HIT false RANGED false
--21 (0/115) | GOOD false LEAD_HIT false STAB false
+-22 (107/129) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (117/129) | BAD true FOE_HIT false RANGED false
+-31 (76/129) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (103/129) | BAD true FOE_HIT false RANGED false
+-25 (51/129) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (90/129) | BAD true FOE_HIT false RANGED false
+-24 (27/129) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (76/129) | BAD true FOE_HIT false RANGED false
+-25 (2/129) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (63/129) | BAD true FOE_HIT false RANGED false
+-23 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 6
-won=true turns=15 hpLeft=0.08333333333333333 hp 8.0 0.0
+won=true turns=13 hpLeft=0.205607476635514 hp 22.0 0.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--12 (84/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (85/96) | BAD true FOE_HIT false STAB false
--15 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (74/96) | BAD true FOE_HIT false STAB false
--14 (55/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (64/96) | BAD true FOE_HIT false STAB false
--14 (41/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (54/96) | BAD true FOE_HIT false STAB false
--15 (26/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (39/96) | BAD true FOE_HIT false STAB false
--13 (13/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (23/96) | BAD true FOE_HIT false STAB false
--10 (3/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (8/96) | BAD true FOE_HIT false STAB false
--10 (0/96) | GOOD false LEAD_HIT false STAB false
+-14 (93/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (94/107) | BAD true FOE_HIT false STAB false
+-17 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (81/107) | BAD true FOE_HIT false STAB false
+-16 (60/107) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (70/107) | BAD true FOE_HIT false STAB false
+-17 (43/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (58/107) | BAD true FOE_HIT false STAB false
+-17 (26/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (41/107) | BAD true FOE_HIT false STAB false
+-15 (11/107) | GOOD false LEAD_HIT false STAB false
+Goblin -19 (22/107) | BAD true FOE_HIT false STAB false
+-11 (0/107) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same level other species 6
-won=true turns=9 hpLeft=0.7391304347826086 hp 85.0 0.0
+won=true turns=9 hpLeft=0.7364341085271318 hp 95.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--21 (94/115) | GOOD false LEAD_HIT false STAB false
-Goblin -8 (107/115) | BAD true FOE_HIT false RANGED false
--26 (68/115) | GOOD false LEAD_HIT false STAB false
-Goblin -8 (99/115) | BAD true FOE_HIT false RANGED false
--24 (44/115) | GOOD false LEAD_HIT false STAB false
-Goblin -7 (92/115) | BAD true FOE_HIT false RANGED false
--25 (19/115) | GOOD false LEAD_HIT false STAB false
-Goblin -7 (85/115) | BAD true FOE_HIT false RANGED false
--26 (0/115) | GOOD false LEAD_HIT false STAB false
+-24 (105/129) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (120/129) | BAD true FOE_HIT false RANGED false
+-29 (76/129) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (111/129) | BAD true FOE_HIT false RANGED false
+-27 (49/129) | GOOD false LEAD_HIT false STAB false
+Goblin -8 (103/129) | BAD true FOE_HIT false RANGED false
+-28 (21/129) | GOOD false LEAD_HIT false STAB false
+Goblin -8 (95/129) | BAD true FOE_HIT false RANGED false
+-29 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == same species same level 7
-won=true turns=15 hpLeft=0.03125 hp 3.0 0.0
+won=false turns=14 hpLeft=0.0 hp 0.0 1.0
 Your Goblin (Lv 20) attacks! | INFO false OPENING false null false
--14 (82/96) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (87/96) | BAD true FOE_HIT false STAB false
--13 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (72/96) | BAD true FOE_HIT false STAB false
--13 (56/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (56/96) | BAD true FOE_HIT false STAB false
--11 (45/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (42/96) | BAD true FOE_HIT false STAB false
--14 (31/96) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (32/96) | BAD true FOE_HIT false STAB false
--10 (21/96) | GOOD false LEAD_HIT false STAB false
-Goblin -15 (17/96) | BAD true FOE_HIT false STAB false
--14 (7/96) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (3/96) | BAD true FOE_HIT false STAB false
--14 (0/96) | GOOD false LEAD_HIT false STAB false
-Your Goblin won! | GOOD false CLOSING false null false
+-16 (91/107) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (96/107) | BAD true FOE_HIT false STAB false
+-15 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (79/107) | BAD true FOE_HIT false STAB false
+-16 (60/107) | GOOD false LEAD_HIT false STAB false
+Goblin -19 (60/107) | BAD true FOE_HIT false STAB false
+-13 (47/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (43/107) | BAD true FOE_HIT false STAB false
+-17 (30/107) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (31/107) | BAD true FOE_HIT false STAB false
+-12 (18/107) | GOOD false LEAD_HIT false STAB false
+Goblin -17 (14/107) | BAD true FOE_HIT false STAB false
+-17 (1/107) | GOOD false LEAD_HIT false STAB false
+Goblin -16 (0/107) | BAD true FOE_HIT false STAB false
+Your Goblin lost to the Goblin. | BAD false CLOSING false null false
 == same level other species 7
-won=true turns=9 hpLeft=0.6434782608695652 hp 74.0 0.0
+won=true turns=9 hpLeft=0.627906976744186 hp 81.0 0.0
 Your Goblin (Lv 25) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--24 (91/115) | GOOD false LEAD_HIT false STAB false
-Goblin -6 (109/115) | BAD true FOE_HIT false RANGED false
--23 (68/115) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (98/115) | BAD true FOE_HIT false RANGED false
--24 (44/115) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (85/115) | BAD true FOE_HIT false RANGED false
--20 (24/115) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (74/115) | BAD true FOE_HIT false RANGED false
--25 (0/115) | GOOD false LEAD_HIT false STAB false
+-27 (102/129) | GOOD false LEAD_HIT false STAB false
+Goblin -7 (122/129) | BAD true FOE_HIT false RANGED false
+-25 (77/129) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (109/129) | BAD true FOE_HIT false RANGED false
+-26 (51/129) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (94/129) | BAD true FOE_HIT false RANGED false
+-23 (28/129) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (81/129) | BAD true FOE_HIT false RANGED false
+-28 (0/129) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == faster but lower level
 won=false turns=12 hpLeft=0.0 hp 0.0 27.0
 Your Goblin (Lv 18) attacks! | INFO false OPENING false null false
--13 (83/96) | GOOD false LEAD_HIT false STAB false
-Goblin -18 (70/88) | BAD true FOE_HIT false STAB false
--14 (69/96) | GOOD false LEAD_HIT false STAB false
-Goblin -16 (54/88) | BAD true FOE_HIT false STAB false
--8 (61/96) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (42/88) | BAD true FOE_HIT false STAB false
--12 (49/96) | GOOD false LEAD_HIT false STAB false
-Goblin -17 (25/88) | BAD true FOE_HIT false STAB false
--9 (40/96) | GOOD false LEAD_HIT false STAB false
-Goblin -18 (7/88) | BAD true FOE_HIT false STAB false
--13 (27/96) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (0/88) | BAD true FOE_HIT false STAB false
+-15 (92/107) | GOOD false LEAD_HIT false STAB false
+Goblin -20 (78/98) | BAD true FOE_HIT false STAB false
+-16 (76/107) | GOOD false LEAD_HIT false STAB false
+Goblin -18 (60/98) | BAD true FOE_HIT false STAB false
+-10 (66/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (47/98) | BAD true FOE_HIT false STAB false
+-14 (52/107) | GOOD false LEAD_HIT false STAB false
+Goblin -19 (28/98) | BAD true FOE_HIT false STAB false
+-10 (42/107) | GOOD false LEAD_HIT false STAB false
+Goblin -20 (8/98) | BAD true FOE_HIT false STAB false
+-15 (27/107) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (0/98) | BAD true FOE_HIT false STAB false
 Your Goblin lost to the Goblin. | BAD false CLOSING false null false
 == rolled against plain
-won=true turns=8 hpLeft=0.667741935483871 hp 207.0 0.0
+won=false turns=9 hpLeft=0.0 hp 0.0 116.0
 Your King Black Dragon (Lv 30) attacks! Magic beats Stab. | BAD false OPENING false null false
-King Black Dragon -25 (285/310) | BAD true FOE_HIT false MAGIC false
--55 (132/187) | GOOD false LEAD_HIT false STAB false
-King Black Dragon -26 (259/310) | BAD true FOE_HIT false MAGIC false
--51 (81/187) | GOOD false LEAD_HIT false STAB false
-King Black Dragon -29 (230/310) | BAD true FOE_HIT false MAGIC false
--47 (34/187) | GOOD false LEAD_HIT false STAB false
-King Black Dragon -23 (207/310) | BAD true FOE_HIT false MAGIC false
--51 (0/187) | GOOD false LEAD_HIT false STAB false
-Your King Black Dragon won! | GOOD false CLOSING false null false
+King Black Dragon -45 (159/204) | BAD true FOE_HIT false MAGIC false
+-26 (185/211) | GOOD false LEAD_HIT false STAB false
+King Black Dragon -46 (113/204) | BAD true FOE_HIT false MAGIC false
+-24 (161/211) | GOOD false LEAD_HIT false STAB false
+King Black Dragon -49 (64/204) | BAD true FOE_HIT false MAGIC false
+-21 (140/211) | GOOD false LEAD_HIT false STAB false
+King Black Dragon -43 (21/204) | BAD true FOE_HIT false MAGIC false
+-24 (116/211) | GOOD false LEAD_HIT false STAB false
+King Black Dragon -41 (0/204) | BAD true FOE_HIT false MAGIC false
+Your King Black Dragon lost to the Wizard. | BAD false CLOSING false null false
 == turn limit 0
 won=true turns=50 hpLeft=0.16666666666666666 hp 5.0 5.0
 Your Mage (Lv 2) attacks! Stab beats Ranged! | GOOD false OPENING false null false
@@ -915,58 +942,59 @@ Mage -1 (6/30) | BAD true FOE_HIT false RANGED false
 Mage -1 (5/30) | BAD true FOE_HIT false RANGED false
 Your Mage won! | GOOD false CLOSING false null false
 == tired start 0
-won=false turns=8 hpLeft=0.0 hp 0.0 9.0
+won=true turns=9 hpLeft=0.0019867549668873986 hp 0.29999999999999716 0.0
 Your Goblin (Lv 30) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--31 (95/126) | GOOD false LEAD_HIT false STAB false
-Goblin -8 (33/134) | BAD true FOE_HIT false RANGED false
--30 (65/126) | GOOD false LEAD_HIT false STAB false
-Goblin -10 (23/134) | BAD true FOE_HIT false RANGED false
--29 (36/126) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (14/134) | BAD true FOE_HIT false RANGED false
--27 (9/126) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (0/134) | BAD true FOE_HIT false RANGED false
-Your Goblin lost to the Archer. | BAD false CLOSING false null false
+-35 (107/142) | GOOD false LEAD_HIT false STAB false
+Goblin -9 (37/151) | BAD true FOE_HIT false RANGED false
+-33 (74/142) | GOOD false LEAD_HIT false STAB false
+Goblin -11 (26/151) | BAD true FOE_HIT false RANGED false
+-33 (41/142) | GOOD false LEAD_HIT false STAB false
+Goblin -10 (16/151) | BAD true FOE_HIT false RANGED false
+-30 (11/142) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (1/151) | BAD true FOE_HIT false RANGED false
+-37 (0/142) | GOOD false LEAD_HIT false STAB false
+Your Goblin won! | GOOD false CLOSING false null false
 == tired start 1
-won=true turns=9 hpLeft=0.12388059701492539 hp 16.6 0.0
+won=true turns=9 hpLeft=0.12185430463576162 hp 18.400000000000006 0.0
 Your Goblin (Lv 30) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--31 (95/126) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (45/134) | BAD true FOE_HIT false RANGED false
--24 (71/126) | GOOD false LEAD_HIT false STAB false
-Goblin -9 (36/134) | BAD true FOE_HIT false RANGED false
--34 (37/126) | GOOD false LEAD_HIT false STAB false
-Goblin -6 (30/134) | BAD true FOE_HIT false RANGED false
--34 (3/126) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (17/134) | BAD true FOE_HIT false RANGED false
--34 (0/126) | GOOD false LEAD_HIT false STAB false
+-35 (107/142) | GOOD false LEAD_HIT false STAB false
+Goblin -10 (51/151) | BAD true FOE_HIT false RANGED false
+-27 (80/142) | GOOD false LEAD_HIT false STAB false
+Goblin -10 (41/151) | BAD true FOE_HIT false RANGED false
+-38 (42/142) | GOOD false LEAD_HIT false STAB false
+Goblin -7 (34/151) | BAD true FOE_HIT false RANGED false
+-38 (4/142) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (19/151) | BAD true FOE_HIT false RANGED false
+-38 (0/142) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == tired start 2
-won=true turns=9 hpLeft=0.1417910447761194 hp 19.0 0.0
+won=true turns=9 hpLeft=0.16225165562913907 hp 24.5 0.0
 Your Goblin (Lv 30) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--31 (95/126) | GOOD false LEAD_HIT false STAB false
-Goblin -13 (54/134) | BAD true FOE_HIT false RANGED false
--28 (67/126) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (40/134) | BAD true FOE_HIT false RANGED false
--33 (34/126) | GOOD false LEAD_HIT false STAB false
-Goblin -14 (26/134) | BAD true FOE_HIT false RANGED false
--25 (9/126) | GOOD false LEAD_HIT false STAB false
-Goblin -7 (19/134) | BAD true FOE_HIT false RANGED false
--31 (0/126) | GOOD false LEAD_HIT false STAB false
+-35 (107/142) | GOOD false LEAD_HIT false STAB false
+Goblin -14 (62/151) | BAD true FOE_HIT false RANGED false
+-31 (76/142) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (47/151) | BAD true FOE_HIT false RANGED false
+-37 (39/142) | GOOD false LEAD_HIT false STAB false
+Goblin -15 (32/151) | BAD true FOE_HIT false RANGED false
+-28 (11/142) | GOOD false LEAD_HIT false STAB false
+Goblin -7 (25/151) | BAD true FOE_HIT false RANGED false
+-35 (0/142) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == tired start 3
-won=true turns=9 hpLeft=0.3313432835820896 hp 44.400000000000006 0.0
+won=true turns=9 hpLeft=0.3417218543046358 hp 51.60000000000001 0.0
 Your Goblin (Lv 30) attacks! Stab beats Ranged! | GOOD false OPENING false null false
--31 (95/126) | GOOD false LEAD_HIT false STAB false
-Goblin -7 (74/134) | BAD true FOE_HIT false RANGED false
--22 (73/126) | GOOD false LEAD_HIT false STAB false
-Goblin -12 (62/134) | BAD true FOE_HIT false RANGED false
--25 (48/126) | GOOD false LEAD_HIT false STAB false
-Goblin -11 (51/134) | BAD true FOE_HIT false RANGED false
--32 (16/126) | GOOD false LEAD_HIT false STAB false
-Goblin -6 (45/134) | BAD true FOE_HIT false RANGED false
--32 (0/126) | GOOD false LEAD_HIT false STAB false
+-35 (107/142) | GOOD false LEAD_HIT false STAB false
+Goblin -7 (84/151) | BAD true FOE_HIT false RANGED false
+-25 (82/142) | GOOD false LEAD_HIT false STAB false
+Goblin -13 (71/151) | BAD true FOE_HIT false RANGED false
+-28 (54/142) | GOOD false LEAD_HIT false STAB false
+Goblin -12 (59/151) | BAD true FOE_HIT false RANGED false
+-36 (18/142) | GOOD false LEAD_HIT false STAB false
+Goblin -7 (52/151) | BAD true FOE_HIT false RANGED false
+-36 (0/142) | GOOD false LEAD_HIT false STAB false
 Your Goblin won! | GOOD false CLOSING false null false
 == team 0
-won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 270.0
+won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 239.0
 Gob lost to Archer (Lv 20) | BAD true OTHER false null false
 Green dragon beat Archer (Lv 20) | GOOD true OTHER false null false
 Green dragon beat Wizard (Lv 25) | GOOD true OTHER false null false
@@ -974,35 +1002,35 @@ Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 0 0 false goblin archer false
-  Gob -12 (61/73) | BAD true FOE_HIT false RANGED false
-  -10 (64/96) | GOOD false LEAD_HIT false STAB false
-  Gob -9 (0/73) | BAD true FOE_HIT false RANGED false
+  Gob -14 (67/81) | BAD true FOE_HIT false RANGED false
+  -12 (71/107) | GOOD false LEAD_HIT false STAB false
+  Gob -10 (0/81) | BAD true FOE_HIT false RANGED false
   out Gob lost to Archer (Lv 20) | BAD true OTHER false null false
 duel 1 0 true green dragon archer false
-  Green dragon uses Bite: -82 (0/96) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Bite: -68 (0/107) | GOOD false LEAD_HIT false STAB false
   out Green dragon beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 1 1 true green dragon wizard false
-  Green dragon uses Dragonfire: -108 (7/115) | GOOD false LEAD_HIT true MAGIC false
-  Green dragon -3 (230/258) | BAD true FOE_HIT false MAGIC false
-  Green dragon uses Dragonfire: -114 (0/115) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -90 (39/129) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon -11 (191/224) | BAD true FOE_HIT false MAGIC false
+  Green dragon uses Dragonfire: -96 (0/129) | GOOD false LEAD_HIT true MAGIC false
   out Green dragon beat Wizard (Lv 25) | GOOD true OTHER false null false
 duel 1 2 false green dragon green dragon false
-  Green dragon uses Dragonfire: -147 (79/258) | BAD true FOE_HIT true MAGIC false
-  Green dragon uses Bite: -29 (292/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Dragonfire: -138 (0/258) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Dragonfire: -127 (52/224) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -25 (253/278) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Dragonfire: -119 (0/224) | BAD true FOE_HIT true MAGIC false
   out Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 2 2 false spitting wyvern green dragon false
-  Green dragon uses Bite: -52 (128/257) | BAD true FOE_HIT false STAB false
-  Spitting Wyvern uses Bite: -21 (271/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Dragonfire: -117 (0/257) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -46 (96/202) | BAD true FOE_HIT false STAB false
+  Spitting Wyvern uses Bite: -13 (240/278) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Dragonfire: -103 (0/202) | BAD true FOE_HIT true MAGIC false
   out Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 3 2 false wizard green dragon false
-  Green dragon uses Bite: -59 (45/104) | BAD true FOE_HIT false STAB false
-  -1 (270/321) | GOOD false LEAD_HIT false MAGIC false
-  Green dragon uses Dragonfire: -124 (0/104) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -48 (68/116) | BAD true FOE_HIT false STAB false
+  -1 (239/278) | GOOD false LEAD_HIT false MAGIC false
+  Green dragon uses Dragonfire: -104 (0/116) | BAD true FOE_HIT true MAGIC false
   out Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
 == team 1
-won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 48.0 319.0
+won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 12.0 210.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob lost to Wizard (Lv 26) | BAD true OTHER false null false
 Green dragon beat Wizard (Lv 26) | GOOD true OTHER false null false
@@ -1010,222 +1038,216 @@ Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 0 0 true goblin archer false
-  Gob -11 (77/88) | BAD true FOE_HIT false RANGED false
-  Gob -12 (45/88) | BAD true FOE_HIT false RANGED false
-  -15 (0/96) | GOOD false LEAD_HIT false STAB false
+  Gob -12 (86/98) | BAD true FOE_HIT false RANGED false
+  Gob -14 (49/98) | BAD true FOE_HIT false RANGED false
+  -18 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin wizard false
-  Gob -25 (0/88) | BAD true FOE_HIT false MAGIC false
+  Gob -28 (0/98) | BAD true FOE_HIT false MAGIC false
   out Gob lost to Wizard (Lv 26) | BAD true OTHER false null false
 duel 1 1 true green dragon wizard false
-  Green dragon uses Dragonfire: -123 (0/119) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -103 (30/133) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon -13 (203/240) | BAD true FOE_HIT false MAGIC false
+  Green dragon uses Bite: -37 (0/133) | GOOD false LEAD_HIT false STAB false
   out Green dragon beat Wizard (Lv 26) | GOOD true OTHER false null false
 duel 1 2 false green dragon green dragon false
-  Green dragon uses Dragonfire: -120 (130/277) | BAD true FOE_HIT true MAGIC false
-  Green dragon uses Bite: -49 (272/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Dragonfire: -111 (0/277) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -43 (160/240) | BAD true FOE_HIT false STAB false
+  Green dragon uses Dragonfire: -106 (172/278) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -88 (0/240) | BAD true FOE_HIT true MAGIC false
   out Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 2 2 false spitting wyvern green dragon false
-  Green dragon uses Dragonfire: -108 (78/265) | BAD true FOE_HIT true MAGIC false
-  Spitting Wyvern uses Bite: -29 (96/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Bite: -54 (0/265) | BAD true FOE_HIT false STAB false
+  Green dragon uses Bite: -39 (107/208) | BAD true FOE_HIT false STAB false
+  Spitting Wyvern uses Bite: -20 (59/278) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Dragonfire: -121 (0/208) | BAD true FOE_HIT true MAGIC false
   out Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 3 2 false wizard green dragon false
-  Green dragon uses Dragonfire: -120 (3/123) | BAD true FOE_HIT true MAGIC false
-  -9 (48/321) | GOOD false LEAD_HIT false MAGIC false
-  Green dragon uses Bite: -48 (0/123) | BAD true FOE_HIT false STAB false
+  Green dragon uses Dragonfire: -91 (46/137) | BAD true FOE_HIT true MAGIC false
+  -12 (24/278) | GOOD false LEAD_HIT false MAGIC false
+  Green dragon uses Dragonfire: -108 (0/137) | BAD true FOE_HIT true MAGIC false
   out Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
 == team 2
-won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 116.0
+won=true mine 0.0 0.0 0.0 80.0 theirs 0.0 0.0 0.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob lost to Wizard (Lv 27) | BAD true OTHER false null false
 Green dragon beat Wizard (Lv 27) | GOOD true OTHER false null false
 Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
-Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
+Wizard beat Green dragon (Lv 45) | GOOD true OTHER false null false
 duel 0 0 true goblin archer false
-  -24 (72/96) | GOOD false LEAD_HIT false STAB false
-  Gob -10 (84/104) | BAD true FOE_HIT false RANGED false
-  -24 (0/96) | GOOD false LEAD_HIT false STAB false
+  -27 (80/107) | GOOD false LEAD_HIT false STAB false
+  Gob -12 (93/116) | BAD true FOE_HIT false RANGED false
+  -27 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin wizard false
-  Gob -32 (37/104) | BAD true FOE_HIT false MAGIC false
-  -4 (119/123) | GOOD false LEAD_HIT false STAB false
-  Gob -22 (0/104) | BAD true FOE_HIT false MAGIC false
+  Gob -35 (40/116) | BAD true FOE_HIT false MAGIC false
+  -4 (133/137) | GOOD false LEAD_HIT false STAB false
+  Gob -24 (0/116) | BAD true FOE_HIT false MAGIC false
   out Gob lost to Wizard (Lv 27) | BAD true OTHER false null false
 duel 1 1 true green dragon wizard false
-  Green dragon uses Dragonfire: -140 (0/123) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -119 (4/137) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon -11 (220/256) | BAD true FOE_HIT false MAGIC false
+  Green dragon uses Dragonfire: -104 (0/137) | GOOD false LEAD_HIT true MAGIC false
   out Green dragon beat Wizard (Lv 27) | GOOD true OTHER false null false
 duel 1 2 false green dragon green dragon false
-  Green dragon uses Dragonfire: -102 (165/296) | BAD true FOE_HIT true MAGIC false
-  Green dragon uses Dragonfire: -119 (202/321) | GOOD false LEAD_HIT true MAGIC false
-  Green dragon uses Dragonfire: -140 (0/296) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Dragonfire: -92 (128/256) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Dragonfire: -121 (157/278) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Bite: -27 (0/256) | BAD true FOE_HIT false STAB false
   out Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 2 2 false spitting wyvern green dragon false
-  Green dragon uses Dragonfire: -112 (80/273) | BAD true FOE_HIT true MAGIC false
-  Spitting Wyvern uses Bite: -23 (127/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Dragonfire: -133 (0/273) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Dragonfire: -117 (33/214) | BAD true FOE_HIT true MAGIC false
+  Spitting Wyvern uses Bite: -17 (41/278) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Bite: -38 (0/214) | BAD true FOE_HIT false STAB false
   out Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
-duel 3 2 false wizard green dragon false
-  Green dragon uses Bite: -41 (101/142) | BAD true FOE_HIT false STAB false
-  -3 (124/321) | GOOD false LEAD_HIT false MAGIC false
-  Green dragon uses Dragonfire: -123 (0/142) | BAD true FOE_HIT true MAGIC false
-  out Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
+duel 3 2 true wizard green dragon false
+  Green dragon uses Bite: -37 (122/159) | BAD true FOE_HIT false STAB false
+  Green dragon uses Bite: -42 (80/159) | BAD true FOE_HIT false STAB false
+  -24 (0/278) | GOOD false LEAD_HIT false MAGIC false
+  out Wizard beat Green dragon (Lv 45) | GOOD true OTHER false null false
 == team 3
-won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 0.0 303.0
+won=false mine 0.0 0.0 0.0 0.0 theirs 0.0 0.0 81.0 223.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob lost to Wizard (Lv 28) | BAD true OTHER false null false
 Green dragon beat Wizard (Lv 28) | GOOD true OTHER false null false
 Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
-Wizard beat Green dragon (Lv 45) | GOOD true OTHER false null false
-Wizard lost to King Black Dragon (Lv 31) | BAD true OTHER false null false
+Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 0 0 true goblin archer false
-  -29 (67/96) | GOOD false LEAD_HIT false STAB false
-  Gob -7 (109/119) | BAD true FOE_HIT false RANGED false
-  -30 (0/96) | GOOD false LEAD_HIT false STAB false
+  -32 (75/107) | GOOD false LEAD_HIT false STAB false
+  Gob -8 (121/133) | BAD true FOE_HIT false RANGED false
+  -33 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin wizard false
-  Gob -21 (81/119) | BAD true FOE_HIT false MAGIC false
-  -7 (107/126) | GOOD false LEAD_HIT false STAB false
-  Gob -27 (0/119) | BAD true FOE_HIT false MAGIC false
+  Gob -23 (90/133) | BAD true FOE_HIT false MAGIC false
+  -8 (121/142) | GOOD false LEAD_HIT false STAB false
+  Gob -29 (0/133) | BAD true FOE_HIT false MAGIC false
   out Gob lost to Wizard (Lv 28) | BAD true OTHER false null false
 duel 1 1 true green dragon wizard false
-  Green dragon uses Dragonfire: -130 (0/126) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -109 (0/142) | GOOD false LEAD_HIT true MAGIC false
   out Green dragon beat Wizard (Lv 28) | GOOD true OTHER false null false
 duel 1 2 false green dragon green dragon false
-  Green dragon uses Bite: -52 (269/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Dragonfire: -124 (55/315) | BAD true FOE_HIT true MAGIC false
-  Green dragon uses Dragonfire: -109 (0/315) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -45 (233/278) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Dragonfire: -107 (48/272) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Dragonfire: -94 (0/272) | BAD true FOE_HIT true MAGIC false
   out Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 2 2 false spitting wyvern green dragon false
-  Green dragon uses Dragonfire: -142 (55/281) | BAD true FOE_HIT true MAGIC false
-  Spitting Wyvern uses Icy breath: -103 (107/321) | GOOD false LEAD_HIT true MAGIC true
-  Green dragon uses Bite: -58 (0/281) | BAD true FOE_HIT false STAB false
+  Green dragon uses Dragonfire: -124 (30/220) | BAD true FOE_HIT true MAGIC false
+  Spitting Wyvern uses Icy breath: -78 (104/278) | GOOD false LEAD_HIT true MAGIC true
+  Green dragon uses Bite: -45 (0/220) | BAD true FOE_HIT false STAB false
   out Spitting Wyvern lost to Green dragon (Lv 45) | BAD true OTHER false null false
-duel 3 2 true wizard green dragon false
-  Green dragon uses Bite: -53 (108/161) | BAD true FOE_HIT false STAB false
-  -18 (0/321) | GOOD false LEAD_HIT false MAGIC false
-  out Wizard beat Green dragon (Lv 45) | GOOD true OTHER false null false
-duel 3 3 false wizard king black dragon false
-  -15 (325/340) | GOOD false LEAD_HIT false MAGIC false
-  Wizard -41 (23/161) | BAD true FOE_HIT false STAB false
-  Wizard -51 (0/161) | BAD true FOE_HIT false STAB false
-  out Wizard lost to King Black Dragon (Lv 31) | BAD true OTHER false null false
+duel 3 2 false wizard green dragon false
+  Green dragon uses Dragonfire: -84 (97/181) | BAD true FOE_HIT true MAGIC false
+  -23 (81/278) | GOOD false LEAD_HIT false MAGIC false
+  Green dragon uses Dragonfire: -103 (0/181) | BAD true FOE_HIT true MAGIC false
+  out Wizard lost to Green dragon (Lv 45) | BAD true OTHER false null false
 == team 4
-won=true mine 0.0 78.69999999999999 201.6 180.0 theirs 0.0 0.0 0.0
+won=true mine 0.0 58.19999999999999 158.2 203.0 theirs 0.0 0.0 0.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob lost to Wizard (Lv 29) | BAD true OTHER false null false
 Green dragon beat Wizard (Lv 29) | GOOD true OTHER false null false
 Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 duel 0 0 true goblin archer false
-  -34 (62/96) | GOOD false LEAD_HIT false STAB false
-  Gob -6 (128/134) | BAD true FOE_HIT false RANGED false
-  -26 (0/96) | GOOD false LEAD_HIT false STAB false
+  -39 (68/107) | GOOD false LEAD_HIT false STAB false
+  Gob -7 (144/151) | BAD true FOE_HIT false RANGED false
+  -29 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin wizard false
-  -8 (122/130) | GOOD false LEAD_HIT false STAB false
-  Gob -29 (45/134) | BAD true FOE_HIT false MAGIC false
-  Gob -30 (0/134) | BAD true FOE_HIT false MAGIC false
+  -10 (136/146) | GOOD false LEAD_HIT false STAB false
+  Gob -33 (49/151) | BAD true FOE_HIT false MAGIC false
+  Gob -34 (0/151) | BAD true FOE_HIT false MAGIC false
   out Gob lost to Wizard (Lv 29) | BAD true OTHER false null false
 duel 1 1 true green dragon wizard false
-  Green dragon uses Bite: -57 (10/130) | GOOD false LEAD_HIT false STAB false
-  Green dragon -3 (297/333) | BAD true FOE_HIT false MAGIC false
-  Green dragon uses Bite: -55 (0/130) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Bite: -46 (28/146) | GOOD false LEAD_HIT false STAB false
+  Green dragon -14 (246/288) | BAD true FOE_HIT false MAGIC false
+  Green dragon uses Bite: -44 (0/146) | GOOD false LEAD_HIT false STAB false
   out Green dragon beat Wizard (Lv 29) | GOOD true OTHER false null false
 duel 1 2 true green dragon green dragon false
-  Green dragon uses Dragonfire: -171 (150/321) | GOOD false LEAD_HIT true MAGIC false
-  Green dragon uses Dragonfire: -97 (200/333) | BAD true FOE_HIT true MAGIC false
-  Green dragon uses Dragonfire: -139 (0/321) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -147 (131/278) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -83 (163/288) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Dragonfire: -119 (0/278) | GOOD false LEAD_HIT true MAGIC false
   out Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 == team 5
-won=true mine 0.0 158.8 207.2 199.0 theirs 0.0 0.0 0.0 0.0
+won=true mine 0.0 174.60000000000002 162.39999999999998 224.0 theirs 0.0 0.0 0.0 0.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob lost to Wizard (Lv 30) | BAD true OTHER false null false
 Green dragon beat Wizard (Lv 30) | GOOD true OTHER false null false
 Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 Green dragon beat King Black Dragon (Lv 33) | GOOD true OTHER false null false
 duel 0 0 true goblin archer false
-  -38 (58/96) | GOOD false LEAD_HIT false STAB false
-  Gob -1 (148/149) | BAD true FOE_HIT false RANGED false
-  -35 (0/96) | GOOD false LEAD_HIT false STAB false
+  -44 (63/107) | GOOD false LEAD_HIT false STAB false
+  Gob -1 (167/168) | BAD true FOE_HIT false RANGED false
+  -40 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin wizard false
-  -16 (118/134) | GOOD false LEAD_HIT false STAB false
-  -12 (72/134) | GOOD false LEAD_HIT false STAB false
-  Gob -30 (0/149) | BAD true FOE_HIT false MAGIC false
+  -19 (132/151) | GOOD false LEAD_HIT false STAB false
+  -14 (78/151) | GOOD false LEAD_HIT false STAB false
+  Gob -34 (0/168) | BAD true FOE_HIT false MAGIC false
   out Gob lost to Wizard (Lv 30) | BAD true OTHER false null false
 duel 1 1 true green dragon wizard false
-  Green dragon uses Bite: -58 (0/134) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Bite: -47 (0/151) | GOOD false LEAD_HIT false STAB false
   out Green dragon beat Wizard (Lv 30) | GOOD true OTHER false null false
 duel 1 2 true green dragon green dragon false
-  Green dragon uses Dragonfire: -140 (181/321) | GOOD false LEAD_HIT true MAGIC false
-  Green dragon uses Bite: -41 (276/352) | BAD true FOE_HIT false STAB false
-  Green dragon uses Dragonfire: -137 (0/321) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Dragonfire: -120 (158/278) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Bite: -35 (239/304) | BAD true FOE_HIT false STAB false
+  Green dragon uses Dragonfire: -117 (0/278) | GOOD false LEAD_HIT true MAGIC false
   out Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 duel 1 3 true green dragon king black dragon false
-  Green dragon uses Bite: -54 (306/360) | GOOD false LEAD_HIT false STAB false
-  Green dragon -34 (209/352) | BAD true FOE_HIT false STAB false
-  Green dragon uses Dragonfire: -174 (0/360) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Bite: -53 (183/236) | GOOD false LEAD_HIT false STAB false
+  Green dragon -13 (198/304) | BAD true FOE_HIT false STAB false
+  Green dragon uses Dragonfire: -156 (0/236) | GOOD false LEAD_HIT true MAGIC false
   out Green dragon beat King Black Dragon (Lv 33) | GOOD true OTHER false null false
 == team 6
-won=true mine 0.0 0.0 155.79999999999998 218.0 theirs 0.0 0.0 0.0
+won=true mine 0.0 230.90000000000003 166.6 246.0 theirs 0.0 0.0 0.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob beat Wizard (Lv 31) | GOOD true OTHER false null false
 Gob lost to Green dragon (Lv 45) | BAD true OTHER false null false
-Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
-Spitting Wyvern beat Green dragon (Lv 45) | GOOD true OTHER false null false
+Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 duel 0 0 true goblin archer false
-  -44 (52/96) | GOOD false LEAD_HIT false STAB false
-  Gob -1 (164/165) | BAD true FOE_HIT false RANGED false
-  -38 (0/96) | GOOD false LEAD_HIT false STAB false
+  -49 (58/107) | GOOD false LEAD_HIT false STAB false
+  Gob -1 (184/185) | BAD true FOE_HIT false RANGED false
+  -43 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 true goblin wizard false
-  -19 (119/138) | GOOD false LEAD_HIT false STAB false
-  Gob -23 (75/165) | BAD true FOE_HIT false MAGIC false
-  -17 (0/138) | GOOD false LEAD_HIT false STAB false
+  -21 (134/155) | GOOD false LEAD_HIT false STAB false
+  Gob -28 (106/185) | BAD true FOE_HIT false MAGIC false
+  -21 (0/155) | GOOD false LEAD_HIT false STAB false
   out Gob beat Wizard (Lv 31) | GOOD true OTHER false null false
 duel 0 2 false goblin green dragon false
-  Green dragon uses Dragonfire: -130 (0/165) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -48 (0/185) | BAD true FOE_HIT false STAB false
   out Gob lost to Green dragon (Lv 45) | BAD true OTHER false null false
-duel 1 2 false green dragon green dragon false
-  Green dragon uses Bite: -75 (246/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Bite: -60 (121/321) | GOOD false LEAD_HIT false STAB false
-  Green dragon uses Dragonfire: -119 (0/371) | BAD true FOE_HIT true MAGIC false
-  out Green dragon lost to Green dragon (Lv 45) | BAD true OTHER false null false
-duel 2 2 true spitting wyvern green dragon false
-  Green dragon uses Bite: -57 (156/304) | BAD true FOE_HIT false STAB false
-  Spitting Wyvern uses Icy breath: -105 (0/321) | GOOD false LEAD_HIT true MAGIC true
-  out Spitting Wyvern beat Green dragon (Lv 45) | GOOD true OTHER false null false
+duel 1 2 true green dragon green dragon false
+  Green dragon uses Dragonfire: -139 (139/278) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Bite: -33 (256/321) | BAD true FOE_HIT false STAB false
+  Green dragon uses Bite: -65 (0/278) | GOOD false LEAD_HIT false STAB false
+  out Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 == team 7
-won=true mine 0.0 110.0 218.39999999999998 237.0 theirs 0.0 0.0 0.0 0.0
+won=true mine 0.0 40.30000000000001 170.79999999999998 268.0 theirs 0.0 0.0 0.0 0.0
 Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 Gob beat Wizard (Lv 32) | GOOD true OTHER false null false
 Gob lost to Green dragon (Lv 45) | BAD true OTHER false null false
 Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 Green dragon beat King Black Dragon (Lv 35) | GOOD true OTHER false null false
 duel 0 0 true goblin archer false
-  -49 (47/96) | GOOD false LEAD_HIT false STAB false
-  Gob -1 (179/180) | BAD true FOE_HIT false RANGED false
-  -49 (0/96) | GOOD false LEAD_HIT false STAB false
+  -56 (51/107) | GOOD false LEAD_HIT false STAB false
+  Gob -1 (202/203) | BAD true FOE_HIT false RANGED false
+  -56 (0/107) | GOOD false LEAD_HIT false STAB false
   out Gob beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 1 true goblin wizard false
-  -18 (124/142) | GOOD false LEAD_HIT false STAB false
-  Gob -24 (93/180) | BAD true FOE_HIT false MAGIC false
-  -23 (0/142) | GOOD false LEAD_HIT false STAB false
+  -21 (138/159) | GOOD false LEAD_HIT false STAB false
+  Gob -29 (130/203) | BAD true FOE_HIT false MAGIC false
+  -19 (0/159) | GOOD false LEAD_HIT false STAB false
   out Gob beat Wizard (Lv 32) | GOOD true OTHER false null false
 duel 0 2 false goblin green dragon false
-  Green dragon uses Bite: -58 (0/180) | BAD true FOE_HIT false STAB false
+  Green dragon uses Bite: -54 (0/203) | BAD true FOE_HIT false STAB false
   out Gob lost to Green dragon (Lv 45) | BAD true OTHER false null false
 duel 1 2 true green dragon green dragon false
-  Green dragon uses Dragonfire: -193 (128/321) | GOOD false LEAD_HIT true MAGIC false
-  Green dragon uses Dragonfire: -128 (223/390) | BAD true FOE_HIT true MAGIC false
-  Green dragon uses Dragonfire: -215 (0/321) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Bite: -64 (214/278) | GOOD false LEAD_HIT false STAB false
+  Green dragon uses Dragonfire: -100 (204/337) | BAD true FOE_HIT true MAGIC false
+  Green dragon uses Bite: -68 (0/278) | GOOD false LEAD_HIT false STAB false
   out Green dragon beat Green dragon (Lv 45) | GOOD true OTHER false null false
 duel 1 3 true green dragon king black dragon false
-  Green dragon uses Bite: -74 (307/381) | GOOD false LEAD_HIT false STAB false
-  Green dragon -33 (152/390) | BAD true FOE_HIT false STAB false
-  Green dragon uses Dragonfire: -199 (0/381) | GOOD false LEAD_HIT true MAGIC false
+  Green dragon uses Bite: -72 (177/249) | GOOD false LEAD_HIT false STAB false
+  Green dragon -22 (69/337) | BAD true FOE_HIT false STAB false
+  Green dragon uses Bite: -82 (0/249) | GOOD false LEAD_HIT false STAB false
   out Green dragon beat King Black Dragon (Lv 35) | GOOD true OTHER false null false
 == team with a turn limit 0
 won=false mine 0.0 0.0 theirs 0.0 12.0
@@ -1238,15 +1260,15 @@ duel 0 0 true tank mage tank archer false
   Mage -1 (5/30) | BAD true FOE_HIT false RANGED false
   out Mage beat Archer (Lv 2) | GOOD true OTHER false null false
 duel 0 1 false tank mage goblin false
-  Mage -10 (0/30) | BAD true FOE_HIT false STAB false
+  Mage -12 (0/30) | BAD true FOE_HIT false STAB false
   out Mage lost to Goblin (Lv 12) | BAD true OTHER false null false
 duel 1 1 false goblin goblin false
-  Goblin -11 (55/66) | BAD true FOE_HIT false STAB false
-  -11 (39/66) | GOOD false LEAD_HIT false STAB false
-  Goblin -8 (0/66) | BAD true FOE_HIT false STAB false
+  Goblin -12 (60/72) | BAD true FOE_HIT false STAB false
+  -12 (42/72) | GOOD false LEAD_HIT false STAB false
+  Goblin -9 (0/72) | BAD true FOE_HIT false STAB false
   out Goblin lost to Goblin (Lv 12) | BAD true OTHER false null false
 == team with a turn limit 1
-won=true mine 0.0 3.0 theirs 0.0 0.0
+won=true mine 0.0 2.0 theirs 0.0 0.0
 Mage beat Archer (Lv 2) | GOOD true OTHER false null false
 Mage lost to Goblin (Lv 12) | BAD true OTHER false null false
 Goblin beat Goblin (Lv 12) | GOOD true OTHER false null false
@@ -1256,15 +1278,15 @@ duel 0 0 true tank mage tank archer false
   Mage -1 (5/30) | BAD true FOE_HIT false RANGED false
   out Mage beat Archer (Lv 2) | GOOD true OTHER false null false
 duel 0 1 false tank mage goblin false
-  Mage -12 (0/30) | BAD true FOE_HIT false STAB false
+  Mage -14 (0/30) | BAD true FOE_HIT false STAB false
   out Mage lost to Goblin (Lv 12) | BAD true OTHER false null false
 duel 1 1 true goblin goblin false
-  -8 (58/66) | GOOD false LEAD_HIT false STAB false
-  Goblin -8 (29/66) | BAD true FOE_HIT false STAB false
-  -9 (0/66) | GOOD false LEAD_HIT false STAB false
+  -9 (63/72) | GOOD false LEAD_HIT false STAB false
+  Goblin -9 (30/72) | BAD true FOE_HIT false STAB false
+  -10 (0/72) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Goblin (Lv 12) | GOOD true OTHER false null false
 == team with a turn limit 2
-won=false mine 0.0 0.0 theirs 0.0 3.0
+won=false mine 0.0 0.0 theirs 0.0 1.0
 Mage beat Archer (Lv 2) | GOOD true OTHER false null false
 Mage lost to Goblin (Lv 12) | BAD true OTHER false null false
 Goblin lost to Goblin (Lv 12) | BAD true OTHER false null false
@@ -1274,189 +1296,206 @@ duel 0 0 true tank mage tank archer false
   Mage -1 (5/30) | BAD true FOE_HIT false RANGED false
   out Mage beat Archer (Lv 2) | GOOD true OTHER false null false
 duel 0 1 false tank mage goblin false
-  Mage -12 (0/30) | BAD true FOE_HIT false STAB false
+  Mage -14 (0/30) | BAD true FOE_HIT false STAB false
   out Mage lost to Goblin (Lv 12) | BAD true OTHER false null false
 duel 1 1 false goblin goblin false
-  Goblin -7 (59/66) | BAD true FOE_HIT false STAB false
-  -9 (34/66) | GOOD false LEAD_HIT false STAB false
-  Goblin -10 (0/66) | BAD true FOE_HIT false STAB false
+  Goblin -8 (64/72) | BAD true FOE_HIT false STAB false
+  -10 (36/72) | GOOD false LEAD_HIT false STAB false
+  Goblin -11 (0/72) | BAD true FOE_HIT false STAB false
   out Goblin lost to Goblin (Lv 12) | BAD true OTHER false null false
 == team of equals 0
-won=true mine 0.0 69.0 theirs 0.0 0.0
+won=true mine 0.0 71.0 theirs 0.0 0.0
 Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
 Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 0 true goblin goblin false
-  -15 (81/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -16 (45/96) | BAD true FOE_HIT false STAB false
-  -9 (0/96) | GOOD false LEAD_HIT false STAB false
+  -18 (89/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -19 (47/107) | BAD true FOE_HIT false STAB false
+  -11 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin archer false
-  -15 (81/96) | GOOD false LEAD_HIT false STAB false
-  -18 (63/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -10 (0/96) | BAD true FOE_HIT false RANGED false
+  -18 (89/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -10 (0/107) | BAD true FOE_HIT false RANGED false
   out Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 duel 1 1 true goblin archer false
-  -21 (42/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -9 (77/96) | BAD true FOE_HIT false RANGED false
-  -21 (0/96) | GOOD false LEAD_HIT false STAB false
+  Goblin -6 (101/107) | BAD true FOE_HIT false RANGED false
+  Goblin -13 (77/107) | BAD true FOE_HIT false RANGED false
+  -21 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 == team of equals 1
-won=true mine 0.0 86.0 theirs 0.0 0.0
+won=true mine 0.0 58.0 theirs 0.0 0.0
 Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
 Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 0 true goblin goblin false
-  -10 (86/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -13 (47/96) | BAD true FOE_HIT false STAB false
-  -13 (0/96) | GOOD false LEAD_HIT false STAB false
+  -12 (95/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -15 (50/107) | BAD true FOE_HIT false STAB false
+  -15 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin archer false
-  -20 (76/96) | GOOD false LEAD_HIT false STAB false
-  -18 (58/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -6 (0/96) | BAD true FOE_HIT false RANGED false
+  -23 (84/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -7 (0/107) | BAD true FOE_HIT false RANGED false
   out Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 duel 1 1 true goblin archer false
-  -19 (39/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -5 (91/96) | BAD true FOE_HIT false RANGED false
-  -21 (0/96) | GOOD false LEAD_HIT false STAB false
+  Goblin -10 (97/107) | BAD true FOE_HIT false RANGED false
+  -17 (24/107) | GOOD false LEAD_HIT false STAB false
+  -23 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 == team of equals 2
-won=true mine 0.0 69.0 theirs 0.0 0.0
+won=true mine 0.0 70.0 theirs 0.0 0.0
 Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
 Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 duel 0 0 true goblin goblin false
-  -12 (84/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -15 (49/96) | BAD true FOE_HIT false STAB false
-  -16 (0/96) | GOOD false LEAD_HIT false STAB false
+  -13 (94/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -18 (52/107) | BAD true FOE_HIT false STAB false
+  -19 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
 duel 0 1 false goblin archer false
-  -23 (73/96) | GOOD false LEAD_HIT false STAB false
-  -19 (54/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -6 (0/96) | BAD true FOE_HIT false RANGED false
+  -27 (80/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -10 (0/107) | BAD true FOE_HIT false RANGED false
   out Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 duel 1 1 true goblin archer false
-  -16 (38/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -9 (78/96) | BAD true FOE_HIT false RANGED false
-  -15 (0/96) | GOOD false LEAD_HIT false STAB false
+  Goblin -12 (95/107) | BAD true FOE_HIT false RANGED false
+  Goblin -8 (80/107) | BAD true FOE_HIT false RANGED false
+  -24 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 == team of equals 3
-won=true mine 0.0 57.0 theirs 0.0 0.0
+won=true mine 0.0 39.0 theirs 0.0 0.0
+Goblin lost to Goblin (Lv 20) | BAD true OTHER false null false
 Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
-Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
-duel 0 0 true goblin goblin false
-  -13 (83/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -12 (43/96) | BAD true FOE_HIT false STAB false
-  -13 (0/96) | GOOD false LEAD_HIT false STAB false
+duel 0 0 false goblin goblin false
+  -16 (91/107) | GOOD false LEAD_HIT false STAB false
+  Goblin -14 (46/107) | BAD true FOE_HIT false STAB false
+  Goblin -12 (0/107) | BAD true FOE_HIT false STAB false
+  out Goblin lost to Goblin (Lv 20) | BAD true OTHER false null false
+duel 1 0 true goblin goblin false
+  Goblin -12 (95/107) | BAD true FOE_HIT false STAB false
+  -15 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Goblin (Lv 20) | GOOD true OTHER false null false
-duel 0 1 false goblin archer false
-  -19 (77/96) | GOOD false LEAD_HIT false STAB false
-  Goblin -6 (0/96) | BAD true FOE_HIT false RANGED false
-  out Goblin lost to Archer (Lv 20) | BAD true OTHER false null false
 duel 1 1 true goblin archer false
-  Goblin -8 (88/96) | BAD true FOE_HIT false RANGED false
-  -16 (25/96) | GOOD false LEAD_HIT false STAB false
-  -18 (0/96) | GOOD false LEAD_HIT false STAB false
+  Goblin -12 (83/107) | BAD true FOE_HIT false RANGED false
+  Goblin -7 (58/107) | BAD true FOE_HIT false RANGED false
+  -18 (0/107) | GOOD false LEAD_HIT false STAB false
   out Goblin beat Archer (Lv 20) | GOOD true OTHER false null false
 == duel 0 mine
-first won=true hp 219.0 0.0
-Green dragon -19 (269/288) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -53 (134/187) | GOOD false LEAD_HIT false STAB false
-Green dragon -16 (253/288) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -118 (16/187) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -22 (231/288) | BAD true FOE_HIT false STAB false
+first won=true hp 102.0 0.0
+Green dragon -29 (220/249) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -41 (170/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -26 (194/249) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -96 (74/211) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -33 (161/249) | BAD true FOE_HIT false STAB false
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Green dragon -12 (219/288) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -43 (0/187) | GOOD false LEAD_HIT false STAB false
+Green dragon -22 (139/249) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -31 (43/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -18 (121/249) | BAD true FOE_HIT false STAB false
+Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
+Green dragon -19 (102/249) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -110 (0/211) | GOOD false LEAD_HIT true MAGIC false
 == duel 0 theirs
-first won=true hp 219.0 0.0
--19 (269/288) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -53 (134/187) | BAD true FOE_HIT false STAB false
--16 (253/288) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Dragonfire: -118 (16/187) | BAD true FOE_HIT true MAGIC false
--22 (231/288) | GOOD false LEAD_HIT false STAB false
+first won=true hp 102.0 0.0
+-29 (220/249) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -41 (170/211) | BAD true FOE_HIT false STAB false
+-26 (194/249) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -96 (74/211) | BAD true FOE_HIT true MAGIC false
+-33 (161/249) | GOOD false LEAD_HIT false STAB false
 Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
--12 (219/288) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -43 (0/187) | BAD true FOE_HIT false STAB false
+-22 (139/249) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -31 (43/211) | BAD true FOE_HIT false STAB false
+-18 (121/249) | GOOD false LEAD_HIT false STAB false
+Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
+-19 (102/249) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -110 (0/211) | BAD true FOE_HIT true MAGIC false
 == duel 1 mine
-first won=true hp 219.0 0.0
-Green dragon -18 (276/294) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -119 (68/187) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -22 (254/294) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -63 (5/187) | GOOD false LEAD_HIT false STAB false
-Green dragon -21 (233/294) | BAD true FOE_HIT false STAB false
+first won=true hp 114.0 0.0
+Green dragon -29 (226/255) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -98 (113/211) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -32 (194/255) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -49 (64/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -32 (162/255) | BAD true FOE_HIT false STAB false
 Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
-Green dragon -14 (219/294) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -48 (0/187) | GOOD false LEAD_HIT false STAB false
+Green dragon -23 (139/255) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -36 (28/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -25 (114/255) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -45 (0/211) | GOOD false LEAD_HIT false STAB false
 == duel 1 theirs
-first won=true hp 219.0 0.0
--18 (276/294) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Dragonfire: -119 (68/187) | BAD true FOE_HIT true MAGIC false
--22 (254/294) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -63 (5/187) | BAD true FOE_HIT false STAB false
--21 (233/294) | GOOD false LEAD_HIT false STAB false
+first won=true hp 114.0 0.0
+-29 (226/255) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -98 (113/211) | BAD true FOE_HIT true MAGIC false
+-32 (194/255) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -49 (64/211) | BAD true FOE_HIT false STAB false
+-32 (162/255) | GOOD false LEAD_HIT false STAB false
 Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
--14 (219/294) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -48 (0/187) | BAD true FOE_HIT false STAB false
+-23 (139/255) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -36 (28/211) | BAD true FOE_HIT false STAB false
+-25 (114/255) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -45 (0/211) | BAD true FOE_HIT false STAB false
 == duel 2 mine
-first won=true hp 263.0 0.0
-Green dragon -18 (283/301) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -150 (37/187) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -20 (263/301) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -109 (0/187) | GOOD false LEAD_HIT true MAGIC false
+first won=true hp 203.0 0.0
+Green dragon -28 (233/261) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -125 (86/211) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -30 (203/261) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -89 (0/211) | GOOD false LEAD_HIT true MAGIC false
 == duel 2 theirs
-first won=true hp 263.0 0.0
--18 (283/301) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Dragonfire: -150 (37/187) | BAD true FOE_HIT true MAGIC false
--20 (263/301) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Dragonfire: -109 (0/187) | BAD true FOE_HIT true MAGIC false
+first won=true hp 203.0 0.0
+-28 (233/261) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -125 (86/211) | BAD true FOE_HIT true MAGIC false
+-30 (203/261) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -89 (0/211) | BAD true FOE_HIT true MAGIC false
 == duel 3 mine
-first won=true hp 236.0 0.0
-Green dragon -17 (291/308) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -46 (141/187) | GOOD false LEAD_HIT false STAB false
-Green dragon -17 (274/308) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -59 (82/187) | GOOD false LEAD_HIT false STAB false
-Green dragon -18 (256/308) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -63 (19/187) | GOOD false LEAD_HIT false STAB false
-Green dragon -20 (236/308) | BAD true FOE_HIT false STAB false
-Green dragon uses Bite: -65 (0/187) | GOOD false LEAD_HIT false STAB false
+first won=true hp 103.0 0.0
+Green dragon -27 (239/266) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -34 (177/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -28 (211/266) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -46 (131/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -28 (183/266) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -49 (82/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -31 (152/266) | BAD true FOE_HIT false STAB false
+Green dragon uses Bite: -51 (31/211) | GOOD false LEAD_HIT false STAB false
+Green dragon -31 (121/266) | BAD true FOE_HIT false STAB false
+Green dragon's Dragonfire missed | INFO false LEAD_HIT true MAGIC false
+Green dragon -18 (103/266) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -108 (0/211) | GOOD false LEAD_HIT true MAGIC false
 == duel 3 theirs
-first won=true hp 236.0 0.0
--17 (291/308) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -46 (141/187) | BAD true FOE_HIT false STAB false
--17 (274/308) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -59 (82/187) | BAD true FOE_HIT false STAB false
--18 (256/308) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -63 (19/187) | BAD true FOE_HIT false STAB false
--20 (236/308) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Bite: -65 (0/187) | BAD true FOE_HIT false STAB false
+first won=true hp 103.0 0.0
+-27 (239/266) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -34 (177/211) | BAD true FOE_HIT false STAB false
+-28 (211/266) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -46 (131/211) | BAD true FOE_HIT false STAB false
+-28 (183/266) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -49 (82/211) | BAD true FOE_HIT false STAB false
+-31 (152/266) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Bite: -51 (31/211) | BAD true FOE_HIT false STAB false
+-31 (121/266) | GOOD false LEAD_HIT false STAB false
+Green dragon's Dragonfire missed | INFO true FOE_HIT true MAGIC false
+-18 (103/266) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -108 (0/211) | BAD true FOE_HIT true MAGIC false
 == duel 4 mine
-first won=true hp 304.0 0.0
-Green dragon uses Dragonfire: -123 (64/187) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -10 (304/314) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -151 (0/187) | GOOD false LEAD_HIT true MAGIC false
+first won=true hp 252.0 0.0
+Green dragon uses Dragonfire: -100 (111/211) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -20 (252/272) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -124 (0/211) | GOOD false LEAD_HIT true MAGIC false
 == duel 4 theirs
-first won=true hp 304.0 0.0
-Green dragon uses Dragonfire: -123 (64/187) | BAD true FOE_HIT true MAGIC false
--10 (304/314) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Dragonfire: -151 (0/187) | BAD true FOE_HIT true MAGIC false
+first won=true hp 252.0 0.0
+Green dragon uses Dragonfire: -100 (111/211) | BAD true FOE_HIT true MAGIC false
+-20 (252/272) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -124 (0/211) | BAD true FOE_HIT true MAGIC false
 == duel 5 mine
-first won=true hp 310.0 0.0
-Green dragon uses Dragonfire: -138 (49/187) | GOOD false LEAD_HIT true MAGIC false
-Green dragon -11 (310/321) | BAD true FOE_HIT false STAB false
-Green dragon uses Dragonfire: -128 (0/187) | GOOD false LEAD_HIT true MAGIC false
+first won=true hp 256.0 0.0
+Green dragon uses Dragonfire: -114 (97/211) | GOOD false LEAD_HIT true MAGIC false
+Green dragon -22 (256/278) | BAD true FOE_HIT false STAB false
+Green dragon uses Dragonfire: -105 (0/211) | GOOD false LEAD_HIT true MAGIC false
 == duel 5 theirs
-first won=true hp 310.0 0.0
-Green dragon uses Dragonfire: -138 (49/187) | BAD true FOE_HIT true MAGIC false
--11 (310/321) | GOOD false LEAD_HIT false STAB false
-Green dragon uses Dragonfire: -128 (0/187) | BAD true FOE_HIT true MAGIC false
+first won=true hp 256.0 0.0
+Green dragon uses Dragonfire: -114 (97/211) | BAD true FOE_HIT true MAGIC false
+-22 (256/278) | GOOD false LEAD_HIT false STAB false
+Green dragon uses Dragonfire: -105 (0/211) | BAD true FOE_HIT true MAGIC false
 == duel without lines 0
 first won=true hp 19.0 0.0
 == duel without lines 1
 first won=true hp 11.0 0.0
 == duel without lines 2
-first won=true hp 15.0 0.0
+first won=true hp 13.0 0.0
 == duel without lines 3
-first won=true hp 6.0 0.0
+first won=true hp 5.0 0.0

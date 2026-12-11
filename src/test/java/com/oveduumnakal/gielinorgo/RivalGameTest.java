@@ -120,7 +120,7 @@ public class RivalGameTest
 		assertEquals(RivalView.Mode.READY, view.mode());
 		assertEquals(1, view.battle());
 		assertEquals(rivals.before(1), view.line());
-		assertEquals("Frog 15, Thug 14", view.team());
+		assertEquals("Frog 13, Thug 13", view.team());
 		assertTrue(view.reward().endsWith("a Rare egg"));
 	}
 

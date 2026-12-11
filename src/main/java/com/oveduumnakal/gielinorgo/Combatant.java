@@ -86,7 +86,7 @@ final class Combatant
 	 */
 	Combatant(Species species, String displayName, int level, double hpFraction, StatRolls rolls)
 	{
-		double tier = Math.sqrt(Math.max(1, species.level()));
+		double tier = tier(species.level());
 		this.name = displayName;
 		this.species = species;
 		this.speciesKey = species.key();
@@ -98,6 +98,18 @@ final class Combatant
 		this.defence = scaled(5 + level / 2.0 + tier * level / 10.0, Stat.DEFENCE, rolls);
 		this.speed = scaled(5 + level / 2, Stat.SPEED, rolls);
 		this.hp = maxHp * Math.max(0.0, Math.min(1.0, hpFraction));
+	}
+
+	/**
+	 * How much a species' combat level adds to its stats: one, plus one for each time the combat level doubles. A
+	 * stronger species stays stronger, but by far less than its combat level suggests, so a weak one is still of use.
+	 *
+	 * @param combatLevel the species' combat level
+	 * @return the factor the creature level is multiplied by, at least 1
+	 */
+	static double tier(int combatLevel)
+	{
+		return 1 + Math.log(Math.max(1, combatLevel)) / Math.log(2);
 	}
 
 	/**

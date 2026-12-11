@@ -31,29 +31,27 @@ public class RecordedBattlesTest
 
 	private static final String[] TEAM_BATTLES =
 	{
-		"LOST mine 0.0 0.0 0.0 theirs 0.0 0.0 286.0 134.0 lost / Gob beat Archer (Lv 16)"
+		"LOST mine 0.0 0.0 0.0 theirs 0.0 0.0 236.0 151.0 lost / Gob beat Archer (Lv 16)"
 		+ " / Gob lost to Wizard (Lv 25) / Green dragon beat Wizard (Lv 25)"
 		+ " / Green dragon lost to Green dragon (Lv 45) / Wizard lost to Green dragon (Lv 45)",
-		"WON mine 0.0 28.80000000000001 126.0 theirs 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
+		"WON mine 0.0 25.600000000000023 142.0 theirs 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
 		+ " / Gob lost to Wizard (Lv 25) / Green dragon beat Wizard (Lv 25)"
 		+ " / Green dragon beat Green dragon (Lv 45)",
-		"WON mine 0.0 28.80000000000001 149.0 theirs 0.0 0.0 0.0 0.0 won"
-		+ " / Gob beat Archer (Lv 16) / Gob lost to Wizard (Lv 25)"
-		+ " / Green dragon beat Wizard (Lv 25) / Green dragon beat Green dragon (Lv 45)"
-		+ " / Green dragon beat Goblin (Lv 32)",
-		"WON mine 0.0 337.6 172.0 theirs 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
+		"WON mine 0.0 20.80000000000001 168.0 theirs 0.0 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
+		+ " / Gob lost to Wizard (Lv 25) / Green dragon beat Wizard (Lv 25)"
+		+ " / Green dragon beat Green dragon (Lv 45) / Green dragon beat Goblin (Lv 32)",
+		"WON mine 0.0 291.2 194.0 theirs 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
 		+ " / Gob lost to Wizard (Lv 25) / Green dragon beat Wizard (Lv 25)"
 		+ " / Green dragon beat Green dragon (Lv 45)",
-		"WON mine 0.0 297.6 195.0 theirs 0.0 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
+		"WON mine 0.0 208.60000000000002 220.0 theirs 0.0 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
 		+ " / Gob beat Wizard (Lv 25) / Gob lost to Green dragon (Lv 45)"
 		+ " / Green dragon beat Green dragon (Lv 45) / Green dragon beat Goblin (Lv 34)",
-		"WON mine 0.0 410.6 218.0 theirs 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
+		"WON mine 0.0 355.0 246.0 theirs 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
 		+ " / Gob beat Wizard (Lv 25) / Gob lost to Green dragon (Lv 45)"
 		+ " / Green dragon beat Green dragon (Lv 45)",
-		"WON mine 0.0 304.40000000000003 241.0 theirs 0.0 0.0 0.0 0.0 won"
-		+ " / Gob beat Archer (Lv 16) / Gob beat Wizard (Lv 25)"
-		+ " / Gob lost to Green dragon (Lv 45) / Green dragon beat Green dragon (Lv 45)"
-		+ " / Green dragon beat Goblin (Lv 36)"
+		"WON mine 0.0 317.40000000000003 272.0 theirs 0.0 0.0 0.0 0.0 won / Gob beat Archer (Lv 16)"
+		+ " / Gob beat Wizard (Lv 25) / Gob lost to Green dragon (Lv 45)"
+		+ " / Green dragon beat Green dragon (Lv 45) / Green dragon beat Goblin (Lv 36)"
 	};
 
 	private static final String[] FRIEND_BATTLES =
@@ -68,20 +66,20 @@ public class RecordedBattlesTest
 		+ " / Your King Black Dragon beat Ann's Imp (Lv 9) / You beat Ann!",
 		"ANN won / Battle with Bob! / Your Green dragon beat Bob's Goblin (Lv 20)"
 		+ " / Your Green dragon beat Bob's King Black Dragon (Lv 35)"
-		+ " / Your Green dragon beat Bob's Imp (Lv 15) / You beat Bob! BOB lost"
-		+ " / Battle with Ann! / Your Goblin lost to Ann's Green dragon (Lv 55)"
+		+ " / Your Green dragon beat Bob's Imp (Lv 15) / You beat Bob! BOB lost / Battle with Ann!"
+		+ " / Your Goblin lost to Ann's Green dragon (Lv 55)"
 		+ " / Your King Black Dragon lost to Ann's Green dragon (Lv 55)"
 		+ " / Your Imp lost to Ann's Green dragon (Lv 55) / Ann won this one",
 		"ANN won / Battle with Bob! / Your Green dragon beat Bob's Goblin (Lv 20)"
 		+ " / Your Green dragon beat Bob's King Black Dragon (Lv 35)"
-		+ " / Your Green dragon beat Bob's Imp (Lv 15) / You beat Bob! BOB lost"
-		+ " / Battle with Ann! / Your Goblin lost to Ann's Green dragon (Lv 75)"
+		+ " / Your Green dragon beat Bob's Imp (Lv 15) / You beat Bob! BOB lost / Battle with Ann!"
+		+ " / Your Goblin lost to Ann's Green dragon (Lv 75)"
 		+ " / Your King Black Dragon lost to Ann's Green dragon (Lv 75)"
 		+ " / Your Imp lost to Ann's Green dragon (Lv 75) / Ann won this one",
 		"ANN won / Battle with Bob! / Your Green dragon beat Bob's Goblin (Lv 20)"
 		+ " / Your Green dragon beat Bob's King Black Dragon (Lv 35)"
-		+ " / Your Green dragon beat Bob's Imp (Lv 15) / You beat Bob! BOB lost"
-		+ " / Battle with Ann! / Your Goblin lost to Ann's Green dragon (Lv 95)"
+		+ " / Your Green dragon beat Bob's Imp (Lv 15) / You beat Bob! BOB lost / Battle with Ann!"
+		+ " / Your Goblin lost to Ann's Green dragon (Lv 95)"
 		+ " / Your King Black Dragon lost to Ann's Green dragon (Lv 95)"
 		+ " / Your Imp lost to Ann's Green dragon (Lv 95) / Ann won this one"
 	};

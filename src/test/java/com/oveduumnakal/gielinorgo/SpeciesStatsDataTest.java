@@ -111,9 +111,9 @@ public class SpeciesStatsDataTest
 	{
 		Combatant fighter = new Combatant(new Species("Plain", 13, CombatType.STAB), 40, 1.0);
 
-		assertEquals(172, fighter.maxHp());
-		assertEquals(43, fighter.attack());
-		assertEquals(39, fighter.defence());
+		assertEquals(194, fighter.maxHp());
+		assertEquals(49, fighter.attack());
+		assertEquals(44, fighter.defence());
 		assertEquals(25, fighter.speed());
 		Combatant same = new Combatant(new Species("Plain", 13, CombatType.STAB).withFactors(1, 1, 1, 1), 40, 1.0);
 

@@ -258,8 +258,8 @@ public class GameDataTest
 				assertTrue(member.species() + " must be Epic or Legendary",
 					found.rarity().ordinal() >= Rarity.EPIC.ordinal());
 				assertTrue(stage.id() + ": levels must not fall within a team", member.level() >= last);
-				assertTrue(stage.id() + ": level range", grand ? member.level() >= 85 && member.level() <= 99
-					: member.level() >= 70 && member.level() <= 85);
+				assertTrue(stage.id() + ": level range", grand ? member.level() >= 80 && member.level() <= 99
+					: member.level() >= 60 && member.level() <= 85);
 				last = member.level();
 			}
 

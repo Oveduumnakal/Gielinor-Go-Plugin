@@ -36,6 +36,8 @@ import static org.junit.Assert.assertTrue;
  * For issue 220 (Hex power 0.8 to 1.0, Rare Magic stat factors times 1.05, wild level spread one level either way)
  * the recording was checked and none of its 89 cases changed: they fight hand-made species and the test moves in
  * {@code TestMoves}, never the shipped {@code species.json} or {@code moves.json}, and no wild level is rolled.
+ * For issue 522 (the combat level's part in the stats went from its square root to one plus its base 2 logarithm)
+ * the whole file was re-recorded on purpose.
  */
 public class BattleGoldensTest
 {

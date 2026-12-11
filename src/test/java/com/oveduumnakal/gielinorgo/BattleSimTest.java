@@ -353,7 +353,7 @@ public class BattleSimTest
 		Combatant plain = new Combatant(GOBLIN, 20, 1.0);
 		Combatant average = new Combatant(GOBLIN, "Goblin", 20, 1.0, StatRolls.AVERAGE);
 
-		assertEquals(Math.round(20 + 2.0 * 20 + Math.sqrt(13) * 20 / 2.0), plain.maxHp());
+		assertEquals(Math.round(20 + 2.0 * 20 + Combatant.tier(13) * 20 / 2.0), plain.maxHp());
 		assertEquals(plain.maxHp(), average.maxHp());
 		assertEquals(plain.attack(), average.attack());
 		assertEquals(plain.defence(), average.defence());
@@ -441,25 +441,26 @@ public class BattleSimTest
 	 * Battles recorded before rolls existed: seed, species, levels, winner, turns and the hash of the log. An
 	 * unrolled battle must still come out exactly the same. Re-recorded for issue 85: the logs name a style, and
 	 * Melee is now Stab, so seven of the twelve hashes changed; hashing the new logs with "Stab" turned back into
-	 * "Melee" gives the old values, so nothing but that word moved.
+	 * "Melee" gives the old values, so nothing but that word moved. Re-recorded for issue 522, which changed the stat
+	 * formula, so the same creatures hit and last differently.
 	 */
 	@Test
 	public void unrolledBattlesMatchTheOnesRecordedBeforeRollsExisted()
 	{
 		Species[] species = {GOBLIN, DRAGON, WIZARD};
 		int[][] recorded = {
-			{0, 0, 8, 1618297563},
-			{1, 1, 5, 266527838},
-			{2, 0, 5, -690367402},
-			{3, 1, 15, -104490119},
-			{4, 1, 12, -69464885},
-			{5, 1, 6, -1892739012},
-			{6, 1, 5, -189094218},
-			{7, 0, 10, -490844800},
-			{8, 1, 13, 145099186},
-			{9, 0, 5, 2032157480},
-			{10, 0, 15, -129741735},
-			{11, 1, 12, -1721383970}
+			{0, 0, 14, 1281798836},
+			{1, 1, 5, -1686055028},
+			{2, 0, 3, -625196056},
+			{3, 1, 13, -1377025699},
+			{4, 1, 12, 269586623},
+			{5, 1, 12, -1428792163},
+			{6, 1, 11, 1674004891},
+			{7, 0, 10, -282302994},
+			{8, 1, 15, -485666997},
+			{9, 0, 5, -1154588207},
+			{10, 0, 13, -1369698},
+			{11, 1, 12, 457965464}
 		};
 		for (int[] row : recorded)
 		{
