@@ -745,7 +745,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   gender and level, chips, picture, description and **Grows into...** with the next form, shown as `???` until you have
   seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or press Enter on a highlighted one, for **Make lead**, **Move to storage**,
   **Rename**, **Moves**, **Use item** and **Open wiki**, and **Revive** for a fainted creature, whose row is grey with a **Fainted** tag.
-  A small column on the right shows your eggs and top tasks.
+  A small column on the right shows your eggs and top tasks. Each portrait here, in the pinned party and in Storage
+  has a soft, blurred view of the creature's home biome behind it.
 
   The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
   `Hatched in Varrock, 3 Dec 2026` or `Gift from the Wise Old Man`. The place is the area the wild creature appeared
@@ -754,7 +755,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Behind the picture on the Summary plays the creature's home biome (twelve of them, from caves to the Wilderness),
   and the two shift a little as your mouse moves. With **Window animations** set to Reduced or Off the scene holds
-  still. Switch off **Animated backgrounds** for the plain box. The creature also moves as it does standing in
+  still. Switch off **Animated backgrounds** for the plain box and plain portraits. The creature also moves as it does standing in
   the world, a few seconds after you open the page while logged in; **Idle animation** switches that off.
 
 - **Bag, Storage, Collection, Tasks and Battle**

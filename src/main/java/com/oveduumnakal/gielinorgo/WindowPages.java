@@ -277,6 +277,17 @@ final class WindowPages implements WindowShell.PageActions
 	}
 
 	/**
+	 * Puts biome pictures behind the portraits on the Party and Storage pages.
+	 *
+	 * @param stills the pictures, or null for plain portraits
+	 */
+	void portraitScenery(BiomeStills stills)
+	{
+		party.scenery(stills);
+		storage.scenery(stills);
+	}
+
+	/**
 	 * Offers the first-run intro to a new player.
 	 *
 	 * @param players who plays it, or null for none

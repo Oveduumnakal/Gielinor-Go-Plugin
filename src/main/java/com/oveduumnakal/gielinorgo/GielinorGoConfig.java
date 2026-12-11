@@ -535,15 +535,16 @@ public interface GielinorGoConfig extends Config
 	}
 
 	/**
-	 * Whether the Summary page plays the creature's biome behind it.
+	 * Whether creatures are shown with their home biome behind them, on the Summary page, party portraits and Storage.
 	 *
 	 * @return true to show the backgrounds
 	 */
 	@ConfigItem(
 		keyName = "animatedBackgrounds",
 		name = "Animated backgrounds",
-		description = "Plays the creature's home biome behind it on the Summary page.\n"
-			+ "Window animations set to Reduced or Off holds it still.",
+		description = "Shows the creature's home biome behind it: moving on the Summary page, still behind\n"
+			+ "portraits in your party and Storage.\n"
+			+ "Window animations set to Reduced or Off holds the Summary page still.",
 		section = SECTION_WINDOW,
 		position = 2
 	)

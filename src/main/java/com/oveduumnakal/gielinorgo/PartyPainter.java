@@ -61,6 +61,7 @@ final class PartyPainter
 	private final PartyMotion motion;
 	private final PageText.Sink sink;
 	private final BooleanSupplier pinned;
+	private BiomeStills scenery;
 
 	/**
 	 * Creates the painter.
@@ -76,6 +77,16 @@ final class PartyPainter
 		this.pictures = pictures;
 		this.motion = motion;
 		this.sink = sink;
+	}
+
+	/**
+	 * Puts each team creature's home biome behind its portrait.
+	 *
+	 * @param stills the pictures, or null for plain portraits
+	 */
+	void scenery(BiomeStills stills)
+	{
+		this.scenery = stills;
 	}
 
 	/**
@@ -223,8 +234,9 @@ final class PartyPainter
 		double hop = motion.hop(model.index(), ctx.now) * PartyMotion.HOP_UNITS;
 		double bob = (idle * (lead ? 1.0 : 0.6) + hop) * st.scale();
 		Rectangle p = parts.portrait;
-		PortraitFrame.paint(g, st, pictures, model,
-			new Rectangle2D.Double(p.x, p.y, p.width, p.height), st.metrics().slant / 2.0, bob, ctx.now, ctx.mode);
+		PortraitFrame.paintOver(g, st, pictures, model,
+			new Rectangle2D.Double(p.x, p.y, p.width, p.height), st.metrics().slant / 2.0, bob, ctx.now, ctx.mode,
+			scenery == null ? null : scenery.of(model.species()));
 		if (model.newMove())
 			star(g, ctx, parts);
 

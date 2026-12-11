@@ -103,6 +103,16 @@ final class PartyBoxOverlay extends Overlay
 	}
 
 	/**
+	 * Puts each creature's home biome behind its portrait.
+	 *
+	 * @param stills the pictures, or null for plain portraits
+	 */
+	void scenery(BiomeStills stills)
+	{
+		painter.scenery(stills);
+	}
+
+	/**
 	 * Lets the rows be dragged to reorder the party.
 	 *
 	 * @param allowed asked each frame, on the game thread, whether the party may be reordered now

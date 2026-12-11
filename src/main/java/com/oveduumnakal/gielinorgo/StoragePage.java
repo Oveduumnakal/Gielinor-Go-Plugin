@@ -13,6 +13,7 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -98,6 +99,7 @@ final class StoragePage
 
 	private final PageText.Sink sink;
 	private final PortraitCache pictures;
+	private BiomeStills scenery;
 	private final ScrollList list = new ScrollList();
 	private final TreeSet<Integer> ticked = new TreeSet<>();
 	private boolean selecting;
@@ -135,6 +137,16 @@ final class StoragePage
 	{
 		this.pictures = pictures;
 		this.sink = sink;
+	}
+
+	/**
+	 * Puts each stored creature's home biome behind its portrait.
+	 *
+	 * @param stills the pictures, or null for plain portraits
+	 */
+	void scenery(BiomeStills stills)
+	{
+		this.scenery = stills;
 	}
 
 	/** @return the creature list, whose offset and bar the tests drive */
@@ -853,15 +865,21 @@ final class StoragePage
 				boolean lifted = dragging && slot == drag.from() || entry.place() == carrying;
 				StorageBoxPainter.Look look = new StorageBoxPainter.Look(selecting, ticked.contains(entry.place()),
 					lifted, dragging && slot == over && slot != drag.from(), ctx.hoverOf(id), ctx.pressOf(id));
-				StorageBoxPainter.cell(gr, ctx, pictures, text, entry.view(), at, clip, look);
+				StorageBoxPainter.cell(gr, ctx, pictures, behind(entry.view()), text, entry.view(), at, clip, look);
 			}
 		});
 		if (!card.isEmpty())
 			StorageBoxPainter.card(g, ctx, text, card, highlighted(ctx), dragHint());
 
 		if (dragging && drag.from() < entries.size())
-			StorageBoxPainter.ghost(g, ctx, pictures, entries.get(drag.from()).view(), grid.cellSize(),
+			StorageBoxPainter.ghost(g, ctx, pictures, behind(entries.get(drag.from()).view()),
+				entries.get(drag.from()).view(), grid.cellSize(),
 				drag.pointerX(), drag.pointerY());
+	}
+
+	private BufferedImage behind(CreatureView view)
+	{
+		return scenery == null ? null : scenery.of(view.name());
 	}
 
 	private CreatureView highlighted(PageContext ctx)
@@ -926,7 +944,8 @@ final class StoragePage
 		}
 
 		Rectangle portrait = new Rectangle(x, inner.y + (inner.height - face) / 2, face, face);
-		PortraitFrame.paint(g, st, pictures, model, rect(portrait), m.slant / 2.0, 0, ctx.now, ctx.mode);
+		PortraitFrame.paintOver(g, st, pictures, model, rect(portrait), m.slant / 2.0, 0, ctx.now, ctx.mode,
+			behind(view));
 		x += face + m.pad;
 		Font regular = st.font(WindowFonts.Face.REGULAR, WindowFonts.BODY_UNITS);
 		int nameH = g.getFontMetrics(regular).getHeight();

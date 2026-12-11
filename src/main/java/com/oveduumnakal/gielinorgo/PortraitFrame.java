@@ -22,7 +22,8 @@ import java.util.WeakHashMap;
  * Paints a creature's portrait the way the Party row and the Summary page both show it: on a backdrop, in a slanted
  * clip, a gold frame and a light sweep when the creature is gilded, washed out while it rests or has fainted,
  * bobbing a little while idle, and fading in when its picture arrives. A creature whose picture has not arrived (or
- * never will) shows its backdrop alone. Holds no RuneLite types.
+ * never will) shows its backdrop alone. The party views and Storage put the creature's home biome on the backdrop.
+ * Holds no RuneLite types.
  */
 final class PortraitFrame
 {
@@ -74,6 +75,47 @@ final class PortraitFrame
 		Shape clip = style.slant(box, skew);
 		g.setColor(style.color(ThemeColor.PORTRAIT_BACKDROP));
 		g.fill(clip);
+		creature(g, pictures, row, box, clip, bob, now, mode, idle);
+		border(g, style, row, box, clip, now, mode);
+	}
+
+	/**
+	 * Paints a portrait with a picture behind the creature, washed out along with it while it rests or has fainted.
+	 *
+	 * @param g the graphics
+	 * @param style the style
+	 * @param pictures where the pictures are
+	 * @param row the creature's row
+	 * @param box where the portrait goes
+	 * @param skew how far the clip's sides lean, in pixels
+	 * @param bob how far up the creature is drawn, in pixels; the picture behind it stays still
+	 * @param now the time in milliseconds
+	 * @param mode the motion mode
+	 * @param behind a square picture to fill the portrait with, or null for the plain backdrop
+	 */
+	static void paintOver(Graphics2D g, WindowStyle style, PortraitCache pictures, RowModel row, Rectangle2D box,
+		double skew, double bob, long now, MotionMode mode, BufferedImage behind)
+	{
+		Shape clip = style.slant(box, skew);
+		g.setColor(style.color(ThemeColor.PORTRAIT_BACKDROP));
+		g.fill(clip);
+		if (behind != null)
+		{
+			Shape saved = g.getClip();
+			g.clip(clip);
+			double side = Math.max(box.getWidth(), box.getHeight());
+			scaled(g, row.desaturated() ? grey(behind) : behind, box.getCenterX() - side / 2.0,
+				box.getCenterY() - side / 2.0, side);
+			g.setClip(saved);
+		}
+
+		creature(g, pictures, row, box, clip, bob, now, mode, null);
+		border(g, style, row, box, clip, now, mode);
+	}
+
+	private static void creature(Graphics2D g, PortraitCache pictures, RowModel row, Rectangle2D box, Shape clip,
+		double bob, long now, MotionMode mode, IdleStrip idle)
+	{
 		Shape savedClip = g.getClip();
 		g.clip(clip);
 		BufferedImage image = idle == null ? pictures.image(row.species(), row.view().npcId()) : null;
@@ -95,7 +137,6 @@ final class PortraitFrame
 		}
 
 		g.setClip(savedClip);
-		border(g, style, row, box, clip, now, mode);
 	}
 
 	/**
