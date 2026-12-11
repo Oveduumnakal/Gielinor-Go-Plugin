@@ -23,6 +23,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The state, input handling and painting of the painted window's shell, with no RuneLite types so it paints into a
@@ -66,6 +67,8 @@ final class WindowShell
 	private WindowLayout layout;
 	private WindowStyle style;
 	private String pressedId;
+	private String litId;
+	private long litMs;
 	private String lockedId;
 	private WindowLayout.ResizeZone resizing = WindowLayout.ResizeZone.NONE;
 	private String shakeId = "";
@@ -1164,8 +1167,17 @@ final class WindowShell
 		WindowStyle st = style;
 		AffineTransform savedTransform = g.getTransform();
 		g.translate(0, lift);
-		PageContext ctx = new PageContext(st, mode, nowMs, shown, body, focus.highlight(), focus.focused(),
-			pressedId).pointer(pointer);
+		String highlight = focus.highlight();
+		if (!Objects.equals(highlight, litId))
+		{
+			litId = highlight;
+			litMs = nowMs;
+		}
+
+		PageContext ctx = new PageContext(st, mode, nowMs, shown, body, highlight, focus.focused(), pressedId)
+			.pointer(pointer)
+			.highlightedAt(litMs)
+			.keyed(focus.keyboardLed());
 		if (changelog != null)
 		{
 			changelog.paint(g, ctx);

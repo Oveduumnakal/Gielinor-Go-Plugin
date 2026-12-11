@@ -44,6 +44,48 @@ final class PageContext
 	/** Where the pointer is over the window, or null when it is away. */
 	private Point pointer;
 
+	/** When the highlight came to the hit that has it, in milliseconds; long ago unless said. */
+	private long highlightedAt;
+
+	/**
+	 * Says when the highlight came to the hit that has it.
+	 *
+	 * @param ms the time in milliseconds
+	 * @return these facts
+	 */
+	PageContext highlightedAt(long ms)
+	{
+		this.highlightedAt = ms;
+		return this;
+	}
+
+	/** @return how long the highlighted hit has had the highlight, in milliseconds */
+	long highlightedFor()
+	{
+		return now - highlightedAt;
+	}
+
+	/** Whether the keys, not the pointer, put the highlight where it is. */
+	private boolean keyed;
+
+	/**
+	 * Says whether the keys put the highlight where it is.
+	 *
+	 * @param byKeys true for the keys, false for the pointer
+	 * @return these facts
+	 */
+	PageContext keyed(boolean byKeys)
+	{
+		this.keyed = byKeys;
+		return this;
+	}
+
+	/** @return whether the keys, not the pointer, put the highlight where it is */
+	boolean keyed()
+	{
+		return keyed;
+	}
+
 	/**
 	 * Says where the pointer is.
 	 *
