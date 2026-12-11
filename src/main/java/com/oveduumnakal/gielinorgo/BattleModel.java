@@ -237,9 +237,9 @@ final class BattleModel
 		}
 
 		BattleBlock.Sigil sigil = view.gold() ? BattleBlock.Sigil.GOLD
-			: view.beaten() ? BattleBlock.Sigil.NORMAL : BattleBlock.Sigil.NONE;
+			: view.beaten() ? BattleBlock.Sigil.NORMAL : BattleBlock.Sigil.LOCKED;
 		return BattleBlock.card(CARD_PREFIX + "champion:" + view.id(), view.city(), status, statusColor, stripe, tip,
-			items).withSigil(sigil);
+			items).withBadge(view.id(), sigil);
 	}
 
 	private static void elite(List<BattleBlock> blocks, EliteView view)

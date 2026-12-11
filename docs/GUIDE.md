@@ -602,6 +602,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   The Battle tab has a card for each league with how many of its sigils you hold. The league you are standing in is
   open; **Show** and **Hide** open and close the others.
 
+  Every city has its own badge: a cut stone in its own colour and shape, with an emblem of the place (a castle tower
+  for Lumbridge, an anchor for Port Sarim). The badge on the champion's card is grey until you win the sigil, full
+  color once you have it, and gold after you win the rematch.
+
 - **Start anywhere**
 
   Every league is open from the start. Each one gets harder with the number of *other* leagues you have won:

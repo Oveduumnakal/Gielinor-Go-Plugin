@@ -36,6 +36,9 @@ final class BattleBlock
 		/** No badge. */
 		NONE,
 
+		/** The greyed badge of a city whose champion is not yet beaten. */
+		LOCKED,
+
 		/** The plain sigil of a beaten champion. */
 		NORMAL,
 
@@ -168,15 +171,16 @@ final class BattleBlock
 	private final String id;
 	private final List<Item> items;
 	private final Sigil sigil;
+	private final String city;
 
 	private BattleBlock(Kind kind, String text, String status, ThemeColor statusColor, ThemeColor stripe, String tip,
 		String id, List<Item> items)
 	{
-		this(kind, text, status, statusColor, stripe, tip, id, items, Sigil.NONE);
+		this(kind, text, status, statusColor, stripe, tip, id, items, Sigil.NONE, "");
 	}
 
 	private BattleBlock(Kind kind, String text, String status, ThemeColor statusColor, ThemeColor stripe, String tip,
-		String id, List<Item> items, Sigil sigil)
+		String id, List<Item> items, Sigil sigil, String city)
 	{
 		this.kind = kind;
 		this.text = text;
@@ -187,6 +191,7 @@ final class BattleBlock
 		this.id = id;
 		this.items = Collections.unmodifiableList(new ArrayList<>(items));
 		this.sigil = sigil;
+		this.city = city;
 	}
 
 	/**
@@ -195,7 +200,23 @@ final class BattleBlock
 	 */
 	BattleBlock withSigil(Sigil badge)
 	{
-		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, badge);
+		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, badge, city);
+	}
+
+	/**
+	 * @param champion the id of the champion whose city's badge this is
+	 * @param look how far the badge is earned
+	 * @return a copy of this block that shows the city's own badge
+	 */
+	BattleBlock withBadge(String champion, Sigil look)
+	{
+		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, look, champion);
+	}
+
+	/** @return the id of the champion whose city's badge the block shows, or an empty text */
+	String city()
+	{
+		return city;
 	}
 
 	/** @return the sigil badge the block shows, or {@link Sigil#NONE} */
