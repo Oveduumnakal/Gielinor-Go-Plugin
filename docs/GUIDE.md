@@ -120,6 +120,35 @@ Every feature and every number, in detail. For the short version, see the [READM
   offered and never spent. Health also comes back by itself over five minutes, except for a fainted creature. The Bag
   shows how many of each you own, greyed at zero. Items cannot be traded.
 
+- **Held items**
+
+  Each creature can hold one item into battle. Right-click it and choose **Give item**, or **Take item** to put it
+  back in your Bag, which shows what you own under your jars. A creature's Summary shows what it holds.
+
+  | Item | What it does | Found while training |
+  | --- | --- | --- |
+  | Honing steel | Stab moves hit 10% harder | Crafting |
+  | Whetstone | Slash moves hit 10% harder | Smithing |
+  | Maul weight | Crush moves hit 10% harder | Mining |
+  | Fletching kit | Ranged moves hit 10% harder | Fletching |
+  | Rune pouch | Magic moves hit 10% harder | Runecraft |
+  | Cooked meal | Heals 1/16 of full health after each round | Cooking |
+  | Antipoison charm | Cannot be poisoned or envenomed | Herblore |
+
+  **Berries** work once and are then gone. You find them while training Farming, the better ones at higher levels.
+
+  | Berry | What it does | Farming level |
+  | --- | --- | --- |
+  | Redberries | Below half health: heals 25% | 10 |
+  | Cadava berries | Below half health: attack +25% until it leaves the fight | 22 |
+  | Dwellberries | Below half health: defence +25% until it leaves the fight | 36 |
+  | Jangerberries | Cures the first status it gets | 48 |
+  | White berries | At full health, survives a knockout blow with 1 HP | 59 |
+  | Poison ivy berries | Poisons the first creature that hits it | 70 |
+
+  About one battle win in 50 also drops a held item. Held items work in friend battles, where no berry is used up.
+  They cannot be traded: a creature you trade away leaves its item in your Bag, and so does one you release.
+
 - **Everything shows where it happens**
 
   News about a creature floats over that creature: it appeared, you caught it, it broke free. Things you find or
@@ -657,8 +686,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   drawn from the teams you both already showed each other: nothing extra is sent. A battle a friend starts with you
   is only acted out when you are not busy fighting or talking to something, so it never takes over a boss fight; you
   then get the text only. A friend's gilded creature is drawn plain.
-  Both players need the same version of the plugin (moves changed the battle rules, so a build from before moves
-  cannot battle one with them): a battle with a player on another version is turned away with a line saying so.
+  Both players need the same version of the plugin (moves and held items changed the battle rules, so an older build
+  cannot battle a newer one): a battle with a player on another version is turned away with a line saying so.
 
 - **Trade creatures and eggs**
 
@@ -670,7 +699,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Only your party hears about it**
 
-  The only things the plugin ever sends are your team (species, levels, rolls and temperaments), your trainer level, the rarities of
+  The only things the plugin ever sends are your team (species, levels, rolls, temperaments, moves and held items), your trainer level, the rarities of
   the eggs you carry and whatever you put in a trade (never nicknames), and only to the people in your own party. You can turn
   battle challenges off in the settings.
 

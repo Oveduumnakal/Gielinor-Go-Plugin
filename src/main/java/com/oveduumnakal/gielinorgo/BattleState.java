@@ -387,6 +387,7 @@ final class BattleState
 		if (!move.damaging())
 		{
 			useSupport(mineAttacks, move, turn);
+			eatBerry(turn, !mineAttacks);
 			return;
 		}
 
@@ -395,13 +396,17 @@ final class BattleState
 		boolean wording = mineAttacks == mode.mineFirstWording;
 		BattleLine line;
 		Status inflicted = null;
-		if (misses(attacker, move))
+		boolean landed = !misses(attacker, move);
+		boolean endured = false;
+		if (!landed)
 		{
 			line = BattleSim.miss(attacker, wording, move);
 		}
 		else
 		{
-			int damage = BattleSim.damage(attacker, move, defender, random);
+			int rolled = BattleSim.damage(attacker, move, defender, random);
+			int damage = defender.endure(rolled);
+			endured = damage < rolled;
 			defender.hit(damage);
 			line = BattleSim.strike(attacker, defender, damage, wording, move);
 			inflicted = rollStatus(attacker, defender, move);
@@ -413,8 +418,50 @@ final class BattleState
 		duelHits.add(line);
 		attacks++;
 		totalAttacks++;
+		if (endured)
+			tellHeld(turn, !mineAttacks, " hung on with its " + HeldItem.WHITE_BERRIES.label(), mine().hpFraction(),
+				foe().hpFraction());
+
 		if (inflicted != null)
 			note(turn, BattleSim.afflicted(defender, inflicted, wordingOf(!mineAttacks)), !mineAttacks, inflicted);
+
+		if (landed && defender.sting(attacker, random))
+			note(turn, BattleSim.afflicted(attacker, Status.POISON, wordingOf(mineAttacks)), mineAttacks,
+				Status.POISON);
+
+		eatBerry(turn, !mineAttacks);
+		eatBerry(turn, mineAttacks);
+	}
+
+	/** Lets a creature eat its berry if what has just happened calls for it, and says so. */
+	private void eatBerry(Turn turn, boolean aboutMine)
+	{
+		double mineBefore = mine().hpFraction();
+		double foeBefore = foe().hpFraction();
+		String did = (aboutMine ? mine() : foe()).eat();
+		if (did != null)
+			tellHeld(turn, aboutMine, did, mineBefore, foeBefore);
+	}
+
+	/** Adds the line for something a held item did, with the health both creatures had before it. */
+	private void tellHeld(Turn turn, boolean aboutMine, String did, double mineBefore, double foeBefore)
+	{
+		Combatant holder = aboutMine ? mine() : foe();
+		BattleLine line = new BattleLine(holder.name() + did, wordingOf(aboutMine) ? Tone.GOOD : Tone.BAD,
+			wordingOf(aboutMine), BattleLine.Kind.STATUS);
+		record(turn, stamped(tagsNow(line), mineBefore, foeBefore));
+	}
+
+	/** Gives a creature with a Cooked meal its health back at the end of a round. */
+	private void meal(Turn turn, boolean aboutMine)
+	{
+		double mineBefore = mine().hpFraction();
+		double foeBefore = foe().hpFraction();
+		Combatant eater = aboutMine ? mine() : foe();
+		int healed = eater.meal();
+		if (healed > 0)
+			tellHeld(turn, aboutMine, "'s " + HeldItem.COOKED_MEAL.label() + " heals +" + healed + " ("
+				+ (int) Math.ceil(eater.hp()) + "/" + eater.maxHp() + ")", mineBefore, foeBefore);
 	}
 
 	/**
@@ -598,6 +645,8 @@ final class BattleState
 
 		drain(turn, mineFirstNow);
 		drain(turn, !mineFirstNow);
+		meal(turn, mineFirstNow);
+		meal(turn, !mineFirstNow);
 		double mineSpeed = mine().speedNow();
 		double foeSpeed = foe().speedNow();
 		wearOff(turn, mineFirstNow);
@@ -663,6 +712,8 @@ final class BattleState
 		note(turn, BattleSim.statusDamage(victim, held, damage, wordingOf(aboutMine)), aboutMine, held);
 		if (!victim.fainted() && victim.status() == null)
 			note(turn, BattleSim.shookOff(victim, wordingOf(aboutMine)), aboutMine, null);
+
+		eatBerry(turn, aboutMine);
 	}
 
 	/**
@@ -722,7 +773,7 @@ final class BattleState
 		boolean free = needsSwitch;
 		Combatant before = mine();
 		before.clearStatus();
-		before.effects().clear();
+		before.leaveFight();
 		myIndex = place;
 		needsSwitch = false;
 		orderKnown = false;
@@ -944,7 +995,7 @@ final class BattleState
 		fighter.clearStatus();
 		opponent.clearStatus();
 		Combatant gone = won ? opponent : fighter;
-		gone.effects().clear();
+		gone.leaveFight();
 		if (mode.knockOutLoser)
 		{
 			if (won)
@@ -1183,7 +1234,7 @@ final class BattleState
 		List<Combatant> side = forMine ? mine : theirs;
 		Combatant before = side.get(forMine ? myIndex : foeIndex);
 		before.clearStatus();
-		before.effects().clear();
+		before.leaveFight();
 		if (forMine)
 		{
 			myIndex = place;

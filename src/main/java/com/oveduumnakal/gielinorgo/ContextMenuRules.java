@@ -5,6 +5,7 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -53,6 +54,12 @@ final class ContextMenuRules
 	/** Why Use item is dim when nothing would help. */
 	static final String NO_ITEM_REASON = "Nothing to use";
 
+	/** The item that offers what the creature could hold, shown when the Bag has a held item. */
+	static final String GIVE_ITEM = "Give item";
+
+	/** The item that puts what the creature holds back in the Bag, shown when it holds something. */
+	static final String TAKE_ITEM = "Take item";
+
 	/** Why Move to team is dim when the team has no room. */
 	static final String TEAM_FULL_REASON = "Team is full";
 
@@ -64,6 +71,7 @@ final class ContextMenuRules
 		private final boolean storageEnabled;
 		private final Map<ItemType, Integer> items;
 		private final int teamSize;
+		private Map<HeldItem, Integer> held = Collections.emptyMap();
 
 		/**
 		 * Gathers the facts.
@@ -96,6 +104,18 @@ final class ContextMenuRules
 			this.items = items;
 		}
 
+		/**
+		 * Adds the held items the Bag has.
+		 *
+		 * @param owned how many of each
+		 * @return these facts
+		 */
+		Facts owning(Map<HeldItem, Integer> owned)
+		{
+			held = owned;
+			return this;
+		}
+
 		/** @return the creature's row */
 		RowModel row()
 		{
@@ -124,6 +144,12 @@ final class ContextMenuRules
 		/** Offers the healing items the creature can use. */
 		void useItem();
 
+		/** Offers the held items the Bag has. */
+		void giveItem();
+
+		/** Puts what the creature holds back in the Bag. */
+		void takeItem();
+
 		/** Brings the fainted creature back for free; the game checks the place. */
 		void revive();
 	}
@@ -148,6 +174,12 @@ final class ContextMenuRules
 
 		/** Offers the healing items the creature can use. */
 		void useItem();
+
+		/** Offers the held items the Bag has. */
+		void giveItem();
+
+		/** Puts what the creature holds back in the Bag. */
+		void takeItem();
 
 		/** Starts a release, which asks first. */
 		void release();
@@ -226,6 +258,7 @@ final class ContextMenuRules
 		list.add(ContextMenu.Item.of(MOVES, commands::moves));
 		list.add(usableItems(facts) ? ContextMenu.Item.of(StoragePageFlow.USE_ITEM, commands::useItem)
 			: ContextMenu.Item.disabled(StoragePageFlow.USE_ITEM, NO_ITEM_REASON));
+		addHeld(list, facts, commands::giveItem, commands::takeItem);
 		list.add(ContextMenu.Item.of(StoragePageFlow.RELEASE, commands::release));
 		return list;
 	}
@@ -243,8 +276,37 @@ final class ContextMenuRules
 		list.add(ContextMenu.Item.of(RENAME, commands::rename));
 		list.add(ContextMenu.Item.of(MOVES, commands::moves));
 		list.add(useItem(facts, commands));
+		addHeld(list, facts, commands::giveItem, commands::takeItem);
 		if (facts.row.state() == RowModel.State.FAINTED)
 			list.add(revive(facts, commands));
+
+		return list;
+	}
+
+	private static void addHeld(List<ContextMenu.Item> list, Facts facts, Runnable give, Runnable take)
+	{
+		if (!facts.held.isEmpty())
+			list.add(ContextMenu.Item.of(GIVE_ITEM, give));
+
+		if (facts.row.view().held() != null)
+			list.add(ContextMenu.Item.of(TAKE_ITEM, take));
+	}
+
+	/**
+	 * Builds the second menu, the one Give item opens: one item per held item in the Bag with its count.
+	 *
+	 * @param facts what the rules look at
+	 * @param give called with the item the player chooses
+	 * @return the items
+	 */
+	static List<ContextMenu.Item> giveItems(Facts facts, Consumer<HeldItem> give)
+	{
+		List<ContextMenu.Item> list = new ArrayList<>();
+		for (Map.Entry<HeldItem, Integer> owned : facts.held.entrySet())
+		{
+			HeldItem item = owned.getKey();
+			list.add(ContextMenu.Item.of(item.label() + "  x" + owned.getValue(), () -> give.accept(item)));
+		}
 
 		return list;
 	}

@@ -32,6 +32,10 @@ final class Combatant
 	private int statusTurns;
 	private int venomStep;
 	private final MoveEffects effects = new MoveEffects();
+	private HeldItem held;
+	private boolean eaten;
+	private boolean toUseUp;
+	private HeldItem raise;
 
 	/**
 	 * Builds a fighter.
@@ -224,13 +228,13 @@ final class Combatant
 	/** @return attack with the raises and lowerings that are on */
 	double attackNow()
 	{
-		return attack * effects.attackFactor();
+		return attack * effects.attackFactor() * (raise == HeldItem.CADAVA_BERRIES ? HeldRules.BERRY_RAISE : 1.0);
 	}
 
 	/** @return defence with the raises and lowerings that are on */
 	double defenceNow()
 	{
-		return defence * effects.defenceFactor();
+		return defence * effects.defenceFactor() * (raise == HeldItem.DWELLBERRIES ? HeldRules.BERRY_RAISE : 1.0);
 	}
 
 	/** @return speed with the raises and lowerings that are on */
@@ -255,6 +259,144 @@ final class Combatant
 	boolean fainted()
 	{
 		return hp <= 0;
+	}
+
+	/**
+	 * Puts an item in the fighter's hands.
+	 *
+	 * @param item the item, or null for none
+	 * @return this fighter
+	 */
+	Combatant holding(HeldItem item)
+	{
+		held = item;
+		return this;
+	}
+
+	/** @return what the fighter brought into the battle, even once eaten, or null for nothing */
+	HeldItem held()
+	{
+		return held;
+	}
+
+	/** @return the berry it still has to eat, or null for none */
+	private HeldItem berry()
+	{
+		return held != null && held.oneUse() && !eaten ? held : null;
+	}
+
+	private void eaten()
+	{
+		eaten = true;
+		toUseUp = true;
+	}
+
+	/** @return the berry eaten since the last call, which the owner has used up, or null for none */
+	HeldItem takeEaten()
+	{
+		if (!toUseUp)
+			return null;
+
+		toUseUp = false;
+		return held;
+	}
+
+	/**
+	 * Eats the berry if now is its moment: below half health for Redberries, Cadava berries and Dwellberries, and
+	 * with a status for Jangerberries.
+	 *
+	 * @return what happened, to follow the fighter's name, or null when nothing did
+	 */
+	String eat()
+	{
+		HeldItem berry = berry();
+		if (berry == null || fainted())
+			return null;
+
+		if (berry == HeldItem.JANGERBERRIES)
+		{
+			Status cured = status;
+			if (cured == null)
+				return null;
+
+			clearStatus();
+			eaten();
+			return " ate its " + berry.label() + " and is cured of " + cured.noun();
+		}
+
+		if (hpFraction() >= HeldRules.EAT_BELOW)
+			return null;
+
+		if (berry == HeldItem.REDBERRIES)
+		{
+			eaten();
+			int healed = heal(HeldRules.BERRY_HEAL);
+			return " ate its " + berry.label() + ": +" + healed + " (" + (int) Math.ceil(hp) + "/" + maxHp + ")";
+		}
+
+		if (berry != HeldItem.CADAVA_BERRIES && berry != HeldItem.DWELLBERRIES)
+			return null;
+
+		eaten();
+		raise = berry;
+		return " ate its " + berry.label() + (berry == HeldItem.CADAVA_BERRIES ? ": attack up" : ": defence up");
+	}
+
+	/**
+	 * Lets White berries soften a blow that would knock the fighter out from full health.
+	 *
+	 * @param damage the damage about to land
+	 * @return the damage that lands: all but 1 HP when the berries act, else the damage as it was
+	 */
+	int endure(int damage)
+	{
+		if (berry() != HeldItem.WHITE_BERRIES || hp < maxHp || damage < hp || maxHp <= 1)
+			return damage;
+
+		eaten();
+		return maxHp - 1;
+	}
+
+	/**
+	 * Lets Poison ivy berries poison whoever has just hit the fighter. They are kept for later when that creature
+	 * cannot be poisoned now.
+	 *
+	 * @param attacker the creature that hit
+	 * @param random the source a status draws from
+	 * @return whether the attacker is now poisoned
+	 */
+	boolean sting(Combatant attacker, Random random)
+	{
+		if (berry() != HeldItem.POISON_IVY_BERRIES || !attacker.afflict(Status.POISON, random))
+			return false;
+
+		eaten();
+		return true;
+	}
+
+	/** @return the health a Cooked meal gives back at the end of this round, which it has now done; 0 for none */
+	int meal()
+	{
+		if (held != HeldItem.COOKED_MEAL || fainted() || hp >= maxHp)
+			return 0;
+
+		return heal(HeldRules.MEAL_SHARE);
+	}
+
+	/**
+	 * @param style the style of an attack
+	 * @return what the held item multiplies its damage by
+	 */
+	double heldBoost(CombatType style)
+	{
+		return held != null && held.style() == style ? HeldRules.STYLE_BOOST : 1.0;
+	}
+
+	/** Drops what only lasts while the fighter is in the fight, such as a berry's raised attack. */
+	void leaveFight()
+	{
+		raise = null;
+		effects.clear();
 	}
 
 	/** Takes the fighter out of the battle, for a duel that ran out of turns. */
@@ -332,7 +474,8 @@ final class Combatant
 	 */
 	boolean canAfflict(Status wanted)
 	{
-		return status == null && !effects.warded() && !wanted.blockedBy(species.traits());
+		boolean charmed = held == HeldItem.ANTIPOISON_CHARM && (wanted == Status.POISON || wanted == Status.VENOM);
+		return status == null && !charmed && !effects.warded() && !wanted.blockedBy(species.traits());
 	}
 
 	/**

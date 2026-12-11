@@ -14,6 +14,9 @@ import java.awt.Rectangle;
  */
 final class BagLayout
 {
+	/** How many held-item cells sit side by side: one for every kind, so they always make one row. */
+	static final int HELD_COLUMNS = HeldItem.values().length;
+
 	/** How many jar cells sit side by side. */
 	static final int JAR_COLUMNS = 4;
 
@@ -26,6 +29,7 @@ final class BagLayout
 	private static final double LINE_UNITS = 32;
 	private static final double JAR_CELL_UNITS = 46;
 	private static final double ITEM_CELL_UNITS = 46;
+	private static final double HELD_CELL_UNITS = 34;
 	private static final double EGG_ROW_UNITS = 40;
 	private static final double EGG_COMPACT_UNITS = 25;
 
@@ -65,6 +69,12 @@ final class BagLayout
 	/** One cell for each item, in order. */
 	final Rectangle[] itemCells;
 
+	/** The heading of the held items, at the foot of the jars box, or an empty box when the player has none. */
+	final Rectangle heldHeading;
+
+	/** One cell for each kind of held item the player has, in order. */
+	final Rectangle[] heldCells;
+
 	/** The eggs box. */
 	final Rectangle eggs;
 
@@ -80,7 +90,7 @@ final class BagLayout
 	/** The height of the line of words at the top of an egg row, which the pin button sits in. */
 	final int eggLine;
 
-	private BagLayout(Rectangle body, WindowStyle.Metrics m, double scale, int jarCount, int eggCount)
+	private BagLayout(Rectangle body, WindowStyle.Metrics m, double scale, int jarCount, int eggCount, int heldCount)
 	{
 		int gap = px(GAP_UNITS, scale);
 		int pad = m.pad;
@@ -101,7 +111,15 @@ final class BagLayout
 		jarsHeading = new Rectangle(jars.x + pad, jars.y + pad / 2, jars.width - 2 * pad, heading);
 		int columns = jarCount > JAR_COLUMNS * 2 ? JAR_COLUMNS + 1 : JAR_COLUMNS;
 		int jarRows = Math.max(1, (jarCount + columns - 1) / columns);
-		int jarRoom = jars.y + jars.height - (jarsHeading.y + jarsHeading.height + pad / 2) - pad;
+		int heldWide = (jars.width - 2 * pad - (HELD_COLUMNS - 1) * (gap / 4)) / HELD_COLUMNS;
+		int heldH = Math.max(1, Math.min(px(HELD_CELL_UNITS, scale), heldWide));
+		int heldTop = jars.y + jars.height - pad / 2 - heldH - pad / 2 - heading;
+		heldHeading = heldCount == 0 ? new Rectangle()
+			: new Rectangle(jarsHeading.x, heldTop, jarsHeading.width, heading);
+		heldCells = heldCount == 0 ? new Rectangle[0]
+			: grid(jars, heldHeading, pad, gap / 4, heldH, HELD_COLUMNS, heldCount);
+		int jarsFoot = heldCount == 0 ? jars.y + jars.height : heldTop;
+		int jarRoom = jarsFoot - (jarsHeading.y + jarsHeading.height + pad / 2) - pad;
 		int jarH = Math.max(1, Math.min(px(JAR_CELL_UNITS, scale), (jarRoom - (jarRows - 1) * (gap / 2)) / jarRows));
 		jarCells = grid(jars, jarsHeading, pad, gap / 2, jarH, columns, jarCount);
 		int rightX = jars.x + jars.width + gap;
@@ -148,11 +166,28 @@ final class BagLayout
 	 * @param scale the window scale
 	 * @param jarCount how many jar cells to place
 	 * @param eggCount how many eggs the player has
-	 * @return the layout
+	 * @return the layout, with no held items
 	 */
 	static BagLayout of(Rectangle body, WindowStyle.Metrics metrics, double scale, int jarCount, int eggCount)
 	{
-		return new BagLayout(body, metrics, scale, jarCount, eggCount);
+		return of(body, metrics, scale, jarCount, eggCount, 0);
+	}
+
+	/**
+	 * Works the layout out for a player who has held items.
+	 *
+	 * @param body the page area
+	 * @param metrics the style's measures
+	 * @param scale the window scale
+	 * @param jarCount how many jar cells to place
+	 * @param eggCount how many eggs the player has
+	 * @param heldCount how many kinds of held item the player has
+	 * @return the layout
+	 */
+	static BagLayout of(Rectangle body, WindowStyle.Metrics metrics, double scale, int jarCount, int eggCount,
+		int heldCount)
+	{
+		return new BagLayout(body, metrics, scale, jarCount, eggCount, heldCount);
 	}
 
 	private static Rectangle[] grid(Rectangle box, Rectangle heading, int pad, int gap, int cellH, int columns,

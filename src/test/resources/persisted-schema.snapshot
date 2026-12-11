@@ -4,6 +4,7 @@ class Creature {
   fainted: boolean
   gender: Gender
   gilded: boolean
+  held: String
   hpFraction: double
   hpStampMs: long
   moves: List<String>
@@ -50,6 +51,7 @@ class SaveData {
   eliteClears: int
   gilded: Set<String>
   goldSigils: Set<String>
+  heldItems: Map<String, Integer>
   introDone: boolean
   items: Map<String, Integer>
   jars: Map<String, Integer>

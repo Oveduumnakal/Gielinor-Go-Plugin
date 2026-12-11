@@ -65,9 +65,10 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	 * such a battle from the same moment, and made every ending of it send {@link #LEAVE}. Version 10 retuned the
 	 * battle data (the Hex move, the stat factors of Rare Magic species and the wild level spread), and both players
 	 * run the same simulation of a friend battle, so a build from before it would roll another winner. Version 11
-	 * added moves that deal no damage (issue 520), which a build from before it cannot play.
+	 * added moves that deal no damage (issue 520), which a build from before it cannot play. Version 12 added the
+	 * item each creature holds (issue 524), which changes how a battle goes.
 	 */
-	static final int PROTOCOL = 11;
+	static final int PROTOCOL = 12;
 
 	/** One creature or one egg named in a trade. Exactly one of the species and the egg rarity is set. */
 	static final class Item
@@ -281,6 +282,7 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	private int[][] rolls;
 	private String[] temperaments;
 	private String[][] moves;
+	private String[] held;
 	private int version;
 	private String[] eggs;
 	private boolean[] fainted;
@@ -476,6 +478,24 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	{
 		moves = teamMoves;
 		return this;
+	}
+
+	/**
+	 * Adds what each creature of the team in {@code species} holds.
+	 *
+	 * @param teamHeld the {@link HeldItem#name()} per creature, in the order of the team; null for one with nothing
+	 * @return this message
+	 */
+	GielinorGoPartyMessage holding(String[] teamHeld)
+	{
+		held = teamHeld;
+		return this;
+	}
+
+	/** @return what each creature holds; as sent, so it may be null (nothing) or nonsense */
+	String[] held()
+	{
+		return held;
 	}
 
 	/** @return the move ids of each creature; as sent, so it may be null (each level decides) or nonsense */

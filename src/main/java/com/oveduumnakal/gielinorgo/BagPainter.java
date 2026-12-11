@@ -31,6 +31,7 @@ final class BagPainter
 	static final String JAR_PREFIX = "bag:jar:";
 
 	private static final String ITEM_PREFIX = "bag:item:";
+	private static final String HELD_PREFIX = "bag:held:";
 	private static final String EGG_PREFIX = "bag:egg:";
 
 	/** The start of an egg's pin button's id, followed by the egg's place in the list. */
@@ -150,6 +151,16 @@ final class BagPainter
 			hits.add(new Hit(ITEM_PREFIX + i, Hit.Kind.AREA, layout.itemCells[i], -1, true,
 				BagText.itemTip(types[i], count(state.items(), types[i]))));
 
+		int cell = 0;
+		for (Map.Entry<HeldItem, Integer> owned : state.heldItems().entrySet())
+		{
+			if (cell < layout.heldCells.length)
+				hits.add(new Hit(HELD_PREFIX + cell, Hit.Kind.AREA, layout.heldCells[cell], -1, true,
+					BagText.heldTip(owned.getKey(), owned.getValue())));
+
+			cell++;
+		}
+
 		for (int i = 0; i < layout.eggRows.length; i++)
 			hits.add(new Hit(EGG_PREFIX + i, Hit.Kind.AREA,
 				PinButton.rest(style, layout.eggRows[i], layout.eggLine), -1, true,
@@ -186,6 +197,7 @@ final class BagPainter
 		jars(g, ctx, text, layout, state, regular);
 		text.draw(g, "Healing items", layout.itemsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 		items(g, ctx, text, layout, state, regular);
+		held(g, ctx, text, layout, state, small);
 		text.draw(g, "Eggs", layout.eggsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 		eggs(g, ctx, text, layout, state, regular, small);
 	}
@@ -249,6 +261,29 @@ final class BagPainter
 			cell(g, ctx, text, layout.itemCells[i], ITEM_PREFIX + i, false,
 				ItemIcons.source(types[i], JarIcons.pixels(g, fit.size)),
 				String.valueOf(count), count > 0, fit);
+		}
+	}
+
+	/** Draws a picture for each kind of held item, with its count when there is more than one. */
+	private void held(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state, Font small)
+	{
+		if (layout.heldCells.length == 0)
+			return;
+
+		text.draw(g, "Held items", layout.heldHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
+		int cell = 0;
+		for (Map.Entry<HeldItem, Integer> owned : state.heldItems().entrySet())
+		{
+			if (cell >= layout.heldCells.length)
+				break;
+
+			Rectangle box = layout.heldCells[cell++];
+			int size = Math.min(box.width, box.height);
+			HeldIcons.draw(g, owned.getKey(), box.x + (box.width - size) / 2.0, box.y, size);
+			if (owned.getValue() > 1)
+				text.draw(g, String.valueOf(owned.getValue()),
+					new Rectangle(box.x, box.y + box.height / 2, box.width + 2, box.height / 2), small, ThemeColor.TEXT,
+					PageText.Align.RIGHT);
 		}
 	}
 

@@ -20,6 +20,7 @@ final class CreatureView
 	private final CombatType type;
 	private final boolean gilded;
 	private final String nickname;
+	private HeldItem held;
 	private final StatRolls rolls;
 	private final int npcId;
 	private final List<Move> moves;
@@ -261,6 +262,25 @@ final class CreatureView
 	}
 
 	/**
+	 * Notes what this creature holds.
+	 *
+	 * @param item the item, or null for nothing
+	 * @return a copy of this view that knows it
+	 */
+	CreatureView withHeld(HeldItem item)
+	{
+		CreatureView copy = withSpecies(species);
+		copy.held = item;
+		return copy;
+	}
+
+	/** @return what the creature holds, or null for nothing */
+	HeldItem held()
+	{
+		return held;
+	}
+
+	/**
 	 * Notes where this creature came from.
 	 *
 	 * @param text the creature's {@link Origin}, or null for none
@@ -282,6 +302,7 @@ final class CreatureView
 	private CreatureView copyExtras(CreatureView copy)
 	{
 		copy.origin = origin;
+		copy.held = held;
 		copy.caughtAtMs = caughtAtMs;
 		copy.stats = stats;
 		copy.gender = gender;

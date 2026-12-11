@@ -28,6 +28,9 @@ import java.util.List;
  */
 final class SummaryPainter
 {
+	private static final double HELD_UNITS = 26;
+	private static final Color HELD_PLATE = new Color(0, 0, 0, 150);
+
 	/** The tooltip of the portrait and name area. */
 	static final String HEADER_TIP = "Right-click or press Enter for the creature's menu";
 
@@ -151,9 +154,34 @@ final class SummaryPainter
 
 		header(g, ctx, layout, content);
 		chips(g, ctx, layout, content);
+		CreatureView shown = content.row().view();
+		held(g, ctx, layout, shown.held());
 		if (ctx.focused && WindowPages.ID_SUMMARY_MENU.equals(ctx.highlight))
 			st.focusRing(g, st.outline(WindowStyle.Kind.PANEL, new Rectangle2D.Double(layout.left.x, layout.left.y,
 				layout.left.width, layout.left.height)));
+	}
+
+	/** Names what the creature holds, with its picture, along the bottom of the portrait. */
+	private void held(Graphics2D g, PageContext ctx, SummaryLayout layout, HeldItem item)
+	{
+		Rectangle box = layout.portrait;
+		if (item == null || box.width <= 0 || box.height <= 0)
+			return;
+
+		WindowStyle st = ctx.style;
+		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		int size = (int) Math.round(HELD_UNITS * st.scale());
+		int pad = Math.max(2, size / 8);
+		FontMetrics metrics = g.getFontMetrics(small);
+		int width = Math.min(box.width - 2 * pad, size + metrics.stringWidth(item.label()) + 3 * pad);
+		Rectangle plate = new Rectangle(box.x + pad, box.y + box.height - size - 2 * pad, width, size + pad);
+		g.setColor(HELD_PLATE);
+		g.fillRoundRect(plate.x, plate.y, plate.width, plate.height, size / 3, size / 3);
+		HeldIcons.draw(g, item, plate.x + pad / 2.0, plate.y + pad / 2.0, size);
+		g.setFont(small);
+		g.setColor(Color.WHITE);
+		g.drawString(item.label(), plate.x + size + pad,
+			plate.y + (plate.height + metrics.getAscent() - metrics.getDescent()) / 2);
 	}
 
 	private static Rectangle shrunk(Rectangle target)
