@@ -5,6 +5,7 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.Rectangle;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -215,6 +216,31 @@ public class TasksPageTest
 					differing++;
 
 		assertTrue("pixels differing: " + differing, differing > box.width * box.height / 8);
+	}
+
+	@Test
+	public void aPinHasARingForTheKeysButNotUnderThePointer()
+	{
+		PartyRig rig = page(state(5), 765, 497);
+		Rectangle box = rig.hit("tasks:pin:0").bounds();
+		rig.shell.onMoved(box.x + box.width / 2, box.y + box.height / 2, rig.now);
+
+		assertEquals(0, ringPixels(rig.paint(), box));
+		rig.key(KeyEvent.VK_DOWN);
+		rig.key(KeyEvent.VK_UP);
+		assertTrue(ringPixels(rig.paint(), box) > 0);
+	}
+
+	private static int ringPixels(BufferedImage image, Rectangle box)
+	{
+		int ring = WindowTheme.RUNELITE_DARK.color(ThemeColor.FOCUS_RING).getRGB();
+		int count = 0;
+		for (int x = box.x - 2; x < box.x + box.width + 2; x++)
+			for (int y = box.y - 2; y < box.y + box.height + 2; y++)
+				if (image.getRGB(x, y) == ring)
+					count++;
+
+		return count;
 	}
 
 	@Test
