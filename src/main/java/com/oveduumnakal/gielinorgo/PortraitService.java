@@ -25,7 +25,8 @@ import net.runelite.client.callback.ClientThread;
 
 /**
  * Draws and remembers creature pictures. The game's models can only be read on the game thread and only while
- * logged in, so requests wait in a queue and a few are drawn each game tick.
+ * logged in, so requests wait in a queue and a few are drawn each game tick. Pictures that something is waiting to
+ * show are drawn before those asked for ahead of time.
  */
 final class PortraitService implements PortraitSource
 {
@@ -68,6 +69,7 @@ final class PortraitService implements PortraitSource
 	private final Map<String, BufferedImage> drawn = new ConcurrentHashMap<>();
 	private final Set<String> undrawable = ConcurrentHashMap.newKeySet();
 	private final Deque<Request> waiting = new ArrayDeque<>();
+	private final Deque<Request> ahead = new ArrayDeque<>();
 
 	/**
 	 * Creates the service.
@@ -95,6 +97,17 @@ final class PortraitService implements PortraitSource
 	@Override
 	public void request(String speciesName, int npcId, Consumer<BufferedImage> onReady)
 	{
+		enqueue(waiting, speciesName, npcId, onReady);
+	}
+
+	@Override
+	public void requestAhead(String speciesName, int npcId, Consumer<BufferedImage> onReady)
+	{
+		enqueue(ahead, speciesName, npcId, onReady);
+	}
+
+	private void enqueue(Deque<Request> queue, String speciesName, int npcId, Consumer<BufferedImage> onReady)
+	{
 		String key = PortraitSource.cacheKey(speciesName, npcId);
 		BufferedImage ready = drawn.get(key);
 		if (ready != null)
@@ -104,17 +117,28 @@ final class PortraitService implements PortraitSource
 		}
 
 		if (!undrawable.contains(key))
-			clientThread.invokeLater(() -> waiting.add(new Request(key, Species.keyFor(speciesName), npcId, onReady)));
+			clientThread.invokeLater(() -> queue.add(new Request(key, Species.keyFor(speciesName), npcId, onReady)));
 	}
 
-	/** Draws a few of the waiting portraits. Called once per game tick, on the game thread. */
+	/**
+	 * Draws a few of the waiting portraits. Called once per game tick, on the game thread. A request for a picture
+	 * that is already drawn is answered without using up the tick's drawing.
+	 */
 	void tick()
 	{
 		if (client.getGameState() != GameState.LOGGED_IN)
 			return;
 
-		for (int i = 0; i < PER_TICK && !waiting.isEmpty(); i++)
-			fulfil(waiting.poll());
+		int left = PER_TICK;
+		while (left > 0)
+		{
+			Request next = waiting.isEmpty() ? ahead.poll() : waiting.poll();
+			if (next == null)
+				return;
+
+			if (fulfil(next))
+				left--;
+		}
 	}
 
 	/** Forgets every picture and every request, for when the plugin stops. */
@@ -122,13 +146,24 @@ final class PortraitService implements PortraitSource
 	{
 		drawn.clear();
 		undrawable.clear();
-		clientThread.invokeLater(waiting::clear);
+		clientThread.invokeLater(() ->
+		{
+			waiting.clear();
+			ahead.clear();
+		});
 	}
 
-	private void fulfil(Request request)
+	/**
+	 * Answers a request, drawing the picture first when it has not been drawn.
+	 *
+	 * @param request the request
+	 * @return whether it had to draw
+	 */
+	private boolean fulfil(Request request)
 	{
 		BufferedImage image = drawn.get(request.key);
-		if (image == null && !undrawable.contains(request.key))
+		boolean draws = image == null && !undrawable.contains(request.key);
+		if (draws)
 		{
 			image = draw(speciesLookup.apply(request.speciesKey), request.npcId);
 			if (image == null)
@@ -137,11 +172,10 @@ final class PortraitService implements PortraitSource
 				drawn.put(request.key, image);
 		}
 
-		if (image == null)
-			return;
+		if (image != null)
+			request.onReady.accept(image);
 
-		BufferedImage ready = image;
-		request.onReady.accept(ready);
+		return draws;
 	}
 
 	/**
