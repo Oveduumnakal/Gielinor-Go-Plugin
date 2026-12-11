@@ -2633,7 +2633,7 @@ public class GielinorGoPlugin extends Plugin
 			tracker.remove(wildId);
 		}
 
-		showCatch(outcome, wildId, jar);
+		showCatch(outcome, wildId, jar, entry.gilded());
 		refreshPanel();
 	}
 
@@ -2647,8 +2647,9 @@ public class GielinorGoPlugin extends Plugin
 	 * @param outcome what the throw led to
 	 * @param wildId the wild creature's id
 	 * @param jar the jar that was thrown
+	 * @param gilded whether the creature is gilded, which adds gold to the burst of a catch
 	 */
-	private void showCatch(CatchOutcome outcome, int wildId, JarType jar)
+	private void showCatch(CatchOutcome outcome, int wildId, JarType jar, boolean gilded)
 	{
 		boolean thrown = outcome != CatchOutcome.NO_JARS && outcome != CatchOutcome.FULL
 			&& outcome != CatchOutcome.LOCKED;
@@ -2657,7 +2658,7 @@ public class GielinorGoPlugin extends Plugin
 
 		WildBody body = bodies.get(wildId);
 		boolean throwing = config.catchEffects() && effects.throwJar();
-		int delay = throwing ? jarFlight.start(jar, () -> bodies.spotOf(wildId)) : 0;
+		int delay = throwing ? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId)) : 0;
 		boolean played = config.catchEffects() && body != null && body.beginCatch(outcome, delay);
 		if (throwing)
 			effects.react(outcome, delay);
@@ -3286,14 +3287,14 @@ public class GielinorGoPlugin extends Plugin
 		if (outcome == CatchOutcome.CAUGHT || outcome == CatchOutcome.FLED)
 		{
 			tracker.remove(wildId);
-			showCatch(outcome, wildId, jar);
+			showCatch(outcome, wildId, jar, session.entry().gilded());
 			return;
 		}
 
 		if (outcome != CatchOutcome.BROKE_FREE || !config.catchEffects() || !effects.throwJar())
 			return;
 
-		effects.react(outcome, jarFlight.start(jar, () -> bodies.spotOf(wildId)));
+		effects.react(outcome, jarFlight.start(jar, outcome, session.entry().gilded(), () -> bodies.spotOf(wildId)));
 	}
 
 	/**
