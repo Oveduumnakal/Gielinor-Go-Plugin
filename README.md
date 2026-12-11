@@ -18,6 +18,11 @@ Gielinor Go adds a creature-collecting RPG on top of Old School RuneScape. As yo
 **turn wild**: a smaller, outlined copy appears beside the real one, with a level tag over its head. Move your mouse
 close and three bubbles pop out: **throw a jar**, **battle it**, or **look at its card**.
 
+<p align="center">
+  <img src="docs/img/01-wild-creature.png" alt="A wild level 3 goblin with a glowing outline and the three bubbles
+above it: a jar, Battle and Info" width="214">
+</p>
+
 Every bit of XP you earn, in **any skill**, also trains your team of six. Chop yews and your Imp grows into a Lesser
 demon. Fish sharks and your Frog becomes a Giant frog. XP you earn on mobile or in another client counts too, the
 next time you log in.
@@ -48,6 +53,11 @@ Your adventure starts with a custom introduction led by the Wise Old Man. He sho
 work, then you pick one of **5 starter creatures**, one for each combat style: an **Imp**, a **Gnome Archer**, a
 **Wizard**, a **Bat**, or a **Frog**. Each one grows into something much stronger. Your Imp can become a Black demon.
 
+<p align="center">
+  <img src="docs/img/03-starter-pick.png" alt="The Wise Old Man asking you to pick your first creature from five
+cards: Imp, Gnome Archer, Wizard, Bat and Frog, with the Wizard selected" width="660">
+</p>
+
 ### 🐉 1,055 creatures, including 73 bosses
 
 Any monster you can fight can turn wild, from chickens to Hunter creatures like kebbits and implings. Kill a real boss
@@ -56,6 +66,11 @@ Vitur and have it fight for you. Some species can only be found by skilling: the
 Tree spirit.
 
 ### 🧬 Every creature is one of a kind
+
+<p align="center">
+  <img src="docs/img/04-summary.png" alt="The Summary page of Ember, an Exceptional level 34 green dragon, with its
+desert biome background, stat bars, Fierce nature, four moves and a Whetstone held item" width="663">
+</p>
 
 - Hidden stat rolls, one of 10 temperaments, a gender, and a rating from Weak to Exceptional.
 - Each species' strengths come from the real monster's wiki data, so a fast-attacking monster really does strike
@@ -66,6 +81,11 @@ Tree spirit.
 
 ### ⚔️ Battles you can watch or control
 
+<p align="center">
+  <img src="docs/img/02-battle-scene.png" alt="A battle acted out in a field: a Dark wizard fires a bolt at a wild
+cow, which is stunned and cannot move" width="467">
+</p>
+
 - **85 moves** across five combat styles (Stab, Slash, Crush, Ranged, Magic), plus support moves such as Mend, Piety,
   and Protect from Magic.
 - Poison, venom, burn, freeze, and stun. Each one also makes a wild creature easier to catch.
@@ -75,6 +95,11 @@ Tree spirit.
 - Creatures can faint. Revive them at a bank, or carry a Revive draught.
 
 ### 🏆 48 City Champions, 6 leagues, 48 badges
+
+<p align="center">
+  <img src="docs/img/05-league-badges.png" alt="The Battle tab with the Lumbridge, Draynor Village and Al Kharid
+champions beaten and their badges in colour, Varrock and Edgeville still grey" width="663">
+</p>
 
 Misthalin & Desert, Asgarnia & Karamja, Kandarin, Fremennik & Troll Country, Morytania, and Kourend & Varlamore. Start
 in any league. Every city has its own badge, from a castle tower for Lumbridge to an anchor for Port Sarim. Badges
@@ -100,6 +125,11 @@ Bryn picks the starter that beats yours and appears next to you to battle five t
 ---
 
 ## A Window You'll Want to Open
+
+<p align="center">
+  <img src="docs/img/06-bag.png" alt="The Bag tab with trainer level, jars to throw, held items, healing items and
+three eggs with their steps left" width="650">
+</p>
 
 - A custom in-game window with six tabs: Party, Bag, Storage, Collection, Tasks, and Battle.
 - **12 animated biome backgrounds** behind each creature, with parallax and idle animations.
