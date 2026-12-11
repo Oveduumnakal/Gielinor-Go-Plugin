@@ -4,10 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
-import java.awt.Font;
-import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -278,24 +275,5 @@ public class BagPageTest
 		assertEquals("Pinned eggs are full (5)", rig.hit("bag:pin:0").tip());
 		rig.click("bag:pin:0");
 		assertTrue(rig.calls.isEmpty());
-	}
-
-	@Test
-	public void theGridIsSizedForTheCountThatIsWidestWhenDrawnNotTheLargestNumber()
-	{
-		BufferedImage image = new BufferedImage(10, 10, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = image.createGraphics();
-		try
-		{
-			Font font = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
-
-			assertEquals("WW", BagPainter.wider(g, font, "ii", "WW"));
-			assertEquals("WW", BagPainter.wider(g, font, "WW", "ii"));
-			assertEquals("same width keeps the first", "ii", BagPainter.wider(g, font, "ii", "ii"));
-		}
-		finally
-		{
-			g.dispose();
-		}
 	}
 }

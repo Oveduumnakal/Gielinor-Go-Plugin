@@ -37,25 +37,15 @@ final class BagPainter
 	/** The start of an egg's pin button's id, followed by the egg's place in the list. */
 	static final String PIN_PREFIX = "bag:pin:";
 
-	private static final double ICON_SHARE = 0.72;
+	/** The gap left round a picture inside its cell, in pixels. */
+	private static final int CELL_PAD = 2;
 
-	/** The smallest share of a cell's height its picture shrinks to before the count takes the small font. */
-	private static final double ICON_FLOOR = 0.4;
+	/** How far across its picture a count starts, so it sits against the lower right of what is drawn. */
+	private static final double COUNT_AT = 0.72;
 
-	/** The smallest gap around a cell's picture and count, in pixels. */
-	private static final int MIN_CELL_PAD = 2;
-
-	/** The room kept clear between a count and its cell's slanted right side, in layout units. */
-	private static final double COUNT_MARGIN_UNITS = 8;
-
-	/** The least of that room, in pixels. */
+	/** The least room kept clear between a count and its cell's slanted right side, in pixels. */
 	private static final int MIN_COUNT_MARGIN = 4;
 
-	/** The smallest picture a very long count may leave, in pixels. */
-	private static final int MIN_ICON = 8;
-
-	/** The gap around a cell's picture when a very long count leaves no room for more, in pixels. */
-	private static final int SQUEEZED_PAD = 1;
 	private static final double DIM = 0.4;
 
 	private final PageText.Sink sink;
@@ -194,9 +184,9 @@ final class BagPainter
 
 		trainer(g, ctx, text, layout, state, regular, small);
 		text.draw(g, "Throw", layout.jarsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
-		jars(g, ctx, text, layout, state, regular);
+		jars(g, ctx, text, layout, state);
 		text.draw(g, "Healing items", layout.itemsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
-		items(g, ctx, text, layout, state, regular);
+		items(g, ctx, text, layout, state);
 		held(g, ctx, text, layout, state, small);
 		text.draw(g, "Eggs", layout.eggsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 		eggs(g, ctx, text, layout, state, regular, small);
@@ -223,142 +213,99 @@ final class BagPainter
 			ThemeColor.XP_TRACK);
 	}
 
-	private void jars(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state, Font regular)
+	private void jars(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state)
 	{
 		List<JarType> shown = BagText.jarsShown(state);
 		int cells = Math.min(shown.size(), layout.jarCells.length);
 		if (cells == 0)
 			return;
 
-		String widest = "0";
-		for (int i = 0; i < cells; i++)
-			widest = wider(g, regular, widest, String.valueOf(count(state.jars(), shown.get(i))));
-
-		CountFit fit = fit(g, ctx.style, layout.jarCells[0], widest, regular);
 		for (int i = 0; i < cells; i++)
 		{
 			JarType type = shown.get(i);
-			String id = jarId(i);
 			boolean selected = type == state.selectedJar();
 			int count = count(state.jars(), type);
-			cell(g, ctx, text, layout.jarCells[i], id, selected, JarIcons.source(type, JarIcons.pixels(g, fit.size)),
-				String.valueOf(count),
-				count > 0 || selected, fit);
+			Rectangle box = layout.jarCells[i];
+			cell(g, ctx, text, box, jarId(i), selected, JarIcons.source(type, JarIcons.pixels(g, side(box))), count,
+				count > 0 || selected);
 		}
 	}
 
-	private void items(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state, Font regular)
+	private void items(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state)
 	{
 		ItemType[] types = ItemType.values();
-		String widest = "0";
-		for (ItemType type : types)
-			widest = wider(g, regular, widest, String.valueOf(count(state.items(), type)));
-
-		CountFit fit = fit(g, ctx.style, layout.itemCells[0], widest, regular);
 		for (int i = 0; i < types.length; i++)
 		{
 			int count = count(state.items(), types[i]);
-			cell(g, ctx, text, layout.itemCells[i], ITEM_PREFIX + i, false,
-				ItemIcons.source(types[i], JarIcons.pixels(g, fit.size)),
-				String.valueOf(count), count > 0, fit);
+			Rectangle box = layout.itemCells[i];
+			cell(g, ctx, text, box, ITEM_PREFIX + i, false,
+				ItemIcons.source(types[i], JarIcons.pixels(g, side(box))), count, count > 0);
 		}
 	}
 
-	/** Draws a picture for each kind of held item, with its count when there is more than one. */
+	/** Draws each kind of held item the player has, under the jars. */
 	private void held(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state, Font small)
 	{
 		if (layout.heldCells.length == 0)
 			return;
 
 		text.draw(g, "Held items", layout.heldHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
-		int cell = 0;
+		int place = 0;
 		for (Map.Entry<HeldItem, Integer> owned : state.heldItems().entrySet())
 		{
-			if (cell >= layout.heldCells.length)
+			if (place >= layout.heldCells.length)
 				break;
 
-			Rectangle box = layout.heldCells[cell++];
-			int size = Math.min(box.width, box.height);
-			HeldIcons.draw(g, owned.getKey(), box.x + (box.width - size) / 2.0, box.y, size);
-			if (owned.getValue() > 1)
-				text.draw(g, String.valueOf(owned.getValue()),
-					new Rectangle(box.x, box.y + box.height / 2, box.width + 2, box.height / 2), small, ThemeColor.TEXT,
-					PageText.Align.RIGHT);
+			Rectangle box = layout.heldCells[place];
+			cell(g, ctx, text, box, HELD_PREFIX + place, false,
+				HeldIcons.source(owned.getKey(), JarIcons.pixels(g, side(box))), owned.getValue(), true);
+			place++;
 		}
 	}
 
-	/**
-	 * Picks the count that is wider when drawn. In the game font the digits are not all the same width, so the
-	 * largest number is not always the widest text.
-	 *
-	 * @param g the graphics
-	 * @param font the font the counts are drawn in
-	 * @param one one count
-	 * @param other another count
-	 * @return whichever of the two is wider, the first on a tie
-	 */
-	static String wider(Graphics2D g, Font font, String one, String other)
+	private static int side(Rectangle cell)
 	{
-		FontMetrics metrics = g.getFontMetrics(font);
-		return metrics.stringWidth(other) > metrics.stringWidth(one) ? other : one;
+		return Math.max(1, Math.min(cell.width, cell.height) - CELL_PAD);
 	}
 
 	/**
-	 * Sizes a grid of cells so its longest count is never cut: the pictures shrink to make room, past their smallest
-	 * size the counts take the small font, then the gaps close up. Every cell of a grid gets the same answer.
-	 *
-	 * @param g the graphics
-	 * @param st the style
-	 * @param box one cell of the grid
-	 * @param widest the count in the grid that is widest when drawn
-	 * @param regular the font the counts are drawn in when there is room
-	 * @return the picture size and the font
+	 * Draws one thing in the Bag: its picture, with its count against the picture's lower right. A count of one is
+	 * not written. Only the selected jar, and a jar under the mouse or the keyboard, gets a box behind it.
 	 */
-	private static CountFit fit(Graphics2D g, WindowStyle st, Rectangle box, String widest, Font regular)
-	{
-		int full = (int) Math.round(box.height * ICON_SHARE);
-		int floor = (int) Math.round(box.height * ICON_FLOOR);
-		int pad = Math.max(MIN_CELL_PAD, (box.height - full) / 2);
-		int right = st.metrics().slant / 2 + Math.max(MIN_COUNT_MARGIN, st.px(COUNT_MARGIN_UNITS));
-		int room = box.width - st.metrics().slant / 2 - 2 * pad - right;
-		Font font = regular;
-		if (room - g.getFontMetrics(font).stringWidth(widest) < floor)
-			font = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
-
-		int least = floor;
-		if (room - g.getFontMetrics(font).stringWidth(widest) < floor)
-		{
-			pad = SQUEEZED_PAD;
-			right = st.metrics().slant / 2 + MIN_COUNT_MARGIN;
-			room = box.width - st.metrics().slant / 2 - 2 * pad - right;
-			least = Math.min(MIN_ICON, floor);
-		}
-
-		int size = Math.max(least, Math.min(full, room - g.getFontMetrics(font).stringWidth(widest)));
-		return new CountFit(size, pad, right, font);
-	}
-
 	private void cell(Graphics2D g, PageContext ctx, PageText text, Rectangle box, String id, boolean selected,
-		BufferedImage icon, String label, boolean bright, CountFit fit)
+		BufferedImage icon, int count, boolean bright)
 	{
 		WindowStyle st = ctx.style;
 		boolean pressable = id.startsWith(JAR_PREFIX);
-		Shape shape = st.row(g, rect(box), selected, pressable ? ctx.hoverOf(id) : 0, pressable ? ctx.pressOf(id) : 0);
-		if (ctx.focused && id.equals(ctx.highlight))
-			st.focusRing(g, shape);
+		double hover = pressable ? ctx.hoverOf(id) : 0;
+		double press = pressable ? ctx.pressOf(id) : 0;
+		boolean focused = ctx.focused && id.equals(ctx.highlight);
+		if (selected || focused || hover > 0 || press > 0)
+		{
+			Shape shape = st.row(g, rect(box), selected, hover, press);
+			if (focused)
+				st.focusRing(g, shape);
+		}
 
-		int size = fit.size;
-		int pad = fit.pad;
+		int size = side(box);
+		double left = box.x + (box.width - size) / 2.0;
 		Composite saved = g.getComposite();
 		if (!bright)
 			g.setComposite(AlphaComposite.SrcOver.derive((float) DIM));
 
-		CrispImages.draw(g, icon, box.x + pad + st.metrics().slant / 2, box.y + (box.height - size) / 2.0, size);
+		CrispImages.draw(g, icon, left, box.y + (box.height - size) / 2.0, size);
 		g.setComposite(saved);
-		int textX = box.x + pad + st.metrics().slant / 2 + size + pad;
-		Rectangle words = new Rectangle(textX, box.y, Math.max(0, box.x + box.width - textX - fit.right), box.height);
+		if (count == 1)
+			return;
+
+		String label = String.valueOf(count);
+		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		int wide = g.getFontMetrics(small).stringWidth(label) + 1;
+		int margin = st.metrics().slant / 2 + MIN_COUNT_MARGIN;
+		int x = Math.min((int) Math.round(left + size * COUNT_AT), box.x + box.width - margin - wide);
+		Rectangle words = new Rectangle(x, box.y + box.height / 2, wide, box.height - box.height / 2);
 		ThemeColor ink = bright ? WindowStyle.rowText(selected) : ThemeColor.SUBTEXT;
-		text.draw(g, label, words, fit.font, ink, PageText.Align.LEFT);
+		text.draw(g, label, words, small, ink, PageText.Align.LEFT);
 	}
 
 	private void eggs(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state, Font regular,

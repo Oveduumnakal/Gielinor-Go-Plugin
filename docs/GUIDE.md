@@ -118,7 +118,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   your first win over each City Champion pays 2 Large salves and a Revive draught. Right-click a creature in the
   Party and choose **Use item** to pick an item that would help it; one that would do nothing is not
   offered and never spent. Health also comes back by itself over five minutes, except for a fainted creature. The Bag
-  shows how many of each you own, greyed at zero. Items cannot be traded.
+  shows how many of each you own, greyed at zero. In the Bag, a picture with no number means you have one. Items
+  cannot be traded.
 
 - **Held items**
 

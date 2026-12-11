@@ -14,11 +14,8 @@ import java.awt.Rectangle;
  */
 final class BagLayout
 {
-	/** How many held-item cells sit side by side: one for every kind, so they always make one row. */
-	static final int HELD_COLUMNS = HeldItem.values().length;
-
-	/** How many jar cells sit side by side. */
-	static final int JAR_COLUMNS = 4;
+	/** How many jar cells, and how many held-item cells under them, sit side by side. */
+	static final int JAR_COLUMNS = 7;
 
 	/** The share of the page width the jars box takes. */
 	static final double JARS_SHARE = 0.55;
@@ -29,7 +26,6 @@ final class BagLayout
 	private static final double LINE_UNITS = 32;
 	private static final double JAR_CELL_UNITS = 46;
 	private static final double ITEM_CELL_UNITS = 46;
-	private static final double HELD_CELL_UNITS = 34;
 	private static final double EGG_ROW_UNITS = 40;
 	private static final double EGG_COMPACT_UNITS = 25;
 
@@ -69,7 +65,7 @@ final class BagLayout
 	/** One cell for each item, in order. */
 	final Rectangle[] itemCells;
 
-	/** The heading of the held items, at the foot of the jars box, or an empty box when the player has none. */
+	/** The heading of the held items, under the jars in their box, or an empty box when the player has none. */
 	final Rectangle heldHeading;
 
 	/** One cell for each kind of held item the player has, in order. */
@@ -109,19 +105,18 @@ final class BagLayout
 		int leftW = (int) Math.round((body.width - gap) * JARS_SHARE);
 		jars = new Rectangle(body.x, top, leftW, rest);
 		jarsHeading = new Rectangle(jars.x + pad, jars.y + pad / 2, jars.width - 2 * pad, heading);
-		int columns = jarCount > JAR_COLUMNS * 2 ? JAR_COLUMNS + 1 : JAR_COLUMNS;
-		int jarRows = Math.max(1, (jarCount + columns - 1) / columns);
-		int heldWide = (jars.width - 2 * pad - (HELD_COLUMNS - 1) * (gap / 4)) / HELD_COLUMNS;
-		int heldH = Math.max(1, Math.min(px(HELD_CELL_UNITS, scale), heldWide));
-		int heldTop = jars.y + jars.height - pad / 2 - heldH - pad / 2 - heading;
-		heldHeading = heldCount == 0 ? new Rectangle()
-			: new Rectangle(jarsHeading.x, heldTop, jarsHeading.width, heading);
-		heldCells = heldCount == 0 ? new Rectangle[0]
-			: grid(jars, heldHeading, pad, gap / 4, heldH, HELD_COLUMNS, heldCount);
-		int jarsFoot = heldCount == 0 ? jars.y + jars.height : heldTop;
-		int jarRoom = jarsFoot - (jarsHeading.y + jarsHeading.height + pad / 2) - pad;
-		int jarH = Math.max(1, Math.min(px(JAR_CELL_UNITS, scale), (jarRoom - (jarRows - 1) * (gap / 2)) / jarRows));
-		jarCells = grid(jars, jarsHeading, pad, gap / 2, jarH, columns, jarCount);
+		int jarRows = Math.max(1, (jarCount + JAR_COLUMNS - 1) / JAR_COLUMNS);
+		int heldRows = (heldCount + JAR_COLUMNS - 1) / JAR_COLUMNS;
+		int allRows = jarRows + heldRows;
+		int gridTop = jarsHeading.y + jarsHeading.height + pad / 2;
+		int heldTitle = heldRows == 0 ? 0 : heading + pad / 2;
+		int jarRoom = jars.y + jars.height - gridTop - pad - heldTitle;
+		int cellH = Math.max(1, Math.min(px(JAR_CELL_UNITS, scale), (jarRoom - (allRows - 1) * (gap / 2)) / allRows));
+		jarCells = grid(jars, jarsHeading, pad, gap / 2, cellH, JAR_COLUMNS, jarCount);
+		heldHeading = heldRows == 0 ? new Rectangle()
+			: new Rectangle(jarsHeading.x, gridTop + jarRows * (cellH + gap / 2), jarsHeading.width, heading);
+		heldCells = heldRows == 0 ? new Rectangle[0]
+			: grid(jars, heldHeading, pad, gap / 2, cellH, JAR_COLUMNS, heldCount);
 		int rightX = jars.x + jars.width + gap;
 		int rightW = body.x + body.width - rightX;
 		int itemsH = Math.min(rest, heading + pad + px(ITEM_CELL_UNITS, scale) + pad);
