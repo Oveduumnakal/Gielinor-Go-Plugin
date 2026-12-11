@@ -5,13 +5,13 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What each berry looks like, in the same style as the jars and bag items: turned, faceted shapes with painted
- * highlights, drawn by {@link JarRenderer}. The colours follow the OSRS berries. Most hang in threes from a stem under
- * two leaves; Dwellberries rest on their leaves. Holds no RuneLite types.
+ * What each berry looks like, in the same style as the jars and bag items: solid shapes with a painted highlight,
+ * drawn by {@link JarRenderer}. The colours follow the OSRS berries. Most hang in threes from a stem under two leaves;
+ * Dwellberries rest on their leaves. Each berry has a dark edge, so the three stay apart even when drawn small. The
+ * berries are cut much finer than a jar, so they read as smooth fruit. Holds no RuneLite types.
  */
 final class BerryShapes
 {
@@ -20,7 +20,7 @@ final class BerryShapes
 	{
 		RED(0xD22E1E, 0x6B4A0C, 0x1F6B22),
 		CADAVA(0xD81FBC, 0x6B4A0C, 0x1F6B22),
-		DWELL(0x2288E6, 0x1F6B22, 0x1F6B22),
+		DWELL(0x58C4FF, 0x1F6B22, 0x1F6B22),
 		JANGER(0x98AC16, 0x6E6A0E, 0x1F6B22),
 		WHITE(0xE6DEDE, 0x6B4A0C, 0x1F6B22),
 		POISON_IVY(0xD8B478, 0x2A7A1E, 0x4E9446);
@@ -37,9 +37,13 @@ final class BerryShapes
 		}
 	}
 
-	/** The outline of a berry of radius 1, as pairs of radius and height from its middle. */
-	private static final double[][] ROUND = {{0, -1}, {0.56, -0.86}, {0.93, -0.45}, {1, 0.08}, {0.84, 0.58},
-		{0.46, 0.9}, {0, 0.97}};
+	/** How many pieces go round a berry, and how many from its bottom to its top. */
+	private static final int AROUND = 36;
+	private static final int UP = 18;
+
+	/** How far a berry's dark edge reaches past it, in the jar's units. */
+	private static final double EDGE_WIDE = 3.2;
+	private static final Color EDGE = new Color(0x231C18);
 
 	private static final double[] LIGHT = {-0.46, 0.60, 0.65};
 
@@ -47,7 +51,7 @@ final class BerryShapes
 	private static final double[][] HANGING = {{29, 37, -8, 22}, {-27, 44, 0, 23}, {2, 21, 14, 22}};
 
 	/** Each resting Dwellberry, likewise. */
-	private static final double[][] RESTING = {{12, 70, -6, 22}, {-16, 39, 2, 23}, {15, 28, 14, 23}};
+	private static final double[][] RESTING = {{10, 76, -6, 22}, {-24, 43, 2, 23}, {19, 29, 14, 23}};
 
 	/** The two top leaves of a hanging cluster, each as a light half and a dark half. */
 	private static final double[][][] TOP_LEAVES = {
@@ -95,53 +99,69 @@ final class BerryShapes
 
 		double[][] places = resting ? RESTING : HANGING;
 		for (int i = 0; i < places.length; i++)
-			fruit(faces, places[i], berry.fruit, 2 + i);
+			fruit(faces, places[i], berry.fruit, 2 + 2 * i);
 
 		return model;
 	}
 
+	/** Adds one berry as its dark edge, then the ball over it, then its highlight. */
 	private static void fruit(List<JarModel.Face> faces, double[] at, Color color, int order)
 	{
 		double r = at[3];
-		double[][] profile = new double[ROUND.length][];
-		for (int i = 0; i < profile.length; i++)
-			profile[i] = new double[] {ROUND[i][0] * r, ROUND[i][1] * r + JarLathe.PIVOT};
-
-		List<JarModel.Face> turned = new ArrayList<>();
-		JarLathe.lathe(turned, profile, JarModel.Layer.CONTENT, color, order);
-		for (JarModel.Face face : turned)
+		double[][] edge = new double[AROUND][];
+		for (int i = 0; i < AROUND; i++)
 		{
-			double[][] points = new double[face.points().length][];
-			double[] middle = new double[3];
-			for (int i = 0; i < points.length; i++)
-			{
-				double[] p = face.points()[i];
-				points[i] = new double[] {p[0] + at[0], p[1] + at[1] - JarLathe.PIVOT, p[2] + at[2]};
-				for (int k = 0; k < 3; k++)
-					middle[k] += p[k] / points.length;
-			}
-
-			double length = Math.max(1e-6, Math.sqrt(middle[0] * middle[0] + middle[1] * middle[1]
-				+ middle[2] * middle[2]));
-			double lit = Math.max(0, (middle[0] * LIGHT[0] + middle[1] * LIGHT[1] + middle[2] * LIGHT[2]) / length);
-			faces.add(new JarModel.Face(JarModel.Layer.CONTENT, scaled(color, 0.55 + 0.58 * lit), order, 0, points));
+			double angle = i * 2 * Math.PI / AROUND;
+			edge[i] = new double[] {at[0] + Math.sin(angle) * (r + EDGE_WIDE),
+				at[1] + Math.cos(angle) * (r + EDGE_WIDE) - JarLathe.PIVOT, at[2]};
 		}
 
-		glint(faces, at, new double[][] {{-0.60, 0.20}, {-0.46, 0.52}, {-0.20, 0.60}, {-0.26, 0.40}, {-0.42, 0.18}},
-			200);
-		glint(faces, at, new double[][] {{-0.56, -0.12}, {-0.42, -0.10}, {-0.44, 0.04}, {-0.58, 0.02}}, 150);
+		faces.add(new JarModel.Face(JarModel.Layer.CONTENT, EDGE, order, 0, edge));
+		for (int up = 0; up < UP; up++)
+		{
+			for (int side = 0; side < AROUND; side++)
+			{
+				double[][] corners = {ball(up, side), ball(up, side + 1), ball(up + 1, side + 1), ball(up + 1, side)};
+				double[] middle = ball(up + 0.5, side + 0.5);
+				double lit = Math.max(0, middle[0] * LIGHT[0] + middle[1] * LIGHT[1] + middle[2] * LIGHT[2]);
+				double[][] points = new double[corners.length][];
+				for (int i = 0; i < points.length; i++)
+				{
+					points[i] = new double[] {at[0] + corners[i][0] * r, at[1] + corners[i][1] * r - JarLathe.PIVOT,
+						at[2] + corners[i][2] * r};
+				}
+
+				faces.add(new JarModel.Face(JarModel.Layer.CONTENT, scaled(color, 0.62 + 0.52 * lit), order + 1, 0,
+					points));
+			}
+		}
+
+		glint(faces, at);
 	}
 
-	private static void glint(List<JarModel.Face> faces, double[] at, double[][] outline, int alpha)
+	/** @return the point of a ball of radius 1 that lies so many pieces up from the bottom and round from the front */
+	private static double[] ball(double up, double side)
 	{
-		double[][] points = new double[outline.length][];
-		for (int i = 0; i < points.length; i++)
+		double high = Math.PI * (up / UP - 0.5);
+		double round = side * 2 * Math.PI / AROUND;
+		return new double[] {Math.cos(high) * Math.sin(round), Math.sin(high), Math.cos(high) * Math.cos(round)};
+	}
+
+	/** One soft oval highlight, up and to the left. */
+	private static void glint(List<JarModel.Face> faces, double[] at)
+	{
+		double[][] points = new double[AROUND][];
+		for (int i = 0; i < AROUND; i++)
 		{
-			points[i] = new double[] {at[0] + outline[i][0] * at[3], at[1] + outline[i][1] * at[3] - JarLathe.PIVOT,
-				at[2] + at[3] * 0.9};
+			double angle = i * 2 * Math.PI / AROUND;
+			double along = Math.cos(angle) * 0.26;
+			double across = Math.sin(angle) * 0.15;
+			double x = -0.38 + along * 0.71 - across * 0.71;
+			double y = 0.40 + along * 0.71 + across * 0.71;
+			points[i] = new double[] {at[0] + x * at[3], at[1] + y * at[3] - JarLathe.PIVOT, at[2] + at[3] * 0.9};
 		}
 
-		faces.add(new JarModel.Face(JarModel.Layer.SHINE, new Color(255, 255, 255, alpha), 0, 0, points));
+		faces.add(new JarModel.Face(JarModel.Layer.SHINE, new Color(255, 255, 255, 150), 0, 0, points));
 	}
 
 	private static void stem(List<JarModel.Face> faces, Color color, double[] from, double[] to, double width)
