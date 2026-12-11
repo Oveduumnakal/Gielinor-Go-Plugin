@@ -113,13 +113,29 @@ public class FollowerBubblesTest
 	}
 
 	@Test
-	public void aLeftClickInBattleSwitchesToTheNextCreatureAndRunRuns()
+	public void aClickOnSwitchInBattleAsksWhichCreatureAndBringsThatOneIn()
+	{
+		for (int button : new int[] {FollowerBubbles.LEFT, FollowerBubbles.RIGHT})
+		{
+			FollowerBubbles bubbles = opened(everything());
+
+			assertEquals(FollowerBubbles.Action.Type.NONE,
+					press(bubbles, FollowerBubbles.Kind.SWITCH, button).type());
+			FollowerBubbles.Dot eve = bubbles.dots()
+					.stream()
+					.filter(d -> d.member() == EVE)
+					.findFirst()
+					.orElse(null);
+			FollowerBubbles.Action swap = bubbles.press(eve.x(), eve.y(), FollowerBubbles.LEFT);
+			assertEquals(FollowerBubbles.Action.Type.SWITCH, swap.type());
+			assertEquals(EVE.index(), swap.index());
+		}
+	}
+
+	@Test
+	public void runRuns()
 	{
 		FollowerBubbles bubbles = opened(everything());
-
-		FollowerBubbles.Action swap = press(bubbles, FollowerBubbles.Kind.SWITCH, FollowerBubbles.LEFT);
-		assertEquals(FollowerBubbles.Action.Type.SWITCH, swap.type());
-		assertEquals(1, swap.index());
 
 		assertEquals(FollowerBubbles.Action.Type.RUN,
 				press(bubbles, FollowerBubbles.Kind.RUN, FollowerBubbles.LEFT).type());
