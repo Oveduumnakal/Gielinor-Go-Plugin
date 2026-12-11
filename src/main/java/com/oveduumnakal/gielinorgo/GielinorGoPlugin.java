@@ -3689,7 +3689,8 @@ public class GielinorGoPlugin extends Plugin
 		quickNavView = new QuickNavOverlay(client, quickNav, navPainter, this::bubbleStyle,
 			config::windowAnimations, windowToggle::bounds, this::quickNavAllowed,
 			() -> window.shell().snapshot().storageEnabled(), () -> dragKey.held(),
-			tab -> clientThread.invoke(() -> openWindowOn(tab)), () -> quickNavFailed = true);
+			tab -> clientThread.invoke(() -> openWindowOn(tab)), () -> quickNavFailed = true,
+			() -> windowToggle.isLocked() ? "" : JarNews.tip(window.shell().news()));
 		windowKeys = new WindowKeys(window::view, dragKey, config::windowKey, config::windowKeyboard,
 			() -> chatTyping, windowKeySink());
 		overlayManager.add(window);
@@ -4019,7 +4020,7 @@ public class GielinorGoPlugin extends Plugin
 			@Override
 			public void toggleClicked()
 			{
-				clientThread.invoke(GielinorGoPlugin.this::toggleWindow);
+				clientThread.invoke(GielinorGoPlugin.this::jarClicked);
 			}
 
 			@Override
@@ -4054,6 +4055,19 @@ public class GielinorGoPlugin extends Plugin
 				clientThread.invoke(GielinorGoPlugin.this::toggleWindow);
 			}
 		};
+	}
+
+	/**
+	 * A click on the jar. While its dot is on, the window opens on the page of the most pressing thing waiting;
+	 * otherwise the jar opens or closes the window as the key does.
+	 */
+	private void jarClicked()
+	{
+		List<JarNews> news = window.shell().news();
+		if (news.isEmpty())
+			toggleWindow();
+		else
+			openWindowOn(news.get(0).tab());
 	}
 
 	/**
