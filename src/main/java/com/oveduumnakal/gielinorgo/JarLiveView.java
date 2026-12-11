@@ -13,8 +13,11 @@ package com.oveduumnakal.gielinorgo;
  */
 final class JarLiveView implements JarView
 {
-	/** The height a jar is drawn at in the game, in local units. */
-	static final double JAR_HEIGHT = 56;
+	/**
+	 * The height a thrown jar is drawn at in the game, in local units: about a quarter of a tile, in proportion to the
+	 * player and the creature.
+	 */
+	static final double JAR_HEIGHT = 31;
 
 	/** Angle units in a full turn of the game's camera. */
 	static final int CAMERA_TURN = 16384;

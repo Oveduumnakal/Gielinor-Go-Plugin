@@ -41,6 +41,12 @@ import net.runelite.client.ui.overlay.OverlayPosition;
  */
 final class JarFlightOverlay extends Overlay
 {
+	/**
+	 * How big the flat jar picture is drawn when the jar model cannot be, in pixels: smaller than the jar icon
+	 * elsewhere, to match the size of the thrown jar's model.
+	 */
+	static final int FLAT_SIZE = 10;
+
 	private static final Logger log = LoggerFactory.getLogger(JarFlightOverlay.class);
 
 	/** The height of the player's hand above the ground, in local units. */
@@ -208,14 +214,14 @@ final class JarFlightOverlay extends Overlay
 		if (!flat && drawFlying(graphics, flying, at, height, from.point, to))
 			return;
 
-		BufferedImage image = JarIcons.source(flying, JarIcons.pixels(graphics, JarIcons.ICON_SIZE));
+		BufferedImage image = JarIcons.source(flying, JarIcons.pixels(graphics, FLAT_SIZE));
 		int plane = world.getPlane();
 		Point screen = Perspective.localToCanvas(client, at, plane, (int) Math.round(height - ground(at)));
 		if (image == null || screen == null)
 			return;
 
-		double half = JarIcons.ICON_SIZE / 2.0;
-		CrispImages.draw(graphics, image, screen.getX() - half, screen.getY() - half, JarIcons.ICON_SIZE);
+		double half = FLAT_SIZE / 2.0;
+		CrispImages.draw(graphics, image, screen.getX() - half, screen.getY() - half, FLAT_SIZE);
 	}
 
 	/**
@@ -359,19 +365,19 @@ final class JarFlightOverlay extends Overlay
 	 */
 	private double[] standingPicture(Graphics2D graphics, JarType standing, End spot, double lean, boolean shown)
 	{
-		BufferedImage image = JarIcons.source(standing, JarIcons.pixels(graphics, JarIcons.ICON_SIZE));
+		BufferedImage image = JarIcons.source(standing, JarIcons.pixels(graphics, FLAT_SIZE));
 		Point base = Perspective.localToCanvas(client, spot.point, client.getTopLevelWorldView().getPlane(), 0);
 		if (image == null || base == null)
 			return null;
 
-		double size = JarIcons.ICON_SIZE;
+		double size = FLAT_SIZE;
 		if (shown)
 		{
 			Graphics2D leaning = (Graphics2D) graphics.create();
 			try
 			{
 				leaning.rotate(lean, base.getX(), base.getY());
-				CrispImages.draw(leaning, image, base.getX() - size / 2, base.getY() - size, JarIcons.ICON_SIZE);
+				CrispImages.draw(leaning, image, base.getX() - size / 2, base.getY() - size, FLAT_SIZE);
 			}
 			finally
 			{

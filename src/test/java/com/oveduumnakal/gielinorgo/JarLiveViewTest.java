@@ -42,6 +42,15 @@ public class JarLiveViewTest
 	}
 
 	@Test
+	public void aThrownJarIsDrawnAboutAQuarterOfATileTall()
+	{
+		int tile = 128;
+		assertTrue("40-50% smaller than the old 56", JarLiveView.JAR_HEIGHT >= 28 && JarLiveView.JAR_HEIGHT <= 34);
+		assertTrue(JarLiveView.JAR_HEIGHT < tile / 3.0);
+		assertTrue("the flat picture shrinks with it", JarFlightOverlay.FLAT_SIZE < JarIcons.ICON_SIZE);
+	}
+
+	@Test
 	public void theCameraProjectsAsTheGameDoes()
 	{
 		for (int yaw : YAWS)
