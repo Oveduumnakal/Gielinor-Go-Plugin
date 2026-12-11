@@ -46,7 +46,7 @@ public class GoGameRematchTest
 				new Champion.Member("Mite", 7)), JarType.IRON, 3);
 		game = new GoGame(species, EvolutionTable.empty(), new ChampionTable(Arrays.asList(lumbridge), species),
 			new Random(5), () -> now, notice -> messages.add(notice.text()));
-		game.rematches(table(Arrays.asList(rematchEntry("lumbridge", 80))));
+		game.rematches(table(Arrays.asList(rematchEntry("lumbridge", 50))));
 		game.data().team.add(new Creature("titan", 50, now));
 		game.data().sigils.add("lumbridge");
 		game.moveTo(3222, 3218, 0);
@@ -119,7 +119,7 @@ public class GoGameRematchTest
 
 		assertTrue(view.rematchOpen());
 		assertFalse(view.gold());
-		assertEquals("Mite 80, Mite 81, Mite 82, Mite 83, Mite 84, Mite 85", view.rematchTeam());
+		assertEquals("Mite 50, Mite 51, Mite 52, Mite 53, Mite 54, Mite 55", view.rematchTeam());
 		assertEquals("Reward ready", view.rematchNote());
 	}
 
@@ -259,13 +259,13 @@ public class GoGameRematchTest
 	}
 
 	@Test
-	public void aRematchTeamNeedsSixKnownCreaturesAtLevels80To99()
+	public void aRematchTeamNeedsSixKnownCreaturesAtLevels50To99()
 	{
-		List<Champion.Member> five = new ArrayList<>(members(80));
+		List<Champion.Member> five = new ArrayList<>(members(50));
 		five.remove(0);
-		List<Champion.Member> low = new ArrayList<>(members(80));
-		low.set(0, new Champion.Member("Mite", 79));
-		List<Champion.Member> unknown = new ArrayList<>(members(80));
+		List<Champion.Member> low = new ArrayList<>(members(50));
+		low.set(0, new Champion.Member("Mite", 49));
+		List<Champion.Member> unknown = new ArrayList<>(members(50));
 		unknown.set(0, new Champion.Member("Nobody", 90));
 
 		RematchTable built = table(Arrays.asList(rematchEntry("good", 94), new RematchTable.Entry("five", five),

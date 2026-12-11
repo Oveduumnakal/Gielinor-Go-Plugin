@@ -30,7 +30,7 @@ final class RematchTable
 	static final int TEAM_SIZE = 6;
 
 	/** The lowest level a rematch creature may have. */
-	static final int MIN_LEVEL = 80;
+	static final int MIN_LEVEL = 50;
 
 	/** The highest level a rematch creature may have. */
 	static final int MAX_LEVEL = 99;

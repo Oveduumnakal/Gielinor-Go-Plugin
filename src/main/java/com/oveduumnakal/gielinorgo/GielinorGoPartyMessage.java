@@ -66,9 +66,10 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	 * battle data (the Hex move, the stat factors of Rare Magic species and the wild level spread), and both players
 	 * run the same simulation of a friend battle, so a build from before it would roll another winner. Version 11
 	 * added moves that deal no damage (issue 520), which a build from before it cannot play. Version 12 added the
-	 * item each creature holds (issue 524), which changes how a battle goes.
+	 * item each creature holds (issue 524), which changes how a battle goes. Version 13 flattened how much a species'
+	 * combat level adds to its stats (issue 522), so the same creature has other health, attack and defence.
 	 */
-	static final int PROTOCOL = 12;
+	static final int PROTOCOL = 13;
 
 	/** One creature or one egg named in a trade. Exactly one of the species and the egg rarity is set. */
 	static final class Item

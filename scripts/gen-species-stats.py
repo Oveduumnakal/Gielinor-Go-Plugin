@@ -132,7 +132,7 @@ def nudge_rare_magic(species):
 
 def stat_value(index, species_level, level, factor):
     """The same formulas as Combatant.java with an average roll, rounded like Math.round."""
-    tier = math.sqrt(max(1, species_level))
+    tier = 1 + math.log(max(1, species_level)) / math.log(2)
     if index == 0:
         base = 20 + 2.0 * level + tier * level / 2.0
     elif index == 1:

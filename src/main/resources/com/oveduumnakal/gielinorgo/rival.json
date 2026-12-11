@@ -4,39 +4,39 @@
 "after":["Not bad. I will be back when you have more to show.","Hm. You are quicker than I thought.","Fine. You earned that one.","Good. You are ready. Go on, the Elite are waiting.","You win. We are even now. Thanks for the road."],
 "teams":{
 "wizard":[
-[{"species":"Wizard","level":15},{"species":"Goblin","level":14}],
-[{"species":"Dark wizard","level":30},{"species":"Hill Giant","level":29},{"species":"Skeleton","level":28}],
-[{"species":"Elite Dark Mage","level":50},{"species":"Moss giant","level":48},{"species":"Ogre","level":47},{"species":"Ice warrior","level":46}],
-[{"species":"Elite Dark Mage","level":70},{"species":"Ice giant","level":68},{"species":"Fire giant","level":67},{"species":"Dagannoth","level":69},{"species":"Werewolf","level":66}],
-[{"species":"Elite Dark Mage","level":96},{"species":"Fire giant","level":85},{"species":"Troll","level":87},{"species":"Dagannoth","level":89},{"species":"Kurask","level":91},{"species":"Mummy","level":93}]
+[{"species":"Wizard","level":14},{"species":"Goblin","level":13}],
+[{"species":"Dark wizard","level":26},{"species":"Hill Giant","level":25},{"species":"Skeleton","level":25}],
+[{"species":"Elite Dark Mage","level":47},{"species":"Moss giant","level":45},{"species":"Ogre","level":44},{"species":"Ice warrior","level":44}],
+[{"species":"Elite Dark Mage","level":65},{"species":"Ice giant","level":63},{"species":"Fire giant","level":63},{"species":"Dagannoth","level":65},{"species":"Werewolf","level":62}],
+[{"species":"Elite Dark Mage","level":71},{"species":"Fire giant","level":60},{"species":"Troll","level":62},{"species":"Dagannoth","level":65},{"species":"Kurask","level":67},{"species":"Mummy","level":69}]
 ],
 "imp":[
-[{"species":"Imp","level":15},{"species":"Guard","level":14}],
-[{"species":"Lesser demon","level":30},{"species":"Gnome troop","level":28},{"species":"Guard","level":29}],
-[{"species":"Greater demon","level":50},{"species":"Guard","level":48},{"species":"Monkey Archer","level":47},{"species":"Archer","level":46}],
-[{"species":"Black demon","level":70},{"species":"Monkey Archer","level":68},{"species":"Tower Archer","level":67},{"species":"Dust devil","level":69},{"species":"Aviansie","level":66}],
-[{"species":"Black demon","level":96},{"species":"Dust devil","level":85},{"species":"Aviansie","level":87},{"species":"Skeletal Wyvern","level":89},{"species":"Drake","level":91},{"species":"Rock Golem","level":93}]
+[{"species":"Imp","level":13},{"species":"Guard","level":13}],
+[{"species":"Lesser demon","level":29},{"species":"Gnome troop","level":28},{"species":"Guard","level":29}],
+[{"species":"Greater demon","level":47},{"species":"Guard","level":45},{"species":"Monkey Archer","level":45},{"species":"Archer","level":44}],
+[{"species":"Black demon","level":68},{"species":"Monkey Archer","level":66},{"species":"Tower Archer","level":65},{"species":"Dust devil","level":67},{"species":"Aviansie","level":64}],
+[{"species":"Black demon","level":77},{"species":"Dust devil","level":66},{"species":"Aviansie","level":68},{"species":"Skeletal Wyvern","level":70},{"species":"Drake","level":72},{"species":"Rock Golem","level":74}]
 ],
 "gnome archer":[
-[{"species":"Gnome Archer","level":15},{"species":"Gnome Mage","level":14}],
-[{"species":"Archer","level":30},{"species":"Banshee","level":28},{"species":"Gnome Mage","level":27}],
-[{"species":"Tower Archer","level":50},{"species":"Pyrefiend","level":48},{"species":"Banshee","level":47},{"species":"Battle mage","level":46}],
-[{"species":"Elf Archer","level":70},{"species":"Battle mage","level":68},{"species":"Zamorak wizard","level":69},{"species":"Pyrefiend","level":67},{"species":"Jelly","level":66}],
-[{"species":"Elf Archer","level":96},{"species":"Spiritual Mage","level":85},{"species":"Smoke devil","level":87},{"species":"Wyrm","level":89},{"species":"Hydra","level":91},{"species":"Wallasalki","level":93}]
+[{"species":"Gnome Archer","level":13},{"species":"Gnome Mage","level":13}],
+[{"species":"Archer","level":27},{"species":"Banshee","level":25},{"species":"Gnome Mage","level":24}],
+[{"species":"Tower Archer","level":45},{"species":"Pyrefiend","level":43},{"species":"Banshee","level":42},{"species":"Battle mage","level":42}],
+[{"species":"Elf Archer","level":61},{"species":"Battle mage","level":60},{"species":"Zamorak wizard","level":61},{"species":"Pyrefiend","level":59},{"species":"Jelly","level":58}],
+[{"species":"Elf Archer","level":75},{"species":"Spiritual Mage","level":64},{"species":"Smoke devil","level":66},{"species":"Wyrm","level":69},{"species":"Hydra","level":71},{"species":"Wallasalki","level":73}]
 ],
 "frog":[
-[{"species":"Frog","level":15},{"species":"Thug","level":14}],
-[{"species":"Big frog","level":30},{"species":"King Scorpion","level":29},{"species":"Cave crawler","level":28}],
-[{"species":"Giant frog","level":50},{"species":"Giant spider","level":48},{"species":"Jungle spider","level":47},{"species":"Scorpion","level":46}],
-[{"species":"Giant frog","level":70},{"species":"Brine rat","level":68},{"species":"Wolf","level":69},{"species":"Turoth","level":67},{"species":"Dagannoth","level":66}],
-[{"species":"Giant frog","level":96},{"species":"Hellhound","level":85},{"species":"Dagannoth","level":87},{"species":"Abyssal demon","level":89},{"species":"Turoth","level":91},{"species":"Elf Warrior","level":93}]
+[{"species":"Frog","level":13},{"species":"Thug","level":13}],
+[{"species":"Big frog","level":26},{"species":"King Scorpion","level":25},{"species":"Cave crawler","level":24}],
+[{"species":"Giant frog","level":46},{"species":"Giant spider","level":44},{"species":"Jungle spider","level":43},{"species":"Scorpion","level":43}],
+[{"species":"Giant frog","level":63},{"species":"Brine rat","level":61},{"species":"Wolf","level":62},{"species":"Turoth","level":60},{"species":"Dagannoth","level":59}],
+[{"species":"Giant frog","level":70},{"species":"Hellhound","level":59},{"species":"Dagannoth","level":61},{"species":"Abyssal demon","level":63},{"species":"Turoth","level":65},{"species":"Elf Warrior","level":67}]
 ],
 "bat":[
-[{"species":"Bat","level":15},{"species":"Bark Blamish Snail","level":14}],
-[{"species":"Giant bat","level":30},{"species":"Guard","level":29},{"species":"Skeleton Champion","level":28}],
-[{"species":"Dire bat","level":50},{"species":"Archer","level":48},{"species":"Scarab","level":47},{"species":"Icelord","level":46}],
-[{"species":"Dire bat","level":70},{"species":"Zamorak ranger","level":68},{"species":"Baboon Thrower","level":69},{"species":"Parasite","level":67},{"species":"Thrower Troll","level":66}],
-[{"species":"Dire bat","level":96},{"species":"Iorwerth Archer","level":85},{"species":"Elite Dark Ranger","level":87},{"species":"Skeletal Wyvern","level":89},{"species":"Aviansie","level":91},{"species":"Drake","level":93}]
+[{"species":"Bat","level":12},{"species":"Bark Blamish Snail","level":12}],
+[{"species":"Giant bat","level":26},{"species":"Guard","level":25},{"species":"Skeleton Champion","level":25}],
+[{"species":"Dire bat","level":47},{"species":"Archer","level":45},{"species":"Scarab","level":45},{"species":"Icelord","level":44}],
+[{"species":"Dire bat","level":64},{"species":"Zamorak ranger","level":63},{"species":"Baboon Thrower","level":64},{"species":"Parasite","level":62},{"species":"Thrower Troll","level":61}],
+[{"species":"Dire bat","level":75},{"species":"Iorwerth Archer","level":64},{"species":"Elite Dark Ranger","level":66},{"species":"Skeletal Wyvern","level":68},{"species":"Aviansie","level":70},{"species":"Drake","level":73}]
 ]
 }
 }

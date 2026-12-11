@@ -238,6 +238,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   you had before this update keep exactly the strength they had: average rolls and the Steady temperament. A
   creature keeps its rolls when it evolves, moves to Storage or is traded.
 
+  A species with a higher combat level is stronger, but each doubling of the combat level adds the same amount, so
+  the gap between a weak monster and a boss is far smaller than in the game. At creature level 99 the strongest species
+  have about three times the stats of the weakest, and a well-trained common creature stays worth using.
+
   On top of that, every species has its own make-up, taken from the real monster in the wiki: its hitpoints, its
   strongest hit, its defence level and how fast it attacks, each compared with what is usual for its combat level.
   A species is up to 25% stronger or weaker than the baseline in health, attack, defence and speed, and the four
@@ -598,8 +602,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Rematches**
 
-  Once you have cleared the Elite challenge, every City Champion fields a second team of six creatures at levels 80
-  to 99, harder in each later city. The **Rematch** button on the champion's card fights it in the same way as the
+  Once you have cleared the Elite challenge, every City Champion fields a second team of six creatures at levels 54
+  to 81, harder in each later city. The **Rematch** button on the champion's card fights it in the same way as the
   first battle, in the city, automatic or turn by turn. Your first rematch win in a city turns its sigil **gold** and
   pays 5 Dragon jars. Win in all eight cities and the Log pays an Epic egg and 3 of every specialty jar. After that
   each champion pays 1 Dragon jar once per UTC day, the same day as the daily tasks; the card says "Reward ready" or
@@ -621,7 +625,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Five battles**
 
   Battle 1 opens with 2 sigils, battle 2 with 4, battle 3 with 6, battle 4 with 8, and battle 5 after your first
-  Elite clear. Bryn brings 2 creatures, then 3, 4, 5 and 6, from level 15 up to levels 85 to 99, and the starter
+  Elite clear. Bryn brings 2 creatures, then 3, 4, 5 and 6, from level 12 up to levels 59 to 77, and the starter
   evolves along the way. The teams are fixed for each starter and are picked to answer its weak style. You can fight
   anywhere, with your whole team, and the battle plays like a City Champion battle: automatic, or turn by turn with
   **Choose battle actions**. It cannot be started during an Elite run. Bryn speaks before and after each battle,
@@ -642,7 +646,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   Once you hold all eight City Champion sigils, the Battle tab shows an **Elite challenge** card under the
   champions. Go to the Champions' Guild south-west of Varrock (the ground in front of its door counts, so you do not
   need the quest points the real guild asks for) and press **Challenge**. You fight four Elite trainers with five
-  creatures each at levels 70 to 85, then the Grand Champion with six at levels 85 to 99, all Epic or Legendary
+  creatures each at levels 61 to 81, then the Grand Champion with six at levels 81 to 96, all Epic or Legendary
   creatures, back to back with your whole team.
 
 - **No resting**
