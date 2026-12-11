@@ -276,6 +276,22 @@ final class QuickNav
 		return best;
 	}
 
+	/**
+	 * Gives the room the jar and its bubbles take when they are out, for anything that must not cover them.
+	 *
+	 * @param jar where the jar is on the canvas
+	 * @param view the screen's rectangle
+	 * @return the smallest rectangle round the jar and every bubble at rest
+	 */
+	static Rectangle area(Rectangle jar, Rectangle view)
+	{
+		Rectangle area = new Rectangle(jar);
+		for (double[] at : cells(jar.getCenterX(), jar.getCenterY(), view))
+			area.add(new Rectangle((int) at[0] - RADIUS, (int) at[1] - RADIUS, RADIUS * 2, RADIUS * 2));
+
+		return area;
+	}
+
 	/** @return whether the bubbles are out */
 	boolean open()
 	{

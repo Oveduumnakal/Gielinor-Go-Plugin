@@ -33,6 +33,7 @@ final class Tooltip
 	private Object key;
 	private String text = "";
 	private Point pointer = new Point();
+	private Rectangle clearOf;
 	private long sinceMs;
 
 	/**
@@ -59,6 +60,22 @@ final class Tooltip
 		this.key = key;
 		this.text = text;
 		this.pointer = new Point(x, y);
+		this.clearOf = null;
+	}
+
+	/**
+	 * Reports what the pointer is over, for a tip that must not cover an area round it: the tip goes under the area,
+	 * or over it when there is no room under.
+	 *
+	 * @param key what the pointer is over
+	 * @param text what to show; null or empty hides the tip
+	 * @param area the area to keep clear
+	 * @param nowMs the time in milliseconds
+	 */
+	void hoverClearOf(Object key, String text, Rectangle area, long nowMs)
+	{
+		hover(key, text, area.x, area.y, nowMs);
+		clearOf = new Rectangle(area);
 	}
 
 	/** Hides the tip and forgets what the pointer was on; the next hover starts the delay again. */
@@ -109,6 +126,27 @@ final class Tooltip
 	}
 
 	/**
+	 * Works out where a tip goes that must not cover an area: under it and in line with its left side, or over it when
+	 * it would leave the canvas below, and kept inside the canvas whatever happens.
+	 *
+	 * @param size the tip's size
+	 * @param area the area to keep clear
+	 * @param canvas the canvas bounds
+	 * @param gap the distance from the area
+	 * @return the tip's box
+	 */
+	static Rectangle beside(Dimension size, Rectangle area, Rectangle canvas, int gap)
+	{
+		int y = area.y + area.height + gap;
+		if (y + size.height > canvas.y + canvas.height)
+			y = area.y - gap - size.height;
+
+		int x = Math.max(canvas.x, Math.min(canvas.x + canvas.width - size.width, area.x));
+		y = Math.max(canvas.y, Math.min(canvas.y + canvas.height - size.height, y));
+		return new Rectangle(x, y, size.width, size.height);
+	}
+
+	/**
 	 * Gives the tip's box as it paints now, by its final place.
 	 *
 	 * @param style the style
@@ -129,7 +167,8 @@ final class Tooltip
 			widest = Math.max(widest, layout.lineWidth(i));
 
 		Dimension size = new Dimension(widest + 2 * pad, layout.height() + pad);
-		return place(size, pointer, canvas, style.px(OFFSET_UNITS));
+		int gap = style.px(OFFSET_UNITS);
+		return clearOf == null ? place(size, pointer, canvas, gap) : beside(size, clearOf, canvas, gap / 2);
 	}
 
 	/**

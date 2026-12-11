@@ -28,7 +28,8 @@ import net.runelite.client.ui.overlay.OverlayPosition;
  * Puts the quick-nav bubbles on the game screen, round the jar that opens the painted window, and takes the clicks on
  * them. It paints on the game thread and publishes where the bubbles are for the mouse listener on the UI thread; only
  * a press on a bubble is taken, and with RuneLite's drag key held even that passes through. A press on a bubble asks
- * for the window on that page.
+ * for the window on that page. While the pointer rests on the jar and something is waiting, a tip clear of the bubbles
+ * says what.
  */
 final class QuickNavOverlay extends Overlay implements MouseListener
 {
@@ -45,6 +46,7 @@ final class QuickNavOverlay extends Overlay implements MouseListener
 	private final BooleanSupplier dragHeld;
 	private final Consumer<WindowTab> chosen;
 	private final Runnable broke;
+	private final Supplier<String> jarTip;
 	private final Tooltip tooltip = new Tooltip();
 	private volatile List<QuickNav.Dot> shown = Collections.emptyList();
 	private boolean taken;
@@ -63,11 +65,13 @@ final class QuickNavOverlay extends Overlay implements MouseListener
 	 * @param dragHeld whether RuneLite's drag key is down for a mouse event
 	 * @param chosen told which page was chosen, on the UI thread
 	 * @param broke told once when painting threw
+	 * @param jarTip what is waiting, to say over the jar; an empty text when nothing is
 	 */
 	QuickNavOverlay(Client client, QuickNav model, QuickNavPainter painter, Supplier<WindowStyle> style,
 		Supplier<MotionMode> motion, Supplier<Rectangle> jar, BooleanSupplier allowed, BooleanSupplier storage,
-		BooleanSupplier dragHeld, Consumer<WindowTab> chosen, Runnable broke)
+		BooleanSupplier dragHeld, Consumer<WindowTab> chosen, Runnable broke, Supplier<String> jarTip)
 	{
+		this.jarTip = jarTip;
 		this.client = client;
 		this.model = model;
 		this.painter = painter;
@@ -112,29 +116,35 @@ final class QuickNavOverlay extends Overlay implements MouseListener
 				? null
 				: new double[] {mouse.getX(), mouse.getY()};
 			Rectangle view = new Rectangle(0, 0, client.getCanvasWidth(), client.getCanvasHeight());
-			model.tick(now, motion.get(), jar.get(), pointer, view, allowed.getAsBoolean() && !dragHeld.getAsBoolean(),
+			Rectangle icon = jar.get();
+			boolean dragging = dragHeld.getAsBoolean();
+			model.tick(now, motion.get(), icon, pointer, view, allowed.getAsBoolean() && !dragging,
 				storage.getAsBoolean());
 			List<QuickNav.Dot> dots = model.frames(now);
 			shown = new ArrayList<>(model.reachable());
-			if (dots.isEmpty())
-			{
-				tooltip.clear();
-				return null;
-			}
+			if (!dots.isEmpty())
+				painter.paint(graphics, dots, style.get());
 
 			QuickNav.Dot under = pointer == null ? null : model.at(pointer[0], pointer[1]);
-			WindowStyle look = style.get();
-			painter.paint(graphics, dots, look);
-			if (under == null)
+			boolean onJar = !dragging && pointer != null && icon != null && icon.contains(pointer[0], pointer[1]);
+			String waiting = onJar ? jarTip.get() : "";
+			if (under != null)
+			{
+				tooltip.hover(under.tab(), QuickNav.tip(under), (int) pointer[0], (int) pointer[1], now);
+			}
+			else if (!waiting.isEmpty())
+			{
+				tooltip.hoverClearOf("jar", waiting, QuickNav.area(icon, view), now);
+			}
+			else
 			{
 				tooltip.clear();
 				return null;
 			}
 
-			tooltip.hover(under.tab(), QuickNav.tip(under), (int) pointer[0], (int) pointer[1], now);
 			Graphics2D copy = (Graphics2D) graphics.create();
 			WindowStyle.prepare(copy);
-			tooltip.paint(copy, look, view, now);
+			tooltip.paint(copy, style.get(), view, now);
 			copy.dispose();
 		}
 		catch (RuntimeException | AssertionError e)

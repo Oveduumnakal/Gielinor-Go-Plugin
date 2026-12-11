@@ -670,12 +670,17 @@ final class WindowShell
 	}
 
 	/**
-	 * @return whether something waits for the player, which the toggle shows as a pulsing dot; nothing is waiting
-	 *         while the window is open
+	 * @return what waits for the player, the most pressing first; nothing is waiting while the window is open
 	 */
+	List<JarNews> news()
+	{
+		return open ? Collections.emptyList() : snapshot.news(seenDoneTasks);
+	}
+
+	/** @return whether something waits for the player, which the toggle shows as a pulsing dot */
 	boolean waiting()
 	{
-		return !open && snapshot.waiting(seenDoneTasks);
+		return !news().isEmpty();
 	}
 
 	/**
