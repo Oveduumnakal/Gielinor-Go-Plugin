@@ -207,6 +207,7 @@ public class GielinorGoPlugin extends Plugin
 	private BubbleInput bubbleInput;
 	private FollowerBubbles followerModel;
 	private BiomePlayer biomePlayer;
+	private BiomeStills biomeStills;
 	private IdleService idleStrips;
 	private IdleService introStrips;
 	private SpeakerPortraits speakers;
@@ -3662,7 +3663,10 @@ public class GielinorGoPlugin extends Plugin
 		WindowPages pages = new WindowPages(window.shell(), panelActions(), windowPortraits,
 			System::currentTimeMillis, PageText.Sink.NONE);
 		biomePlayer = BiomePlayer.bundled(executor, gson);
-		pages.scenery(new SummaryScene(BiomeTable.bundled(gson), biomePlayer, config::animatedBackgrounds));
+		BiomeTable biomes = BiomeTable.bundled(gson);
+		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds));
+		biomeStills = BiomeStills.bundled(biomes, executor, config::animatedBackgrounds);
+		pages.portraitScenery(biomeStills);
 		idleStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
 			config::idleAnimation);
 		pages.idle(idleStrips);
@@ -3856,6 +3860,7 @@ public class GielinorGoPlugin extends Plugin
 			point -> bubbleOverlay != null && bubbleOverlay.hits().at(point.x, point.y) != null,
 			(from, onto) -> onGameThread(() -> swapTeam(from, onto)));
 		partyBoxOverlay.reorder(this::mayReorderParty, partyBoxInput);
+		partyBoxOverlay.scenery(biomeStills);
 		overlayManager.add(partyBoxOverlay);
 		mouseManager.registerMouseListener(partyBoxInput);
 	}

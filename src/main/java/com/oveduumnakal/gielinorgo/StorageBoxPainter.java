@@ -12,6 +12,7 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 
 /**
  * Paints the pieces of the Storage Box view: a creature's cell, an empty cell, the detail card beside the grid and
@@ -75,14 +76,15 @@ final class StorageBoxPainter
 	 * @param g the graphics
 	 * @param ctx what the frame needs
 	 * @param pictures where the pictures are
+	 * @param behind the picture behind the creature, or null for the plain backdrop
 	 * @param text draws strings and tells the tests about them
 	 * @param view the creature
 	 * @param box the cell's box
 	 * @param clip the area the cell may draw text in; text that would leave it is left out
 	 * @param look how the cell is dressed
 	 */
-	static void cell(Graphics2D g, PageContext ctx, PortraitCache pictures, PageText text, CreatureView view,
-		Rectangle box, Rectangle clip, Look look)
+	static void cell(Graphics2D g, PageContext ctx, PortraitCache pictures, BufferedImage behind, PageText text,
+		CreatureView view, Rectangle box, Rectangle clip, Look look)
 	{
 		WindowStyle st = ctx.style;
 		RowModel model = RowModel.of(view, -1);
@@ -90,8 +92,8 @@ final class StorageBoxPainter
 		Composite saved = PageContext.fade(g, model.dim() * wash);
 		Rectangle2D cellBox = rect(box);
 		Shape cell = st.outline(WindowStyle.Kind.PANEL, cellBox);
-		PortraitFrame.paint(g, st, pictures, model, cellBox, st.skew(WindowStyle.Kind.PANEL), 0, ctx.now,
-			ctx.mode);
+		PortraitFrame.paintOver(g, st, pictures, model, cellBox, st.skew(WindowStyle.Kind.PANEL), 0, ctx.now,
+			ctx.mode, behind);
 		Shape savedClip = g.getClip();
 		g.clip(cell);
 		int strip = Math.max(2, st.px(STRIP_UNITS));
@@ -166,18 +168,19 @@ final class StorageBoxPainter
 	 * @param g the graphics
 	 * @param ctx what the frame needs
 	 * @param pictures where the pictures are
+	 * @param behind the picture behind the creature, or null for the plain backdrop
 	 * @param view the creature
 	 * @param cell the side of a cell in pixels
 	 * @param x the pointer's x
 	 * @param y the pointer's y
 	 */
-	static void ghost(Graphics2D g, PageContext ctx, PortraitCache pictures, CreatureView view, int cell, int x,
-		int y)
+	static void ghost(Graphics2D g, PageContext ctx, PortraitCache pictures, BufferedImage behind, CreatureView view,
+		int cell, int x, int y)
 	{
 		int side = (int) Math.round(cell * GHOST_SCALE);
 		Composite saved = PageContext.fade(g, 0.9);
-		PortraitFrame.paint(g, ctx.style, pictures, RowModel.of(view, -1),
-			rect(new Rectangle(x - side / 2, y - side / 2, side, side)), 0, 0, ctx.now, ctx.mode);
+		PortraitFrame.paintOver(g, ctx.style, pictures, RowModel.of(view, -1),
+			rect(new Rectangle(x - side / 2, y - side / 2, side, side)), 0, 0, ctx.now, ctx.mode, behind);
 		g.setComposite(saved);
 	}
 

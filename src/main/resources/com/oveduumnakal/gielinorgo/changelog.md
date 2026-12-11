@@ -49,6 +49,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Creatures move.** The creature on the Summary page breathes and shifts with its own standing motion. (#383)
 - **Living backgrounds.** The Summary page plays each creature's home biome behind it, shifting a little with
   your mouse. (#380)
+- **Biomes behind portraits.** Each portrait on the Party page, the pinned party and Storage has a soft, blurred
+  view of that creature's home biome behind it. (#535)
 - **Follower bubbles.** Rest your mouse on your lead creature to switch, use an item or run. (#379)
 - **Items in battles that play themselves.** In a wild battle that plays itself, an item you pick takes the place
   of your next attack. (#474)
