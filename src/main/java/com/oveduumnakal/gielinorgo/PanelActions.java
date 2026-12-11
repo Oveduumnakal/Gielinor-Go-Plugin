@@ -132,6 +132,21 @@ interface PanelActions
 	void useItem(TradePick pick, ItemType type);
 
 	/**
+	 * Gives a team member or stored creature an item from the Bag to hold.
+	 *
+	 * @param pick the creature, as the panel showed it
+	 * @param item the item
+	 */
+	void giveHeld(TradePick pick, HeldItem item);
+
+	/**
+	 * Puts what a team member or stored creature holds back in the Bag.
+	 *
+	 * @param pick the creature, as the panel showed it
+	 */
+	void takeHeld(TradePick pick);
+
+	/**
 	 * Settles the move a creature waits to learn.
 	 *
 	 * @param pick the creature as the panel showed it

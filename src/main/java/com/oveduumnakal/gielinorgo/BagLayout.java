@@ -14,8 +14,8 @@ import java.awt.Rectangle;
  */
 final class BagLayout
 {
-	/** How many jar cells sit side by side. */
-	static final int JAR_COLUMNS = 4;
+	/** How many jar cells, and how many held-item cells under them, sit side by side. */
+	static final int JAR_COLUMNS = 7;
 
 	/** The share of the page width the jars box takes. */
 	static final double JARS_SHARE = 0.55;
@@ -65,6 +65,12 @@ final class BagLayout
 	/** One cell for each item, in order. */
 	final Rectangle[] itemCells;
 
+	/** The heading of the held items, under the jars in their box, or an empty box when the player has none. */
+	final Rectangle heldHeading;
+
+	/** One cell for each kind of held item the player has, in order. */
+	final Rectangle[] heldCells;
+
 	/** The eggs box. */
 	final Rectangle eggs;
 
@@ -80,7 +86,7 @@ final class BagLayout
 	/** The height of the line of words at the top of an egg row, which the pin button sits in. */
 	final int eggLine;
 
-	private BagLayout(Rectangle body, WindowStyle.Metrics m, double scale, int jarCount, int eggCount)
+	private BagLayout(Rectangle body, WindowStyle.Metrics m, double scale, int jarCount, int eggCount, int heldCount)
 	{
 		int gap = px(GAP_UNITS, scale);
 		int pad = m.pad;
@@ -99,11 +105,18 @@ final class BagLayout
 		int leftW = (int) Math.round((body.width - gap) * JARS_SHARE);
 		jars = new Rectangle(body.x, top, leftW, rest);
 		jarsHeading = new Rectangle(jars.x + pad, jars.y + pad / 2, jars.width - 2 * pad, heading);
-		int columns = jarCount > JAR_COLUMNS * 2 ? JAR_COLUMNS + 1 : JAR_COLUMNS;
-		int jarRows = Math.max(1, (jarCount + columns - 1) / columns);
-		int jarRoom = jars.y + jars.height - (jarsHeading.y + jarsHeading.height + pad / 2) - pad;
-		int jarH = Math.max(1, Math.min(px(JAR_CELL_UNITS, scale), (jarRoom - (jarRows - 1) * (gap / 2)) / jarRows));
-		jarCells = grid(jars, jarsHeading, pad, gap / 2, jarH, columns, jarCount);
+		int jarRows = Math.max(1, (jarCount + JAR_COLUMNS - 1) / JAR_COLUMNS);
+		int heldRows = (heldCount + JAR_COLUMNS - 1) / JAR_COLUMNS;
+		int allRows = jarRows + heldRows;
+		int gridTop = jarsHeading.y + jarsHeading.height + pad / 2;
+		int heldTitle = heldRows == 0 ? 0 : heading + pad / 2;
+		int jarRoom = jars.y + jars.height - gridTop - pad - heldTitle;
+		int cellH = Math.max(1, Math.min(px(JAR_CELL_UNITS, scale), (jarRoom - (allRows - 1) * (gap / 2)) / allRows));
+		jarCells = grid(jars, jarsHeading, pad, gap / 2, cellH, JAR_COLUMNS, jarCount);
+		heldHeading = heldRows == 0 ? new Rectangle()
+			: new Rectangle(jarsHeading.x, gridTop + jarRows * (cellH + gap / 2), jarsHeading.width, heading);
+		heldCells = heldRows == 0 ? new Rectangle[0]
+			: grid(jars, heldHeading, pad, gap / 2, cellH, JAR_COLUMNS, heldCount);
 		int rightX = jars.x + jars.width + gap;
 		int rightW = body.x + body.width - rightX;
 		int itemsH = Math.min(rest, heading + pad + px(ITEM_CELL_UNITS, scale) + pad);
@@ -148,11 +161,28 @@ final class BagLayout
 	 * @param scale the window scale
 	 * @param jarCount how many jar cells to place
 	 * @param eggCount how many eggs the player has
-	 * @return the layout
+	 * @return the layout, with no held items
 	 */
 	static BagLayout of(Rectangle body, WindowStyle.Metrics metrics, double scale, int jarCount, int eggCount)
 	{
-		return new BagLayout(body, metrics, scale, jarCount, eggCount);
+		return of(body, metrics, scale, jarCount, eggCount, 0);
+	}
+
+	/**
+	 * Works the layout out for a player who has held items.
+	 *
+	 * @param body the page area
+	 * @param metrics the style's measures
+	 * @param scale the window scale
+	 * @param jarCount how many jar cells to place
+	 * @param eggCount how many eggs the player has
+	 * @param heldCount how many kinds of held item the player has
+	 * @return the layout
+	 */
+	static BagLayout of(Rectangle body, WindowStyle.Metrics metrics, double scale, int jarCount, int eggCount,
+		int heldCount)
+	{
+		return new BagLayout(body, metrics, scale, jarCount, eggCount, heldCount);
 	}
 
 	private static Rectangle[] grid(Rectangle box, Rectangle heading, int pad, int gap, int cellH, int columns,

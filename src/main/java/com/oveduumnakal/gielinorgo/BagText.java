@@ -93,6 +93,16 @@ final class BagText
 	}
 
 	/**
+	 * @param item a held item
+	 * @param count how many the Bag holds
+	 * @return the tooltip of its cell
+	 */
+	static String heldTip(HeldItem item, int count)
+	{
+		return item.label() + "  x" + count + "\n" + item.effect() + "\nRight-click a creature to give it";
+	}
+
+	/**
 	 * @param shown the title the player shows, or null
 	 * @return {@code Grand Champion}, {@code Master Collector}, {@code Researcher} or {@code Trainer}
 	 */

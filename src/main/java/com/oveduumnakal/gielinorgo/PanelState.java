@@ -37,6 +37,7 @@ final class PanelState
 	private RivalView rival = RivalView.NONE;
 	private TrackerView tracker = TrackerView.NONE;
 	private ChainView chain;
+	private Map<HeldItem, Integer> heldItems = Collections.emptyMap();
 	private String shownTitle;
 	private List<String> titles = Collections.emptyList();
 	private String resetSummary = "";
@@ -145,6 +146,7 @@ final class PanelState
 		copy.rival = rival;
 		copy.tracker = tracker;
 		copy.chain = chain;
+		copy.heldItems = heldItems;
 		return copy.withGoals(milestones, elite).withTitle(shownTitle, titles);
 	}
 
@@ -371,6 +373,24 @@ final class PanelState
 	{
 		this.chain = now;
 		return this;
+	}
+
+	/**
+	 * Adds the held items in the Bag, to a state that is still being built.
+	 *
+	 * @param owned how many of each the Bag holds; items it holds none of are left out
+	 * @return this snapshot
+	 */
+	PanelState withHeld(Map<HeldItem, Integer> owned)
+	{
+		this.heldItems = Collections.unmodifiableMap(owned);
+		return this;
+	}
+
+	/** @return the held items in the Bag, in {@link HeldItem} order; empty when it has none */
+	Map<HeldItem, Integer> heldItems()
+	{
+		return heldItems;
 	}
 
 	/** @return the catch chain, or null when there is none */

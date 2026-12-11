@@ -115,6 +115,12 @@ final class SaveData
 	 */
 	boolean introDone;
 
+	/**
+	 * Held items in the Bag, by {@link HeldItem#name()}; the ones creatures hold are not counted. Null in saves from
+	 * before they existed, which have none.
+	 */
+	Map<String, Integer> heldItems = new HashMap<>();
+
 	/** Research progress by species key. Null in saves from before research existed, which have none. */
 	Map<String, ResearchRecord> research = new HashMap<>();
 
@@ -182,6 +188,8 @@ final class SaveData
 				rival = null;
 		}
 
+		heldItems = heldItems == null ? new HashMap<>() : new HashMap<>(heldItems);
+		heldItems.values().removeIf(count -> count == null);
 		research = research == null ? new HashMap<>() : new HashMap<>(research);
 		research.values().removeIf(record -> record == null);
 		chainCount = chainSpecies == null ? 0 : Math.max(0, chainCount);
@@ -304,6 +312,27 @@ final class SaveData
 	void addItems(ItemType type, int delta)
 	{
 		items.put(type.name(), Math.max(0, itemCount(type) + delta));
+	}
+
+	/**
+	 * @param item a held item
+	 * @return how many are in the Bag
+	 */
+	int heldCount(HeldItem item)
+	{
+		Integer count = heldItems.get(item.name());
+		return count == null ? 0 : Math.max(0, count);
+	}
+
+	/**
+	 * Adds held items to the Bag, or takes them out.
+	 *
+	 * @param item the item
+	 * @param delta how many to add; negative takes them out, never below none
+	 */
+	void addHeld(HeldItem item, int delta)
+	{
+		heldItems.put(item.name(), Math.max(0, heldCount(item) + delta));
 	}
 
 	/** @return the lead creature, or null when the team is empty */

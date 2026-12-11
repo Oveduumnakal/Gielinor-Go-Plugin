@@ -797,7 +797,9 @@ final class WindowPages implements WindowShell.PageActions
 	private static BagLayout bagLayout(Rectangle body, WindowStyle st, PanelState panel)
 	{
 		int jars = BagText.jarsShown(panel).size();
-		return BagLayout.of(body, st.metrics(), st.scale(), jars, panel.eggs().size());
+		int eggs = panel.eggs().size();
+		Map<HeldItem, Integer> held = panel.heldItems();
+		return BagLayout.of(body, st.metrics(), st.scale(), jars, eggs, held.size());
 	}
 
 	private boolean pressPin(String id, PanelState panel)
@@ -1217,7 +1219,8 @@ final class WindowPages implements WindowShell.PageActions
 	{
 		boolean elite = panel.elite().mode() == EliteView.Mode.RUNNING;
 		return new ContextMenuRules.Facts(RowModel.of(panel.team().get(place), place), elite,
-			shell.snapshot().storageEnabled(), panel.items());
+			shell.snapshot().storageEnabled(), panel.items())
+			.owning(panel.heldItems());
 	}
 
 	private boolean[] buttonStates(Subject held)
@@ -1423,6 +1426,13 @@ final class WindowPages implements WindowShell.PageActions
 			PanelState panel = loaded();
 			return panel == null ? Collections.emptyMap() : panel.items();
 		}
+
+		@Override
+		public Map<HeldItem, Integer> heldItems()
+		{
+			PanelState panel = loaded();
+			return panel == null ? Collections.emptyMap() : panel.heldItems();
+		}
 	}
 
 	/** What each menu item and each Summary button does for one creature. */
@@ -1511,6 +1521,21 @@ final class WindowPages implements WindowShell.PageActions
 			List<ContextMenu.Item> items = ContextMenuRules.useItems(facts(panel, place),
 				type -> actions.useItem(pick, type));
 			shell.openMenu(items, anchorX, anchorY, true, clock.getAsLong());
+		}
+
+		@Override
+		public void giveItem()
+		{
+			TradePick pick = pick();
+			List<ContextMenu.Item> items = ContextMenuRules.giveItems(facts(panel, place),
+				item -> actions.giveHeld(pick, item));
+			shell.openMenu(items, anchorX, anchorY, true, clock.getAsLong());
+		}
+
+		@Override
+		public void takeItem()
+		{
+			actions.takeHeld(pick());
 		}
 
 		@Override

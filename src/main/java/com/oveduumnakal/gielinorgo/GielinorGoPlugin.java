@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.Consumer;
 import javax.inject.Inject;
 
 import com.google.gson.Gson;
@@ -675,6 +676,9 @@ public class GielinorGoPlugin extends Plugin
 		Integer previousLevel = lastLevel.put(skill, event.getLevel());
 		if (previousXp == null || previousLevel == null || !loaded)
 			return;
+
+		if (skill == Skill.FARMING)
+			game.farmingLevel(event.getLevel());
 
 		game.addSkillXp(skill.name(), event.getXp() - previousXp);
 		actionStep(skill.name(), event.getXp() - previousXp);
@@ -2208,6 +2212,12 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private void useItem(TradePick pick, ItemType type)
 	{
+		withPicked(pick, creature -> game.useItem(creature, type));
+	}
+
+	/** Runs something on the creature a panel pick points at, outside battle, if it is still the same creature. */
+	private void withPicked(TradePick pick, Consumer<Creature> action)
+	{
 		if (battleOpen())
 			return;
 
@@ -2219,7 +2229,7 @@ public class GielinorGoPlugin extends Plugin
 
 		SaveData data = game.data();
 		List<Creature> kept = pick.from() == Holding.TEAM ? data.team : data.storage;
-		game.useItem(kept.get(pick.index()), type);
+		action.accept(kept.get(pick.index()));
 	}
 
 	private void answerTrade(long memberId, long offerId, boolean accept)
@@ -3497,6 +3507,18 @@ public class GielinorGoPlugin extends Plugin
 			public void useItem(TradePick pick, ItemType type)
 			{
 				onGameThread(() -> GielinorGoPlugin.this.useItem(pick, type));
+			}
+
+			@Override
+			public void giveHeld(TradePick pick, HeldItem item)
+			{
+				onGameThread(() -> withPicked(pick, creature -> game.giveHeld(creature, item)));
+			}
+
+			@Override
+			public void takeHeld(TradePick pick)
+			{
+				onGameThread(() -> withPicked(pick, game::takeHeld));
 			}
 
 			@Override

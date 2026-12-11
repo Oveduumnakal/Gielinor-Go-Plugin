@@ -139,6 +139,7 @@ final class GoGame
 	private final SpeciesTable species;
 	private final EvolutionTable evolutions;
 	private Conditions conditions = Conditions.NONE;
+	private int farming = 1;
 	private ExamineTable examine = ExamineTable.empty();
 	private LocationTable locations = LocationTable.empty();
 	private SkillingTable skilling = SkillingTable.empty();
@@ -765,6 +766,93 @@ final class GoGame
 		}
 
 		rollSkillItems(skill, gained);
+		rollSkillHeld(skill, gained);
+	}
+
+	/**
+	 * Notes the player's Farming level, which decides which berries can be found.
+	 *
+	 * @param level the level in the real game
+	 */
+	void farmingLevel(int level)
+	{
+		farming = level;
+	}
+
+	private void rollSkillHeld(String skill, int gained)
+	{
+		List<HeldItem> pool = HeldItem.forSkill(skill, farming);
+		if (pool.isEmpty() || random.nextDouble() >= HeldRules.xpChance(pool.get(0).oneUse(), gained))
+			return;
+
+		findHeld(pool.size() == 1 ? pool.get(0) : pool.get(random.nextInt(pool.size())), skillName(skill));
+	}
+
+	private void rollWinHeld()
+	{
+		if (random.nextDouble() >= HeldRules.WIN_CHANCE)
+			return;
+
+		List<HeldItem> pool = HeldItem.droppable(farming);
+		findHeld(pool.get(random.nextInt(pool.size())), "battle win");
+	}
+
+	private void findHeld(HeldItem item, String source)
+	{
+		data.addHeld(item, 1);
+		dirty = true;
+		tell("Found " + item.label() + " (" + source + ")", Tone.FIND);
+	}
+
+	/**
+	 * Gives a creature an item from the Bag to hold. What it held before goes back to the Bag.
+	 *
+	 * @param creature a team member or stored creature
+	 * @param item the item
+	 * @return true when the creature now holds it
+	 */
+	boolean giveHeld(Creature creature, HeldItem item)
+	{
+		if (locked() || item == null || !owns(creature) || data.heldCount(item) <= 0
+			|| item.name().equals(creature.held))
+			return false;
+
+		returnHeld(creature);
+		data.addHeld(item, -1);
+		creature.held = item.name();
+		dirty = true;
+		tell(nameOf(creature) + " now holds " + item.label(), Tone.GOOD);
+		return true;
+	}
+
+	/**
+	 * Puts what a creature holds back in the Bag.
+	 *
+	 * @param creature a team member or stored creature
+	 * @return true when it held something
+	 */
+	boolean takeHeld(Creature creature)
+	{
+		if (locked() || !owns(creature))
+			return false;
+
+		HeldItem item = HeldItem.named(creature.held);
+		if (item == null)
+			return false;
+
+		returnHeld(creature);
+		dirty = true;
+		tell(item.label() + " is back in your Bag", Tone.INFO);
+		return true;
+	}
+
+	private void returnHeld(Creature creature)
+	{
+		HeldItem item = HeldItem.named(creature.held);
+		if (item != null)
+			data.addHeld(item, 1);
+
+		creature.held = null;
 	}
 
 	/**
@@ -1075,6 +1163,7 @@ final class GoGame
 			mine.add(new Combatant(found, nameOf(creature), creature.level(), health, creature.rolls())
 				.gilded(creature.gilded)
 				.npc(creature.npcId)
+				.holding(HeldItem.named(creature.held))
 				.moves(MoveLearning.known(creature, found, moves)));
 		}
 
@@ -1748,6 +1837,7 @@ final class GoGame
 			mine.add(new Combatant(found, nameOf(creature), creature.level(), health, creature.rolls())
 				.gilded(creature.gilded)
 				.npc(creature.npcId)
+				.holding(HeldItem.named(creature.held))
 				.moves(MoveLearning.known(creature, found, moves)));
 		}
 
@@ -1985,6 +2075,7 @@ final class GoGame
 		List<Creature> fighters = session.fighters();
 		for (int i = 0; i < fighters.size(); i++)
 		{
+			useUpBerry(fighters.get(i), session.fighter(i));
 			if (!session.changed(i))
 				continue;
 
@@ -2005,6 +2096,7 @@ final class GoGame
 	 */
 	private void writeBack(Creature creature, Combatant fought, long now)
 	{
+		useUpBerry(creature, fought);
 		if (fought.fainted())
 		{
 			boolean already = creature.fainted;
@@ -2018,6 +2110,24 @@ final class GoGame
 		creature.fainted = false;
 		creature.hpFraction = fought.hpFraction();
 		creature.hpStampMs = now;
+	}
+
+	/**
+	 * Uses up the berry a fighter ate, once. When the creature no longer holds it, because it was taken back while the
+	 * battle was still on, the berry comes out of the Bag instead.
+	 */
+	private void useUpBerry(Creature creature, Combatant fought)
+	{
+		HeldItem berry = fought.takeEaten();
+		if (berry == null)
+			return;
+
+		if (berry.name().equals(creature.held))
+			creature.held = null;
+		else
+			data.addHeld(berry, -1);
+
+		dirty = true;
 	}
 
 	private void settle(BattleSession session, TurnResult.Status status)
@@ -2372,6 +2482,7 @@ final class GoGame
 			Species found = species.find(kept.species);
 			xp += ReleaseRules.xp(kept.level(), found == null ? Rarity.COMMON : found.rarity());
 			lastName = nameOf(kept);
+			returnHeld(kept);
 			data.storage.remove(index);
 			count++;
 		}
@@ -2534,7 +2645,10 @@ final class GoGame
 	void giveAway(Creature creature)
 	{
 		if (data.team.remove(creature) || data.storage.remove(creature))
+		{
+			returnHeld(creature);
 			dirty = true;
+		}
 	}
 
 	/**
@@ -2832,7 +2946,21 @@ final class GoGame
 			.withIntroOffered(introOffered())
 			.withTitle(shownTitle(), titles())
 			.withTracker(trackerView(tasks, eggs, chainView()))
-			.withChain(chainView());
+			.withChain(chainView())
+			.withHeld(heldCounts());
+	}
+
+	private Map<HeldItem, Integer> heldCounts()
+	{
+		Map<HeldItem, Integer> counts = new EnumMap<>(HeldItem.class);
+		for (HeldItem item : HeldItem.values())
+		{
+			int count = data.heldCount(item);
+			if (count > 0)
+				counts.put(item, count);
+		}
+
+		return counts;
 	}
 
 	/** @return how many caught species count toward the Log: known ones that are not quest-only */
@@ -3802,6 +3930,7 @@ final class GoGame
 			Combatant fighter = new Combatant(found, nameOf(creature), creature.level(), health, creature.rolls())
 				.gilded(creature.gilded)
 				.npc(creature.npcId)
+				.holding(HeldItem.named(creature.held))
 				.moves(MoveLearning.known(creature, found, moves));
 			if (run != null)
 				fighter.effects().shareUses(run.healsUsed(creature));
@@ -4321,6 +4450,8 @@ final class GoGame
 			if (chance > 0 && random.nextDouble() < chance)
 				giveItems(type, 1, "battle win");
 		}
+
+		rollWinHeld();
 	}
 
 	/**
@@ -4647,6 +4778,7 @@ final class GoGame
 				.withGender(creature.gender())
 				.withCaught(creature.caughtAtMs)
 				.withOrigin(creature.origin)
+				.withHeld(HeldItem.named(creature.held))
 				.withFainted(creature.fainted)
 				.withDetails(examine.textFor(creature.species), found == null ? null : growsInto(found.key()))
 				.withNextForm(found == null ? null : nextFormOf(found.key()));

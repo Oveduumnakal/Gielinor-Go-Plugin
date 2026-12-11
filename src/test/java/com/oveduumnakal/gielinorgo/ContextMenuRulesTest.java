@@ -60,6 +60,18 @@ public class ContextMenuRulesTest
 		}
 
 		@Override
+		public void giveItem()
+		{
+			calls.add("give");
+		}
+
+		@Override
+		public void takeItem()
+		{
+			calls.add("take");
+		}
+
+		@Override
 		public void useItem()
 		{
 			calls.add("useItem");
@@ -280,6 +292,18 @@ public class ContextMenuRulesTest
 		public void moves()
 		{
 			calls.add("s-moves");
+		}
+
+		@Override
+		public void giveItem()
+		{
+			calls.add("give");
+		}
+
+		@Override
+		public void takeItem()
+		{
+			calls.add("take");
 		}
 
 		@Override

@@ -79,6 +79,7 @@ final class FriendBattles
 		private final int[][] rolls;
 		private final String[] temperaments;
 		private final String[][] moves;
+		private final String[] held;
 		private final boolean steered;
 		private final long sentMs;
 		private final List<Creature> creatures;
@@ -94,6 +95,7 @@ final class FriendBattles
 			this.rolls = sent.rolls();
 			this.temperaments = sent.temperaments();
 			this.moves = sent.moves();
+			this.held = sent.held();
 			this.steered = sent.steered();
 			this.sentMs = sentMs;
 		}
@@ -399,7 +401,7 @@ final class FriendBattles
 		}
 
 		List<Combatant> mine = fighters(answered.species, answered.levels, answered.rolls, answered.temperaments,
-			answered.moves);
+			answered.moves, answered.held);
 		List<Combatant> theirs = fighters(message);
 		if (!kind.equals(GielinorGoPartyMessage.ACCEPT) || mine == null || theirs == null || theirs.isEmpty())
 			return null;
@@ -809,12 +811,12 @@ final class FriendBattles
 	 *
 	 * @param message the message
 	 * @return the fighters, or null when the team makes no sense, see
-	 *     {@link #fighters(String[], int[], int[][], String[], String[][])}
+	 *     {@link #fighters(String[], int[], int[][], String[], String[][], String[])}
 	 */
 	private List<Combatant> fighters(GielinorGoPartyMessage message)
 	{
 		return fighters(message.species(), message.levels(), message.rolls(), message.temperaments(),
-			message.moves());
+			message.moves(), message.held());
 	}
 
 	/**
@@ -826,15 +828,17 @@ final class FriendBattles
 	 * @param temperaments a temperament name per creature, as sent; null means every creature is steady
 	 * @param moves the move ids of each creature, as sent; null, or an empty list for a creature, means the moves its
 	 *     level unlocked
+	 * @param held the item name per creature, as sent; null, or a null entry, means it holds nothing
 	 * @return the fighters, empty for an empty team, or null when the team makes no sense: too many creatures, an
 	 *     unknown species, a level outside 1 to 99, rolls out of range or of the wrong shape, an unknown
-	 *     temperament, or moves that are too many, repeated, unknown to the species or not yet unlocked at its level
+	 *     temperament, moves that are too many, repeated, unknown to the species or not yet unlocked at its level, or
+	 *     an unknown held item
 	 */
 	private List<Combatant> fighters(String[] keys, int[] levels, int[][] rolls, String[] temperaments,
-		String[][] moves)
+		String[][] moves, String[] held)
 	{
 		if (keys == null || levels == null || keys.length != levels.length || keys.length > SaveData.TEAM_SIZE
-			|| (moves != null && moves.length != keys.length))
+			|| (moves != null && moves.length != keys.length) || (held != null && held.length != keys.length))
 			return null;
 
 		List<StatRolls> made = rollsFor(keys.length, rolls, temperaments);
@@ -852,7 +856,12 @@ final class FriendBattles
 			if (known == null)
 				return null;
 
-			fighters.add(new Combatant(found, levels[i], 1.0, made.get(i)).moves(known));
+			String carried = held == null ? null : held[i];
+			HeldItem item = HeldItem.named(carried);
+			if (carried != null && item == null)
+				return null;
+
+			fighters.add(new Combatant(found, levels[i], 1.0, made.get(i)).holding(item).moves(known));
 		}
 
 		return fighters;
@@ -1033,8 +1042,10 @@ final class FriendBattles
 		String[] temperaments = new String[known.size()];
 		String[][] moves = new String[known.size()][];
 		boolean[] fainted = new boolean[known.size()];
+		String[] held = new String[known.size()];
 		for (int i = 0; i < keys.length; i++)
 		{
+			held[i] = known.get(i).held;
 			fainted[i] = known.get(i).fainted;
 			keys[i] = known.get(i).species;
 			levels[i] = known.get(i).level();
@@ -1056,6 +1067,7 @@ final class FriendBattles
 			XpRules.trainerLevelForXp(data.trainerXp), keys, levels);
 		return message.rolled(rolls, temperaments)
 			.moved(moves)
+			.holding(held)
 			.carrying(eggs)
 			.fainting(fainted);
 	}

@@ -190,7 +190,8 @@ final class BattleSim
 	static int damage(Combatant attacker, Move move, Combatant defender, Random random)
 	{
 		double spread = VARIANCE_FLOOR + VARIANCE_RANGE * random.nextDouble();
-		double raw = attacker.attackNow() * move.style().multiplierAgainst(defender.type()) * move.power() * spread;
+		double raw = attacker.attackNow() * move.style().multiplierAgainst(defender.type()) * move.power() * spread
+			* attacker.heldBoost(move.style());
 		if (attacker.status() == Status.BURN && move.style().melee())
 			raw *= Status.BURN_MELEE;
 
@@ -208,7 +209,8 @@ final class BattleSim
 	 */
 	static double expectedDamage(Combatant attacker, Move move, Combatant defender)
 	{
-		double raw = attacker.attackNow() * move.style().multiplierAgainst(defender.type()) * move.power();
+		double raw = attacker.attackNow() * move.style().multiplierAgainst(defender.type()) * move.power()
+			* attacker.heldBoost(move.style());
 		if (attacker.status() == Status.BURN && move.style().melee())
 			raw *= Status.BURN_MELEE;
 

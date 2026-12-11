@@ -118,6 +118,8 @@ A Creature Log, daily tasks and daily events give you goals.
   open as an even honeycomb with easier-to-read counts. (#266)
 - **Pinned boxes in battle.** The pinned party and tracker stay on screen during a battle, the party's health
   follows the fight, and the battle box opens beside them. (#527)
+- **Held items.** Give a creature one of 13 items to take into battle: style boosters, a Cooked meal, an Antipoison
+  charm and six one-use berries from Farming. (#524)
 - **Research tasks.** Each species has a few tasks in the Creature Log that pay a jar and trainer XP, and 50
   finished species earn the Researcher title. (#521)
 - **Catch chains.** Catch one species many times in a row and it turns up gilded more often. (#523)

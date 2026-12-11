@@ -93,6 +93,12 @@ final class StoragePageFlow
 		/** @return how many of each healing item the player owns */
 		Map<ItemType, Integer> items();
 
+		/** @return the held items in the Bag */
+		default Map<HeldItem, Integer> heldItems()
+		{
+			return Collections.emptyMap();
+		}
+
 		/** @return how many creatures are on the team now, which Move to team needs room in */
 		int teamSize();
 
@@ -363,7 +369,8 @@ final class StoragePageFlow
 	private ContextMenuRules.Facts facts(CreatureView view)
 	{
 		Map<ItemType, Integer> owned = host.items() == null ? new EnumMap<>(ItemType.class) : host.items();
-		return new ContextMenuRules.Facts(RowModel.of(view, -1), false, true, owned, host.teamSize());
+		return new ContextMenuRules.Facts(RowModel.of(view, -1), false, true, owned, host.teamSize())
+			.owning(host.heldItems());
 	}
 
 	/**
@@ -415,6 +422,19 @@ final class StoragePageFlow
 			public void useItem()
 			{
 				host.menu(useItems(place, view), anchorX, anchorY, true);
+			}
+
+			@Override
+			public void giveItem()
+			{
+				host.menu(ContextMenuRules.giveItems(facts(view), item -> actions.giveHeld(pick(place, view), item)),
+					anchorX, anchorY, true);
+			}
+
+			@Override
+			public void takeItem()
+			{
+				actions.takeHeld(pick(place, view));
 			}
 
 			@Override

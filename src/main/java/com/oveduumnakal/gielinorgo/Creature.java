@@ -94,6 +94,9 @@ final class Creature
 	 */
 	Gender gender;
 
+	/** The {@link HeldItem#name()} of what the creature holds, or null for nothing, as in an older save. */
+	String held;
+
 	/** Used by Gson. */
 	Creature()
 	{
