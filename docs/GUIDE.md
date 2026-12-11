@@ -837,8 +837,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   Real combat (and the five seconds after it) and any Gielinor Go battle close the window with a short pop-up
   message, and the jar button turns grey until they end. Click it again after that to reopen. A click on the grey
   jar shows why it cannot open, and so does the **Open window key**. A pulsing dot on the jar
-  means something waits for you: a creature has a move to decide on, an egg is ready, a task was completed, or you
-  have a creature to choose. While you fight, every tab stays shut until the fighting stops.
+  means something waits for you: a creature has a move to decide on, a task was completed, an egg is ready, or you
+  have a creature to choose. Rest the mouse on the jar to see what, and click it to open the window on the page of the
+  first one listed (Party, Tasks or Bag); the **Open window key** still opens the window as it was. While you fight, every tab stays shut until the fighting stops.
 
   Until a new player has chosen a first creature, the jar rings like an incoming call each time they log in, until
   they open the window: in short bursts it rocks side to side with ring arcs on both sides. With **Window
