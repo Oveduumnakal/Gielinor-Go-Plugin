@@ -14,7 +14,9 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.LongSupplier;
 
 /**
@@ -47,6 +49,7 @@ final class BattlePage
 	private BattleLayout laid;
 	private List<BattleBlock> blocks = new ArrayList<>();
 	private PanelState lastPanel;
+	private final Map<String, Boolean> leagueChoices = new HashMap<>();
 	private FriendsState lastFriends;
 	private int lastWidth = -1;
 	private double lastScale = -1;
@@ -106,7 +109,7 @@ final class BattlePage
 			&& style.scale() == lastScale && style.theme() == lastTheme;
 		if (!same || laid == null)
 		{
-			blocks = BattleModel.build(panel, friends);
+			blocks = BattleModel.build(panel, friends, leagueChoices);
 			laid = BattleLayout.of(blocks, width, style, fonts(style));
 			lastPanel = panel;
 			lastFriends = friends;
@@ -288,6 +291,12 @@ final class BattlePage
 		if (!hit.enabled())
 			return;
 
+		if (id.startsWith(BattleModel.LEAGUE_PREFIX))
+		{
+			toggleLeague(id.substring(BattleModel.LEAGUE_PREFIX.length()), panel);
+			return;
+		}
+
 		if (id.startsWith(BattleModel.CHAMPION_PREFIX))
 		{
 			actions.challenge(id.substring(BattleModel.CHAMPION_PREFIX.length()));
@@ -313,6 +322,19 @@ final class BattlePage
 		}
 
 		pressFriend(hit, panel, friends);
+	}
+
+	/** Opens a closed league, or closes an open one. The choice lasts as long as the page does. */
+	private void toggleLeague(String leagueId, PanelState panel)
+	{
+		for (LeagueView league : panel.leagues())
+		{
+			if (!league.id().equals(leagueId))
+				continue;
+
+			leagueChoices.put(leagueId, !BattleModel.leagueOpen(league, panel, leagueChoices));
+			lastPanel = null;
+		}
 	}
 
 	private void pressFriend(Hit hit, PanelState panel, FriendsState friends)

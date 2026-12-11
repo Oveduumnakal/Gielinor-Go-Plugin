@@ -77,7 +77,7 @@ interface PanelActions
 	 */
 	void pickTitle(String title);
 
-	/** Starts the Elite challenge and fights its first battle. It only starts at the Champions' Guild. */
+	/** Starts the Elite challenge and fights its first battle. It only starts where a league holds its challenge. */
 	void eliteChallenge();
 
 	/** Fights the next battle of the Elite run that is open. */

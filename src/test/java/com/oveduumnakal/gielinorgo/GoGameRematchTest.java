@@ -113,7 +113,7 @@ public class GoGameRematchTest
 	@Test
 	public void afterTheClearTheCardOffersTheRematchTeam()
 	{
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 
 		ChampionView view = card();
 
@@ -126,7 +126,7 @@ public class GoGameRematchTest
 	@Test
 	public void theFirstRematchWinTurnsTheSigilGoldOnce()
 	{
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 
 		TeamBattleResult first = fight();
 
@@ -147,7 +147,7 @@ public class GoGameRematchTest
 	@Test
 	public void theDailyRewardPaysOncePerUtcDayPerChampion()
 	{
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 		fight();
 		int jars = game.data().jarCount(JarType.DRAGON);
 
@@ -176,7 +176,7 @@ public class GoGameRematchTest
 	public void theEighthGoldSigilPaysTheMilestoneOnce()
 	{
 		game.milestones(new Milestones(species, Collections.emptyList()));
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 		for (int i = 0; i < 7; i++)
 			game.data().goldSigils.add("city-" + i);
 
@@ -196,7 +196,7 @@ public class GoGameRematchTest
 	@Test
 	public void aSteeredRematchFightsTheSecondTeamAndPaysTheSame()
 	{
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 		now += Creature.FULL_REST_MS;
 
 		BattleSession battle = game.startChallenge("lumbridge");
@@ -221,7 +221,7 @@ public class GoGameRematchTest
 	@Test
 	public void aRematchIsBlockedDuringAnEliteRun()
 	{
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 		for (int i = 0; i < 8; i++)
 			game.data().sigils.add("city-" + i);
 
@@ -232,9 +232,10 @@ public class GoGameRematchTest
 				.append("\",\"team\":[{\"species\":\"Mite\",\"level\":70}]}");
 		}
 
-		game.elite(EliteTable.load(new Gson(), new StringReader("{\"minX\":3180,\"minY\":3346,\"maxX\":3202,"
-			+ "\"maxY\":3372,\"firstDragonJars\":10,\"firstSpecialtyJars\":3,\"firstEgg\":\"LEGENDARY\","
-			+ "\"laterDragonJars\":2,\"stages\":[" + stages + "]}"), species));
+		String json = "{\"minX\":3180,\"minY\":3346,\"maxX\":3202,\"maxY\":3372,\"firstDragonJars\":10,"
+			+ "\"firstSpecialtyJars\":3,\"firstEgg\":\"LEGENDARY\",\"laterDragonJars\":2,\"stages\":["
+			+ stages + "]}";
+		game.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(json), species)));
 		game.moveTo(3191, 3367, 0);
 		assertNotNull(game.eliteSteered());
 		game.moveTo(3222, 3218, 0);
@@ -301,10 +302,14 @@ public class GoGameRematchTest
 			rematches = RematchTable.load(gson, reader, real);
 		}
 
-		assertEquals(8, champions.all().size());
+		assertEquals(48, champions.all().size());
 		int previousTop = 0;
-		for (Champion champion : champions.all())
+		for (int i = 0; i < champions.all().size(); i++)
 		{
+			Champion champion = champions.all().get(i);
+			if (i % 8 == 0)
+				previousTop = 0;
+
 			List<Champion.Member> team = rematches.teamOf(champion.id());
 			assertEquals(champion.id(), RematchTable.TEAM_SIZE, team.size());
 			int top = 0;
@@ -324,7 +329,7 @@ public class GoGameRematchTest
 	@Test
 	public void aClockSetBackDoesNotPayTheDailyRewardAgain()
 	{
-		game.data().eliteClears = 1;
+		game.data().openRematches.add("lumbridge");
 		fight();
 		int jars = game.data().jarCount(JarType.DRAGON);
 

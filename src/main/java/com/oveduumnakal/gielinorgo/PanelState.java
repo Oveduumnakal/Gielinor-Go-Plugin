@@ -34,6 +34,7 @@ final class PanelState
 	private final BattleView battle;
 	private MilestoneView milestones = MilestoneView.NONE;
 	private EliteView elite = EliteView.NONE;
+	private List<LeagueView> leagues = Collections.emptyList();
 	private RivalView rival = RivalView.NONE;
 	private TrackerView tracker = TrackerView.NONE;
 	private ChainView chain;
@@ -147,7 +148,9 @@ final class PanelState
 		copy.tracker = tracker;
 		copy.chain = chain;
 		copy.heldItems = heldItems;
-		return copy.withGoals(milestones, elite).withTitle(shownTitle, titles);
+		return copy.withGoals(milestones, elite)
+			.withLeagues(leagues)
+			.withTitle(shownTitle, titles);
 	}
 
 	/**
@@ -338,6 +341,24 @@ final class PanelState
 	}
 
 	/**
+	 * Adds the regional leagues to a state that is still being built.
+	 *
+	 * @param views every league, in the order the Battle tab lists them
+	 * @return this state
+	 */
+	PanelState withLeagues(List<LeagueView> views)
+	{
+		this.leagues = Collections.unmodifiableList(new ArrayList<>(views));
+		return this;
+	}
+
+	/** @return the regional leagues, empty when the game has none */
+	List<LeagueView> leagues()
+	{
+		return leagues;
+	}
+
+	/**
 	 * Sets the titles for the header.
 	 *
 	 * @param shown the title the header shows, or null for none
@@ -417,7 +438,7 @@ final class PanelState
 		return titles;
 	}
 
-	/** @return the Elite challenge card for the Battle tab */
+	/** @return the Elite challenge card of the run that is open, else of the league the player is in */
 	EliteView elite()
 	{
 		return elite;

@@ -55,7 +55,9 @@ class SaveData {
   introDone: boolean
   items: Map<String, Integer>
   jars: Map<String, Integer>
+  leaguesWon: Set<String>
   milestones: Set<String>
+  openRematches: Set<String>
   osrsXp: Map<String, Integer>
   rematchDay: Map<String, Long>
   research: Map<String, ResearchRecord>

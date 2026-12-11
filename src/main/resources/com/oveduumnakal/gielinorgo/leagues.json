@@ -1,0 +1,56 @@
+[
+{"id":"misthalin","name":"Misthalin & Desert",
+"towns":["lumbridge","draynor-village","al-kharid","varrock","edgeville","pollnivneach","nardah","sophanem"],
+"elite":{"place":"the Champions' Guild","minX":3180,"minY":3346,"maxX":3202,"maxY":3372,"firstDragonJars":10,"firstSpecialtyJars":3,"firstEgg":"LEGENDARY","laterDragonJars":2,"stages":[
+{"id":"elite-1","city":"Elite of Fire","team":[{"species":"Red dragon","level":55},{"species":"Frost dragon","level":56},{"species":"Iron dragon","level":57},{"species":"Lava dragon","level":58},{"species":"Brutal red dragon","level":59}]},
+{"id":"elite-2","city":"Elite of Magic","team":[{"species":"Smoke devil","level":59},{"species":"Spiritual Mage","level":60},{"species":"Dagannoth Prime","level":61},{"species":"Kraken","level":62},{"species":"Nuclear smoke devil","level":63}]},
+{"id":"elite-3","city":"Elite of the Bow","team":[{"species":"Chimalli","level":62},{"species":"Crystalline Dark Beast","level":63},{"species":"Dagannoth Supreme","level":64},{"species":"Corrupted Dark Beast","level":65},{"species":"Jal-Xil","level":66}]},
+{"id":"elite-4","city":"Elite of Might","team":[{"species":"Dagannoth Rex","level":65},{"species":"Sarachnis","level":66},{"species":"Cerberus","level":67},{"species":"Skotizo","level":68},{"species":"Abyssal Sire","level":69}]},
+{"id":"grand-champion","city":"Grand Champion","team":[{"species":"Corrupted Dragon","level":69},{"species":"Greater abyssal demon","level":70},{"species":"Colossal Hydra","level":72},{"species":"Guardian Drake","level":73},{"species":"King Black Dragon","level":74},{"species":"Rune dragon","level":75}]}
+]}},
+{"id":"asgarnia","name":"Asgarnia & Karamja",
+"towns":["port-sarim","taverley","burthorpe","brimhaven","falador","tai-bwo-wannai","shilo-village","mor-ul-rek"],
+"elite":{"place":"the Heroes' Guild","minX":2884,"minY":3501,"maxX":2908,"maxY":3516,"firstDragonJars":10,"firstSpecialtyJars":3,"firstEgg":"LEGENDARY","laterDragonJars":2,"stages":[
+{"id":"asgarnia-elite-1","city":"Elite of the Volcano","team":[{"species":"Red dragon","level":55},{"species":"Yt-MejKot","level":56},{"species":"TzHaar-Ket","level":57},{"species":"Steel dragon","level":58},{"species":"Brutal red dragon","level":59}]},
+{"id":"asgarnia-elite-2","city":"Elite of Ice","team":[{"species":"Spiritual Mage","level":59},{"species":"Ancient Wyvern","level":60},{"species":"Vitreous Chilled Jelly","level":61},{"species":"Glacies","level":62},{"species":"Eldric the Ice King","level":63}]},
+{"id":"asgarnia-elite-3","city":"Elite of the Hunt","team":[{"species":"Spiritual Ranger","level":62},{"species":"Blood Reaver","level":63},{"species":"Long-tailed Wyvern","level":64},{"species":"Black demon","level":65},{"species":"Ket-Zek","level":66}]},
+{"id":"asgarnia-elite-4","city":"Elite of Flame","team":[{"species":"King kurask","level":65},{"species":"Nechryarch","level":66},{"species":"Thermonuclear smoke devil","level":67},{"species":"Giant Mole","level":68},{"species":"Branda the Fire Queen","level":69}]},
+{"id":"asgarnia-grand-champion","city":"Grand Champion","team":[{"species":"Black dragon","level":69},{"species":"Brutal black dragon","level":70},{"species":"Adamant dragon","level":72},{"species":"Ket-Zek","level":73},{"species":"Branda the Fire Queen","level":74},{"species":"Rune dragon","level":75}]}
+]}},
+{"id":"kandarin","name":"Kandarin",
+"towns":["witchaven","port-khazard","catherby","tree-gnome-village","tree-gnome-stronghold","seers-village","east-ardougne","yanille"],
+"elite":{"place":"the Legends' Guild","minX":2712,"minY":3335,"maxX":2746,"maxY":3390,"firstDragonJars":10,"firstSpecialtyJars":3,"firstEgg":"LEGENDARY","laterDragonJars":2,"stages":[
+{"id":"kandarin-elite-1","city":"Elite of the Wild","team":[{"species":"Monkey Guard","level":55},{"species":"Mutated Terrorbird","level":56},{"species":"Keef","level":57},{"species":"Mutated Tortoise","level":58},{"species":"Demonic gorilla","level":59}]},
+{"id":"kandarin-elite-2","city":"Elite of Sorcery","team":[{"species":"Malevolent Mage","level":59},{"species":"Armoured kraken","level":60},{"species":"Cave abomination","level":61},{"species":"Derwen","level":62},{"species":"Kraken","level":63}]},
+{"id":"kandarin-elite-3","city":"Elite of the Ruins","team":[{"species":"Crazy archaeologist","level":62},{"species":"Penance Queen","level":63},{"species":"Arianwyn","level":64},{"species":"Deranged archaeologist","level":65},{"species":"Jal-Xil","level":66}]},
+{"id":"kandarin-elite-4","city":"Elite of Beasts","team":[{"species":"Dire gryphon","level":65},{"species":"Shellbane gryphon","level":66},{"species":"King kurask","level":67},{"species":"Nechryarch","level":68},{"species":"Glough","level":69}]},
+{"id":"kandarin-grand-champion","city":"Grand Champion","team":[{"species":"Essyllt","level":69},{"species":"Demonic gorilla","level":70},{"species":"Mithril dragon","level":72},{"species":"Adamant dragon","level":73},{"species":"Rune dragon","level":74},{"species":"Glough","level":75}]}
+]}},
+{"id":"fremennik","name":"Fremennik & Troll Country",
+"towns":["rellekka","miscellania","neitiznot","keldagrim","etceteria","jatizso","lunar-isle","troll-stronghold"],
+"elite":{"place":"Waterbirth Island","minX":2505,"minY":3710,"maxX":2560,"maxY":3770,"firstDragonJars":10,"firstSpecialtyJars":3,"firstEgg":"LEGENDARY","laterDragonJars":2,"stages":[
+{"id":"fremennik-elite-1","city":"Elite of Stone","team":[{"species":"River troll","level":55},{"species":"Runite Golem","level":56},{"species":"Kob","level":57},{"species":"Drink troll queen","level":58},{"species":"Dagannoth Rex","level":59}]},
+{"id":"fremennik-elite-2","city":"Elite of the Sea","team":[{"species":"Armoured kraken","level":59},{"species":"Orca","level":60},{"species":"Veiled kraken","level":61},{"species":"Vampyre kraken","level":62},{"species":"Dagannoth Prime","level":63}]},
+{"id":"fremennik-elite-3","city":"Elite of the North","team":[{"species":"Great white shark","level":62},{"species":"Basilisk Knight","level":63},{"species":"Ancient Wyvern","level":64},{"species":"Vitreous Chilled Jelly","level":65},{"species":"Dagannoth Supreme","level":66}]},
+{"id":"fremennik-elite-4","city":"Elite of Frost","team":[{"species":"King kurask","level":65},{"species":"Spindel","level":66},{"species":"Elder aquanite","level":67},{"species":"Eldric the Ice King","level":68},{"species":"Basilisk Sentinel","level":69}]},
+{"id":"fremennik-grand-champion","city":"Grand Champion","team":[{"species":"Frost dragon","level":69},{"species":"Dagannoth Prime","level":70},{"species":"Mithril dragon","level":72},{"species":"Dagannoth Rex","level":73},{"species":"Basilisk Sentinel","level":74},{"species":"Rune dragon","level":75}]}
+]}},
+{"id":"morytania","name":"Morytania",
+"towns":["port-phasmatys","canifis","mort-ton","burgh-de-rott","slepe","mos-le-harmless","meiyerditch","ver-sinhaza"],
+"elite":{"place":"the Barrows","minX":3545,"minY":3265,"maxX":3585,"maxY":3315,"firstDragonJars":10,"firstSpecialtyJars":3,"firstEgg":"LEGENDARY","laterDragonJars":2,"stages":[
+{"id":"morytania-elite-1","city":"Elite of the Swamp","team":[{"species":"Shade","level":55},{"species":"Strangled Boar","level":56},{"species":"Strangled Lynx","level":57},{"species":"Strangled Bear","level":58},{"species":"Dreadborn Araxyte","level":59}]},
+{"id":"morytania-elite-2","city":"Elite of Blood","team":[{"species":"Vyrewatch Sentinel","level":59},{"species":"Insatiable Bloodveld","level":60},{"species":"Abhorrent spectre","level":61},{"species":"Insatiable mutated Bloodveld","level":62},{"species":"Cruor","level":63}]},
+{"id":"morytania-elite-3","city":"Elite of the Stalk","team":[{"species":"Judge of Yama","level":62},{"species":"Venator","level":63},{"species":"Blood-starved venator","level":64},{"species":"Choke devil","level":65},{"species":"Vampyre Snail","level":66}]},
+{"id":"morytania-elite-4","city":"Elite of the Night","team":[{"species":"Spindel","level":65},{"species":"Sarachnis","level":66},{"species":"Repugnant spectre","level":67},{"species":"Marble gargoyle","level":68},{"species":"Night beast","level":69}]},
+{"id":"morytania-grand-champion","city":"Grand Champion","team":[{"species":"Abhorrent spectre","level":69},{"species":"Cerberus","level":70},{"species":"Repugnant spectre","level":72},{"species":"Marble gargoyle","level":73},{"species":"Night beast","level":74},{"species":"Revenant maledictus","level":75}]}
+]}},
+{"id":"kourend","name":"Kourend & Varlamore",
+"towns":["port-piscarilius","hosidius","auburnvale","tal-teklan","lovakengj","shayzien","arceuus","civitas-illa-fortis"],
+"elite":{"place":"Kourend Castle","minX":1605,"minY":3655,"maxX":1665,"maxY":3688,"firstDragonJars":10,"firstSpecialtyJars":3,"firstEgg":"LEGENDARY","laterDragonJars":2,"stages":[
+{"id":"kourend-elite-1","city":"Elite of the Wilds","team":[{"species":"Gemstone Crab","level":55},{"species":"Shaeded Beast","level":56},{"species":"Drake","level":57},{"species":"Emissary Enforcer","level":58},{"species":"Ancient Custodian","level":59}]},
+{"id":"kourend-elite-2","city":"Elite of Serpents","team":[{"species":"Serpent shaman","level":59},{"species":"Deviant spectre","level":60},{"species":"Hydra","level":61},{"species":"Shadow Wyrm","level":62},{"species":"Amoxliatl","level":63}]},
+{"id":"kourend-elite-3","city":"Elite of the Arena","team":[{"species":"Chimalli","level":62},{"species":"Lucius","level":63},{"species":"Jaguar warrior","level":64},{"species":"Javelin Colossus","level":65},{"species":"Ennius Tullus","level":66}]},
+{"id":"kourend-elite-4","city":"Elite of the Moons","team":[{"species":"Manticore","level":65},{"species":"Skotizo","level":66},{"species":"Blood Moon","level":67},{"species":"Blue Moon","level":68},{"species":"Eclipse Moon","level":69}]},
+{"id":"kourend-grand-champion","city":"Grand Champion","team":[{"species":"Shockwave Colossus","level":69},{"species":"Colossal Hydra","level":70},{"species":"Brutal black dragon","level":72},{"species":"Guardian Drake","level":73},{"species":"Augur Metzli","level":74},{"species":"Alchemical Hydra","level":75}]}
+]}}
+]

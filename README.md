@@ -5,7 +5,7 @@
 
 Gielinor Go is a RuneLite plugin that adds a creature-raising side game to Old School RuneScape. Monsters near you
 sometimes turn wild. Catch one and it joins a team of six that levels up from the XP you earn in any skill, learns
-moves, evolves, and fights wild creatures, eight City Champions and your friends' teams. Battles play themselves
+moves, evolves, and fights wild creatures, City Champions in six regional leagues and your friends' teams. Battles play themselves
 unless you ask to choose each turn, so you can keep skilling while one runs.
 
 Everything is drawn on your own screen. The plugin never clicks or acts for you, and no real monster is hidden or
@@ -178,12 +178,13 @@ Then replace this comment with:
 
 - **City Champions**
 
-  From Lumbridge to Yanille, eight cities each have a champion with a team of three and a sigil to win.
+  Six regional leagues, from Kandarin to Morytania, each have eight champions with a sigil to win. Start in any of
+  them.
 
 - **Elite challenge**
 
-  Hold all eight sigils, then fight five trainers back to back with no resting to earn the title **Grand
-  Champion**.
+  Hold all eight sigils of a league, then fight five trainers back to back with no resting to win it and earn the
+  title **Grand Champion**.
 
 - **A rival**
 

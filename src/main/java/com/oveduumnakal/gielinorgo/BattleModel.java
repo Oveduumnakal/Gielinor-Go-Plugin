@@ -5,7 +5,9 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Turns what the old Battle tab showed (the City Champions, the Elite challenge, the Rival and the friends in the
@@ -41,6 +43,9 @@ final class BattleModel
 	/** The start of the id of a Decline button; the member id, a colon and the offer id follow. */
 	static final String DECLINE_PREFIX = "battle:friend:decline:";
 
+	/** The start of the id of a league's Show or Hide button; the league's id follows. */
+	static final String LEAGUE_PREFIX = "battle:league:";
+
 	/** The start of the id of a card's own hit, which carries its tooltip. */
 	static final String CARD_PREFIX = "battle:card:";
 
@@ -61,7 +66,7 @@ final class BattleModel
 	}
 
 	/**
-	 * Builds the whole column: friends, the rival, the champions, then the Elite challenge.
+	 * Builds the column with no league opened or closed by the player.
 	 *
 	 * @param panel what the game shows
 	 * @param friends the friends in the party
@@ -69,12 +74,108 @@ final class BattleModel
 	 */
 	static List<BattleBlock> build(PanelState panel, FriendsState friends)
 	{
+		return build(panel, friends, Collections.emptyMap());
+	}
+
+	/**
+	 * Builds the whole column: friends, the rival, then each league with its champions and Elite challenge. With
+	 * fewer than two leagues there are no league cards, only the champions and the Elite challenge.
+	 *
+	 * @param panel what the game shows
+	 * @param friends the friends in the party
+	 * @param choices the leagues the player has opened (true) or closed (false), by id
+	 * @return the blocks, top to bottom
+	 */
+	static List<BattleBlock> build(PanelState panel, FriendsState friends, Map<String, Boolean> choices)
+	{
 		List<BattleBlock> blocks = new ArrayList<>();
 		friends(blocks, friends);
 		rival(blocks, panel.rival());
-		champions(blocks, panel.champions());
-		elite(blocks, panel.elite());
+		if (panel.leagues().size() < 2)
+		{
+			champions(blocks, panel.champions());
+			elite(blocks, panel.elite());
+		}
+		else
+		{
+			leagues(blocks, panel, choices);
+		}
+
 		return blocks;
+	}
+
+	/**
+	 * Tells whether a league's cards show. The player's choice wins; without one the league that shows is the one with
+	 * an Elite run open, else the one the player is in, else the first.
+	 *
+	 * @param league the league
+	 * @param panel what the game shows
+	 * @param choices the leagues the player has opened or closed, by id
+	 * @return true when its champions and Elite challenge are listed
+	 */
+	static boolean leagueOpen(LeagueView league, PanelState panel, Map<String, Boolean> choices)
+	{
+		Boolean chosen = choices.get(league.id());
+		if (chosen != null)
+			return chosen;
+
+		return league.id().equals(defaultLeague(panel.leagues()));
+	}
+
+	private static String defaultLeague(List<LeagueView> leagues)
+	{
+		for (LeagueView league : leagues)
+		{
+			if (league.elite().mode() == EliteView.Mode.RUNNING)
+				return league.id();
+		}
+
+		for (LeagueView league : leagues)
+		{
+			if (league.here())
+				return league.id();
+		}
+
+		return leagues.isEmpty() ? "" : leagues.get(0).id();
+	}
+
+	private static void leagues(List<BattleBlock> blocks, PanelState panel, Map<String, Boolean> choices)
+	{
+		blocks.add(BattleBlock.heading(championsHeading(panel.champions())).withSigil(BattleBlock.Sigil.NORMAL));
+		for (LeagueView league : panel.leagues())
+		{
+			boolean open = leagueOpen(league, panel, choices);
+			blocks.add(leagueCard(league, open));
+			if (!open)
+				continue;
+
+			for (ChampionView champion : league.champions())
+				blocks.add(champion(champion));
+
+			if (league.elite().mode() != EliteView.Mode.HIDDEN)
+				blocks.add(eliteCard(league.elite()));
+		}
+	}
+
+	/**
+	 * @param league one league
+	 * @param open whether its cards are listed under it
+	 * @return the league's card, with its sigil count and the button that opens or closes it
+	 */
+	static BattleBlock leagueCard(LeagueView league, boolean open)
+	{
+		int beaten = 0;
+		for (ChampionView champion : league.champions())
+			beaten += champion.beaten() ? 1 : 0;
+
+		boolean won = league.elite().titled();
+		ThemeColor stripe = league.here() ? ThemeColor.HP_FILL : won ? ThemeColor.ACCENT : ThemeColor.ROW_BORDER;
+		String status = (won ? "Won · " : "") + beaten + " / " + league.champions().size() + " sigils";
+		List<BattleBlock.Item> items = new ArrayList<>();
+		items.add(BattleBlock.Item.buttons(new BattleBlock.Btn(LEAGUE_PREFIX + league.id(), open ? "Hide" : "Show",
+			true, (open ? "Hide" : "Show") + " the " + league.name() + " league")));
+		return BattleBlock.card(CARD_PREFIX + "league:" + league.id(), league.name(), status, ThemeColor.ACCENT,
+			stripe, "", items);
 	}
 
 	/**
@@ -186,7 +287,8 @@ final class BattleModel
 				new BattleBlock.Btn(ID_ELITE_FORFEIT, "Forfeit", true, "Give up the run. You are asked first.")));
 		}
 
-		return BattleBlock.card(CARD_PREFIX + "elite", "Elite challenge", status, statusColor, stripe, "", items);
+		String id = view.league().isEmpty() ? "elite" : "elite:" + view.league();
+		return BattleBlock.card(CARD_PREFIX + id, "Elite challenge", status, statusColor, stripe, "", items);
 	}
 
 	/**
@@ -200,10 +302,9 @@ final class BattleModel
 		switch (view.mode())
 		{
 			case LOCKED:
-				return "Earn all " + EliteRun.SIGILS_NEEDED + " sigils · " + view.sigils() + " / "
-					+ EliteRun.SIGILS_NEEDED;
+				return "Earn all " + view.needed() + " sigils · " + view.sigils() + " / " + view.needed();
 			case AWAY:
-				return "Go to the Champions' Guild";
+				return "Go to " + view.place();
 			case HERE:
 				return "Four Elite trainers and the Grand Champion, back to back. Health carries over and nothing "
 					+ "rests until the run ends.";

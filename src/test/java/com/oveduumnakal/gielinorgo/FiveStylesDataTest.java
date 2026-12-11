@@ -52,7 +52,7 @@ public class FiveStylesDataTest
 			champions = ChampionTable.load(gson, reader, species);
 		}
 
-		assertEquals(8, champions.all().size());
+		assertEquals(48, champions.all().size());
 		for (Champion champion : champions.all())
 		{
 			for (CombatType attacker : CombatType.values())

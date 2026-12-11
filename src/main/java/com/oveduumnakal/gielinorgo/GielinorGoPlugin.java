@@ -310,7 +310,7 @@ public class GielinorGoPlugin extends Plugin
 		game.teamTowns(loadTeamTowns());
 		game.areaNames(loadAreaNames());
 		bankWatch = new BankWatch(client, bankSpots);
-		game.elite(loadElite(species));
+		game.leagues(loadLeagues(species));
 		game.rival(loadRival(species));
 		game.rematches(loadRematches(species));
 		game.moves(loadMoves());
@@ -1543,22 +1543,22 @@ public class GielinorGoPlugin extends Plugin
 		}
 	}
 
-	private EliteTable loadElite(SpeciesTable species)
+	private LeagueTable loadLeagues(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(EliteTable.RESOURCE))
+		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(LeagueTable.RESOURCE))
 		{
 			if (in == null)
-				return EliteTable.empty();
+				return LeagueTable.empty();
 
 			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
 			{
-				return EliteTable.load(gson, reader, species);
+				return LeagueTable.load(gson, reader, species);
 			}
 		}
 		catch (IOException e)
 		{
-			log.warn("Gielinor Go: could not read the Elite challenge", e);
-			return EliteTable.empty();
+			log.warn("Gielinor Go: could not read the leagues", e);
+			return LeagueTable.empty();
 		}
 	}
 

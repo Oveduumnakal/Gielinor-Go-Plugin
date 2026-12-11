@@ -22,7 +22,7 @@ import java.util.Random;
  */
 final class EliteRun
 {
-	/** Sigils the player needs before the challenge unlocks: one for every City Champion. */
+	/** Sigils a challenge needs when its league lists no towns of its own. */
 	static final int SIGILS_NEEDED = 8;
 
 	/** Why a challenge cannot start. */
@@ -119,22 +119,23 @@ final class EliteRun
 	 * Says why a challenge cannot start now.
 	 *
 	 * @param table the Elite teams
-	 * @param sigils how many City Champion sigils the player holds
-	 * @param here whether the player stands in the Champions' Guild rectangle
+	 * @param sigils how many sigils of the challenge's league the player holds
+	 * @param needed how many it takes
+	 * @param here whether the player stands where the challenge is held
 	 * @param eggRoom whether the player can carry one more egg
 	 * @param fit whether at least one creature on the team is healthy enough to fight
 	 * @return the reason in words for the player, or null when the run may start
 	 */
-	static String refusal(EliteTable table, int sigils, boolean here, boolean eggRoom, boolean fit)
+	static String refusal(EliteTable table, int sigils, int needed, boolean here, boolean eggRoom, boolean fit)
 	{
 		if (!table.available())
 			return "The Elite challenge is not available";
 
-		if (sigils < SIGILS_NEEDED)
-			return "Earn all " + SIGILS_NEEDED + " sigils first (" + sigils + " / " + SIGILS_NEEDED + ")";
+		if (sigils < needed)
+			return "Earn all " + needed + " sigils first (" + sigils + " / " + needed + ")";
 
 		if (!here)
-			return "Go to the Champions' Guild to start the Elite challenge";
+			return "Go to " + table.place() + " to start the Elite challenge";
 
 		if (!eggRoom)
 			return NEEDS_EGG_SLOT;

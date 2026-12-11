@@ -88,6 +88,12 @@ final class SaveData
 	/** How many times the player has cleared the Elite challenge. 0 in saves from before it existed. */
 	int eliteClears;
 
+	/** Ids of the leagues whose Elite challenge has been cleared. Null in saves from before there were leagues. */
+	Set<String> leaguesWon = new LinkedHashSet<>();
+
+	/** Ids of the cities whose rematch opened before there were leagues, so it stays open. Null in older saves. */
+	Set<String> openRematches = new LinkedHashSet<>();
+
 	/** The rival's starter and how many of the rival's battles are won. Null until the rival is first needed. */
 	RivalProgress rival;
 
@@ -163,6 +169,14 @@ final class SaveData
 		goldSigils = goldSigils == null ? new LinkedHashSet<>() : new LinkedHashSet<>(goldSigils);
 		rematchDay = rematchDay == null ? new HashMap<>() : new HashMap<>(rematchDay);
 		rematchDay.values().removeIf(day -> day == null);
+		leaguesWon = leaguesWon == null ? new LinkedHashSet<>() : new LinkedHashSet<>(leaguesWon);
+		openRematches = openRematches == null ? new LinkedHashSet<>() : new LinkedHashSet<>(openRematches);
+		if (eliteClears > 0 && leaguesWon.isEmpty())
+		{
+			leaguesWon.add(LeagueRules.FIRST);
+			openRematches.addAll(sigils);
+		}
+
 		tasks = tasks == null ? new TaskProgress() : tasks.sanitized();
 		milestones = milestones == null ? new LinkedHashSet<>() : new LinkedHashSet<>(milestones);
 		bossKills = bossKills == null ? new LinkedHashSet<>() : new LinkedHashSet<>(bossKills);

@@ -16,6 +16,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
@@ -179,10 +180,11 @@ final class GoGame
 	private int bondTiles;
 	private BossTable bossTable = BossTable.empty();
 	private final Set<String> bossEggsWaiting = new LinkedHashSet<>();
-	private EliteTable elite = EliteTable.empty();
+	private LeagueTable leagues = LeagueTable.empty();
+	private League runLeague;
 	private RivalTable rivals = RivalTable.empty();
 	private EliteRun run;
-	private boolean atGuild;
+	private String eliteHere;
 	private boolean bankNear;
 	private boolean bankOpen;
 	private boolean inTown;
@@ -984,14 +986,15 @@ final class GoGame
 	 */
 	boolean moveTo(int x, int y, int plane)
 	{
-		boolean guild = elite.contains(x, y, plane);
-		boolean guildChanged = guild != atGuild;
-		atGuild = guild;
+		League held = leagues.eliteAt(x, y, plane);
+		String heldId = held == null ? null : held.id();
+		boolean eliteChanged = !Objects.equals(heldId, eliteHere);
+		eliteHere = heldId;
 		Champion here = champions.at(x, y, plane);
 		String id = here == null ? null : here.id();
 		inTown = towns.contains(x, y);
 		if (id == null ? cityId == null : id.equals(cityId))
-			return guildChanged;
+			return eliteChanged;
 
 		cityId = id;
 		return true;
@@ -1148,7 +1151,7 @@ final class GoGame
 		}
 
 		boolean again = rematchOpen(champion);
-		Champion foe = again ? rematches.rematchOf(champion) : champion;
+		Champion foe = again ? rematchOf(champion) : champion;
 		long now = clock.getAsLong();
 		List<Creature> fighters = new ArrayList<>();
 		List<Combatant> mine = new ArrayList<>();
@@ -1619,7 +1622,7 @@ final class GoGame
 		}
 
 		boolean again = rematchOpen(champion);
-		Champion foe = again ? rematches.rematchOf(champion) : champion;
+		Champion foe = again ? rematchOf(champion) : champion;
 		List<Combatant> theirs = new ArrayList<>();
 		for (Champion.Member member : foe.team())
 			theirs.add(foeOf(species.find(member.species()), member.level()));
@@ -2936,10 +2939,13 @@ final class GoGame
 
 		freezeTeam(now);
 		TaskView tasks = startTasks().view(now, bestUnlockedJar());
+		List<ChampionView> championCards = championViews();
+		List<LeagueView> leagueCards = leagueViews(championCards);
 		return new PanelState(trainerLevel(), XpRules.trainerProgress(data.trainerXp), data.battlesWon, jars,
 			selectedJar(), data.stepProgress, views(data.team, now), views(data.storage, now), log(),
-			knownCaughtSpecies(), data.seen.size(), eggs, championViews(), today.get(), tasks, itemCounts())
-			.withGoals(milestoneTable.progress(data), eliteView())
+			knownCaughtSpecies(), data.seen.size(), eggs, championCards, today.get(), tasks, itemCounts())
+			.withGoals(milestoneTable.progress(data), currentElite(leagueCards))
+			.withLeagues(leagueCards)
 			.withResetSummary(resetSummary())
 			.withRival(rivalView())
 			.withStarters(starterOffer())
@@ -2980,14 +2986,15 @@ final class GoGame
 	private List<ChampionView> championViews()
 	{
 		List<ChampionView> views = new ArrayList<>();
-		for (Champion champion : champions.all())
+		for (Champion written : champions.all())
 		{
+			Champion champion = fielded(written);
 			String reward = champion.rewardJars() + " " + champion.rewardJar().label() + " jars";
 			ChampionView view = new ChampionView(champion.id(), champion.city(), teamText(champion), reward,
 				data.sigils.contains(champion.id()), champion.id().equals(cityId), champion.rewardJar());
 			if (rematchOpen(champion))
 			{
-				view = view.withRematch(teamText(rematches.rematchOf(champion)),
+				view = view.withRematch(teamText(rematchOf(champion)),
 					data.goldSigils.contains(champion.id()), rematchNote(champion));
 			}
 
@@ -3155,7 +3162,10 @@ final class GoGame
 	private Champion foe(String id)
 	{
 		if (!RivalRules.ID.equals(id))
-			return champions.byId(id);
+		{
+			Champion written = champions.byId(id);
+			return written == null ? null : fielded(written);
+		}
 
 		if (!rivals.available())
 			return null;
@@ -3335,15 +3345,37 @@ final class GoGame
 	}
 
 	/**
-	 * Tells whether a champion is fought with the second team: the Elite challenge has been cleared once and the
-	 * champion has one.
+	 * Tells whether a champion is fought with the second team: the champion has one, and the champion's league has been
+	 * won.
 	 *
 	 * @param champion the champion
 	 * @return true when the next fight with the champion is a rematch
 	 */
 	private boolean rematchOpen(Champion champion)
 	{
-		return data.eliteClears >= 1 && !rematches.teamOf(champion.id()).isEmpty();
+		if (rematches.teamOf(champion.id()).isEmpty())
+			return false;
+
+		League league = leagues.of(champion.id());
+		return data.openRematches.contains(champion.id()) || league != null && data.leaguesWon.contains(league.id());
+	}
+
+	/** @return the champion with the levels its league is at for this player */
+	private Champion fielded(Champion written)
+	{
+		return LeagueRules.town(written, tierOf(written.id()));
+	}
+
+	/** @return the champion with the rematch team, at the levels its league is at for this player */
+	private Champion rematchOf(Champion champion)
+	{
+		return LeagueRules.rematch(rematches.rematchOf(champion), tierOf(champion.id()));
+	}
+
+	private int tierOf(String championId)
+	{
+		League league = leagues.of(championId);
+		return LeagueRules.tier(data.leaguesWon, league == null ? null : league.id());
 	}
 
 	/**
@@ -3777,13 +3809,13 @@ final class GoGame
 	}
 
 	/**
-	 * Sets the Elite challenge. Without this call there is none.
+	 * Sets the regional leagues and their Elite challenges. Without this call there are none.
 	 *
-	 * @param table the Elite teams and rewards
+	 * @param table the leagues
 	 */
-	void elite(EliteTable table)
+	void leagues(LeagueTable table)
 	{
-		elite = table == null ? EliteTable.empty() : table;
+		leagues = table == null ? LeagueTable.empty() : table;
 		run = null;
 	}
 
@@ -3853,7 +3885,10 @@ final class GoGame
 	{
 		long now = clock.getAsLong();
 		boolean fit = !eliteFighters(new ArrayList<>(), now, MIN_BATTLE_HP).isEmpty();
-		String refusal = EliteRun.refusal(elite, data.sigils.size(), atGuild, hasRoomForEgg(), fit);
+		League league = eliteHere == null ? leagues.firstWithElite() : leagues.byId(eliteHere);
+		String refusal = league == null ? "The Elite challenge is not available"
+			: EliteRun.refusal(league.elite(), league.sigils(data.sigils), league.sigilsNeeded(),
+				league.id().equals(eliteHere), hasRoomForEgg(), fit);
 		if (refusal != null)
 		{
 			tell(refusal, Tone.BAD);
@@ -3866,7 +3901,9 @@ final class GoGame
 			creature.hpStampMs = now;
 		}
 
-		run = new EliteRun(elite, species).withMoves(moves);
+		runLeague = league;
+		int tier = LeagueRules.tier(data.leaguesWon, league.id());
+		run = new EliteRun(league.elite().atTier(tier), species).withMoves(moves);
 		tell("The Elite challenge begins. Health carries over and nothing rests until it ends", Tone.INFO);
 		return true;
 	}
@@ -3973,7 +4010,7 @@ final class GoGame
 
 		int number = run.stage() + 1;
 		String opponent = run.opponent();
-		Champion foe = elite.stages().get(run.stage());
+		Champion foe = run.foe();
 		boolean leadFirst = fighters.get(0) == followerCreature();
 		TeamBattleResult fought = run.fight(mine, random);
 		for (int i = 0; i < fighters.size(); i++)
@@ -4008,7 +4045,7 @@ final class GoGame
 	}
 
 	/**
-	 * Pays the creature XP of one won Elite battle: full for the first clear of the challenge, half after it.
+	 * Pays the creature XP of one won Elite battle: full until the league has been won, half after it.
 	 *
 	 * @param foe the team that was beaten
 	 */
@@ -4019,15 +4056,16 @@ final class GoGame
 		for (Champion.Member member : foe.team())
 			creatureXp += 20L + 5L * member.level();
 
-		shareXp(data.eliteClears == 0 ? creatureXp : creatureXp / 2);
+		shareXp(data.leaguesWon.contains(runLeague.id()) ? creatureXp / 2 : creatureXp);
 		addBond(followerCreature(), BondRules.CHAMPION_POINTS);
 		payTasks(startTasks().battleWon());
 	}
 
-	/** Pays the clear of the whole challenge: the big reward the first time, the small one after. */
+	/** Pays the clear of a league's challenge: the big reward the first time, the small one after. */
 	private void payEliteClear()
 	{
-		boolean first = data.eliteClears == 0;
+		EliteTable elite = runLeague.elite();
+		boolean first = data.leaguesWon.add(runLeague.id());
 		data.eliteClears++;
 		dirty = true;
 		if (!first)
@@ -4045,30 +4083,79 @@ final class GoGame
 				data.addJars(type, elite.firstSpecialtyJars());
 		}
 
-		tell("You are the Grand Champion!", Tone.FIND);
+		String name = runLeague.name();
+		tell(name.isEmpty() ? "You are the Grand Champion!" : "You are the Grand Champion of " + name + "!",
+			Tone.FIND);
 		tell("+" + elite.firstDragonJars() + " Dragon jars, +" + elite.firstSpecialtyJars()
 			+ " of every specialty jar", Tone.FIND, JarType.DRAGON);
 		tell(eggOrJars(elite.firstEgg()), Tone.FIND);
 	}
 
-	/** @return what the Elite card on the Battle tab shows */
-	private EliteView eliteView()
+	/** @return every league as the Battle tab shows it, holding the champions' cards */
+	private List<LeagueView> leagueViews(List<ChampionView> cards)
 	{
+		List<LeagueView> views = new ArrayList<>();
+		for (League league : leagues.all())
+		{
+			List<ChampionView> own = new ArrayList<>();
+			boolean here = league.id().equals(eliteHere);
+			for (ChampionView card : cards)
+			{
+				if (!league.has(card.id()))
+					continue;
+
+				own.add(card);
+				here |= card.here();
+			}
+
+			views.add(new LeagueView(league.id(), league.name(), own, eliteView(league), here));
+		}
+
+		return views;
+	}
+
+	/** @return the Elite card that matters most now: the run that is open, else the league the player is in */
+	private static EliteView currentElite(List<LeagueView> views)
+	{
+		for (LeagueView view : views)
+		{
+			if (view.elite().mode() == EliteView.Mode.RUNNING)
+				return view.elite();
+		}
+
+		for (LeagueView view : views)
+		{
+			if (view.here())
+				return view.elite();
+		}
+
+		return views.isEmpty() ? EliteView.NONE : views.get(0).elite();
+	}
+
+	/** @return what the Elite card of one league shows */
+	private EliteView eliteView(League league)
+	{
+		EliteTable elite = league.elite();
 		if (!elite.available())
 			return EliteView.NONE;
 
-		int sigils = data.sigils.size();
-		boolean titled = data.eliteClears > 0;
+		int sigils = league.sigils(data.sigils);
+		boolean titled = data.leaguesWon.contains(league.id());
 		String reward = titled ? elite.laterDragonJars() + " Dragon jars"
 			: elite.firstDragonJars() + " Dragon jars, " + elite.firstSpecialtyJars()
 				+ " of every specialty jar, a " + elite.firstEgg().label() + " egg";
-		if (eliteOpen())
+		if (eliteOpen() && runLeague == league)
+		{
 			return new EliteView(EliteView.Mode.RUNNING, sigils, run.stage() + 1, EliteTable.STAGES, run.opponent(),
-				run.opponentTeam(), reward, titled);
+				run.opponentTeam(), reward, titled)
+				.in(league.id(), league.sigilsNeeded(), elite.place());
+		}
 
-		EliteView.Mode mode = sigils < EliteRun.SIGILS_NEEDED ? EliteView.Mode.LOCKED
-			: atGuild ? EliteView.Mode.HERE : EliteView.Mode.AWAY;
-		return new EliteView(mode, sigils, 0, EliteTable.STAGES, null, null, reward, titled);
+		boolean here = league.id().equals(eliteHere) && !eliteOpen();
+		EliteView.Mode mode = sigils < league.sigilsNeeded() ? EliteView.Mode.LOCKED
+			: here ? EliteView.Mode.HERE : EliteView.Mode.AWAY;
+		return new EliteView(mode, sigils, 0, EliteTable.STAGES, null, null, reward, titled)
+			.in(league.id(), league.sigilsNeeded(), elite.place());
 	}
 
 	/**

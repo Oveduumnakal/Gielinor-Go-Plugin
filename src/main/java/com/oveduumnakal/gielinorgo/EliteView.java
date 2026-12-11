@@ -15,13 +15,13 @@ final class EliteView
 		/** The card is not shown: the challenge does not exist. */
 		HIDDEN,
 
-		/** Fewer than 8 sigils. */
+		/** Not all of the league's sigils. */
 		LOCKED,
 
-		/** All sigils, but the player is away from the Champions' Guild. */
+		/** All sigils, but the player is away from where the challenge is held. */
 		AWAY,
 
-		/** At the guild, ready to start. */
+		/** There, ready to start. */
 		HERE,
 
 		/** A run is open: Continue or Forfeit. */
@@ -39,6 +39,9 @@ final class EliteView
 	private final String team;
 	private final String reward;
 	private final boolean titled;
+	private final String league;
+	private final int needed;
+	private final String place;
 
 	EliteView(Mode mode, int sigils, int stage, int stages, String opponent, String team, String reward,
 		boolean titled)
@@ -51,6 +54,55 @@ final class EliteView
 		this.team = team;
 		this.reward = reward;
 		this.titled = titled;
+		this.league = "";
+		this.needed = EliteRun.SIGILS_NEEDED;
+		this.place = EliteTable.DEFAULT_PLACE;
+	}
+
+	private EliteView(EliteView base, String league, int needed, String place)
+	{
+		this.mode = base.mode;
+		this.sigils = base.sigils;
+		this.stage = base.stage;
+		this.stages = base.stages;
+		this.opponent = base.opponent;
+		this.team = base.team;
+		this.reward = base.reward;
+		this.titled = base.titled;
+		this.league = league;
+		this.needed = needed;
+		this.place = place;
+	}
+
+	/**
+	 * Makes the same card for one league's challenge.
+	 *
+	 * @param leagueId the league's id
+	 * @param sigilsNeeded how many of its sigils open the challenge
+	 * @param where where it is held
+	 * @return a new view
+	 */
+	EliteView in(String leagueId, int sigilsNeeded, String where)
+	{
+		return new EliteView(this, leagueId, sigilsNeeded, where);
+	}
+
+	/** @return the id of the league the challenge ends, or an empty text */
+	String league()
+	{
+		return league;
+	}
+
+	/** @return how many sigils open the challenge */
+	int needed()
+	{
+		return needed;
+	}
+
+	/** @return where the challenge is held */
+	String place()
+	{
+		return place;
 	}
 
 	/** @return what the card offers */
@@ -59,7 +111,7 @@ final class EliteView
 		return mode;
 	}
 
-	/** @return the City Champion sigils held */
+	/** @return the sigils of the league that are held */
 	int sigils()
 	{
 		return sigils;
@@ -95,7 +147,7 @@ final class EliteView
 		return reward;
 	}
 
-	/** @return whether the player has cleared the challenge and holds the title Grand Champion */
+	/** @return whether the player has cleared this challenge */
 	boolean titled()
 	{
 		return titled;
@@ -109,13 +161,14 @@ final class EliteView
 
 		EliteView that = (EliteView) other;
 		return mode == that.mode && sigils == that.sigils && stage == that.stage && stages == that.stages
-			&& titled == that.titled && Objects.equals(opponent, that.opponent) && Objects.equals(team, that.team)
+			&& titled == that.titled && needed == that.needed && league.equals(that.league)
+			&& place.equals(that.place) && Objects.equals(opponent, that.opponent) && Objects.equals(team, that.team)
 			&& Objects.equals(reward, that.reward);
 	}
 
 	@Override
 	public int hashCode()
 	{
-		return Objects.hash(mode, sigils, stage, stages, opponent, team, reward, titled);
+		return Objects.hash(mode, sigils, stage, stages, opponent, team, reward, titled, league, needed, place);
 	}
 }

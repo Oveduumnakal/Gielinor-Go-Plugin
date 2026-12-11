@@ -236,7 +236,7 @@ public class RivalGameTest
 		String json = "{\"minX\":3180,\"minY\":3346,\"maxX\":3202,\"maxY\":3372,\"firstDragonJars\":10,"
 			+ "\"firstSpecialtyJars\":3,\"firstEgg\":\"LEGENDARY\",\"laterDragonJars\":2,\"stages\":["
 			+ stages + "]}";
-		game.elite(EliteTable.load(new Gson(), new StringReader(json), species));
+		game.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(json), species)));
 		sigils(8);
 		game.moveTo(3191, 3367, 0);
 		assertNotNull(game.eliteSteered());

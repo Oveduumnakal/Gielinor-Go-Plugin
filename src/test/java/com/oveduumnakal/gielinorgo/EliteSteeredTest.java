@@ -49,7 +49,7 @@ public class EliteSteeredTest
 			new Species("Brute", 200, CombatType.STAB), new Species("Titan", 400, CombatType.STAB)));
 		weak = EliteTable.load(new Gson(), new StringReader(json("Mite", 70)), species);
 		game = new GoGame(species, new Random(7), () -> now, notice -> messages.add(notice.text()));
-		game.elite(weak);
+		game.leagues(LeagueTable.single(weak));
 		game.data().team.add(new Creature("brute", 60, now));
 		for (int i = 0; i < 8; i++)
 			game.data().sigils.add("city-" + i);
@@ -146,7 +146,7 @@ public class EliteSteeredTest
 	{
 		SpeciesTable species = new SpeciesTable(Arrays.asList(new Species("Brute", 200, CombatType.STAB),
 			new Species("Titan", 400, CombatType.STAB)));
-		game.elite(EliteTable.load(new Gson(), new StringReader(json("Titan", 99)), species));
+		game.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(json("Titan", 99)), species)));
 		game.data().team.add(new Creature("brute", 60, now));
 		lead().hpFraction = 0.02;
 		BattleSession battle = game.eliteSteered();
@@ -176,7 +176,7 @@ public class EliteSteeredTest
 	{
 		SpeciesTable species = new SpeciesTable(Arrays.asList(new Species("Brute", 200, CombatType.STAB),
 			new Species("Titan", 400, CombatType.STAB)));
-		game.elite(EliteTable.load(new Gson(), new StringReader(json("Titan", 99)), species));
+		game.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(json("Titan", 99)), species)));
 		BattleSession battle = game.eliteSteered();
 
 		TurnResult end = fightOut(battle);
