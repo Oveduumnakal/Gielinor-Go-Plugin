@@ -187,7 +187,7 @@ final class JarRenderer
 			double[] out = face.cap() != 0
 				? new double[] {0, face.cap(), 0}
 				: new double[] {middle[0], 0, middle[2]};
-			double[] turned = shine ? view.reflection(out) : view.view(out);
+			double[] turned = direction(view, out, shine);
 			if (normal[0] * turned[0] + normal[1] * turned[1] + normal[2] * turned[2] < 0)
 				normal = new double[] {-normal[0], -normal[1], -normal[2]};
 		}
@@ -195,6 +195,23 @@ final class JarRenderer
 		shown.normal = normal;
 		shown.front = view.faces(turnedMiddle, normal);
 		return shown;
+	}
+
+	/**
+	 * Turns a direction of the jar the way a view turns its points. A view may also move points, as a standing jar's
+	 * view lifts them onto its base, so the turned origin is taken away to leave the direction alone.
+	 *
+	 * @param view the view
+	 * @param direction the direction in the jar's units
+	 * @param shine whether it belongs to a highlight, which follows the camera rather than the jar
+	 * @return the turned direction
+	 */
+	private static double[] direction(JarView view, double[] direction, boolean shine)
+	{
+		double[] zero = {0, 0, 0};
+		double[] tip = shine ? view.reflection(direction) : view.view(direction);
+		double[] root = shine ? view.reflection(zero) : view.view(zero);
+		return new double[] {tip[0] - root[0], tip[1] - root[1], tip[2] - root[2]};
 	}
 
 	/** Paints the lip and the cork as whole parts, the farther one first. */

@@ -4,12 +4,14 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.AlphaComposite;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -27,11 +29,15 @@ import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
 /**
- * Draws the thrown jar flying in an arc from the player to the creature's body, on the player's own screen only. The
- * jar is a 3D model ({@link JarShapes}) that spins and tumbles end over end, seen by the game's camera; if it cannot be
- * drawn, its flat picture flies instead. The flight starts where the player stood at the release, follows the creature,
- * and ends by itself when the jar lands. Everything is measured in the top-level world view, so a throw from a boat
- * aims true. Every client call is guarded, so a failure here can never break the drawing of the rest of the screen.
+ * Draws the thrown jar flying in an arc from the player to the creature's feet, on the player's own screen only, then
+ * standing there while the catch plays out ({@link JarLanding}): it rocks as the intro's jar does; on a catch a
+ * burst themed to the jar ({@link JarBurst}) pops out of it before it fades, and when the creature breaks free the jar
+ * cracks and shatters ({@link JarShatter}). The jar is a 3D model ({@link JarShapes})
+ * that spins and tumbles end over end in the air and lands upright with its front to the camera; if it cannot be
+ * drawn, its flat picture flies and stands instead. The flight starts where the player stood at the release and
+ * follows the creature until it lands; the jar then stays where it landed. Everything is measured in the top-level
+ * world view, so a throw from a boat aims true. Every client call is guarded, so a failure here can never break the
+ * drawing of the rest of the screen.
  */
 final class JarFlightOverlay extends Overlay
 {
@@ -48,6 +54,9 @@ final class JarFlightOverlay extends Overlay
 
 	/** The widest or tallest picture drawn for the model, in pixels; a camera right on the jar shows the flat one. */
 	private static final int LARGEST = 400;
+
+	/** What {@link #standingModel} gives for a jar behind the camera: nothing is drawn, not even the flat picture. */
+	private static final double[] BEHIND = new double[0];
 
 	/** One end of a flight: a place on the top-level ground and an absolute height, larger being higher. */
 	private static final class End
@@ -66,8 +75,12 @@ final class JarFlightOverlay extends Overlay
 	private final Map<JarType, JarModel> models = new EnumMap<>(JarType.class);
 	private boolean flat;
 	private JarType jar;
+	private CatchOutcome outcome = CatchOutcome.CAUGHT;
+	private boolean gilded;
+	private long seed;
 	private Supplier<StageAnchors.Spot> target;
 	private End release;
+	private End landed;
 	private int age;
 	private int flightTicks = JarFlight.MIN_FLIGHT;
 	private int arc = JarFlight.MIN_ARC;
@@ -85,17 +98,23 @@ final class JarFlightOverlay extends Overlay
 	}
 
 	/**
-	 * Starts a flight to a creature's body.
+	 * Starts a flight to a creature's feet.
 	 *
 	 * @param thrown the jar that was thrown
+	 * @param result what the throw leads to, which says how the jar acts once it lands
+	 * @param gold whether the creature is gilded, which adds gold to the burst of a catch
 	 * @param place finds where the creature's body is drawn each time it is asked, or null for nothing to draw
 	 * @return client ticks this throw lands later than a short one, for everything timed from the landing
 	 */
-	int start(JarType thrown, Supplier<StageAnchors.Spot> place)
+	int start(JarType thrown, CatchOutcome result, boolean gold, Supplier<StageAnchors.Spot> place)
 	{
 		jar = place == null ? null : thrown;
+		outcome = result;
+		gilded = gold;
+		seed = ThreadLocalRandom.current().nextLong();
 		target = place;
 		release = null;
+		landed = null;
 		flat = false;
 		age = 0;
 		double tiles = jar == null ? 0 : tilesTo(place);
@@ -104,14 +123,14 @@ final class JarFlightOverlay extends Overlay
 		return JarFlight.delay(tiles);
 	}
 
-	/** Moves the flight on by one client tick, and ends it once the jar has landed. */
+	/** Moves the throw on by one client tick, and ends it once the jar on the ground is gone. */
 	void clientTick()
 	{
 		if (jar == null)
 			return;
 
 		age++;
-		if (age >= JarFlight.RELEASE_TICK + flightTicks)
+		if (age >= landing() + JarLanding.ticks(outcome))
 		{
 			clear();
 			return;
@@ -119,6 +138,15 @@ final class JarFlightOverlay extends Overlay
 
 		if (age == JarFlight.RELEASE_TICK)
 			release = hand();
+
+		if (age == landing())
+			landed = feet();
+	}
+
+	/** @return the client tick at which this throw lands */
+	private int landing()
+	{
+		return JarFlight.RELEASE_TICK + flightTicks;
 	}
 
 	/** Ends any flight at once, for a logout, a world hop or the plugin stopping. */
@@ -127,6 +155,7 @@ final class JarFlightOverlay extends Overlay
 		jar = null;
 		target = null;
 		release = null;
+		landed = null;
 		age = 0;
 	}
 
@@ -134,12 +163,15 @@ final class JarFlightOverlay extends Overlay
 	public Dimension render(Graphics2D graphics)
 	{
 		JarType flying = jar;
-		if (flying == null || !JarFlight.flying(age, flightTicks))
+		if (flying == null || age < JarFlight.RELEASE_TICK)
 			return null;
 
 		try
 		{
-			draw(graphics, flying);
+			if (JarFlight.flying(age, flightTicks))
+				draw(graphics, flying);
+			else
+				drawStanding(graphics, flying);
 		}
 		catch (RuntimeException e)
 		{
@@ -171,9 +203,9 @@ final class JarFlightOverlay extends Overlay
 			(int) Math.round(JarFlight.between(from.point.getX(), to.getX(), progress)),
 			(int) Math.round(JarFlight.between(from.point.getY(), to.getY(), progress)),
 			world);
-		double end = ground(to) + body.height() / 2.0;
+		double end = ground(to) + JarLiveView.PIVOT_HEIGHT;
 		double height = JarFlight.height(from.height, end, progress, arc);
-		if (!flat && drawModel(graphics, flying, at, height, from.point, to))
+		if (!flat && drawFlying(graphics, flying, at, height, from.point, to))
 			return;
 
 		BufferedImage image = JarIcons.source(flying, JarIcons.pixels(graphics, JarIcons.ICON_SIZE));
@@ -187,7 +219,8 @@ final class JarFlightOverlay extends Overlay
 	}
 
 	/**
-	 * Draws the 3D jar. A failure is remembered, so the rest of this flight shows the flat picture.
+	 * Draws the 3D jar in the air. It turns end over end a whole number of times and about its axis to face the
+	 * camera, so it lands upright with its front to the player, the way it then stands.
 	 *
 	 * @param graphics the canvas
 	 * @param flying the jar being thrown
@@ -197,28 +230,18 @@ final class JarFlightOverlay extends Overlay
 	 * @param to where it is going
 	 * @return whether nothing else is to be drawn
 	 */
-	private boolean drawModel(Graphics2D graphics, JarType flying, LocalPoint at, double height, LocalPoint from,
+	private boolean drawFlying(Graphics2D graphics, JarType flying, LocalPoint at, double height, LocalPoint from,
 		LocalPoint to)
 	{
 		try
 		{
-			JarModel model = models.computeIfAbsent(flying, type -> JarShapes.build(type, true));
 			JarLiveView.Camera camera = camera();
-			double turned = (age - JarFlight.RELEASE_TICK) / TURN_TICKS * 2 * Math.PI;
-			JarLiveView view = new JarLiveView(camera, new double[] {at.getX(), at.getY(), -height}, turned,
+			double progress = JarFlight.progress(age, flightTicks);
+			double tumble = JarFlight.tumble(progress, flightTicks, TURN_TICKS);
+			double spin = tumble + JarLiveView.facing(camera) * progress;
+			JarLiveView view = JarLiveView.flying(camera, new double[] {at.getX(), at.getY(), -height}, spin, tumble,
 				to.getX() - from.getX(), to.getY() - from.getY());
-			if (!view.inFront())
-				return true;
-
-			Rectangle area = JarRenderer.bounds(model, view);
-			if (area.width > LARGEST || area.height > LARGEST)
-				return false;
-
-			int samples = Math.max(area.width, area.height) <= 64 ? 4 : 2;
-			double flicker = 0.5 + 0.5 * Math.sin(turned * 2);
-			graphics.drawImage(JarRenderer.render(model, view, area, samples, flicker, EDGE_ALPHA), area.x, area.y,
-				null);
-			return true;
+			return drawModel(graphics, flying, view, 0.5 + 0.5 * Math.sin(tumble * 2));
 		}
 		catch (RuntimeException e)
 		{
@@ -226,6 +249,162 @@ final class JarFlightOverlay extends Overlay
 			flat = true;
 			return false;
 		}
+	}
+
+	/**
+	 * Draws the jar standing where it landed: rocking, then on a catch bursting and fading, when the creature breaks
+	 * free cracking and shattering, and when it runs fading.
+	 *
+	 * @param graphics the canvas
+	 * @param standing the jar that was thrown
+	 */
+	private void drawStanding(Graphics2D graphics, JarType standing)
+	{
+		End spot = landed;
+		if (spot == null)
+			return;
+
+		int since = age - landing();
+		double lean = JarLanding.tilt(outcome, since, seed);
+		boolean shown = JarLanding.opacity(outcome, since) > 0;
+		Graphics2D faded = (Graphics2D) graphics.create();
+		try
+		{
+			faded.setComposite(AlphaComposite.SrcOver.derive((float) JarLanding.opacity(outcome, since)));
+			double[] ends = flat ? null : standingModel(faded, standing, spot, lean, shown);
+			if (ends == null)
+				ends = standingPicture(faded, standing, spot, lean, shown);
+
+			if (ends != null && ends.length == 4)
+				drawEffects(graphics, standing, since, ends);
+		}
+		finally
+		{
+			faded.dispose();
+		}
+	}
+
+	/**
+	 * Draws what plays on and about the standing jar at this moment: cracks, shards or the burst.
+	 *
+	 * @param graphics the canvas
+	 * @param standing the jar that was thrown
+	 * @param since client ticks since the landing
+	 * @param ends the middle of the jar's base and the top of its cork on the canvas, as x, y, x, y
+	 */
+	private void drawEffects(Graphics2D graphics, JarType standing, int since, double[] ends)
+	{
+		JarShatterPainter.Fit fit = new JarShatterPainter.Fit(new double[] {ends[0], ends[1]},
+			new double[] {ends[2], ends[3]});
+		double crack = JarLanding.crack(outcome, since, seed);
+		if (crack >= 0)
+			JarShatterPainter.cracks(graphics, JarShatter.cracks(crack, seed), fit, 1.0);
+
+		double shatter = JarLanding.shatter(outcome, since);
+		if (shatter >= 0)
+			JarShatterPainter.pieces(graphics, JarShatter.pieces(standing, shatter, seed), fit);
+
+		double burst = JarLanding.burst(outcome, since);
+		if (burst >= 0)
+			JarBurstPainter.paint(graphics, JarBurst.at(standing, gilded, burst, seed), ends[2], ends[3],
+				fit.pixels(), 1.0);
+	}
+
+	/**
+	 * Places the standing 3D jar and draws it. A failure is remembered, so the rest of this throw shows the flat
+	 * picture.
+	 *
+	 * @param graphics the canvas
+	 * @param standing the jar that was thrown
+	 * @param spot the middle of its base on the ground
+	 * @param lean how far it leans, positive to the camera's right
+	 * @param shown whether the jar itself is drawn, or only placed for what plays about it
+	 * @return the middle of its base and the top of its cork on the canvas as x, y, x, y, {@link #BEHIND} when it is
+	 *     behind the camera, or null when the flat picture is to be drawn
+	 */
+	private double[] standingModel(Graphics2D graphics, JarType standing, End spot, double lean, boolean shown)
+	{
+		try
+		{
+			JarLiveView view = JarLiveView.standing(camera(),
+				new double[] {spot.point.getX(), spot.point.getY(), -spot.height}, lean);
+			if (!view.inFront())
+				return BEHIND;
+
+			if (shown && !drawModel(graphics, standing, view, 0.5))
+				return null;
+
+			double[] top = view.screen(view.view(new double[] {0, JarShapes.HEIGHT - JarLathe.PIVOT, 0}));
+			double[] base = view.screen(view.view(new double[] {0, -JarLathe.PIVOT, 0}));
+			return new double[] {base[0], base[1], top[0], top[1]};
+		}
+		catch (RuntimeException e)
+		{
+			log.debug("Gielinor Go: could not draw the standing 3D jar", e);
+			flat = true;
+			return null;
+		}
+	}
+
+	/**
+	 * Places the jar's flat picture standing on the ground and draws it, leaning about the middle of its base.
+	 *
+	 * @param graphics the canvas
+	 * @param standing the jar that was thrown
+	 * @param spot the middle of its base on the ground
+	 * @param lean how far it leans, positive to the right
+	 * @param shown whether the picture itself is drawn, or only placed for what plays about it
+	 * @return the middle of its base and the top of the picture on the canvas as x, y, x, y, or null when it cannot be
+	 *     placed
+	 */
+	private double[] standingPicture(Graphics2D graphics, JarType standing, End spot, double lean, boolean shown)
+	{
+		BufferedImage image = JarIcons.source(standing, JarIcons.pixels(graphics, JarIcons.ICON_SIZE));
+		Point base = Perspective.localToCanvas(client, spot.point, client.getTopLevelWorldView().getPlane(), 0);
+		if (image == null || base == null)
+			return null;
+
+		double size = JarIcons.ICON_SIZE;
+		if (shown)
+		{
+			Graphics2D leaning = (Graphics2D) graphics.create();
+			try
+			{
+				leaning.rotate(lean, base.getX(), base.getY());
+				CrispImages.draw(leaning, image, base.getX() - size / 2, base.getY() - size, JarIcons.ICON_SIZE);
+			}
+			finally
+			{
+				leaning.dispose();
+			}
+		}
+
+		return new double[] {base.getX(), base.getY(), base.getX() + Math.sin(lean) * size,
+			base.getY() - Math.cos(lean) * size};
+	}
+
+	/**
+	 * Draws the 3D jar as a view sees it.
+	 *
+	 * @param graphics the canvas
+	 * @param type the jar
+	 * @param view the camera's view of it
+	 * @param flicker from 0 to 1, how bright its glow is at this moment
+	 * @return whether nothing else is to be drawn: true also when the jar is behind the camera
+	 */
+	private boolean drawModel(Graphics2D graphics, JarType type, JarLiveView view, double flicker)
+	{
+		JarModel model = models.computeIfAbsent(type, kind -> JarShapes.build(kind, true));
+		if (!view.inFront())
+			return true;
+
+		Rectangle area = JarRenderer.bounds(model, view);
+		if (area.width > LARGEST || area.height > LARGEST)
+			return false;
+
+		int samples = Math.max(area.width, area.height) <= 64 ? 4 : 2;
+		graphics.drawImage(JarRenderer.render(model, view, area, samples, flicker, EDGE_ALPHA), area.x, area.y, null);
+		return true;
 	}
 
 	/**
@@ -266,6 +445,17 @@ final class JarFlightOverlay extends Overlay
 
 		return Math.hypot(body.point().getX() - from.getX(), body.point().getY() - from.getY())
 			/ Perspective.LOCAL_TILE_SIZE;
+	}
+
+	/** @return the creature's feet now, where the jar lands, or null when the creature cannot be placed */
+	private End feet()
+	{
+		Supplier<StageAnchors.Spot> place = target;
+		StageAnchors.Spot body = place == null ? null : place.get();
+		if (body == null || body.point() == null)
+			return null;
+
+		return new End(body.point(), ground(body.point()));
 	}
 
 	/** @return where the jar leaves the hand now, or null when the player cannot be placed */

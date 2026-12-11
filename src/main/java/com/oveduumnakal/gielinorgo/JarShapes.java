@@ -107,7 +107,13 @@ final class JarShapes
 		JarLathe.wrap(faces, outline, 0, 43.0, new Color(255, 255, 255, alpha), JarModel.Layer.SHINE, 0);
 	}
 
-	private static Color cork(JarType type)
+	/**
+	 * Gives the colour of a jar's cork.
+	 *
+	 * @param type which jar
+	 * @return the colour
+	 */
+	static Color cork(JarType type)
 	{
 		switch (type)
 		{

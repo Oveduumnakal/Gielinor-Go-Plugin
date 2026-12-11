@@ -25,6 +25,9 @@ final class JarLiveView implements JarView
 	/** Local units per unit of the jar. */
 	private static final double UNIT = JAR_HEIGHT / JarShapes.HEIGHT;
 
+	/** How high a jar's turning point is above its base, in local units. */
+	static final double PIVOT_HEIGHT = JarLathe.PIVOT * UNIT;
+
 	/** Where the game's camera is, how it points and where it draws. */
 	static final class Camera
 	{
@@ -94,11 +97,13 @@ final class JarLiveView implements JarView
 	private final double tumble;
 	private final double headingEast;
 	private final double headingNorth;
+	private final double lift;
+	private final double[] pivot;
 	private final double roll;
 	private final double strength;
 
 	/**
-	 * Looks at a jar.
+	 * Looks at a jar in flight, turning about the middle of its body.
 	 *
 	 * @param camera the game's camera
 	 * @param at the jar's turning point as x, y and height
@@ -108,17 +113,68 @@ final class JarLiveView implements JarView
 	 */
 	JarLiveView(Camera camera, double[] at, double turns, double headingEast, double headingNorth)
 	{
+		this(camera, at, turns, turns, new double[] {headingEast, headingNorth}, 0);
+	}
+
+	private JarLiveView(Camera camera, double[] at, double spin, double tumble, double[] heading, double lift)
+	{
 		this.camera = camera;
 		double[] turned = camera.turn(at[0] - camera.x, at[1] - camera.y, camera.height - at[2]);
 		this.centre = turned;
-		this.spin = turns;
-		this.tumble = turns;
-		double length = Math.hypot(headingEast, headingNorth);
-		this.headingEast = length == 0 ? 0 : headingEast / length;
-		this.headingNorth = length == 0 ? 1 : headingNorth / length;
-		double[] axis = view(new double[] {0, 1, 0});
+		this.spin = spin;
+		this.tumble = tumble;
+		this.lift = lift;
+		double length = Math.hypot(heading[0], heading[1]);
+		this.headingEast = length == 0 ? 0 : heading[0] / length;
+		this.headingNorth = length == 0 ? 1 : heading[1] / length;
+		double[] top = view(new double[] {0, 1, 0});
+		this.pivot = view(new double[] {0, 0, 0});
+		double[] axis = {top[0] - pivot[0], top[1] - pivot[1], top[2] - pivot[2]};
 		this.roll = Math.atan2(-axis[0], axis[1]);
 		this.strength = Math.min(1.0, 2 * Math.hypot(axis[0], axis[1]) / UNIT);
+	}
+
+	/**
+	 * Looks at a jar in flight that spins and tumbles at different rates, so it can land upright and facing the camera.
+	 *
+	 * @param camera the game's camera
+	 * @param at the jar's turning point as x, y and height
+	 * @param spin how far it has turned about its own axis, in radians
+	 * @param tumble how far it has turned end over end, in radians
+	 * @param headingEast the east part of the way it is going
+	 * @param headingNorth the north part; both 0 count as north
+	 * @return the view
+	 */
+	static JarLiveView flying(Camera camera, double[] at, double spin, double tumble, double headingEast,
+		double headingNorth)
+	{
+		return new JarLiveView(camera, at, spin, tumble, new double[] {headingEast, headingNorth}, 0);
+	}
+
+	/**
+	 * Looks at a jar standing on the ground, its front to the camera, leaning to the camera's left or right about the
+	 * middle of its base.
+	 *
+	 * @param camera the game's camera
+	 * @param base the middle of the jar's base as x, y and height
+	 * @param lean how far it leans, in radians, positive to the camera's right
+	 * @return the view
+	 */
+	static JarLiveView standing(Camera camera, double[] base, double lean)
+	{
+		double[] right = {Math.cos(camera.yaw), Math.sin(camera.yaw)};
+		return new JarLiveView(camera, base, facing(camera), lean, right, JarLathe.PIVOT);
+	}
+
+	/**
+	 * Gives the spin that turns a jar's front to the camera.
+	 *
+	 * @param camera the game's camera
+	 * @return the spin in radians
+	 */
+	static double facing(Camera camera)
+	{
+		return camera.yaw;
 	}
 
 	/** @return whether the jar is far enough in front of the camera to be drawn */
@@ -134,7 +190,7 @@ final class JarLiveView implements JarView
 		double z = -point[0] * Math.sin(spin) + point[2] * Math.cos(spin);
 		double east = x * UNIT;
 		double north = -z * UNIT;
-		double up = point[1] * UNIT;
+		double up = (point[1] + lift) * UNIT;
 
 		double along = east * headingEast + north * headingNorth;
 		double aside = east * headingNorth - north * headingEast;
@@ -151,8 +207,8 @@ final class JarLiveView implements JarView
 		double up = point[0] * Math.sin(roll) + point[1] * Math.cos(roll);
 		double z = point[2];
 		double pitch = camera.pitch;
-		return new double[] {across * UNIT, (up * Math.cos(pitch) - z * Math.sin(pitch)) * UNIT,
-			(up * Math.sin(pitch) + z * Math.cos(pitch)) * UNIT};
+		return new double[] {pivot[0] + across * UNIT, pivot[1] + (up * Math.cos(pitch) - z * Math.sin(pitch)) * UNIT,
+			pivot[2] + (up * Math.sin(pitch) + z * Math.cos(pitch)) * UNIT};
 	}
 
 	@Override

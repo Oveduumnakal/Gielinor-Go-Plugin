@@ -188,6 +188,93 @@ public class JarLiveViewTest
 		assertFalse(new JarLiveView(camera, new double[] {0, -500, 0}, 0, 0, 1).inFront());
 	}
 
+	@Test
+	public void aStandingJarRestsOnItsBaseWithItsFrontToTheCamera()
+	{
+		double[] base = {300, -200, -40};
+		for (int yaw : YAWS)
+		{
+			JarLiveView.Camera camera = camera(yaw, 1100, 900);
+			JarLiveView standing = JarLiveView.standing(camera, base, 0);
+			JarLiveView point = new JarLiveView(camera, base, 0, 0, 1);
+			double[] bottom = standing.screen(standing.view(new double[] {0, -JarLathe.PIVOT, 0}));
+			double[] there = point.screen(point.view(new double[] {0, 0, 0}));
+			assertEquals("base x at yaw " + yaw, there[0], bottom[0], 1e-6);
+			assertEquals("base y at yaw " + yaw, there[1], bottom[1], 1e-6);
+			double[] front = standing.view(new double[] {0, 0, 40});
+			double[] back = standing.view(new double[] {0, 0, -40});
+			assertTrue("front faces the camera at yaw " + yaw, front[2] > back[2] + 10);
+			assertEquals("and not sideways", front[0], back[0], 1e-6);
+		}
+	}
+
+	@Test
+	public void aStandingJarLeansToTheCamerasRightAboutItsBase()
+	{
+		for (int yaw : YAWS)
+		{
+			JarLiveView.Camera camera = camera(yaw, 1100, 900);
+			double[] top = {0, JarShapes.HEIGHT - JarLathe.PIVOT, 0};
+			double[] bottom = {0, -JarLathe.PIVOT, 0};
+			JarLiveView upright = JarLiveView.standing(camera, new double[3], 0);
+			JarLiveView right = JarLiveView.standing(camera, new double[3], 0.25);
+			JarLiveView left = JarLiveView.standing(camera, new double[3], -0.25);
+			assertTrue(right.screen(right.view(top))[0] > upright.screen(upright.view(top))[0] + 1);
+			assertTrue(left.screen(left.view(top))[0] < upright.screen(upright.view(top))[0] - 1);
+			assertEquals(upright.screen(upright.view(bottom))[0], right.screen(right.view(bottom))[0], 1e-6);
+		}
+	}
+
+	@Test
+	public void aStandingJarDrawsItsHighlightsWhereAnUprightJarInTheAirDoes()
+	{
+		JarModel jar = JarShapes.build(JarType.RUNE, true);
+		double[] base = {64, 32, -10};
+		double[] middle = {64, 32, -10 - JarLiveView.PIVOT_HEIGHT};
+		for (int yaw : YAWS)
+		{
+			JarLiveView.Camera camera = camera(yaw, 1100, 900);
+			JarLiveView standing = JarLiveView.standing(camera, base, 0);
+			JarLiveView flying = JarLiveView.flying(camera, middle, JarLiveView.facing(camera), 0, 1, 0);
+			for (JarModel.Face face : jar.faces())
+			{
+				if (face.layer() != JarModel.Layer.SHINE)
+					continue;
+
+				for (double[] point : face.points())
+				{
+					double[] a = standing.screen(standing.reflection(point));
+					double[] b = flying.screen(flying.reflection(point));
+					assertEquals("yaw " + yaw, b[0], a[0], 1e-6);
+					assertEquals("yaw " + yaw, b[1], a[1], 1e-6);
+				}
+			}
+		}
+	}
+
+	@Test
+	public void aJarLandsExactlyAsItThenStands()
+	{
+		for (int yaw : YAWS)
+		{
+			JarLiveView.Camera camera = camera(yaw, 1100, 900);
+			double[] base = {64, 32, -10};
+			double[] middle = {64, 32, -10 - JarLiveView.PIVOT_HEIGHT};
+			double tumble = JarFlight.tumble(1.0, 30, 20);
+			JarLiveView landing = JarLiveView.flying(camera, middle, tumble + JarLiveView.facing(camera), tumble, 1,
+				2);
+			JarLiveView standing = JarLiveView.standing(camera, base, 0);
+			double[][] points = {{40, 30, 20}, {-40, -50, 0}, {0, 60, -35}};
+			for (double[] point : points)
+			{
+				double[] a = landing.screen(landing.view(point));
+				double[] b = standing.screen(standing.view(point));
+				assertEquals("yaw " + yaw, a[0], b[0], 1e-6);
+				assertEquals("yaw " + yaw, a[1], b[1], 1e-6);
+			}
+		}
+	}
+
 	private static BufferedImage picture(JarModel jar, int yaw)
 	{
 		double turn = -yaw * 2 * Math.PI / JarLiveView.CAMERA_TURN;

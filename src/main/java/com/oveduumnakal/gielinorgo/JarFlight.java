@@ -92,6 +92,21 @@ final class JarFlight
 	}
 
 	/**
+	 * Tells how far a jar has turned end over end. It turns a whole number of times, about once for every
+	 * {@code turnTicks} in the air and at least once, so it lands upright.
+	 *
+	 * @param progress how far along the flight is, from 0 to 1
+	 * @param flightTicks how long this throw is in the air
+	 * @param turnTicks about how many client ticks one turn takes
+	 * @return the angle in radians, a whole number of turns at the landing
+	 */
+	static double tumble(double progress, int flightTicks, double turnTicks)
+	{
+		long turns = Math.max(1, Math.round(flightTicks / turnTicks));
+		return 2 * Math.PI * turns * progress;
+	}
+
+	/**
 	 * Tells how much lift the arc gives at one point of the flight.
 	 *
 	 * @param progress how far along the flight is, from 0 to 1

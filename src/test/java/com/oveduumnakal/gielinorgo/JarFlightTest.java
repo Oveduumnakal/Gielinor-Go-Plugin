@@ -83,4 +83,16 @@ public class JarFlightTest
 		assertEquals(0.0, JarFlight.progress(0, 20), 0);
 		assertEquals(1.0, JarFlight.progress(CatchScene.REACT_TICK, 20), 0);
 	}
+
+	@Test
+	public void theJarTurnsAWholeNumberOfTimesSoItLandsUpright()
+	{
+		for (int ticks = JarFlight.MIN_FLIGHT; ticks <= JarFlight.MAX_FLIGHT; ticks++)
+		{
+			double turns = JarFlight.tumble(1.0, ticks, 20) / (2 * Math.PI);
+			assertEquals("flight of " + ticks, Math.round(turns), turns, 1e-9);
+			assertTrue(turns >= 1);
+			assertEquals(0.0, JarFlight.tumble(0.0, ticks, 20), 0);
+		}
+	}
 }
