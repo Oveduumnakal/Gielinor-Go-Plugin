@@ -66,8 +66,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Regional leagues.** Six leagues of eight champions, each with its own Elite challenge. Start in any of them; each
   gets harder with every other league you win. Sigils you already hold are kept. (#541)
 - **Champion card edge.** The colored stripe on a champion card now follows the card's rounded corners. (#279)
-- **Sigil badges.** Champion cards and the champions heading now show a shield badge, plain for a sigil and filled
-  with a star for a gold sigil. (#280)
+- **City badges.** Each of the 48 cities has its own badge, a cut stone with an emblem of the place. It is grey until
+  you win the sigil, then full color, and gold after the rematch. (#542)
 
 ### Friends
 

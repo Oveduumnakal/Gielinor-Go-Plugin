@@ -228,6 +228,9 @@ final class BattlePage
 		if (block.sigil() == BattleBlock.Sigil.NONE || at.isEmpty())
 			return;
 
+		if (BadgeIcons.draw(g, block.city(), block.sigil(), at) || block.sigil() == BattleBlock.Sigil.LOCKED)
+			return;
+
 		boolean gold = block.sigil() == BattleBlock.Sigil.GOLD;
 		g.setColor(st.color(gold ? ThemeColor.GOLD : ThemeColor.ACCENT));
 		int side = Math.min(at.width, at.height);
@@ -252,8 +255,10 @@ final class BattlePage
 			text.draw(g, block.text(), title, fonts[0], ThemeColor.TEXT, PageText.Align.LEFT);
 			text.draw(g, block.status(), onScreen(one.status), fonts[2], block.statusColor(),
 				PageText.Align.RIGHT);
-			badge(g, st, block, onScreen(one.badge));
 		}
+
+		if (onScreen(one.badge).intersects(clip))
+			badge(g, st, block, onScreen(one.badge));
 
 		for (int i = 0; i < block.items().size(); i++)
 		{

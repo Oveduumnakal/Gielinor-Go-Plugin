@@ -20,6 +20,9 @@ final class BattleLayout
 	private static final double STRIPE_UNITS = 3;
 	private static final double BUTTON_UNITS = 34;
 
+	/** A city's badge is this many title lines tall. */
+	private static final int CITY_BADGE_LINES = 2;
+
 	/** One block, placed. */
 	static final class Placed
 	{
@@ -161,7 +164,10 @@ final class BattleLayout
 		int top = y + pad;
 		int titleH = fonts.bold.getHeight();
 		boolean badged = block.sigil() != BattleBlock.Sigil.NONE;
-		int badgeW = badged ? titleH : 0;
+		boolean city = badged && !block.city().isEmpty();
+		int side = badged ? titleH * (city ? CITY_BADGE_LINES : 1) : 0;
+		int badgeW = city ? side + gap / 2 : side;
+		int badgeBottom = top + side;
 		int statusW = block.status().isEmpty() ? 0 : fonts.small.stringWidth(block.status()) + pad;
 		statusW = Math.min(statusW, inner / 2);
 		Rectangle title = new Rectangle(x, top, Math.max(0, inner - statusW - badgeW), titleH);
@@ -174,7 +180,7 @@ final class BattleLayout
 		{
 			if (item.isButtons())
 			{
-				cursor += gap / 2;
+				cursor = Math.max(cursor, badgeBottom) + gap / 2;
 				items.add(new Rectangle(x, cursor, inner, buttonH));
 				buttons.add(row(item.buttons().size(), x, cursor, inner, buttonH, gap));
 				cursor += buttonH;
@@ -182,18 +188,19 @@ final class BattleLayout
 			else
 			{
 				FontMetrics fm = item.small() ? fonts.small : fonts.regular;
-				int lines = Math.max(1, TextLayout.plain(item.text(), fm, inner, 0).lineCount());
-				items.add(new Rectangle(x, cursor, inner, lines * fm.getHeight()));
+				int wide = cursor < badgeBottom ? Math.max(0, inner - badgeW) : inner;
+				int lines = Math.max(1, TextLayout.plain(item.text(), fm, wide, 0).lineCount());
+				items.add(new Rectangle(x, cursor, wide, lines * fm.getHeight()));
 				buttons.add(new ArrayList<>());
 				cursor += lines * fm.getHeight();
 			}
 		}
 
-		int bottom = cursor + pad;
+		int bottom = Math.max(cursor, badgeBottom) + pad;
 		Rectangle box = new Rectangle(0, y, width, bottom - y);
 		Placed placed = new Placed(block, box, title, status, new Rectangle(0, y, stripeW, box.height));
 		if (badged)
-			placed.badge = new Rectangle(x + inner - badgeW, top, badgeW, titleH);
+			placed.badge = new Rectangle(x + inner - side, top, side, side);
 
 		placed.items.addAll(items);
 		placed.buttons.addAll(buttons);

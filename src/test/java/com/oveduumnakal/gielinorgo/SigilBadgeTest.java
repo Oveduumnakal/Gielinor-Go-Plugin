@@ -57,7 +57,7 @@ public class SigilBadgeTest
 		BattleBlock plain = BattleModel.champion(champion(true, false));
 		BattleBlock gold = BattleModel.champion(champion(true, true));
 
-		assertEquals(BattleBlock.Sigil.NONE, none.sigil());
+		assertEquals(BattleBlock.Sigil.LOCKED, none.sigil());
 		assertEquals(BattleBlock.Sigil.NORMAL, plain.sigil());
 		assertEquals(BattleBlock.Sigil.GOLD, gold.sigil());
 		assertEquals("Sigil", plain.status());
