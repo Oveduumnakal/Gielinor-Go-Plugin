@@ -309,4 +309,6 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Follower bubbles.** They pop out, and go back, with the same bubbling motion as a wild creature's (the intro's
   battle demo shows it too), and a wild
   battle that plays itself now offers Switch too: the creature you pick steps in for the next attack. (#488, #490)
+- **Choosing who switches in.** In a battle, a click on the Switch bubble now asks which creature to bring in,
+  instead of bringing in the next one. (#544)
 - **Battle health bars.** The bars over the fighters in a battle use the colours of your window look. (#489)

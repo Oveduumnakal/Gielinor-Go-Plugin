@@ -752,7 +752,7 @@ final class FollowerBubbles
 		switch (dot.kind())
 		{
 			case SWITCH:
-				return pressSwitch(button);
+				return pressSwitch();
 			case ITEM:
 				return pressItem();
 			case RUN:
@@ -764,16 +764,12 @@ final class FollowerBubbles
 		}
 	}
 
-	/** In a battle a left click brings in the next creature; otherwise, and on a right click, the list opens. */
-	private Action pressSwitch(int button)
+	/** Either click opens the list, and the creature to bring out is picked there. */
+	private Action pressSwitch()
 	{
-		if (!offer.switchEnabled())
-			return Action.NONE;
+		if (offer.switchEnabled())
+			cluster = Cluster.MEMBERS;
 
-		if (button == LEFT && offer.inBattle())
-			return new Action(Action.Type.SWITCH, offer.others().get(0).index(), null);
-
-		cluster = Cluster.MEMBERS;
 		return Action.NONE;
 	}
 
@@ -836,7 +832,7 @@ final class FollowerBubbles
 				if (!dot.enabled())
 					return "No other creature to switch to";
 
-				return offer.inBattle() ? "Switch to " + offer.others().get(0).name() : "Switch lead";
+				return offer.inBattle() ? "Choose who to switch to" : "Switch lead";
 
 			case ITEM:
 				if (waiting)
