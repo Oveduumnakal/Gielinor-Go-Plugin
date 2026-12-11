@@ -33,6 +33,19 @@ interface PortraitSource
 	}
 
 	/**
+	 * Asks for a picture that nothing shows yet, so it is drawn after every picture that something is waiting to show.
+	 * A source with no queue to order treats it as any other request.
+	 *
+	 * @param speciesName the species name, as shown on a creature card
+	 * @param npcId the NPC id to draw it as, or 0 for the species' first
+	 * @param onReady receives the picture on the UI thread, see {@link #request(String, Consumer)}
+	 */
+	default void requestAhead(String speciesName, int npcId, Consumer<BufferedImage> onReady)
+	{
+		request(speciesName, npcId, onReady);
+	}
+
+	/**
 	 * Names a picture, so two variants of one species never share one.
 	 *
 	 * @param speciesName the species name or key

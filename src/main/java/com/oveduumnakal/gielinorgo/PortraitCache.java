@@ -5,9 +5,11 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.image.BufferedImage;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /**
@@ -24,6 +26,7 @@ final class PortraitCache
 	private final Map<String, BufferedImage> images = new ConcurrentHashMap<>();
 	private final Map<String, Long> arrived = new ConcurrentHashMap<>();
 	private final Set<String> asked = ConcurrentHashMap.newKeySet();
+	private final Set<String> askedAhead = ConcurrentHashMap.newKeySet();
 	private volatile Thread requester;
 
 	/**
@@ -53,23 +56,61 @@ final class PortraitCache
 			return have;
 
 		if (asked.add(key))
-		{
-			requester = Thread.currentThread();
-			try
-			{
-				source.request(species, npcId, picture ->
-				{
-					images.put(key, picture);
-					arrived.put(key, Thread.currentThread() == requester ? -1L : clock.getAsLong());
-				});
-			}
-			finally
-			{
-				requester = null;
-			}
-		}
+			ask(key, onReady -> source.request(species, npcId, onReady));
 
 		return images.get(key);
+	}
+
+	/**
+	 * Asks for the picture of every creature of the team now, so each is drawn before anything shows it. The source
+	 * draws one a game tick, which a pop-up that asked only when it opened would have to wait through.
+	 *
+	 * @param team the team
+	 */
+	void prepare(List<CreatureView> team)
+	{
+		for (CreatureView creature : team)
+			image(creature.name(), creature.npcId());
+	}
+
+	/**
+	 * Asks for the pictures of creatures nothing shows yet, such as those in storage, to be drawn once everything that
+	 * is wanted now has been. Showing one of them before then moves it up, through {@link #image(String, int)}.
+	 *
+	 * @param stored the creatures
+	 */
+	void prepareLater(List<CreatureView> stored)
+	{
+		for (CreatureView creature : stored)
+		{
+			String key = PortraitSource.cacheKey(creature.name(), creature.npcId());
+			if (!asked.contains(key) && askedAhead.add(key))
+				ask(key, onReady -> source.requestAhead(creature.name(), creature.npcId(), onReady));
+		}
+	}
+
+	/**
+	 * Sends one request. A picture may be answered twice, once for each way of asking, and keeps the time it first
+	 * arrived so that it never fades in again.
+	 *
+	 * @param key the picture's key
+	 * @param send hands the source what to call when the picture is ready
+	 */
+	private void ask(String key, Consumer<Consumer<BufferedImage>> send)
+	{
+		requester = Thread.currentThread();
+		try
+		{
+			send.accept(picture ->
+			{
+				arrived.putIfAbsent(key, Thread.currentThread() == requester ? -1L : clock.getAsLong());
+				images.put(key, picture);
+			});
+		}
+		finally
+		{
+			requester = null;
+		}
 	}
 
 	/**
@@ -101,5 +142,6 @@ final class PortraitCache
 		images.clear();
 		arrived.clear();
 		asked.clear();
+		askedAhead.clear();
 	}
 }

@@ -132,7 +132,9 @@ final class FollowerOffers
 	{
 		String species = game.speciesNameOf(creature);
 		String name = creature.nickname == null || creature.nickname.isEmpty() ? species : creature.nickname;
-		return new FollowerOffer.Member(index, name, species, creature.npcId, creature.level(),
+		Species found = game.speciesFor(creature.species);
+		int looks = found == null ? 0 : found.npcIdFor(creature.npcId);
+		return new FollowerOffer.Member(index, name, species, looks, creature.level(),
 			creature.fainted ? 0 : creature.hpFractionAt(now));
 	}
 

@@ -1800,6 +1800,8 @@ public class GielinorGoPlugin extends Plugin
 		lastTracker = state.tracker();
 		publishPins(trackerModel.frame(lastTracker, System.currentTimeMillis()));
 		partyShown = state.team();
+		windowPortraits.prepare(partyShown);
+		windowPortraits.prepareLater(state.storage());
 		publishPartyBox();
 	}
 
