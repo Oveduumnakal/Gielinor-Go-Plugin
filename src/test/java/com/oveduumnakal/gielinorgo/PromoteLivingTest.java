@@ -117,7 +117,7 @@ public class PromoteLivingTest
 		GoGame elite = new GoGame(table, new Random(7), () -> now, notice ->
 		{
 		});
-		elite.elite(EliteTable.load(new Gson(), new StringReader(json), table));
+		elite.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(json), table)));
 		for (int i = 0; i < 8; i++)
 			elite.data().sigils.add("city-" + i);
 

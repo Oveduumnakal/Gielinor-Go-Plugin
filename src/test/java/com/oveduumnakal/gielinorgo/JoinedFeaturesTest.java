@@ -52,7 +52,7 @@ public class JoinedFeaturesTest
 		species = new SpeciesTable(Arrays.asList(new Species("Mite", 1, CombatType.STAB),
 			new Species("Brute", 200, CombatType.STAB)));
 		game = new GoGame(species, new Random(7), () -> now, notice -> messages.add(notice.text()));
-		game.elite(EliteTable.load(new Gson(), new StringReader(elite()), species));
+		game.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(elite()), species)));
 		game.data().team.add(new Creature("brute", 60, now));
 		for (int i = 0; i < 8; i++)
 			game.data().sigils.add("city-" + i);

@@ -57,7 +57,7 @@ public class EliteRunTest
 		weak = EliteTable.load(new Gson(), new StringReader(json("Mite", 70)), species);
 		strong = EliteTable.load(new Gson(), new StringReader(json("Titan", 99)), species);
 		game = new GoGame(species, new Random(7), () -> now, notice -> messages.add(notice.text()));
-		game.elite(weak);
+		game.leagues(LeagueTable.single(weak));
 		game.data().team.add(new Creature("brute", 60, now));
 		for (int i = 0; i < 8; i++)
 			game.data().sigils.add("city-" + i);
@@ -216,7 +216,7 @@ public class EliteRunTest
 	@Test
 	public void aLossEndsTheRunAndTheNextAttemptStartsAtTheFirstTrainer()
 	{
-		game.elite(strong);
+		game.leagues(LeagueTable.single(strong));
 		TeamBattleResult lost = game.eliteChallenge();
 		assertNotNull(lost);
 		assertFalse(lost.won());
@@ -303,7 +303,7 @@ public class EliteRunTest
 		game.eliteChallenge();
 		long firstGain = lead().xp - before;
 		game.eliteForfeit();
-		game.data().eliteClears = 1;
+		game.data().leaguesWon.add(LeagueTable.SINGLE_ID);
 		lead().hpFraction = 1.0;
 		before = lead().xp;
 

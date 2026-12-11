@@ -5,29 +5,32 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.io.Reader;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 
 /**
- * The Elite challenge as data: the rectangle around the Champions' Guild, the five teams in the order they are
- * fought (four Elite trainers, then the Grand Champion) and the reward sizes. Loaded from {@code elite.json}. A team
- * is a {@link Champion} whose city field holds the opponent's name.
+ * One league's Elite challenge as data: where it is held, the five teams in the order they are fought (four Elite
+ * trainers, then the Grand Champion) and the reward sizes. Part of {@code leagues.json}. A team is a {@link Champion}
+ * whose city field holds the opponent's name.
  */
 final class EliteTable
 {
-	/** Resource path of the bundled Elite data, relative to this package. */
-	static final String RESOURCE = "elite.json";
+	/** Where a challenge is held when the data names no place. */
+	static final String DEFAULT_PLACE = "the Champions' Guild";
 
 	/** How many battles an Elite run is. */
 	static final int STAGES = 5;
 
-	/** The shape of {@code elite.json}. */
+	/** The shape of one challenge in the data. */
 	private static final class Raw
 	{
+		private String place;
 		private int minX;
 		private int minY;
 		private int maxX;
@@ -39,6 +42,7 @@ final class EliteTable
 		private List<Champion> stages;
 	}
 
+	private final String place;
 	private final int minX;
 	private final int minY;
 	private final int maxX;
@@ -51,6 +55,7 @@ final class EliteTable
 
 	private EliteTable(Raw raw, List<Champion> kept)
 	{
+		place = raw.place == null ? DEFAULT_PLACE : raw.place;
 		minX = raw.minX;
 		minY = raw.minY;
 		maxX = raw.maxX;
@@ -67,6 +72,41 @@ final class EliteTable
 
 		firstEgg = egg;
 		stages = Collections.unmodifiableList(kept);
+	}
+
+	private EliteTable(EliteTable other, List<Champion> teams)
+	{
+		place = other.place;
+		minX = other.minX;
+		minY = other.minY;
+		maxX = other.maxX;
+		maxY = other.maxY;
+		firstDragonJars = other.firstDragonJars;
+		firstSpecialtyJars = other.firstSpecialtyJars;
+		firstEgg = other.firstEgg;
+		laterDragonJars = other.laterDragonJars;
+		stages = Collections.unmodifiableList(teams);
+	}
+
+	/**
+	 * Makes the same challenge with the levels of a tier.
+	 *
+	 * @param tier the tier, 0 to 2, as {@link LeagueRules#tier} gives it
+	 * @return the challenge
+	 */
+	EliteTable atTier(int tier)
+	{
+		List<Champion> teams = new ArrayList<>();
+		for (Champion stage : stages)
+			teams.add(LeagueRules.elite(stage, tier));
+
+		return new EliteTable(this, teams);
+	}
+
+	/** @return where the challenge is held, such as {@code the Champions' Guild} */
+	String place()
+	{
+		return place;
 	}
 
 	/** @return a table with no challenge, so the Elite card never shows */
@@ -106,6 +146,23 @@ final class EliteTable
 		}
 	}
 
+	/**
+	 * Reads one challenge from a parsed piece of the leagues file, with the same rules as
+	 * {@link #load(Gson, Reader, SpeciesTable)}.
+	 *
+	 * @param gson the Gson to parse with
+	 * @param json the JSON object, or null for no challenge
+	 * @param species every catchable species
+	 * @return the table, empty when the JSON is missing, malformed or names an unknown species
+	 */
+	static EliteTable load(Gson gson, JsonElement json, SpeciesTable species)
+	{
+		if (json == null)
+			return empty();
+
+		return load(gson, new StringReader(json.toString()), species);
+	}
+
 	private static boolean usable(Champion stage, SpeciesTable species)
 	{
 		if (stage == null || stage.id() == null || stage.city() == null || stage.team().isEmpty())
@@ -133,11 +190,11 @@ final class EliteTable
 	}
 
 	/**
-	 * Checks whether a tile is inside the Champions' Guild rectangle, which includes the ground outside its door.
+	 * Checks whether a tile is where the challenge is held.
 	 *
 	 * @param x world x
 	 * @param y world y
-	 * @param plane world plane; the guild's door is on the surface, plane 0
+	 * @param plane world plane; every challenge is held on the surface, plane 0
 	 * @return true when the tile is inside
 	 */
 	boolean contains(int x, int y, int plane)

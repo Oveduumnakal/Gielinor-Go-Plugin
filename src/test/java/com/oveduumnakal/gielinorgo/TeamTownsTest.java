@@ -76,13 +76,13 @@ public class TeamTownsTest
 	}
 
 	@Test
-	public void theChampionCitiesAreUnchangedAndNoTownTilesAreAChampionsCity() throws IOException
+	public void aTownWithAChampionIsFoundByBothLists() throws IOException
 	{
 		TeamTowns towns = bundled();
 		ChampionTable champions = bundledChampions();
 
-		assertEquals(8, champions.all().stream().filter(c -> !c.rival()).count());
-		assertNull("Fortis is a town, not a champion's city", champions.at(1680, 3120, 0));
+		assertEquals(48, champions.all().stream().filter(c -> !c.rival()).count());
+		assertEquals("Civitas illa Fortis", champions.at(1680, 3120, 0).city());
 		assertNotNull(champions.at(3222, 3218, 0));
 		assertEquals("Lumbridge", champions.at(3222, 3218, 0).city());
 		assertFalse("a champion's city is not also in the town list by accident", towns.contains(3222, 3218));

@@ -38,7 +38,7 @@ final class Milestones
 	/** The id of the milestone for holding a gold sigil in every city. */
 	static final String GOLD_SIGILS_ID = "gold-sigils";
 
-	/** Gold sigils, one for every City Champion, that pay the {@link #GOLD_SIGILS_ID} milestone. */
+	/** Gold sigils, from any cities, that pay the {@link #GOLD_SIGILS_ID} milestone. */
 	static final int GOLD_SIGILS_NEEDED = 8;
 
 	/** Jars of every specialty type the gold sigils milestone pays. */
@@ -223,7 +223,7 @@ final class Milestones
 				new Reward(family.jar(), FAMILY_JARS, top, false)));
 		}
 
-		built.add(new Milestone(GOLD_SIGILS_ID, "Gold sigils in all " + GOLD_SIGILS_NEEDED + " cities",
+		built.add(new Milestone(GOLD_SIGILS_ID, "Gold sigils in " + GOLD_SIGILS_NEEDED + " cities",
 			GOLD_SIGILS_NEEDED, null, new Reward(null, 0, Rarity.EPIC, false, GOLD_SIGILS_SPECIALTY_JARS, false)));
 		all = Collections.unmodifiableList(built);
 	}

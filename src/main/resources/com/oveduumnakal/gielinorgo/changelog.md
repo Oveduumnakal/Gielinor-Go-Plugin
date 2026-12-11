@@ -5,7 +5,7 @@
 Gielinor Go is a creature-raising side game for RuneLite. Monsters near you turn wild, and you catch them with jars.
 Your XP in any skill trains a team of six that learns moves, evolves and hatches from eggs.
 Battles play themselves, or you can choose each turn.
-You can fight wild creatures, eight City Champions, the Elite challenge and your friends.
+You can fight wild creatures, City Champions in six regional leagues, their Elite challenges and your friends.
 A Creature Log, daily tasks and daily events give you goals.
 
 ## Detailed Breakdown
@@ -61,8 +61,10 @@ A Creature Log, daily tasks and daily events give you goals.
 
 - **Creature Log.** Every species you have caught, seen or still need, with rewards at five milestones. (#26)
 - **Daily and weekly tasks.** Three tasks a day and one a week, paid when you finish them. (#28)
-- **City Champions and the Elite challenge.** Eight champions, eight sigils and the Grand Champion title.
-  (#1, #26, #72)
+- **City Champions and the Elite challenge.** Sigils to win, an Elite challenge to clear and the Grand Champion
+  title. (#1, #26, #72)
+- **Regional leagues.** Six leagues of eight champions, each with its own Elite challenge. Start in any of them; each
+  gets harder with every other league you win. Sigils you already hold are kept. (#541)
 - **Champion card edge.** The colored stripe on a champion card now follows the card's rounded corners. (#279)
 - **Sigil badges.** Champion cards and the champions heading now show a shield badge, plain for a sigil and filled
   with a star for a gold sigil. (#280)
@@ -182,8 +184,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **A rival.** Bryn takes the starter that beats yours and challenges you five times from the Battle tab. (#95)
 - **Bond.** Your lead earns hearts as it walks and wins with you: hearts on its summary card, and up to 5% more XP. Its name tag shows its level
   after the name. (#96, #336)
-- **Champion rematches.** After the Elite clear each City Champion fights again with six creatures at levels 80 to 99,
-  for a gold sigil and a daily reward. (#97)
+- **Champion rematches.** Once you win a league its City Champions fight again with six creatures, for a gold sigil
+  and a daily reward. (#97)
 - **Choose your turns against friends.** When you both have Choose battle actions on, a friend battle is played
   turn by turn. (#98)
 - **Painted window.** A new in-game window drawn on the game screen, with six tabs and two looks. The jar button on

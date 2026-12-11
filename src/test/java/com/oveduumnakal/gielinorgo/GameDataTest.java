@@ -129,12 +129,16 @@ public class GameDataTest
 	@Test
 	public void championsAreCompleteAndGetHarder()
 	{
-		assertEquals(8, champions.size());
+		assertEquals(48, champions.size());
 		assertEquals("lumbridge", champions.get(0).id());
 		Set<String> ids = new HashSet<>();
 		int previousTop = 0;
-		for (Champion champion : champions)
+		for (int i = 0; i < champions.size(); i++)
 		{
+			Champion champion = champions.get(i);
+			if (i % 8 == 0)
+				previousTop = 0;
+
 			assertTrue(champion.id() + ": id must be lowercase letters and hyphens", champion.id().matches("[a-z-]+"));
 			assertTrue(champion.id() + " is listed twice", ids.add(champion.id()));
 			assertFalse(champion.city().isEmpty());
@@ -235,55 +239,89 @@ public class GameDataTest
 	}
 
 	@Test
-	public void theEliteChallengeIsMadeOfRealStrongSpeciesAndGetsHarder() throws IOException
+	public void everyLeagueHasEightOfTheChampionsAndNoneIsInTwo() throws IOException
 	{
-		EliteTable elite;
-		try (Reader reader = open(EliteTable.RESOURCE))
+		List<League> all = leagues()
+			.all();
+		List<String> listed = new ArrayList<>();
+		for (League league : all)
 		{
-			elite = EliteTable.load(gson, reader, species);
+			assertEquals(league.id() + ": towns", 8, league.towns().size());
+			listed.addAll(league.towns());
 		}
 
-		assertTrue("elite.json did not load: every species must exist and there must be 5 teams", elite.available());
-		int previousTop = 0;
-		for (int i = 0; i < elite.stages().size(); i++)
-		{
-			Champion stage = elite.stages().get(i);
-			boolean grand = i == elite.stages().size() - 1;
-			assertEquals(stage.id() + ": team size", grand ? 6 : 5, stage.team().size());
-			int last = 0;
-			for (Champion.Member member : stage.team())
-			{
-				Species found = species.find(member.species());
-				assertEquals(member.species(), found.name());
-				assertTrue(member.species() + " must be Epic or Legendary",
-					found.rarity().ordinal() >= Rarity.EPIC.ordinal());
-				assertTrue(stage.id() + ": levels must not fall within a team", member.level() >= last);
-				assertTrue(stage.id() + ": level range", grand ? member.level() >= 80 && member.level() <= 99
-					: member.level() >= 60 && member.level() <= 85);
-				last = member.level();
-			}
+		List<String> ids = new ArrayList<>();
+		for (Champion champion : champions)
+			ids.add(champion.id());
 
-			assertTrue(stage.id() + ": must be stronger than the one before", stage.topLevel() > previousTop);
-			previousTop = stage.topLevel();
+		assertEquals(6, all.size());
+		assertEquals("the champions are listed league by league", ids, listed);
+		League first = all.get(0);
+		assertEquals(LeagueRules.FIRST, first.id());
+	}
+
+	@Test
+	public void everyEliteChallengeIsMadeOfRealStrongSpeciesAndGetsHarder() throws IOException
+	{
+		List<League> all = leagues()
+			.all();
+		for (League league : all)
+		{
+			EliteTable elite = league.elite();
+			assertTrue(league.id() + ": every species must exist and there must be 5 teams", elite.available());
+			int previousTop = 0;
+			for (int i = 0; i < elite.stages().size(); i++)
+			{
+				Champion stage = elite.stages().get(i);
+				boolean grand = i == elite.stages().size() - 1;
+				assertEquals(stage.id() + ": team size", grand ? 6 : 5, stage.team().size());
+				int last = 0;
+				for (Champion.Member member : stage.team())
+				{
+					Species found = species.find(member.species());
+					assertEquals(member.species(), found.name());
+					assertTrue(member.species() + " must be Epic or Legendary",
+						found.rarity().ordinal() >= Rarity.EPIC.ordinal());
+					assertTrue(stage.id() + ": levels must not fall within a team", member.level() >= last);
+					assertTrue(stage.id() + ": level range", member.level() >= 55 && member.level() <= 75);
+					last = member.level();
+				}
+
+				assertTrue(stage.id() + ": must be stronger than the one before", stage.topLevel() > previousTop);
+				previousTop = stage.topLevel();
+			}
 		}
 	}
 
 	@Test
-	public void theEliteRectangleOverlapsNoCityAndCoversTheGuildDoor() throws IOException
+	public void noEliteRectangleOverlapsACityOrAnotherElite() throws IOException
 	{
-		EliteTable elite;
-		try (Reader reader = open(EliteTable.RESOURCE))
+		LeagueTable table = leagues();
+		List<League> all = table.all();
+		for (League league : all)
 		{
-			elite = EliteTable.load(gson, reader, species);
+			for (Champion city : champions)
+				assertFalse(league.id() + "'s Elite overlaps " + city.id(), league.elite().overlaps(city));
 		}
 
-		for (Champion city : champions)
-			assertFalse("the Elite rectangle overlaps " + city.id(), elite.overlaps(city));
+		assertEquals(LeagueRules.FIRST, eliteId(table, 3191, 3367));
+		assertEquals("asgarnia", eliteId(table, 2893, 3510));
+		assertEquals("kandarin", eliteId(table, 2728, 3348));
+		assertEquals("morytania", eliteId(table, 3565, 3290));
+	}
 
-		assertTrue(elite.contains(3191, 3357, 0));
-		assertTrue(elite.contains(3191, 3367, 0));
-		assertTrue(elite.contains(3185, 3352, 0));
-		assertTrue(elite.contains(3197, 3366, 0));
+	private static String eliteId(LeagueTable table, int x, int y)
+	{
+		League league = table.eliteAt(x, y, 0);
+		return league.id();
+	}
+
+	private LeagueTable leagues() throws IOException
+	{
+		try (Reader reader = open(LeagueTable.RESOURCE))
+		{
+			return LeagueTable.load(gson, reader, species);
+		}
 	}
 
 	private JsonObject movesFile() throws IOException

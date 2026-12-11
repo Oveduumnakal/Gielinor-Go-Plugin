@@ -584,10 +584,33 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 ### City Champions
 
-- **Eight cities, eight champions**
+- **Six leagues, eight champions each**
 
-  From Lumbridge to Yanille, each city has a champion with a team of three. Stand in the city, open the Battle
-  tab and challenge them with your whole team. Your first win earns the city's sigil and a stack of better jars.
+  Forty-eight cities and towns each have a champion with a team of three. Stand in the city, open the Battle tab and
+  challenge them with your whole team. Your first win earns the city's sigil and a stack of better jars. No town needs
+  a Master or Grandmaster quest to reach.
+
+  | League | Cities, easiest first |
+  |---|---|
+  | Misthalin & Desert | Lumbridge, Draynor Village, Al Kharid, Varrock, Edgeville, Pollnivneach, Nardah, Sophanem |
+  | Asgarnia & Karamja | Port Sarim, Taverley, Burthorpe, Brimhaven, Falador, Tai Bwo Wannai, Shilo Village, Mor Ul Rek |
+  | Kandarin | Witchaven, Port Khazard, Catherby, Tree Gnome Village, Tree Gnome Stronghold, Seers' Village, East Ardougne, Yanille |
+  | Fremennik & Troll Country | Rellekka, Miscellania, Neitiznot, Keldagrim, Etceteria, Jatizso, Lunar Isle, Troll Stronghold |
+  | Morytania | Port Phasmatys, Canifis, Mort'ton, Burgh de Rott, Slepe, Mos Le'Harmless, Meiyerditch, Ver Sinhaza |
+  | Kourend & Varlamore | Port Piscarilius, Hosidius, Auburnvale, Tal Teklan, Lovakengj, Shayzien, Arceuus, Civitas illa Fortis |
+
+  The Battle tab has a card for each league with how many of its sigils you hold. The league you are standing in is
+  open; **Show** and **Hide** open and close the others.
+
+- **Start anywhere**
+
+  Every league is open from the start. Each one gets harder with the number of *other* leagues you have won:
+
+  | Other leagues won | City Champions | Elite challenge |
+  |---|---|---|
+  | None | levels 3 to 56 | levels 55 to 75 |
+  | One or two | levels 45 to 75 | levels 70 to 88 |
+  | Three or more | levels 65 to 85 | levels 81 to 96 |
 
   With **Battle animations** on, the battle is acted out beside you: the champion's first creature fades in about 3
   tiles away, your lead walks up to it, and they fight with the same attacks, arrows and breath as a wild battle.
@@ -601,13 +624,14 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Rematches**
 
-  Once you have cleared the Elite challenge, every City Champion fields a second team of six creatures at levels 54
-  to 81, harder in each later city. The **Rematch** button on the champion's card fights it in the same way as the
+  Once you have won a league, each of its City Champions fields a second team of six creatures, at levels 54 to 81
+  (68 to 90 with one or two other leagues won, 80 to 96 with three or more), harder in each later city. The
+  **Rematch** button on the champion's card fights it in the same way as the
   first battle, in the city, automatic or turn by turn. Your first rematch win in a city turns its sigil **gold** and
-  pays 5 Dragon jars. Win in all eight cities and the Log pays an Epic egg and 3 of every specialty jar. After that
+  pays 5 Dragon jars. Win in any eight cities and the Log pays an Epic egg and 3 of every specialty jar. After that
   each champion pays 1 Dragon jar once per UTC day, the same day as the daily tasks; the card says "Reward ready" or
   when it comes back. A rematch won on a day that champion has already paid gives half the creature XP and nothing
-  else. Rematches are not open during an Elite run. Before the first Elite clear, a champion is fought with the first
+  else. Rematches are not open during an Elite run. Until you have won its league, a champion is fought with the first
   team only.
 
 ### Your rival
@@ -623,8 +647,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Five battles**
 
-  Battle 1 opens with 2 sigils, battle 2 with 4, battle 3 with 6, battle 4 with 8, and battle 5 after your first
-  Elite clear. Bryn brings 2 creatures, then 3, 4, 5 and 6, from level 12 up to levels 59 to 77, and the starter
+  Battle 1 opens with 2 sigils, battle 2 with 4, battle 3 with 6, battle 4 with 8 (from any league), and battle 5
+  after your first Elite clear. Bryn brings 2 creatures, then 3, 4, 5 and 6, from level 12 up to levels 59 to 77, and the starter
   evolves along the way. The teams are fixed for each starter and are picked to answer its weak style. You can fight
   anywhere, with your whole team, and the battle plays like a City Champion battle: automatic, or turn by turn with
   **Choose battle actions**. It cannot be started during an Elite run. Bryn speaks before and after each battle,
@@ -640,13 +664,23 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 ### Elite challenge
 
-- **For Grand Champions to be**
+- **One for each league**
 
-  Once you hold all eight City Champion sigils, the Battle tab shows an **Elite challenge** card under the
-  champions. Go to the Champions' Guild south-west of Varrock (the ground in front of its door counts, so you do not
-  need the quest points the real guild asks for) and press **Challenge**. You fight four Elite trainers with five
-  creatures each at levels 61 to 81, then the Grand Champion with six at levels 81 to 96, all Epic or Legendary
-  creatures, back to back with your whole team.
+  Once you hold all eight sigils of a league, its **Elite challenge** card unlocks under its champions. Go to the place
+  it is held and press **Challenge**. The ground in front of a guild's door counts, so you do not need to be able to
+  go in.
+
+  | League | Elite challenge held at |
+  |---|---|
+  | Misthalin & Desert | the Champions' Guild, south-west of Varrock |
+  | Asgarnia & Karamja | the Heroes' Guild, north of Taverley |
+  | Kandarin | the Legends' Guild, north-east of Ardougne |
+  | Fremennik & Troll Country | Waterbirth Island (Jarvald sails there from Rellekka) |
+  | Morytania | the Barrows |
+  | Kourend & Varlamore | Kourend Castle |
+
+  You fight four Elite trainers with five creatures each, then the Grand Champion with six, all Epic or Legendary
+  creatures, back to back with your whole team. Their levels are in the table under **City Champions**.
 
 - **No resting**
 
@@ -667,9 +701,15 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Rewards**
 
-  The first clear earns the title **Grand Champion** (shown in the window), 10 Dragon jars, 3 of every
-  specialty jar and a Legendary egg. Clearing it again pays 2 Dragon jars. Beating Elite trainers pays creature XP,
-  half as much once you have cleared the challenge.
+  The first clear of each league's challenge wins that league and pays 10 Dragon jars, 3 of every specialty jar and a
+  Legendary egg. Your first win of any league earns the title **Grand Champion** (shown in the window). Clearing a
+  challenge again pays 2 Dragon jars. Beating Elite trainers pays creature XP, half as much once you have won that
+  league.
+
+- **If you played before the leagues**
+
+  Your sigils are kept: each counts for the league its city is now in. If you had cleared the Elite challenge, you
+  have won Misthalin & Desert, you keep your title, and the rematches you had open stay open.
 
 ### Friends
 
