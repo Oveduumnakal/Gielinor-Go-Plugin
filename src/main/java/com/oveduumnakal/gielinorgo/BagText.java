@@ -94,12 +94,15 @@ final class BagText
 
 	/**
 	 * @param shown the title the player shows, or null
-	 * @return {@code Grand Champion}, {@code Master Collector} or {@code Trainer}
+	 * @return {@code Grand Champion}, {@code Master Collector}, {@code Researcher} or {@code Trainer}
 	 */
 	static String titleName(String shown)
 	{
 		if (GoGame.TITLE_GRAND_CHAMPION.equals(shown))
 			return "Grand Champion";
+
+		if (GoGame.TITLE_RESEARCHER.equals(shown))
+			return "Researcher";
 
 		return GoGame.TITLE_MASTER_COLLECTOR.equals(shown) ? "Master Collector" : "Trainer";
 	}

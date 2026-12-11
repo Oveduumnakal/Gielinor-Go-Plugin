@@ -27,6 +27,14 @@ class Egg {
   tilesTotal: int
 }
 enum Gender { MALE, FEMALE }
+class ResearchRecord {
+  cave: boolean
+  evolved: boolean
+  move: boolean
+  night: boolean
+  paid: boolean
+  wins: int
+}
 class RivalProgress {
   starter: String
   won: int
@@ -48,6 +56,7 @@ class SaveData {
   milestones: Set<String>
   osrsXp: Map<String, Integer>
   rematchDay: Map<String, Long>
+  research: Map<String, ResearchRecord>
   rival: RivalProgress
   seen: Set<String>
   selectedJar: String

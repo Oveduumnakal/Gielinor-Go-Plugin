@@ -115,6 +115,9 @@ final class SaveData
 	 */
 	boolean introDone;
 
+	/** Research progress by species key. Null in saves from before research existed, which have none. */
+	Map<String, ResearchRecord> research = new HashMap<>();
+
 	/** Species key of the catch chain, or null for none. Null in saves from before chains existed. */
 	String chainSpecies;
 
@@ -179,6 +182,8 @@ final class SaveData
 				rival = null;
 		}
 
+		research = research == null ? new HashMap<>() : new HashMap<>(research);
+		research.values().removeIf(record -> record == null);
 		chainCount = chainSpecies == null ? 0 : Math.max(0, chainCount);
 		if (chainCount == 0)
 			chainSpecies = null;

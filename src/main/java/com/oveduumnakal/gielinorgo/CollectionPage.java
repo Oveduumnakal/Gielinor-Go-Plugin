@@ -393,7 +393,13 @@ final class CollectionPage
 	{
 		StringBuilder text = new StringBuilder(shownName(entry));
 		for (String line : detailLines(entry))
-			text.append('\n').append(line);
+		{
+			ResearchView research = entry.research();
+			if (research != null && line.equals(research.summary()))
+				text.append('\n').append(String.join("\n", research.lines()));
+			else
+				text.append('\n').append(line);
+		}
 
 		return text.toString();
 	}
@@ -401,7 +407,7 @@ final class CollectionPage
 	/**
 	 * @param entry a species
 	 * @return the lines under the name in the details strip: where to get it, then, for a species the player has met,
-	 *         its examine text and its evolution line
+	 *         its research, its examine text and its evolution line
 	 */
 	static List<String> detailLines(LogEntry entry)
 	{
@@ -411,6 +417,9 @@ final class CollectionPage
 
 		if (!CollectionFilter.known(entry))
 			return lines;
+
+		if (entry.research() != null)
+			lines.add(entry.research().summary());
 
 		if (entry.examine() != null)
 			lines.add(entry.examine());
