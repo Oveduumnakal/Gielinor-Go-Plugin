@@ -54,6 +54,11 @@ public class CatchSceneTest
 	{
 		assertTrue(CatchScene.REACT_TICK > CatchScene.THROW_TICKS);
 		assertTrue(CatchScene.LAND_TICK < CatchScene.REACT_TICK);
+		assertEquals(CatchScene.REACT_TICK, CatchScene.reactTick(CatchOutcome.CAUGHT));
+		int cry = CatchScene.reactTick(CatchOutcome.FLED);
+		int rage = CatchScene.reactTick(CatchOutcome.BROKE_FREE);
+		assertTrue("cries once it has popped back out", cry > TargetScript.OUT_TICK);
+		assertTrue("rages once it has broken back out", rage > TargetScript.OUT_TICK);
 	}
 
 	@Test

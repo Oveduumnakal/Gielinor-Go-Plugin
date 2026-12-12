@@ -119,23 +119,24 @@ final class BodyCatch
 	/**
 	 * Tells whether a lying body gets up on this tick.
 	 *
-	 * @return true when its second act starts, it was lying and it breaks free or flees
+	 * @return true when it turns, it was lying and it breaks free or flees: as its second act starts when it breaks
+	 *     free, as it pops back out of the jar when it flees
 	 */
 	boolean getsUp()
 	{
-		return lying && !staysDown && scriptAge() == TargetScript.ACT_TICK
+		return lying && !staysDown && scriptAge() == TargetScript.turnTick(outcome)
 			&& TargetScript.turnOf(outcome) != TargetScript.Turn.NONE;
 	}
 
-	/** @return how the body turns on this tick, or none: it turns when its second act starts */
+	/** @return how the body turns on this tick, or none: see {@link TargetScript#turnTick} */
 	TargetScript.Turn turn()
 	{
-		return scriptAge() == TargetScript.ACT_TICK && !staysDown
+		return scriptAge() == TargetScript.turnTick(outcome) && !staysDown
 			? TargetScript.turnOf(outcome)
 			: TargetScript.Turn.NONE;
 	}
 
-	/** @return how big the body is drawn, from 1 down to 0; only a caught creature shrinks */
+	/** @return how big the body is drawn, from 1 down to 0: a caught or fleeing creature shrinks into the jar */
 	double size()
 	{
 		return TargetScript.size(outcome, scriptAge());

@@ -43,8 +43,10 @@ public class TargetScriptTest
 	@Test
 	public void theSecondActIsTheRightOne()
 	{
-		int at = TargetScript.LAND + 20;
-		assertEquals(TargetScript.ACT_TICK, at);
+		assertEquals(TargetScript.LAND + 20, TargetScript.ACT_TICK);
+		assertEquals(TargetScript.Step.NONE, TargetScript.stepAt(CatchOutcome.BROKE_FREE, TargetScript.ACT_TICK));
+		int at = TargetScript.ATTACK_TICK;
+		assertEquals("attacks once it has popped back out", TargetScript.OUT_TICK + TargetScript.POP_OUT_TICKS, at);
 		assertEquals(TargetScript.Step.ATTACK, TargetScript.stepAt(CatchOutcome.BROKE_FREE, at));
 		assertEquals(TargetScript.Step.NONE, TargetScript.stepAt(CatchOutcome.CAUGHT, at));
 		assertEquals(TargetScript.Step.NONE, TargetScript.stepAt(CatchOutcome.FLED, at));
@@ -87,29 +89,33 @@ public class TargetScriptTest
 		assertEquals(1.0, TargetScript.opacity(CatchOutcome.FLED, TargetScript.ACT_TICK), 0.0);
 		assertEquals(0.0, TargetScript.opacity(CatchOutcome.FLED, TargetScript.FLED_END), 0.0);
 		assertEquals(0.0, TargetScript.runTiles(CatchOutcome.FLED, TargetScript.ACT_TICK), 0.0);
-		assertEquals(3.0, TargetScript.runTiles(CatchOutcome.FLED, TargetScript.FLED_END), 1e-9);
-		assertEquals(3.0, TargetScript.runTiles(CatchOutcome.FLED, TargetScript.FLED_END + 50), 1e-9);
+		assertEquals(4.0, TargetScript.runTiles(CatchOutcome.FLED, TargetScript.FLED_END), 1e-9);
+		assertEquals(4.0, TargetScript.runTiles(CatchOutcome.FLED, TargetScript.FLED_END + 50), 1e-9);
 		double opacity = 1.0;
 		double run = 0.0;
 		for (int age = 0; age <= TargetScript.FLED_END + 10; age++)
 		{
 			double now = TargetScript.opacity(CatchOutcome.FLED, age);
 			double ran = TargetScript.runTiles(CatchOutcome.FLED, age);
-			assertTrue("age " + age, now <= opacity && ran >= run && ran <= 3.0);
+			assertTrue("age " + age, now <= opacity && ran >= run && ran <= 4.0);
 			opacity = now;
 			run = ran;
 		}
 
-		assertEquals(TargetScript.LAND + 80, TargetScript.FLED_END);
+		assertEquals(TargetScript.DASH_TICK + TargetScript.RUN_TICKS, TargetScript.FLED_END);
 	}
 
 	@Test
 	public void aCreatureThatBrokeFreeComesBackAtTheEnd()
 	{
 		CatchOutcome broke = CatchOutcome.BROKE_FREE;
-		assertEquals(TargetScript.LAND + 60, TargetScript.BROKE_FREE_END);
-		assertEquals(1.0, TargetScript.size(broke, TargetScript.ACT_TICK + 10), 0.0);
-		assertEquals(1.0, TargetScript.opacity(broke, TargetScript.ACT_TICK + 10), 0.0);
+		assertEquals(TargetScript.ATTACK_TICK + TargetScript.ATTACK_TICKS, TargetScript.BROKE_FREE_END);
+		for (int age = 0; age <= TargetScript.CAUGHT_END; age++)
+			assertEquals(TargetScript.size(CatchOutcome.CAUGHT, age), TargetScript.size(broke, age), 1e-12);
+
+		assertEquals("in the jar", 0.0, TargetScript.size(broke, TargetScript.OUT_TICK - 1), 0.0);
+		assertEquals(1.0, TargetScript.size(broke, TargetScript.ATTACK_TICK + 10), 0.0);
+		assertEquals(1.0, TargetScript.opacity(broke, TargetScript.ATTACK_TICK + 10), 0.0);
 	}
 
 	@Test
@@ -138,5 +144,39 @@ public class TargetScriptTest
 
 			assertTrue(TargetScript.done(outcome, 0));
 		}
+	}
+
+	@Test
+	public void aFleeingCreatureStandsStartledThenDashesFasterAndFadesLate()
+	{
+		CatchOutcome fled = CatchOutcome.FLED;
+		assertEquals(0.0, TargetScript.runTiles(fled, TargetScript.DASH_TICK), 0.0);
+		assertEquals(1.0, TargetScript.opacity(fled, TargetScript.DASH_TICK), 0.0);
+		int length = TargetScript.FLED_END - TargetScript.DASH_TICK;
+		int quarter = TargetScript.DASH_TICK + length / 4;
+		int last = TargetScript.FLED_END - length / 4;
+		double early = TargetScript.runTiles(fled, quarter) - TargetScript.runTiles(fled, TargetScript.DASH_TICK);
+		double late = TargetScript.runTiles(fled, TargetScript.FLED_END) - TargetScript.runTiles(fled, last);
+		assertTrue("it speeds up", late > 2 * early);
+		int halfway = TargetScript.DASH_TICK + length / 2;
+		assertEquals("still solid halfway", 1.0, TargetScript.opacity(fled, halfway), 0.0);
+		assertTrue(TargetScript.opacity(fled, last) < 1.0);
+	}
+
+	@Test
+	public void aFleeingCreatureShrinksIntoTheJarLikeACatchThenPopsBackOut()
+	{
+		CatchOutcome fled = CatchOutcome.FLED;
+		for (int age = 0; age <= TargetScript.CAUGHT_END; age++)
+			assertEquals(TargetScript.size(CatchOutcome.CAUGHT, age), TargetScript.size(fled, age), 1e-12);
+
+		assertEquals(0.0, TargetScript.size(fled, TargetScript.OUT_TICK - 1), 0);
+		assertFalse("hidden in the jar", TargetScript.copyShown(fled, TargetScript.OUT_TICK - 1));
+		assertTrue(TargetScript.size(fled, TargetScript.OUT_TICK + 2) > 0.5);
+		assertEquals(1.0, TargetScript.size(fled, TargetScript.OUT_TICK + TargetScript.POP_OUT_TICKS), 0);
+		assertTrue(TargetScript.copyShown(fled, TargetScript.DASH_TICK));
+		assertEquals(TargetScript.OUT_TICK, TargetScript.turnTick(fled));
+		assertEquals(TargetScript.OUT_TICK, TargetScript.turnTick(CatchOutcome.BROKE_FREE));
+		assertTrue("the run starts after it is out", TargetScript.DASH_TICK > TargetScript.OUT_TICK);
 	}
 }

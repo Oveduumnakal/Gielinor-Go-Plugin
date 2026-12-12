@@ -74,20 +74,22 @@ public class BodyCatchTest
 	}
 
 	@Test
-	public void aLyingCreatureThatBreaksFreeGetsUpAndAttacksOnItsSecondAct()
+	public void aLyingCreatureThatBreaksFreeGetsUpAsItPopsOutThenAttacks()
 	{
-		BodyCatch scene = at(CatchOutcome.BROKE_FREE, true, TargetScript.ACT_TICK);
+		BodyCatch scene = at(CatchOutcome.BROKE_FREE, true, TargetScript.OUT_TICK);
 		assertTrue(scene.getsUp());
-		assertEquals(TargetScript.Step.ATTACK, scene.step());
 		assertEquals(TargetScript.Turn.TO_PLAYER, scene.turn());
-		assertFalse(at(CatchOutcome.BROKE_FREE, true, TargetScript.ACT_TICK - 1).getsUp());
-		assertFalse(at(CatchOutcome.BROKE_FREE, true, TargetScript.ACT_TICK + 1).getsUp());
+		assertEquals(TargetScript.Step.ATTACK, at(CatchOutcome.BROKE_FREE, true, TargetScript.ATTACK_TICK).step());
+		assertFalse(at(CatchOutcome.BROKE_FREE, true, TargetScript.ACT_TICK).getsUp());
+		assertFalse(at(CatchOutcome.BROKE_FREE, true, TargetScript.OUT_TICK - 1).getsUp());
+		assertFalse(at(CatchOutcome.BROKE_FREE, true, TargetScript.OUT_TICK + 1).getsUp());
 	}
 
 	@Test
-	public void aLyingCreatureThatFleesGetsUpAndTurnsAway()
+	public void aLyingCreatureThatFleesGetsUpAndTurnsAwayAsItPopsBackOut()
 	{
-		BodyCatch scene = at(CatchOutcome.FLED, true, TargetScript.ACT_TICK);
+		assertFalse(at(CatchOutcome.FLED, true, TargetScript.ACT_TICK).getsUp());
+		BodyCatch scene = at(CatchOutcome.FLED, true, TargetScript.OUT_TICK);
 		assertTrue(scene.getsUp());
 		assertEquals(TargetScript.Turn.AWAY, scene.turn());
 	}

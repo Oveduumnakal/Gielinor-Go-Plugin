@@ -39,6 +39,18 @@ final class JarShatter
 	/** How fast the cork leaves the jar, in jar heights a second: high enough to rise about twice the jar's height. */
 	static final double CORK_SPEED = 8.5;
 
+	/** How long the pop of a cork lasts when the creature gets out and runs, in seconds. */
+	static final double POP_SECONDS = JarLanding.POP_TICKS * 0.02;
+
+	/** How fast a cork pops when the creature gets out and runs, in jar heights a second: about a jar's height up. */
+	private static final double POP_SPEED = 4.5;
+
+	/** The latest a popping cork may come to rest, as a share of its pop, so it is down before it fades. */
+	private static final double POP_DOWN_BY = 0.72;
+
+	/** How much smoke a popping cork gives, against a shattering jar's. */
+	private static final double POP_SMOKE = 0.4;
+
 	/** How solid the smoke is when it first puffs out, from 0 to 1; it thins from there. */
 	static final double SMOKE_ALPHA = 0.45;
 
@@ -328,7 +340,8 @@ final class JarShatter
 
 		double[] corkStart = {0, (JarShapes.HEIGHT - 14) / JarShapes.HEIGHT};
 		double corkSpin = (random.nextBoolean() ? 1 : -1) * (9 + 4 * random.nextDouble());
-		Path cork = cork(corkStart, random);
+		Path cork = cork(corkStart, new double[] {CORK_SPEED * 0.75, CORK_SPEED * 0.5}, new double[] {1.2, 0.6},
+			CORK_DOWN_BY * SECONDS, random);
 		double plenty = 1 + (random.nextDouble() * 2 - 1) * PLENTY;
 		smoke(out, cork, corkStart, t, smoke(type), plenty, random);
 		specks(out, cork, t, spill, plenty, random);
@@ -337,16 +350,49 @@ final class JarShatter
 	}
 
 	/**
-	 * Picks the cork's flight for one break: some pops go higher than others, and the cork comes down to one side or
-	 * the other, sometimes with a small bounce, always at rest before the pieces start to fade.
+	 * Gives the cork of a jar the creature got out of, at one moment: it pops up off the jar with a little smoke,
+	 * lower than when a jar breaks, and comes down to one side, bouncing once, before it fades.
+	 *
+	 * @param type the jar, which colours the cork and the smoke
+	 * @param progress how far along the pop is, from 0 to 1
+	 * @param seed picks the pop; the same seed pops the cork the same way
+	 * @return the cork and its smoke, nothing outside 0 to 1
 	 */
-	private static Path cork(double[] start, Random random)
+	static List<Piece> popped(JarType type, double progress, long seed)
 	{
-		double rise = CORK_SPEED * (0.75 + 0.5 * random.nextDouble());
+		if (progress < 0 || progress > 1)
+			return Collections.emptyList();
+
+		double t = progress * POP_SECONDS;
+		double alpha = progress < FADE_FROM ? 1.0 : (1 - progress) / (1 - FADE_FROM);
+		Random random = new Random(seed * 19 + 3);
+		double[] start = {0, (JarShapes.HEIGHT - 14) / JarShapes.HEIGHT};
+		Path cork = cork(start, new double[] {POP_SPEED * 0.85, POP_SPEED * 0.3}, new double[] {0.5, 0.5},
+			POP_DOWN_BY * POP_SECONDS, random);
+		double spin = (random.nextBoolean() ? 1 : -1) * (7 + 4 * random.nextDouble());
+		List<Piece> out = new ArrayList<>();
+		smoke(out, cork, start, t, smoke(type), POP_SMOKE, random);
+		out.add(cork.piece(Kind.CORK, cork(), t, spin, JarShapes.cork(type).getRGB() & 0xFFFFFF, alpha));
+		return out;
+	}
+
+	/**
+	 * Picks a cork's flight for one pop: some go higher than others, and the cork comes down half a jar's width to a
+	 * jar and a half to one side or the other, half the time with a small bounce, always at rest by a given time.
+	 *
+	 * @param start where the cork leaves the jar
+	 * @param speed the slowest it leaves upward and how much faster it may go, in jar heights a second
+	 * @param hop the smallest bounce and how much bigger it may be, in jar heights a second
+	 * @param last the latest it may come to rest, in seconds
+	 * @param random picks the flight
+	 * @return the flight
+	 */
+	private static Path cork(double[] start, double[] speed, double[] hop, double last, Random random)
+	{
+		double rise = speed[0] + speed[1] * random.nextDouble();
 		double side = (random.nextBoolean() ? 1 : -1) * (0.5 + random.nextDouble()) * 2 * HALF_WIDTH;
 		double ground = 0.05 + 0.1 * random.nextDouble();
-		double bounce = random.nextBoolean() ? 1.2 + 0.6 * random.nextDouble() : 0;
-		double last = CORK_DOWN_BY * SECONDS;
+		double bounce = random.nextBoolean() ? hop[0] + hop[1] * random.nextDouble() : 0;
 		Path path = new Path(start, new double[] {0, rise}, ground, bounce);
 		while (path.rest() > last)
 		{
