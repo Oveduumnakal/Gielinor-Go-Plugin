@@ -7,12 +7,15 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /** Checks that portraits are drawn from a model's numbers: shape, colour, depth, shading and hidden faces. */
@@ -155,6 +158,92 @@ public class PortraitPainterTest
 		int[][] outOfRange = {{5}, {5}, {5}};
 		int[][] colors = {{RED}, {RED}, {PortraitPainter.FLAT}};
 		assertNull(PortraitPainter.paint(new PortraitPainter.Mesh(one, one, one, outOfRange, colors, null), SIZE));
+	}
+
+	@Test
+	public void aCreatureFloatingHighAboveItsShadowIsFramedOnItselfWithTheShadowJustUnder()
+	{
+		PortraitPainter.Mesh bat = floating(300);
+		List<PortraitPainter.Mesh> alone = Collections.singletonList(bat);
+		BufferedImage before = PortraitPainter.paintFramed(alone, bat, 0, SIZE).get(0);
+		BufferedImage after = PortraitPainter.paint(bat, SIZE);
+
+		assertTrue("the test creature floats", widestEmptyBand(before) > SIZE / 3);
+		assertTrue("no empty air between it and its shadow", widestEmptyBand(after) <= 2);
+		assertTrue("drawn bigger", paintedPixels(after) > 2 * paintedPixels(before));
+	}
+
+	@Test
+	public void aCreatureStandingOnItsShadowIsLeftAsItIs()
+	{
+		List<PortraitPainter.Mesh> standing = Collections.singletonList(floating(0));
+		List<PortraitPainter.Mesh> low = Collections.singletonList(floating(20));
+		List<PortraitPainter.Mesh> bare = Collections.singletonList(pyramid(RED, PortraitPainter.FLAT, null));
+
+		assertSame(standing, PortraitPainter.raiseShadow(standing));
+		assertSame("a small hop is not floating", low, PortraitPainter.raiseShadow(low));
+		assertSame("no shadow at all", bare, PortraitPainter.raiseShadow(bare));
+	}
+
+	@Test
+	public void theRaisedShadowKeepsStillWhileTheCreatureBobs()
+	{
+		List<BufferedImage> loop = PortraitPainter.paintAll(Arrays.asList(floating(300), floating(330)), SIZE);
+
+		assertNotNull(loop);
+		assertEquals("the shadow's lowest row", lowestPainted(loop.get(0)), lowestPainted(loop.get(1)));
+		assertTrue("the creature moved", widestEmptyBand(loop.get(1)) > widestEmptyBand(loop.get(0)));
+	}
+
+	/**
+	 * Builds a creature like a bat: a red pyramid floating above a flat blue square shadow on the ground.
+	 *
+	 * @param height how far above the ground the creature floats, in model units
+	 * @return the model
+	 */
+	private static PortraitPainter.Mesh floating(int height)
+	{
+		float[] x = {-50, 50, 50, -50, 0, -40, 40, 40, -40};
+		float[] y = {-height, -height, -height, -height, -height - 100, 0, 0, 0, 0};
+		float[] z = {-50, -50, 50, 50, 0, -40, -40, 40, 40};
+		int[][] corners = {{0, 1, 2, 3, 5, 5}, {1, 2, 3, 0, 6, 7}, {4, 4, 4, 4, 7, 8}};
+		int[] firsts = {RED, RED, RED, RED, BLUE, BLUE};
+		int[] thirds = new int[6];
+		Arrays.fill(thirds, PortraitPainter.FLAT);
+		return new PortraitPainter.Mesh(x, y, z, corners, new int[][] {firsts, firsts, thirds}, null);
+	}
+
+	/** @return the most empty rows in a row between the highest and lowest painted rows */
+	private static int widestEmptyBand(BufferedImage image)
+	{
+		int widest = 0;
+		int run = 0;
+		boolean started = false;
+		for (int row = 0; row < image.getHeight(); row++)
+		{
+			if (paintedInRow(image, row) == 0)
+			{
+				run = started ? run + 1 : 0;
+				continue;
+			}
+
+			widest = Math.max(widest, run);
+			run = 0;
+			started = true;
+		}
+
+		return widest;
+	}
+
+	private static int lowestPainted(BufferedImage image)
+	{
+		for (int row = image.getHeight() - 1; row >= 0; row--)
+		{
+			if (paintedInRow(image, row) > 0)
+				return row;
+		}
+
+		return -1;
 	}
 
 	/**

@@ -8,6 +8,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import net.runelite.api.JagexColor;
@@ -39,6 +40,18 @@ final class PortraitPainter
 
 	/** Share of the picture left empty around the model. */
 	private static final double MARGIN = 0.06;
+
+	/**
+	 * Least gap between a creature and the shadow on the ground under it, as a share of the whole model's height, at
+	 * which the creature counts as floating and the shadow is raised to it.
+	 */
+	static final double FLOATS_FROM = 0.25;
+
+	/** Gap left between a floating creature and its raised shadow, as a share of the creature's own height. */
+	static final double SHADOW_GAP = 0.12;
+
+	/** How far a vertex may sit above the lowest point of the model, in model units, and still be on the ground. */
+	private static final float ON_GROUND = 2f;
 
 	/** Least share of the picture the model must cover to count as drawn. */
 	private static final double MIN_COVERAGE = 0.01;
@@ -159,8 +172,9 @@ final class PortraitPainter
 		if (mesh.vertices() == 0 || mesh.triangles() == 0)
 			return null;
 
-		double[][] view = view(mesh, mesh.vertices());
-		return draw(mesh, view, bounds(view, mesh.vertices(), emptyBounds()), size);
+		Mesh shown = raiseShadow(Collections.singletonList(mesh)).get(0);
+		double[][] view = view(shown, shown.vertices());
+		return draw(shown, view, bounds(view, shown.vertices(), emptyBounds()), size);
 	}
 
 	/**
@@ -175,7 +189,8 @@ final class PortraitPainter
 	{
 		double[] bounds = emptyBounds();
 		List<double[][]> views = new ArrayList<>();
-		for (Mesh pose : poses)
+		List<Mesh> shown = raiseShadow(poses);
+		for (Mesh pose : shown)
 		{
 			if (pose.vertices() == 0 || pose.triangles() == 0)
 				return null;
@@ -188,7 +203,7 @@ final class PortraitPainter
 		List<BufferedImage> pictures = new ArrayList<>();
 		for (int i = 0; i < poses.size(); i++)
 		{
-			BufferedImage picture = draw(poses.get(i), views.get(i), bounds, size);
+			BufferedImage picture = draw(shown.get(i), views.get(i), bounds, size);
 			if (picture == null)
 				return null;
 
@@ -229,6 +244,112 @@ final class PortraitPainter
 		}
 
 		return pictures;
+	}
+
+	/**
+	 * Raises the shadow of a creature that floats high above it, such as a bat, to just under the creature, so the
+	 * picture is framed on the creature and not on the empty air between it and the ground. The shadow is the flat
+	 * part of the model lying on its lowest point. The same lift is used for every pose, so the shadow keeps still
+	 * while the creature bobs. A creature that stands on its shadow, or has none, is left as it is.
+	 *
+	 * @param poses the model in each pose, all of one model
+	 * @return the poses, the shadow raised in each when the creature floats
+	 */
+	static List<Mesh> raiseShadow(List<Mesh> poses)
+	{
+		double ground = -Double.MAX_VALUE;
+		double bodyTop = Double.MAX_VALUE;
+		double bodyLow = -Double.MAX_VALUE;
+		List<boolean[]> floors = new ArrayList<>();
+		for (Mesh pose : poses)
+		{
+			boolean[] floor = floor(pose);
+			floors.add(floor);
+			for (int triangle = 0; triangle < pose.triangles(); triangle++)
+			{
+				if (!shown(pose, triangle))
+					continue;
+
+				for (int corner = 0; corner < 3; corner++)
+				{
+					int vertex = pose.corners[corner][triangle];
+					if (floor[vertex])
+					{
+						ground = Math.max(ground, pose.y[vertex]);
+						continue;
+					}
+
+					bodyTop = Math.min(bodyTop, pose.y[vertex]);
+					bodyLow = Math.max(bodyLow, pose.y[vertex]);
+				}
+			}
+		}
+
+		double gap = ground - bodyLow;
+		if (bodyLow == -Double.MAX_VALUE || ground == -Double.MAX_VALUE || gap <= FLOATS_FROM * (ground - bodyTop))
+			return poses;
+
+		float lift = (float) (gap - SHADOW_GAP * (bodyLow - bodyTop));
+		List<Mesh> raised = new ArrayList<>();
+		for (int i = 0; i < poses.size(); i++)
+		{
+			Mesh pose = poses.get(i);
+			boolean[] floor = floors.get(i);
+			float[] y = Arrays.copyOf(pose.y, pose.y.length);
+			for (int vertex = 0; vertex < floor.length; vertex++)
+			{
+				if (floor[vertex])
+					y[vertex] -= lift;
+			}
+
+			raised.add(new Mesh(pose.x, y, pose.z, pose.corners, pose.colors, pose.transparencies));
+		}
+
+		return raised;
+	}
+
+	/**
+	 * Finds the shadow of a model: the corners of the drawn triangles that lie flat on its lowest point, leaving out
+	 * any corner a triangle above the ground also uses.
+	 *
+	 * @param mesh the model
+	 * @return for each vertex, whether it belongs to the shadow
+	 */
+	private static boolean[] floor(Mesh mesh)
+	{
+		int vertices = mesh.vertices();
+		float lowest = -Float.MAX_VALUE;
+		for (int triangle = 0; triangle < mesh.triangles(); triangle++)
+		{
+			for (int corner = 0; shown(mesh, triangle) && corner < 3; corner++)
+				lowest = Math.max(lowest, mesh.y[mesh.corners[corner][triangle]]);
+		}
+
+		boolean[] floor = new boolean[vertices];
+		boolean[] body = new boolean[vertices];
+		for (int triangle = 0; triangle < mesh.triangles(); triangle++)
+		{
+			if (!shown(mesh, triangle))
+				continue;
+
+			boolean flat = true;
+			for (int corner = 0; corner < 3; corner++)
+				flat &= mesh.y[mesh.corners[corner][triangle]] >= lowest - ON_GROUND;
+
+			for (int corner = 0; corner < 3; corner++)
+				(flat ? floor : body)[mesh.corners[corner][triangle]] = true;
+		}
+
+		for (int vertex = 0; vertex < vertices; vertex++)
+			floor[vertex] &= !body[vertex];
+
+		return floor;
+	}
+
+	/** @return whether the triangle is drawn and every corner of it is a vertex the model has */
+	private static boolean shown(Mesh mesh, int triangle)
+	{
+		return drawable(mesh, triangle, mesh.vertices());
 	}
 
 	private static BufferedImage draw(Mesh mesh, double[][] view, double[] bounds, int size)
