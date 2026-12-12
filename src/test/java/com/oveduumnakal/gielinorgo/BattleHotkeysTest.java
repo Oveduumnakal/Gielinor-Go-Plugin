@@ -24,20 +24,23 @@ import static org.junit.Assert.assertTrue;
 public class BattleHotkeysTest
 {
 	@Test
-	public void onlyTheRunAndItemKeysAreLiveDuringABattleThatPlaysItself()
+	public void onlyTheRunItemAndCatchKeysAreLiveDuringABattleThatPlaysItself()
 	{
 		List<BattleChoice.Kind> heard = new java.util.ArrayList<>();
 		Keybind attack = new Keybind(KeyEvent.VK_A, 0);
 		Keybind run = new Keybind(KeyEvent.VK_R, 0);
 		Keybind item = new Keybind(KeyEvent.VK_I, 0);
-		BattleHotkeys keys = new BattleHotkeys(() -> attack, () -> Keybind.NOT_SET, () -> Keybind.NOT_SET, () -> run,
+		Keybind jar = new Keybind(KeyEvent.VK_C, 0);
+		BattleHotkeys keys = new BattleHotkeys(() -> attack, () -> Keybind.NOT_SET, () -> jar, () -> run,
 			() -> item, () -> false, heard::add).automaticAlso(() -> true);
 
 		keys.keyPressed(press(KeyEvent.VK_A));
 		keys.keyPressed(press(KeyEvent.VK_R));
 		keys.keyPressed(press(KeyEvent.VK_I));
+		keys.keyPressed(press(KeyEvent.VK_C));
 
-		assertEquals(java.util.Arrays.asList(BattleChoice.Kind.RUN, BattleChoice.Kind.ITEM), heard);
+		assertEquals(java.util.Arrays.asList(BattleChoice.Kind.RUN, BattleChoice.Kind.ITEM, BattleChoice.Kind.CATCH),
+			heard);
 	}
 
 	private final List<BattleChoice.Kind> pressed = new ArrayList<>();

@@ -94,6 +94,8 @@ final class BattleDirector
 	private boolean automatic;
 	private BattleChoice queued;
 	private int waited;
+	/** Whether the last choice played took up its turn; a jar that could not be thrown does not. */
+	private boolean lastUsed;
 
 	/**
 	 * Makes a director with no battle.
@@ -149,7 +151,8 @@ final class BattleDirector
 
 	/**
 	 * Starts a wild battle that plays itself turn by turn, the creature picking its own attacks. No choice is ever
-	 * open, but the player may ask to run ({@link #flee()}) or to use an item ({@link #queueItem}). Walking away does
+	 * open, but the player may ask to run ({@link #flee()}), to use an item ({@link #queueItem}), to switch
+	 * ({@link #queueSwitch}) or to throw a jar ({@link #queueCatch}). Walking away does
 	 * not end it: what is left is played at once and the result is written, as a battle that plays itself always has.
 	 *
 	 * @param battle the battle
@@ -221,6 +224,24 @@ final class BattleDirector
 			return false;
 
 		queued = next;
+		return true;
+	}
+
+	/**
+	 * Asks to throw a jar in the automatic wild battle. It is thrown in place of the creature's next attack, with the
+	 * odds of that turn, and replaces a try to run, an item or a switch that was waiting. The jar is spent only when
+	 * the turn is played. Nothing is queued while a fainted creature waits to be replaced, or against a trainer.
+	 *
+	 * @param jar a catch choice that names its jar
+	 * @return whether the throw now waits for its turn
+	 */
+	boolean queueCatch(BattleChoice jar)
+	{
+		if (!automatic() || !session.wild() || jar.kind() != BattleChoice.Kind.CATCH || jar.jar() == null
+			|| session.state().needsSwitch())
+			return false;
+
+		queued = jar;
 		return true;
 	}
 
@@ -382,7 +403,7 @@ final class BattleDirector
 		{
 			BattleChoice asked = queued;
 			queued = null;
-			if (play(asked))
+			if (play(asked) && lastUsed)
 				return;
 		}
 
@@ -395,6 +416,7 @@ final class BattleDirector
 		JarType jar = choice.kind() == BattleChoice.Kind.CATCH && choice.jar() == null ? game.jarToThrow()
 			: choice.jar();
 		TurnResult turn = game.act(played, choice);
+		lastUsed = turn != null && turn.turnUsed();
 		if (turn == null)
 			return false;
 
