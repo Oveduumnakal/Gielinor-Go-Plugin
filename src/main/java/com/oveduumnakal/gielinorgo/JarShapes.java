@@ -75,11 +75,28 @@ final class JarShapes
 	 */
 	static JarModel build(JarType type, boolean thrown)
 	{
+		return build(type, thrown, true);
+	}
+
+	/**
+	 * Builds a thrown jar that a creature has got out of: its cork gone and nothing inside.
+	 *
+	 * @param type which jar
+	 * @return the model
+	 */
+	static JarModel opened(JarType type)
+	{
+		return build(type, true, false);
+	}
+
+	private static JarModel build(JarType type, boolean thrown, boolean corked)
+	{
 		JarModel jar = new JarModel();
 		List<JarModel.Face> faces = jar.faces();
 		JarLathe.lathe(faces, JarLathe.BODY, JarModel.Layer.GLASS, GLASS, 0);
 		JarLathe.lathe(faces, LIP, JarModel.Layer.STOPPER, SILVER, 0);
-		JarLathe.lathe(faces, CORK, JarModel.Layer.STOPPER, cork(type), 1);
+		if (corked)
+			JarLathe.lathe(faces, CORK, JarModel.Layer.STOPPER, cork(type), 1);
 
 		List<JarModel.Face> decals = new ArrayList<>();
 		for (int side = 0; side < (thrown ? 2 : 1); side++)
@@ -96,7 +113,7 @@ final class JarShapes
 		highlight(decals, GLINT, 220);
 		highlight(decals, EDGE, 120);
 		faces.addAll(thrown ? JarLathe.onGlass(decals) : decals);
-		if (thrown)
+		if (thrown && corked)
 			contents(jar, type);
 
 		return jar;

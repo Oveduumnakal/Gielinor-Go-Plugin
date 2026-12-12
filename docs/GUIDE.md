@@ -66,9 +66,12 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Your character makes a throwing motion when you throw a jar, then cheers for a catch, stamps when the
   creature breaks free and cries when it runs away (skipped if you moved or started something else). The jar you threw
-  flies in an arc from your hand to the creature; it tumbles on the way, and a long throw arcs higher and takes longer. The creature reacts when the jar lands: a creature you catch
-  flinches and shrinks into the jar; one that breaks free turns to you, attacks and stands again (a beaten one stays
-  down); one that runs away turns and runs off, fading out. The result text floats over the creature's copy. Only you see this, and no real monster is ever hidden or
+  flies in an arc from your hand to the creature; it tumbles on the way, and a long throw arcs higher and takes longer. The creature reacts when the jar lands: it
+  flinches and shrinks into the jar, which lands upright at its feet and rocks. A catch then settles and bursts with
+  sparks themed to the jar. A creature that breaks free makes the jar shake hard while cracks spread, then shatters it
+  (the cork blows straight up) as it pops back out, turns to you, attacks and stands again (a beaten one stays down).
+  One that runs away makes the jar struggle, pops the cork and jumps back out with a "!", leaving the empty jar to tip
+  over and roll, then dashes off in a trail of dust and fades. Each break and escape plays a little differently. The result text floats over the creature's copy. Only you see this, and no real monster is ever hidden or
   changed. You can switch it off in the settings: a caught or fled creature then just disappears.
 
 - **Earn jars by playing**
@@ -355,7 +358,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   The jar bubble, or **Catch** in the right-click menu, throws your selected jar (you can also do this
   while it fights). A knocked-out creature is 1.5 times as easy to catch (x1.5), the same as one you have
   worn down to almost nothing mid-battle. Caught: the jar
-  flies to the lying creature, which shrinks into it (it does not get up to flinch). Broke free: it stays down. Ran away: it gets up and runs off fading out, and it
+  flies to the lying creature, which shrinks into it (it does not get up to flinch). Broke free: it pops back out still down. Ran away: it pops back out standing and runs off fading out, and it
   is no longer wild. A jar thrown while it still fights is played on the creature the same way.
 
 - **Follower bubbles**

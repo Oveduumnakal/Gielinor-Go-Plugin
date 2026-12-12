@@ -180,7 +180,15 @@ final class JarShatterPainter
 		}
 	}
 
-	private static void puff(Graphics2D g, double[] middle, double radius, Color color)
+	/**
+	 * Draws a soft round puff, solid in the middle and clear at its edge.
+	 *
+	 * @param g the canvas
+	 * @param middle its middle on the canvas, x and y
+	 * @param radius its radius, in pixels
+	 * @param color its colour
+	 */
+	static void puff(Graphics2D g, double[] middle, double radius, Color color)
 	{
 		float r = (float) Math.max(1.5, radius);
 		Color clear = new Color(color.getRed(), color.getGreen(), color.getBlue(), 0);

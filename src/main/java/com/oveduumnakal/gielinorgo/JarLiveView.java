@@ -25,6 +25,9 @@ final class JarLiveView implements JarView
 	/** The nearest a thing can be to the camera and still be drawn. */
 	private static final double NEAREST = 50;
 
+	/** The radius of the widest part of the jar's body, in units of the jar: what it rests on when it lies. */
+	static final double RADIUS = 42;
+
 	/** Local units per unit of the jar. */
 	private static final double UNIT = JAR_HEIGHT / JarShapes.HEIGHT;
 
@@ -167,6 +170,30 @@ final class JarLiveView implements JarView
 	{
 		double[] right = {Math.cos(camera.yaw), Math.sin(camera.yaw)};
 		return new JarLiveView(camera, base, facing(camera), lean, right, JarLathe.PIVOT);
+	}
+
+	/**
+	 * Looks at a jar tipping over onto its side and rolling. It tips about the edge of its base on the side it falls
+	 * to, so once it lies its body rests on the ground; then it rolls without slipping, toward the camera or away.
+	 *
+	 * @param camera the game's camera
+	 * @param base where the middle of the jar's base stood before it tipped, as x, y and height
+	 * @param lean how far it has tipped, in radians, positive to the camera's right; a right angle lies it down
+	 * @param roll how far it has rolled about its own axis, in radians, positive toward the camera
+	 * @return the view
+	 */
+	static JarLiveView toppled(Camera camera, double[] base, double lean, double roll)
+	{
+		double side = Math.signum(lean);
+		double tipped = Math.abs(lean);
+		double radius = RADIUS * UNIT;
+		double aside = side * radius * (1 - Math.cos(tipped));
+		double rolled = roll * radius;
+		double[] right = {Math.cos(camera.yaw), Math.sin(camera.yaw)};
+		double[] toward = {Math.sin(camera.yaw), -Math.cos(camera.yaw)};
+		double[] at = {base[0] + right[0] * aside + toward[0] * rolled, base[1] + right[1] * aside + toward[1] * rolled,
+			base[2] - radius * Math.sin(tipped)};
+		return new JarLiveView(camera, at, facing(camera) + side * roll, lean, right, JarLathe.PIVOT);
 	}
 
 	/**

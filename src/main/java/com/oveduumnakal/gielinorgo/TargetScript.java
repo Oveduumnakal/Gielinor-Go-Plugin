@@ -6,9 +6,11 @@ package com.oveduumnakal.gielinorgo;
 
 /**
  * What the creature that a jar was thrown at does on the player's screen, counted in client ticks (20 ms each)
- * from the throw. When the jar lands the creature flinches; after that a caught creature shrinks to nothing, one
- * that breaks free turns to the player and attacks, and one that flees turns away and runs three tiles while it
- * fades out. Holds no RuneLite types, so the whole timing can be tested without a client.
+ * from the throw. When the jar lands the creature flinches; after that it shrinks into the jar, as if caught. A caught
+ * creature stays in. One that gets away stays in a moment, then pops back out: one that breaks free turns to the
+ * player and attacks, and one that flees turns away, stands a moment as if startled, then dashes four tiles, speeding
+ * up, and fades out at the end of its run. Holds no RuneLite types, so the whole timing can be tested without a
+ * client.
  */
 final class TargetScript
 {
@@ -27,14 +29,44 @@ final class TargetScript
 	/** The client tick at which a caught creature has shrunk to nothing and the plain vanish takes over. */
 	static final int CAUGHT_END = ACT_TICK + SHRINK_TICKS;
 
+	/** How far a fleeing creature runs, in tiles. */
+	static final double RUN_TILES = 4.0;
+
+	/** Client ticks a creature that gets away stays in the jar, shrunk to nothing, before it pops back out. */
+	static final int HELD_TICKS = 25;
+
+	/** The client tick at which a creature that gets away pops back out of the jar. */
+	static final int OUT_TICK = CAUGHT_END + HELD_TICKS;
+
+	/** Client ticks a creature that gets away takes to grow back to full size as it pops out. */
+	static final int POP_OUT_TICKS = 6;
+
+	/** The client tick at which a creature that broke free, grown back, attacks. */
+	static final int ATTACK_TICK = OUT_TICK + POP_OUT_TICKS;
+
+	/** Client ticks from the attack of a creature that broke free until it is the real monster again. */
+	static final int ATTACK_TICKS = 40;
+
 	/** The client tick at which a creature that broke free is the real monster again. */
-	static final int BROKE_FREE_END = LAND + 60;
+	static final int BROKE_FREE_END = ATTACK_TICK + ATTACK_TICKS;
+
+	/** Client ticks a fleeing creature stands startled, turned away, once it is out, before it dashes off. */
+	static final int STARTLE_TICKS = 6;
+
+	/** The client tick at which a fleeing creature starts to run. */
+	static final int DASH_TICK = OUT_TICK + POP_OUT_TICKS + STARTLE_TICKS;
+
+	/** Client ticks a fleeing creature runs before it is gone. */
+	static final int RUN_TICKS = 50;
 
 	/** The client tick at which a fleeing creature has faded out and the real monster starts to fade in. */
-	static final int FLED_END = LAND + 80;
+	static final int FLED_END = DASH_TICK + RUN_TICKS;
 
-	/** How far a fleeing creature runs, in tiles. */
-	static final double RUN_TILES = 3.0;
+	/** How far along its run a fleeing creature starts to fade, from 0 to 1: it is seen running before it goes. */
+	static final double FADE_FROM = 0.6;
+
+	/** How much of a fleeing creature's run is at a steady pace; the rest is the speeding up. */
+	private static final double STEADY = 0.35;
 
 	/** The act that starts on a tick. */
 	enum Step
@@ -134,7 +166,18 @@ final class TargetScript
 		if (age == LAND)
 			return Step.HIT;
 
-		return age == ACT_TICK && outcome == CatchOutcome.BROKE_FREE ? Step.ATTACK : Step.NONE;
+		return age == ATTACK_TICK && outcome == CatchOutcome.BROKE_FREE ? Step.ATTACK : Step.NONE;
+	}
+
+	/**
+	 * Gives the tick at which the creature turns, and a lying one gets up: as it pops back out of the jar.
+	 *
+	 * @param outcome what the throw led to
+	 * @return the client tick
+	 */
+	static int turnTick(CatchOutcome outcome)
+	{
+		return OUT_TICK;
 	}
 
 	/**
@@ -161,11 +204,19 @@ final class TargetScript
 	 *
 	 * @param outcome what the throw led to
 	 * @param age client ticks since the throw
-	 * @return 1 for full size down to 0 for nothing; only a caught creature shrinks
+	 * @return 1 for full size down to 0 for nothing: every creature shrinks into the jar, and one that gets away grows
+	 *     back as it pops out
 	 */
 	static double size(CatchOutcome outcome, int age)
 	{
-		if (outcome != CatchOutcome.CAUGHT)
+		boolean away = outcome == CatchOutcome.FLED || outcome == CatchOutcome.BROKE_FREE;
+		if (away && age >= OUT_TICK)
+		{
+			double grown = progress(age, OUT_TICK, OUT_TICK + POP_OUT_TICKS);
+			return 1.0 - (1.0 - grown) * (1.0 - grown);
+		}
+
+		if (outcome != CatchOutcome.CAUGHT && !away)
 			return 1.0;
 
 		return 1.0 - progress(age, ACT_TICK, CAUGHT_END);
@@ -176,14 +227,15 @@ final class TargetScript
 	 *
 	 * @param outcome what the throw led to
 	 * @param age client ticks since the throw
-	 * @return 1 for solid down to 0 for unseen; only a fleeing creature fades, while it runs
+	 * @return 1 for solid down to 0 for unseen; only a fleeing creature fades, over the end of its run
 	 */
 	static double opacity(CatchOutcome outcome, int age)
 	{
 		if (outcome != CatchOutcome.FLED)
 			return 1.0;
 
-		return 1.0 - progress(age, ACT_TICK, FLED_END);
+		double run = progress(age, DASH_TICK, FLED_END);
+		return 1.0 - Math.max(0.0, (run - FADE_FROM) / (1.0 - FADE_FROM));
 	}
 
 	/**
@@ -191,14 +243,16 @@ final class TargetScript
 	 *
 	 * @param outcome what the throw led to
 	 * @param age client ticks since the throw
-	 * @return the distance in tiles, from 0 up to {@link #RUN_TILES}; only a fleeing creature runs
+	 * @return the distance in tiles, from 0 up to {@link #RUN_TILES}: none while it stands startled, then faster and
+	 *     faster; only a fleeing creature runs
 	 */
 	static double runTiles(CatchOutcome outcome, int age)
 	{
 		if (outcome != CatchOutcome.FLED)
 			return 0.0;
 
-		return RUN_TILES * progress(age, ACT_TICK, FLED_END);
+		double run = progress(age, DASH_TICK, FLED_END);
+		return RUN_TILES * (STEADY * run + (1.0 - STEADY) * run * run);
 	}
 
 	private static double progress(int age, int from, int to)

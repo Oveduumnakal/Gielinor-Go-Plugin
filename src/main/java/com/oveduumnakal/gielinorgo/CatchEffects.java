@@ -84,7 +84,7 @@ final class CatchEffects
 	{
 		int animation = CatchScene.reactionFor(outcome);
 		reaction = animation == CatchScene.NONE ? null
-			: new Reaction(animation, thrownFrom, CatchScene.REACT_TICK + delay);
+			: new Reaction(animation, thrownFrom, CatchScene.reactTick(outcome) + delay);
 	}
 
 	/** Moves the waiting reaction on by one client tick. */

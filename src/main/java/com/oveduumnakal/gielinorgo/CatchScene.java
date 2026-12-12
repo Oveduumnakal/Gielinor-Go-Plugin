@@ -20,6 +20,9 @@ final class CatchScene
 	/** The client tick at which the reaction starts: the end of the throw plus one game tick (30 client ticks). */
 	static final int REACT_TICK = 84;
 
+	/** Client ticks after a creature that gets away pops back out of the jar at which the character reacts. */
+	static final int AWAY_REACT_DELAY = 10;
+
 	/** What {@link #reactionFor(CatchOutcome)} returns when the character should not react. */
 	static final int NONE = -1;
 
@@ -64,6 +67,19 @@ final class CatchScene
 			return Phase.WAITING;
 
 		return age == REACT_TICK ? Phase.REACTING : Phase.DONE;
+	}
+
+	/**
+	 * Gives the tick at which the character reacts to a throw: once the throw is over, or for a creature that gets
+	 * away, once it has popped back out of the jar, so the character does not cry or rage while it still looks caught.
+	 *
+	 * @param outcome what the throw led to
+	 * @return the client tick since the throw
+	 */
+	static int reactTick(CatchOutcome outcome)
+	{
+		boolean away = outcome == CatchOutcome.FLED || outcome == CatchOutcome.BROKE_FREE;
+		return away ? TargetScript.OUT_TICK + AWAY_REACT_DELAY : REACT_TICK;
 	}
 
 	/**
