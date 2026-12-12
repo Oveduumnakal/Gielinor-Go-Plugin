@@ -36,8 +36,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   - **Right bubble: Info** (light blue ring, an "i"). Hover it for a short summary card of the creature next to it;
     click it to pin the card until you click elsewhere or move the mouse away from the creature.
 
-  The bubbles close a moment after the mouse leaves. They do not show during a battle, while the game menu is
-  open or over the Gielinor Go window. Right-clicking the creature's body still opens the game's own menu with
+  The bubbles close a moment after the mouse leaves. They do not show during a battle (except on the creature you
+  are fighting in a wild battle that plays itself, to throw a jar), while the game menu is open or over the Gielinor
+  Go window. Right-clicking the creature's body still opens the game's own menu with
   **Walk here**, **Battle** and **Catch** (with the jar list).
 
 - **While skilling**
@@ -375,9 +376,21 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   In a wild battle that plays itself, click the backpack over your creature, or press the **Item** hotkey, and pick
   an item that would help. It takes the place of your creature's next attack, so the other creature attacks. A newer
-  item or **Run** replaces the one waiting. The item is spent only when its turn is played: it stays in your bag if it
+  item, a jar or **Run** replaces the one waiting. The item is spent only when its turn is played: it stays in your bag if it
   would do nothing by then, or if the battle ends first, or you walk away or log out. With no click the battle plays
   itself as always. City Champion, rival and Elite battles that play themselves take no items.
+
+- **Catching in a battle that plays itself**
+
+  In a wild battle that plays itself, the creature you are fighting keeps its bubbles (Battle stays grey): click the
+  jar bubble, or press the **Catch** hotkey, to throw the jar you have selected, and right-click the jar bubble to
+  pick another jar. You can also right-click the creature and pick **Catch** (with two or more kinds of jar it lists
+  them all, best odds first).
+  "Throwing a ... jar next" shows, and the jar takes the place of your creature's next attack, with the same odds as
+  in a battle you steer: the more health the creature has lost, the better. A newer jar, an item, a switch or **Run**
+  replaces the one waiting. The jar is spent only when its turn is played. A catch, or a creature that runs off, ends
+  the battle; a creature that breaks free attacks and the battle goes on. Nothing waits while a fainted creature is
+  being replaced.
 
 - **Running from a battle that plays itself**
 

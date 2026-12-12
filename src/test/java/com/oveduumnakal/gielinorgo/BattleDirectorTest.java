@@ -466,6 +466,99 @@ public class BattleDirectorTest
 	}
 
 	@Test
+	public void aQueuedJarIsThrownInPlaceOfTheNextAttackAndACatchEndsTheBattle()
+	{
+		Scripted random = new Scripted();
+		automatic(random);
+		game.data().addJars(JarType.BRONZE, 2);
+		int jars = game.data().jarCount(JarType.BRONZE);
+
+		assertTrue(director.queueCatch(BattleChoice.catching(JarType.BRONZE)));
+		assertEquals("nothing is spent before the turn", jars, game.data().jarCount(JarType.BRONZE));
+		random.arm(0.0);
+		ticks(BattleDirector.TEXT_PAUSE);
+
+		assertEquals(Collections.singletonList("BRONZE CAUGHT"), thrown);
+		assertFalse(director.active());
+		assertEquals("CAUGHT text", shown.get(shown.size() - 1));
+	}
+
+	@Test
+	public void aQueuedJarThatBreaksFreeLetsTheBattleGoOn()
+	{
+		Scripted random = new Scripted();
+		automatic(random);
+		game.data().addJars(JarType.BRONZE, 2);
+
+		director.queueCatch(BattleChoice.catching(JarType.BRONZE));
+		random.arm(0.99);
+		ticks(BattleDirector.TEXT_PAUSE);
+
+		assertEquals(Collections.singletonList("BRONZE BROKE_FREE"), thrown);
+		assertTrue(director.active());
+		ticks(BattleDirector.TEXT_PAUSE);
+		assertEquals("the throw is not repeated", 1, thrown.size());
+	}
+
+	@Test
+	public void aQueuedJarActsOutTheThrowOnTheSceneAndEndsIt()
+	{
+		Scripted random = new Scripted();
+		build(random);
+		FakeScene scene = new FakeScene();
+		game.data().team.add(creature("goblin", 30));
+		game.data().addJars(JarType.BRONZE, 2);
+		director.beginAutomatic(game.startAutoBattle(new WildEntry(1, GOBLIN, 30, 1)), scene);
+
+		director.queueCatch(BattleChoice.catching(JarType.BRONZE));
+		random.arm(0.0);
+		scene.ready = true;
+		director.gameTick(false);
+
+		assertEquals(Collections.singletonList("BRONZE CAUGHT"), thrown);
+		assertEquals(Collections.singletonList("end"), scene.told);
+		assertFalse(director.active());
+	}
+
+	@Test
+	public void aJarThatCannotBeThrownLetsTheCreatureAttackInstead()
+	{
+		automatic(new Scripted());
+		SaveData save = game.data();
+		save.addJars(JarType.BRONZE, -save.jarCount(JarType.BRONZE));
+
+		assertTrue(director.queueCatch(BattleChoice.catching(JarType.BRONZE)));
+		ticks(BattleDirector.TEXT_PAUSE);
+
+		assertTrue("nothing was thrown", thrown.isEmpty());
+		assertEquals("the refused jar, then the attack, on the same tick",
+			Arrays.asList("ONGOING text", "ONGOING text"), shown);
+	}
+
+	@Test
+	public void aJarReplacesWhatWasQueuedAndANewerPickReplacesIt()
+	{
+		hurtAutomatic();
+
+		director.flee();
+		assertTrue(director.queueCatch(BattleChoice.catching(JarType.BRONZE)));
+		assertFalse(director.fleeing());
+
+		director.flee();
+		assertTrue(director.fleeing());
+	}
+
+	@Test
+	public void noJarIsQueuedOutsideAnAutomaticWildBattleOrWithoutAJar()
+	{
+		assertFalse(director.queueCatch(BattleChoice.catching(JarType.BRONZE)));
+
+		hurtAutomatic();
+		assertFalse(director.queueCatch(BattleChoice.catching(null)));
+		assertFalse(director.queueCatch(salve()));
+	}
+
+	@Test
 	public void walkingAwayFromAnAutomaticBattlePlaysItOutAndWritesTheResult()
 	{
 		WildEntry foe = automatic(new Scripted());

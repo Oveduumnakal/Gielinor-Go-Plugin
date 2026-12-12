@@ -1013,7 +1013,7 @@ public class GielinorGoPlugin extends Plugin
 				return;
 
 			long now = System.currentTimeMillis();
-			if (battleBusy() || !playable())
+			if ((battleBusy() && !director.automatic()) || !playable())
 			{
 				bubbles.dismiss(now);
 				return;
@@ -1084,13 +1084,18 @@ public class GielinorGoPlugin extends Plugin
 	/**
 	 * @param body a wild creature's body
 	 * @return whether it may have bubbles: tracked, drawn, not hidden for the player's combat, not leaving and not in
-	 *     a catch or battle
+	 *     a catch or battle. During a wild battle that plays itself only its foe may, so a jar can be thrown at it.
 	 */
 	private boolean bubbleEligible(WildBody body)
 	{
 		WildLife.State state = body.life().state();
-		return tracker.get(body.entry().wildId()) != null && body.drawn() && !body.hidden()
-			&& !body.life().leaving() && state != WildLife.State.IN_CATCH && state != WildLife.State.IN_BATTLE;
+		int wildId = body.entry().wildId();
+		boolean shown = tracker.get(wildId) != null && body.drawn() && !body.hidden() && !body.life().leaving()
+			&& state != WildLife.State.IN_CATCH;
+		if (director.active())
+			return shown && director.automatic() && inBattleWithWild(wildId);
+
+		return shown && state != WildLife.State.IN_BATTLE;
 	}
 
 	private boolean nearBody(WildBody body, int px, int py)
@@ -1113,7 +1118,7 @@ public class GielinorGoPlugin extends Plugin
 
 		boolean knockedOut = knockedOut(wildId);
 		boolean ready = !entry.battled() && game.canBattle(now, config.chooseBattleActions())
-			&& !body.life().leaving();
+			&& !body.life().leaving() && !battleBusy();
 		WildCardContent card = WildCardContent.of(entry, shown, knockedOut)
 			.withChain(game.chainCount(entry.species()));
 		return new BubbleOffer(wildId, jar, owned, ready, knockedOut, card);
@@ -1231,7 +1236,7 @@ public class GielinorGoPlugin extends Plugin
 			return false;
 
 		if (director.active())
-			return true;
+			return !director.automatic() || bubbles.wildId() == WildBubbles.NO_TARGET;
 
 		return playable() && bubbles.wildId() == WildBubbles.NO_TARGET;
 	}
@@ -2618,20 +2623,19 @@ public class GielinorGoPlugin extends Plugin
 		if (entry == null)
 			return;
 
-		if (inBattleWith(entry) && !director.automatic())
+		if (inBattleWith(entry))
 		{
-			chooseBattle(BattleChoice.catching(jar));
+			if (director.automatic())
+				askToCatch(jar);
+			else
+				chooseBattle(BattleChoice.catching(jar));
+
 			return;
 		}
 
 		CatchOutcome outcome = game.tryCatch(entry, jar, knockedOut(wildId));
 		if (outcome == CatchOutcome.CAUGHT || outcome == CatchOutcome.FLED)
-		{
-			if (inBattleWith(entry))
-				director.finish();
-
 			tracker.remove(wildId);
-		}
 
 		showCatch(outcome, wildId, jar, entry.gilded());
 		refreshPanel();
@@ -3135,6 +3139,12 @@ public class GielinorGoPlugin extends Plugin
 				return;
 			}
 
+			if (kind == BattleChoice.Kind.CATCH && director.automatic())
+			{
+				askToCatch(null);
+				return;
+			}
+
 			if (battle == null || !director.promptOpen())
 				return;
 
@@ -3180,6 +3190,24 @@ public class GielinorGoPlugin extends Plugin
 			String name = team.get(place).name();
 			announce(Notice.player("Switching to " + name + " next", Tone.INFO));
 		}
+	}
+
+	/**
+	 * Asks to throw a jar in the wild battle that plays itself, and says which. Says so when the player has no jar.
+	 *
+	 * @param jar the jar to throw, or null for the one the Catch option throws
+	 */
+	private void askToCatch(JarType jar)
+	{
+		JarType use = jar == null ? game.jarToThrow() : jar;
+		if (use == null)
+		{
+			announce(Notice.player("No jars left", Tone.BAD));
+			return;
+		}
+
+		if (director.queueCatch(BattleChoice.catching(use)))
+			announce(Notice.player("Throwing a " + use.label() + " jar next", Tone.INFO));
 	}
 
 	/** Asks to run from the battle that plays itself, and says so once. */

@@ -68,10 +68,10 @@ final class BattleHotkeys implements KeyListener
 	}
 
 	/**
-	 * Lets the Run and Item keys through at a time when the others are not live: during a battle that plays itself,
-	 * which can be run from and takes items but no other choice.
+	 * Lets the Run, Item and Catch keys through at a time when the others are not live: during a battle that plays
+	 * itself, which can be run from and takes items and jars but no other choice.
 	 *
-	 * @param when whether those two keys are live on their own
+	 * @param when whether those three keys are live on their own
 	 * @return these keys
 	 */
 	BattleHotkeys automaticAlso(BooleanSupplier when)
@@ -121,7 +121,8 @@ final class BattleHotkeys implements KeyListener
 		if (kind == null)
 			return;
 
-		boolean alsoLive = kind == BattleChoice.Kind.RUN || kind == BattleChoice.Kind.ITEM;
+		boolean alsoLive = kind == BattleChoice.Kind.RUN || kind == BattleChoice.Kind.ITEM
+			|| kind == BattleChoice.Kind.CATCH;
 		if (!open.getAsBoolean() && !(alsoLive && automaticBattle.getAsBoolean()))
 			return;
 

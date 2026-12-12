@@ -1530,7 +1530,8 @@ final class GoGame
 		}
 
 		Combatant foe = foeOf(entry.species(), entry.level());
-		BattleState state = new BattleState(mine, Collections.singletonList(foe), random, BattleState.Mode.WILD);
+		BattleState state = new BattleState(mine, Collections.singletonList(foe), random, BattleState.Mode.WILD,
+			(jar, healthLeft, status) -> tryCatchInBattle(entry, jar, healthLeft, status));
 		return new BattleSession(state, fighters, entry, null, BattleSim.opening(mine.get(0), foe));
 	}
 
