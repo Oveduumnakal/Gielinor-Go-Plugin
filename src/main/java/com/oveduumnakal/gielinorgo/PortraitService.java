@@ -7,9 +7,11 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -62,6 +64,27 @@ final class PortraitService implements PortraitSource
 		}
 	}
 
+	/** Pictures a second in a build-up, which the glow's own fading smooths between. */
+	static final int BUILD_FRAMES_PER_SECOND = 16;
+
+	/** The most pictures in a build-up, so a long one keeps its memory small. */
+	static final int MOST_BUILD_FRAMES = 32;
+
+	/** A build-up someone is waiting for. */
+	private static final class BuildRequest
+	{
+		private final String speciesKey;
+		private final int npcId;
+		private final Consumer<IdleStrip> onReady;
+
+		private BuildRequest(String speciesKey, int npcId, Consumer<IdleStrip> onReady)
+		{
+			this.speciesKey = speciesKey;
+			this.npcId = npcId;
+			this.onReady = onReady;
+		}
+	}
+
 	private final Client client;
 	private final ClientThread clientThread;
 	private final Function<String, Species> speciesLookup;
@@ -70,6 +93,8 @@ final class PortraitService implements PortraitSource
 	private final Set<String> undrawable = ConcurrentHashMap.newKeySet();
 	private final Deque<Request> waiting = new ArrayDeque<>();
 	private final Deque<Request> ahead = new ArrayDeque<>();
+	private final Deque<BuildRequest> builds = new ArrayDeque<>();
+	private volatile Executor painting;
 
 	/**
 	 * Creates the service.
@@ -106,6 +131,23 @@ final class PortraitService implements PortraitSource
 		enqueue(ahead, speciesName, npcId, onReady);
 	}
 
+	@Override
+	public void requestBuild(String speciesName, int npcId, Consumer<IdleStrip> onReady)
+	{
+		if (painting != null)
+			clientThread.invokeLater(() -> builds.add(new BuildRequest(Species.keyFor(speciesName), npcId, onReady)));
+	}
+
+	/**
+	 * Lets the service draw build-ups, which are too many pictures to draw on the game thread.
+	 *
+	 * @param painting paints them, off the game thread; null for no build-ups
+	 */
+	void paintBuildsWith(Executor painting)
+	{
+		this.painting = painting;
+	}
+
 	private void enqueue(Deque<Request> queue, String speciesName, int npcId, Consumer<BufferedImage> onReady)
 	{
 		String key = PortraitSource.cacheKey(speciesName, npcId);
@@ -122,12 +164,16 @@ final class PortraitService implements PortraitSource
 
 	/**
 	 * Draws a few of the waiting portraits. Called once per game tick, on the game thread. A request for a picture
-	 * that is already drawn is answered without using up the tick's drawing.
+	 * that is already drawn is answered without using up the tick's drawing. One build-up's shape is taken as well;
+	 * that is quick, and its pictures are painted off the game thread.
 	 */
 	void tick()
 	{
 		if (client.getGameState() != GameState.LOGGED_IN)
 			return;
+
+		if (!builds.isEmpty())
+			build(builds.poll());
 
 		int left = PER_TICK;
 		while (left > 0)
@@ -150,6 +196,7 @@ final class PortraitService implements PortraitSource
 		{
 			waiting.clear();
 			ahead.clear();
+			builds.clear();
 		});
 	}
 
@@ -210,6 +257,74 @@ final class PortraitService implements PortraitSource
 	}
 
 	/**
+	 * Takes a creature's standing shape on the game thread and has its build-up painted off it. A species with no
+	 * model to draw never answers.
+	 *
+	 * @param request the request
+	 */
+	private void build(BuildRequest request)
+	{
+		Executor painter = painting;
+		Species species = speciesLookup.apply(request.speciesKey);
+		if (painter == null || species == null)
+			return;
+
+		for (int npcId : tryOrder(species, request.npcId))
+		{
+			try
+			{
+				NpcModels.Parts parts = NpcModels.load(client, npcId);
+				if (parts == null)
+					continue;
+
+				int tiles = parts.size();
+				PortraitPainter.Mesh mesh = standingCopy(parts.scaled().light(), npcId);
+				painter.execute(() -> paintBuild(mesh, tiles, request.onReady));
+				return;
+			}
+			catch (RuntimeException | AssertionError e)
+			{
+				log.debug("Gielinor Go: could not take the shape of NPC {}", npcId, e);
+			}
+		}
+	}
+
+	private static void paintBuild(PortraitPainter.Mesh mesh, int tiles, Consumer<IdleStrip> onReady)
+	{
+		try
+		{
+			double seconds = ModelAssembly.seconds(tiles);
+			int frames = buildFrames(seconds);
+			double[] progress = new double[frames];
+			long[] millis = new long[frames];
+			for (int i = 0; i < frames; i++)
+			{
+				progress[i] = (i + 1.0) / frames;
+				millis[i] = Math.round(seconds * 1000.0 * (i + 1) / frames) - Math.round(seconds * 1000.0 * i / frames);
+			}
+
+			List<BufferedImage> pictures = PortraitPainter.paintAssembly(mesh, progress, SIZE);
+			if (pictures != null)
+				onReady.accept(new IdleStrip(pictures, millis));
+		}
+		catch (RuntimeException e)
+		{
+			log.debug("Gielinor Go: could not paint a build-up", e);
+		}
+	}
+
+	/**
+	 * Gives how many pictures a build-up has.
+	 *
+	 * @param seconds how long it lasts
+	 * @return {@link #BUILD_FRAMES_PER_SECOND} for each second, at least 2 and at most {@link #MOST_BUILD_FRAMES}
+	 */
+	static int buildFrames(double seconds)
+	{
+		return (int) Math.max(2, Math.min(MOST_BUILD_FRAMES, Math.round(seconds * BUILD_FRAMES_PER_SECOND)));
+	}
+
+	/**
 	 * Puts the NPC id a creature looks like first, then the rest of the species' ids in their order.
 	 *
 	 * @param species the species
@@ -256,15 +371,41 @@ final class PortraitService implements PortraitSource
 	 */
 	private PortraitPainter.Mesh standing(Model model, int npcId)
 	{
+		Model posed = posed(model, npcId);
+		return posed == null ? meshOf(model) : IdleService.copy(posed);
+	}
+
+	/**
+	 * Takes the standing shape as {@link #standing(Model, int)} does, copied, since it is painted off the game thread.
+	 *
+	 * @param model the lit model
+	 * @param npcId the NPC id the model was built for
+	 * @return the copied shape
+	 */
+	private PortraitPainter.Mesh standingCopy(Model model, int npcId)
+	{
+		Model posed = posed(model, npcId);
+		return IdleService.copy(posed == null ? model : posed);
+	}
+
+	/**
+	 * Poses a model on the first frame of its standing animation.
+	 *
+	 * @param model the lit model
+	 * @param npcId the NPC id the model was built for
+	 * @return the posed model, or null when the NPC has no usable standing animation
+	 */
+	private Model posed(Model model, int npcId)
+	{
 		int id = animations.idle(npcId);
 		Animation animation = id == AnimationTable.NONE ? null : client.loadAnimation(id);
 		if (animation == null || animation.isMayaAnim() || animation.getFrameLengths() == null
 			|| animation.getFrameLengths().length == 0)
-			return meshOf(model);
+			return null;
 
 		AnimationController controller = new AnimationController(client, animation);
 		controller.setFrame(0);
-		return IdleService.copy(controller.animate(model));
+		return controller.animate(model);
 	}
 
 	private static PortraitPainter.Mesh meshOf(Model model)

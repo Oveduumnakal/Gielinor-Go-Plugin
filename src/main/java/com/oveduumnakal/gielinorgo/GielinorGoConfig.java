@@ -91,7 +91,7 @@ public interface GielinorGoConfig extends Config
 	/** The messages and sounds section of the settings. */
 	@ConfigSection(
 		name = "Messages and sounds",
-		description = "Floating text, chat lines, catch effects and sounds.",
+		description = "Floating text, chat lines, catch effects, the build-up effect and sounds.",
 		position = 5
 	)
 	String SECTION_MESSAGES = "messages";
@@ -202,6 +202,26 @@ public interface GielinorGoConfig extends Config
 		position = 2
 	)
 	default boolean catchEffects()
+	{
+		return true;
+	}
+
+	/**
+	 * Whether a creature builds itself up out of its own triangles when it appears.
+	 *
+	 * @return true to play the build-up
+	 */
+	@ConfigItem(
+		keyName = "buildUp",
+		name = "Build-up effect",
+		description = "A creature builds itself up triangle by triangle from the ground when it appears:\n"
+			+ "a wild creature, your lead when it comes out, changes or evolves, and a new picture in the window.\n"
+			+ "The growing edge glows in the creature's own colours. Bigger creatures take longer, up to 4 seconds."
+			+ "\nWindow animations set to Off skips it in the window.",
+		section = SECTION_MESSAGES,
+		position = 4
+	)
+	default boolean buildUp()
 	{
 		return true;
 	}

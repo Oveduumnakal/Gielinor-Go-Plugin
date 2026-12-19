@@ -59,6 +59,7 @@ final class WildBodies
 	private final Client client;
 	private final AnimationTable animations;
 	private final Random random;
+	private boolean buildUp = true;
 	private final Map<Integer, WildBody> bodies = new LinkedHashMap<>();
 	private final Map<Integer, Farewell> farewells = new HashMap<>();
 	private final SceneReload reload = new SceneReload();
@@ -160,6 +161,9 @@ final class WildBodies
 				there.getPlane(), idle, walk, facing);
 			if (!body.build())
 				return null;
+
+			if (buildUp)
+				body.assemble();
 
 			bodies.put(entry.wildId(), body);
 			return body;
@@ -288,6 +292,17 @@ final class WildBodies
 		Player player = client.getLocalPlayer();
 		WorldPoint here = player == null ? null : player.getWorldLocation();
 		return here != null && here.getX() == x && here.getY() == y;
+	}
+
+	/**
+	 * Sets whether a creature that appears builds itself up out of its own triangles instead of fading in. Called
+	 * once per game tick from the setting.
+	 *
+	 * @param on true to build creatures up
+	 */
+	void setBuildUp(boolean on)
+	{
+		buildUp = on;
 	}
 
 	/**

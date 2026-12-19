@@ -75,6 +75,16 @@ Every feature and every number, in detail. For the short version, see the [READM
   over and roll, then dashes off in a trail of dust and fades. Each break and escape plays a little differently. The result text floats over the creature's copy. Only you see this, and no real monster is ever hidden or
   changed. You can switch it off in the settings: a caught or fled creature then just disappears.
 
+- **Build-up effect**
+
+  A wild creature builds itself up from the ground when it appears: its triangles grow outward from where it
+  stands, each one glowing in its own colour as it forms and settling as the growth moves on. Loose parts such as
+  wings or a tail start from the point nearest what has already grown. Your lead follower builds up the same way when
+  it comes out, changes or evolves, and so do the window's pictures of a creature you just caught, hatched or evolved,
+  and any picture the window draws for the first time. It takes 1 second for a one-tile creature and 0.75 seconds
+  more for each extra tile, up to 4 seconds. Switch it off with **Build-up effect** in the settings (Messages and
+  sounds); with **Window animations** set to Off the window's pictures skip it.
+
 - **Earn jars by playing**
 
   You start with 10 Bronze jars. Walking earns more ("Found a Bronze jar" every 300 tiles), every level-up in the real game gives three, and battle wins

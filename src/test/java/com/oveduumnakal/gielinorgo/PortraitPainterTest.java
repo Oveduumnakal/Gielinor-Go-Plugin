@@ -267,6 +267,69 @@ public class PortraitPainterTest
 		return new PortraitPainter.Mesh(x, y, z, corners, colors, transparencies);
 	}
 
+	@Test
+	public void aBuildUpStartsClearAndEndsOnTheStillPicture()
+	{
+		PortraitPainter.Mesh mesh = pyramid(RED, PortraitPainter.FLAT, null);
+		List<BufferedImage> pictures = PortraitPainter.paintAssembly(mesh, new double[] {0.0, 1.0}, SIZE);
+		BufferedImage still = PortraitPainter.paint(mesh, SIZE);
+
+		assertNotNull(pictures);
+		assertEquals(2, pictures.size());
+		assertEquals("nothing has grown at the start", 0, paintedPixels(pictures.get(0)));
+		for (int row = 0; row < SIZE; row++)
+		{
+			for (int column = 0; column < SIZE; column++)
+				assertEquals(still.getRGB(column, row), pictures.get(1).getRGB(column, row));
+		}
+	}
+
+	@Test
+	public void aBuildUpGrowsFromTheGroundUp()
+	{
+		int segments = 10;
+		float[] x = new float[2 * (segments + 1)];
+		float[] y = new float[x.length];
+		float[] z = new float[x.length];
+		for (int level = 0; level <= segments; level++)
+		{
+			x[2 * level] = -20;
+			x[2 * level + 1] = 20;
+			y[2 * level] = -20f * level;
+			y[2 * level + 1] = -20f * level;
+		}
+
+		int[][] corners = new int[3][2 * segments];
+		int[][] colors = new int[3][2 * segments];
+		for (int level = 0; level < segments; level++)
+		{
+			int low = 2 * level;
+			corners[0][2 * level] = low;
+			corners[1][2 * level] = low + 1;
+			corners[2][2 * level] = low + 2;
+			corners[0][2 * level + 1] = low + 1;
+			corners[1][2 * level + 1] = low + 3;
+			corners[2][2 * level + 1] = low + 2;
+		}
+
+		Arrays.fill(colors[0], RED);
+		Arrays.fill(colors[1], RED);
+		Arrays.fill(colors[2], PortraitPainter.FLAT);
+		PortraitPainter.Mesh strip = new PortraitPainter.Mesh(x, y, z, corners, colors, null);
+		BufferedImage early = PortraitPainter.paintAssembly(strip, new double[] {0.3}, SIZE).get(0);
+
+		int top = 0;
+		int bottom = 0;
+		for (int row = 0; row < SIZE / 2; row++)
+		{
+			top += paintedInRow(early, row);
+			bottom += paintedInRow(early, SIZE - 1 - row);
+		}
+
+		assertEquals("the top half has not grown yet", 0, top);
+		assertTrue("the bottom half has grown, got " + bottom, bottom > 0);
+	}
+
 	private static int paintedPixels(BufferedImage image)
 	{
 		int painted = 0;

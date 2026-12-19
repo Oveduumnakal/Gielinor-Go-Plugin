@@ -268,6 +268,9 @@ A Creature Log, daily tasks and daily events give you goals.
   the default) or Steel blue (silver accent). (#333)
 - **Where it was caught.** A creature's Summary now says where it was caught or hatched, or that it was a gift from
   the Wise Old Man. (#477)
+- **Build-up effect.** A wild creature, your lead follower and a creature just caught, hatched or evolved build
+  themselves up from the ground, triangle by triangle, with a glow in their own colours along the growing edge. It
+  takes 1 second for a small creature and up to 4 for a big one. Switch it off with **Build-up effect**.
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

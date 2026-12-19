@@ -247,6 +247,39 @@ final class PortraitPainter
 	}
 
 	/**
+	 * Paints a model building itself up from its triangles, see {@link ModelAssembly}. Every picture is framed on the
+	 * whole model the way {@link #paint(Mesh, int)} frames it, so the last one matches the still picture and the
+	 * creature keeps its size and place as it grows. A moment with too little grown to draw is a clear picture.
+	 *
+	 * @param mesh the model, standing
+	 * @param progress how far the build is at each picture, from 0 to 1
+	 * @param size width and height of each picture, in pixels
+	 * @return the pictures in order, or null when the model has nothing visible to draw
+	 */
+	static List<BufferedImage> paintAssembly(Mesh mesh, double[] progress, int size)
+	{
+		if (mesh.vertices() == 0 || mesh.triangles() == 0)
+			return null;
+
+		Mesh whole = raiseShadow(Collections.singletonList(mesh)).get(0);
+		int triangles = whole.triangles();
+		float[] order = ModelAssembly.order(whole.x, whole.y, whole.z, whole.corners[0], whole.corners[1],
+			whole.corners[2], triangles);
+		double[] bounds = bounds(view(whole, whole.vertices()), whole.vertices(), emptyBounds());
+		List<BufferedImage> pictures = new ArrayList<>();
+		for (double at : progress)
+		{
+			int[][] colors = new int[3][];
+			byte[] transparencies = ModelAssembly.paintLit(whole.colors, whole.transparencies, order, at, colors);
+			Mesh grown = new Mesh(whole.x, whole.y, whole.z, whole.corners, colors, transparencies);
+			BufferedImage picture = draw(grown, view(grown, grown.vertices()), bounds, size);
+			pictures.add(picture == null ? new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB) : picture);
+		}
+
+		return pictures;
+	}
+
+	/**
 	 * Raises the shadow of a creature that floats high above it, such as a bat, to just under the creature, so the
 	 * picture is framed on the creature and not on the empty air between it and the ground. The shadow is the flat
 	 * part of the model lying on its lowest point. The same lift is used for every pose, so the shadow keeps still

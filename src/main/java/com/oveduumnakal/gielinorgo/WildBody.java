@@ -150,6 +150,16 @@ final class WildBody
 	}
 
 	/**
+	 * Has the body build itself up out of its own triangles as it appears, instead of fading in. Does nothing for a
+	 * body that is down, or that was built again after it had already appeared.
+	 */
+	void assemble()
+	{
+		if (body != null && life.state() == WildLife.State.APPEARING && !life.beaten())
+			body.assemble();
+	}
+
+	/**
 	 * Works out the scale value for the body.
 	 *
 	 * @param scale the game's scale value for the real monster, where {@link NpcModels#NORMAL_SCALE} is as modelled
@@ -509,7 +519,9 @@ final class WildBody
 		try
 		{
 			double shown = scene == null ? 1.0 : scene.opacity();
-			body.setOpacity(fadeBroken ? 1.0 : Math.min(life.opacity(nowMs), shown));
+			boolean building = body.assembling() && life.state() == WildLife.State.APPEARING;
+			double alive = building ? 1.0 : life.opacity(nowMs);
+			body.setOpacity(fadeBroken ? 1.0 : Math.min(alive, shown));
 		}
 		catch (RuntimeException | AssertionError e)
 		{

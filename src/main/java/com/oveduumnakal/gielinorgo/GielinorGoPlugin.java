@@ -779,6 +779,9 @@ public class GielinorGoPlugin extends Plugin
 		noticeBoard.tick(System.currentTimeMillis());
 
 		portraits.tick();
+		for (Creature fresh : game.takeFresh())
+			windowPortraits.replay(fresh.species, fresh.npcId);
+
 		idleStrips.tick();
 		introStrips.tick();
 		speakers.tick();
@@ -894,6 +897,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		long now = System.currentTimeMillis();
 		refreshRecords();
+		bodies.setBuildUp(config.buildUp());
 		for (int wildId : bodies.gameTick(now))
 		{
 			tracker.remove(wildId);
@@ -2338,6 +2342,7 @@ public class GielinorGoPlugin extends Plugin
 		leadTag = lead != null && config.showLeadName()
 			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.setWander(config.followerWander() && !followerModel.open());
+		follower.setBuildUp(config.buildUp());
 		follower.gameTick(lead == null ? null : lead.species, lead == null ? 0 : lead.npcId,
 			lead != null && lead.gilded);
 	}
@@ -3691,6 +3696,8 @@ public class GielinorGoPlugin extends Plugin
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight, this::showNotice);
 		windowPortraits = new PortraitCache(portraits, System::currentTimeMillis);
+		windowPortraits.buildUp(config::buildUp);
+		portraits.paintBuildsWith(executor);
 		WindowPages pages = new WindowPages(window.shell(), panelActions(), windowPortraits,
 			System::currentTimeMillis, PageText.Sink.NONE);
 		biomePlayer = BiomePlayer.bundled(executor, gson);
