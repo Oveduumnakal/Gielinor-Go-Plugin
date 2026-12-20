@@ -273,7 +273,7 @@ A Creature Log, daily tasks and daily events give you goals.
   triangle, with a glow in their own colours along the growing edge (1 second for a small creature, up to 4 for a big
   one). The window, its pages, menus, dialogs, the Info card, the catch notice and the pinned boxes grow the same way
   out of what opened them, and fold back when they close (up to 0.65 seconds for the window). Pick one in the intro or
-  with **Shard look**. New players start with Steel glass shard; a look you chose before stays.
+  with **Shard look**. New players start with Steel glass shard; a look you chose before stays. (#566, #567)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes
