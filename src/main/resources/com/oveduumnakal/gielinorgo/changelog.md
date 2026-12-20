@@ -274,6 +274,8 @@ A Creature Log, daily tasks and daily events give you goals.
   one). The window, its pages, menus, dialogs, the Info card, the catch notice and the pinned boxes grow the same way
   out of what opened them, and fold back when they close (up to 0.65 seconds for the window). Pick one in the intro or
   with **Shard look**. New players start with Steel glass shard; a look you chose before stays. (#566, #567)
+- **Shard catch scenes.** In a Shard look a creature hit by a jar breaks into shards that stream into it, rebuilds
+  from the shattered jar when it breaks free, and comes apart from the head down as it runs away. (#572)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

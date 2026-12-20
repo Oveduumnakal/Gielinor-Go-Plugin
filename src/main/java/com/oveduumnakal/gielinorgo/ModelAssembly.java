@@ -397,6 +397,136 @@ final class ModelAssembly
 	}
 
 	/**
+	 * Works out when each triangle starts for a creature rebuilding itself from a jar at its feet: outward from the
+	 * spot on the ground under the model's middle, nearest first, straight through the air rather than over the
+	 * surface, so the pieces nearest the jar come back first wherever they are.
+	 *
+	 * @param x vertex x coordinates
+	 * @param y vertex y coordinates; up is negative, as in the game
+	 * @param z vertex z coordinates
+	 * @param first each face's first corner, as a vertex index
+	 * @param second each face's second corner
+	 * @param third each face's third corner
+	 * @param faces how many faces to read
+	 * @return for each face, when it starts, from 0 (nearest the jar) to 1 (farthest); a face with a corner the model
+	 *     does not have gets 1
+	 */
+	static float[] outward(float[] x, float[] y, float[] z, int[] first, int[] second, int[] third, int faces)
+	{
+		double[][] middles = middles(x, y, z, new int[][] {first, second, third}, faces);
+		double ground = -Double.MAX_VALUE;
+		for (double[] middle : middles)
+		{
+			if (middle != null)
+				ground = Math.max(ground, middle[3]);
+		}
+
+		double[] reach = new double[middles.length];
+		for (int face = 0; face < middles.length; face++)
+		{
+			double[] middle = middles[face];
+			reach[face] = middle == null ? Double.NaN : Math.sqrt(middle[0] * middle[0]
+				+ (middle[1] - ground) * (middle[1] - ground) + middle[2] * middle[2]);
+		}
+
+		return spread(reach);
+	}
+
+	/**
+	 * Works out when each triangle starts for a build that goes from the feet to the top by height alone. Played
+	 * backward, it takes a creature apart from the head down.
+	 *
+	 * @param x vertex x coordinates
+	 * @param y vertex y coordinates; up is negative, as in the game
+	 * @param z vertex z coordinates
+	 * @param first each face's first corner, as a vertex index
+	 * @param second each face's second corner
+	 * @param third each face's third corner
+	 * @param faces how many faces to read
+	 * @return for each face, when it starts, from 0 (lowest) to 1 (highest); a face with a corner the model does not
+	 *     have gets 1
+	 */
+	static float[] upward(float[] x, float[] y, float[] z, int[] first, int[] second, int[] third, int faces)
+	{
+		double[][] middles = middles(x, y, z, new int[][] {first, second, third}, faces);
+		double[] height = new double[middles.length];
+		for (int face = 0; face < middles.length; face++)
+			height[face] = middles[face] == null ? Double.NaN : -middles[face][1];
+
+		return spread(height);
+	}
+
+	/**
+	 * @param x vertex x coordinates
+	 * @param y vertex y coordinates
+	 * @param z vertex z coordinates
+	 * @param corners the three corner arrays
+	 * @param faces how many faces to read
+	 * @return for each face the middle of its corners as x, y, z, and its lowest point's y (the largest, as up is
+	 *     negative); null for a face with a corner the model does not have
+	 */
+	private static double[][] middles(float[] x, float[] y, float[] z, int[][] corners, int faces)
+	{
+		int vertices = Math.min(x.length, Math.min(y.length, z.length));
+		int count = Math.max(0, Math.min(faces, Math.min(corners[0].length,
+			Math.min(corners[1].length, corners[2].length))));
+		double[][] middles = new double[count][];
+		for (int face = 0; face < count; face++)
+		{
+			double[] middle = {0, 0, 0, -Double.MAX_VALUE};
+			for (int corner = 0; corner < 3 && middle != null; corner++)
+			{
+				int v = corners[corner][face];
+				if (v < 0 || v >= vertices)
+				{
+					middle = null;
+					continue;
+				}
+
+				middle[0] += x[v] / 3.0;
+				middle[1] += y[v] / 3.0;
+				middle[2] += z[v] / 3.0;
+				middle[3] = Math.max(middle[3], y[v]);
+			}
+
+			middles[face] = middle;
+		}
+
+		return middles;
+	}
+
+	/**
+	 * Scales values to start times: the smallest starts at 0 and the largest at 1.
+	 *
+	 * @param values one per face; NaN for a face that is not drawn
+	 * @return the start times, 1 for a face that is not drawn and 0 for all when every value is the same
+	 */
+	private static float[] spread(double[] values)
+	{
+		double least = Double.MAX_VALUE;
+		double most = -Double.MAX_VALUE;
+		for (double value : values)
+		{
+			if (Double.isNaN(value))
+				continue;
+
+			least = Math.min(least, value);
+			most = Math.max(most, value);
+		}
+
+		float[] order = new float[values.length];
+		for (int face = 0; face < values.length; face++)
+		{
+			if (Double.isNaN(values[face]))
+				order[face] = 1f;
+			else
+				order[face] = most > least ? (float) ((values[face] - least) / (most - least)) : 0f;
+		}
+
+		return order;
+	}
+
+	/**
 	 * Starts each piece that is not growing yet from its spot closest to what has grown, nearest first, until every
 	 * piece grows. Past {@link #MOST_ATTACHED} pieces, each starts at its lowest triangle's height instead.
 	 */

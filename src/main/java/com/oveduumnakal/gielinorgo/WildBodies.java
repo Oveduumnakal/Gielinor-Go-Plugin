@@ -31,8 +31,8 @@ import net.runelite.api.coords.WorldPoint;
 /**
  * Owns the bodies of every wild creature: puts one down beside the real monster it came from, wanders it, ends it
  * when its time is up, keeps it through map loads, and finds the one under the mouse. The real monster is never
- * touched. Every method must be called on the game thread, except {@link #spotOf(int)}, which the render thread may
- * call.
+ * touched. Every method must be called on the game thread, except {@link #spotOf(int)} and {@link #shardsOf(int)},
+ * which the render thread may call.
  */
 final class WildBodies
 {
@@ -395,6 +395,18 @@ final class WildBodies
 		Farewell gone = farewells.get(wildId);
 		LastPlace place = body != null && body.lastSpot() != null ? body.lastSpot() : gone == null ? null : gone.spot;
 		return place == null ? null : place.in(client.getTopLevelWorldView());
+	}
+
+	/**
+	 * Finds the shards a wild creature broke into as it went into a jar, in a Shard look.
+	 *
+	 * @param wildId the wild creature's id
+	 * @return its shards, or null while it has none
+	 */
+	ShardStream shardsOf(int wildId)
+	{
+		WildBody body = bodies.get(wildId);
+		return body == null ? null : body.shards();
 	}
 
 	/**

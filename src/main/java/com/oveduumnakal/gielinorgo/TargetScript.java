@@ -9,8 +9,10 @@ package com.oveduumnakal.gielinorgo;
  * from the throw. When the jar lands the creature flinches; after that it shrinks into the jar, as if caught. A caught
  * creature stays in. One that gets away stays in a moment, then pops back out: one that breaks free turns to the
  * player and attacks, and one that flees turns away, stands a moment as if startled, then dashes four tiles, speeding
- * up, and fades out at the end of its run. Holds no RuneLite types, so the whole timing can be tested without a
- * client.
+ * up, and fades out at the end of its run. In a Shard look the creature's own triangles carry the scene instead: it
+ * breaks into shards that stream into the jar, one that gets away rebuilds from the jar outward, and one that flees
+ * unbuilds from the head down at the end of its run ({@link #shardSize}). Holds no RuneLite types, so the whole timing
+ * can be tested without a client.
  */
 final class TargetScript
 {
@@ -64,6 +66,30 @@ final class TargetScript
 
 	/** How far along its run a fleeing creature starts to fade, from 0 to 1: it is seen running before it goes. */
 	static final double FADE_FROM = 0.6;
+
+	/**
+	 * In a Shard look, the client tick at which the creature breaks into shards that stream into the jar, in place of
+	 * the shrink: the start of the second act.
+	 */
+	static final int STREAM_TICK = ACT_TICK;
+
+	/** In a Shard look, client ticks the shards take to stream into the jar: as long as the shrink takes. */
+	static final int STREAM_TICKS = SHRINK_TICKS;
+
+	/**
+	 * In a Shard look, client ticks a creature that gets away takes to rebuild itself from the jar outward, in place
+	 * of the pop: it overlaps the start of the attack or the run.
+	 */
+	static final int REBUILD_TICKS = 20;
+
+	/**
+	 * In a Shard look, the client tick at which a fleeing creature starts to unbuild from the head down, in place of
+	 * the fade: the same moment of its run.
+	 */
+	static final int UNBUILD_TICK = DASH_TICK + (int) Math.round(RUN_TICKS * FADE_FROM);
+
+	/** In a Shard look, client ticks a fleeing creature takes to unbuild: until the end of its run. */
+	static final int UNBUILD_TICKS = FLED_END - UNBUILD_TICK;
 
 	/** How much of a fleeing creature's run is at a steady pace; the rest is the speeding up. */
 	private static final double STEADY = 0.35;
@@ -253,6 +279,63 @@ final class TargetScript
 
 		double run = progress(age, DASH_TICK, FLED_END);
 		return RUN_TILES * (STEADY * run + (1.0 - STEADY) * run * run);
+	}
+
+	/**
+	 * Gives how big the copy is in a Shard look, where the shards carry the scene. It keeps its size; it is out of
+	 * sight while its shards stream into the jar and while it is in it, and one that gets away is whole again as it
+	 * starts to rebuild ({@link #REBUILD_TICKS}).
+	 *
+	 * @param outcome what the throw led to
+	 * @param age client ticks since the throw
+	 * @return 1 while the body is shown, 0 while it is not
+	 */
+	static double shardSize(CatchOutcome outcome, int age)
+	{
+		if (end(outcome) == 0 || age < STREAM_TICK)
+			return 1.0;
+
+		boolean away = outcome == CatchOutcome.FLED || outcome == CatchOutcome.BROKE_FREE;
+		return away && age >= OUT_TICK ? 1.0 : 0.0;
+	}
+
+	/**
+	 * Tells how far the shards have streamed into the jar in a Shard look.
+	 *
+	 * @param outcome what the throw led to
+	 * @param age client ticks since the throw
+	 * @return from 0 as they set off to 1 once all are in, or -1 when no stream plays at that moment
+	 */
+	static double stream(CatchOutcome outcome, int age)
+	{
+		if (end(outcome) == 0 || age < STREAM_TICK || age >= STREAM_TICK + STREAM_TICKS)
+			return -1.0;
+
+		return progress(age, STREAM_TICK, STREAM_TICK + STREAM_TICKS);
+	}
+
+	/**
+	 * Tells whether a creature that gets away starts to rebuild from the jar on a tick, in a Shard look.
+	 *
+	 * @param outcome what the throw led to
+	 * @param age client ticks since the throw
+	 * @return true as it comes back out of the jar
+	 */
+	static boolean rebuildsAt(CatchOutcome outcome, int age)
+	{
+		return (outcome == CatchOutcome.FLED || outcome == CatchOutcome.BROKE_FREE) && age == OUT_TICK;
+	}
+
+	/**
+	 * Tells whether a fleeing creature starts to unbuild from the head down on a tick, in a Shard look.
+	 *
+	 * @param outcome what the throw led to
+	 * @param age client ticks since the throw
+	 * @return true where its fade would start
+	 */
+	static boolean unbuildsAt(CatchOutcome outcome, int age)
+	{
+		return outcome == CatchOutcome.FLED && age == UNBUILD_TICK;
 	}
 
 	private static double progress(int age, int from, int to)

@@ -69,6 +69,25 @@ final class JarLiveView implements JarView
 		}
 
 		/**
+		 * Puts a point of the world on the canvas with the game's own sums.
+		 *
+		 * @param east its x in local units
+		 * @param north its y in local units
+		 * @param down its height as the game counts it, larger being lower
+		 * @return its x and y on the canvas and how far ahead of the camera it is, or null when it is nearer than
+		 *     anything is drawn
+		 */
+		double[] canvas(double east, double north, double down)
+		{
+			double[] turned = turn(east - x, north - y, height - down);
+			double away = -turned[2];
+			if (away < NEAREST)
+				return null;
+
+			return new double[] {centreX + turned[0] * zoom / away, centreY - turned[1] * zoom / away, away};
+		}
+
+		/**
 		 * Turns a direction of the world to the camera.
 		 *
 		 * @param east how far east

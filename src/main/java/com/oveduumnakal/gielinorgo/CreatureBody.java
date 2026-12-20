@@ -95,6 +95,11 @@ final class CreatureBody extends RuneLiteObject
 	private int drawnHeight;
 	private final int tiles;
 	private float[] buildOrder;
+	private float[] rebuildOrder;
+	private float[] unbuildOrder;
+	private float[] buildKeys;
+	private boolean buildBackward;
+	private boolean unbuilt;
 	private int buildAge = -1;
 	private int buildTicks;
 	private int buildSteps;
@@ -379,7 +384,85 @@ final class CreatureBody extends RuneLiteObject
 			return;
 		}
 
-		buildTicks = ModelAssembly.clientTicks(tiles);
+		startBuild(buildOrder, ModelAssembly.clientTicks(tiles), false);
+	}
+
+	/**
+	 * Rebuilds the body out of its own triangles outward from a jar at its feet ({@link ModelAssembly#outward}), as a
+	 * creature that gets out of a jar does in a Shard look. A body that is down, or whose model cannot be read, is
+	 * shown whole at once.
+	 *
+	 * @param ticks how long the rebuild takes, in client ticks
+	 */
+	void rebuild(int ticks)
+	{
+		if (lying || defeated)
+			return;
+
+		try
+		{
+			if (rebuildOrder == null)
+				rebuildOrder = ModelAssembly.outward(source.getVerticesX(), source.getVerticesY(),
+					source.getVerticesZ(), source.getFaceIndices1(), source.getFaceIndices2(),
+					source.getFaceIndices3(), source.getFaceCount());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not work out how NPC {} rebuilds", npcId, e);
+			endBuild();
+			return;
+		}
+
+		startBuild(rebuildOrder, ticks, false);
+	}
+
+	/**
+	 * Takes the body apart from the head down ({@link ModelAssembly#upward} played backward), each triangle glowing
+	 * in its own colour before it goes, as a fleeing creature does in a Shard look. Once it is done the body is out
+	 * of sight ({@link #visible()}). A body that is down, or whose model cannot be read, goes out of sight at once.
+	 *
+	 * @param ticks how long it takes, in client ticks
+	 */
+	void unbuild(int ticks)
+	{
+		if (lying || defeated)
+		{
+			endBuild();
+			unbuilt = true;
+			return;
+		}
+
+		try
+		{
+			if (unbuildOrder == null)
+				unbuildOrder = ModelAssembly.upward(source.getVerticesX(), source.getVerticesY(),
+					source.getVerticesZ(), source.getFaceIndices1(), source.getFaceIndices2(),
+					source.getFaceIndices3(), source.getFaceCount());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: NPC {} goes at once instead of unbuilding", npcId, e);
+			endBuild();
+			unbuilt = true;
+			return;
+		}
+
+		startBuild(unbuildOrder, ticks, true);
+	}
+
+	/**
+	 * Starts a build: forward it grows the body in the order given, backward it takes it apart in the reverse order.
+	 *
+	 * @param keys when each face starts, from 0 to 1
+	 * @param ticks how long it takes, in client ticks
+	 * @param backward whether the body is taken apart instead of built
+	 */
+	private void startBuild(float[] keys, int ticks, boolean backward)
+	{
+		buildKeys = keys;
+		buildBackward = backward;
+		unbuilt = false;
+		buildTicks = ticks;
 		buildSteps = ModelAssembly.steps(buildTicks);
 		buildAge = 0;
 		buildStep = -1;
@@ -411,6 +494,7 @@ final class CreatureBody extends RuneLiteObject
 		int step = ModelAssembly.stepAt(buildAge, buildTicks, buildSteps);
 		if (step >= buildSteps)
 		{
+			unbuilt = buildBackward;
 			endBuild();
 			return;
 		}
@@ -468,8 +552,9 @@ final class CreatureBody extends RuneLiteObject
 		if (faces == null)
 			throw new IllegalStateException("no transparencies to build up with");
 
-		ModelAssembly.paint(copy.getFaceColors(), faces, copy.getFaceTextures(), buildOrder,
-			step / (double) buildSteps);
+		double done = step / (double) buildSteps;
+		ModelAssembly.paint(copy.getFaceColors(), faces, copy.getFaceTextures(), buildKeys,
+			buildBackward ? 1.0 - done : done);
 		return copy;
 	}
 
@@ -531,10 +616,13 @@ final class CreatureBody extends RuneLiteObject
 		size = Math.max(0.0, Math.min(1.0, factor));
 	}
 
-	/** @return whether any of the body is drawn: false while it is fully faded out or has shrunk to nothing */
+	/**
+	 * @return whether any of the body is drawn: false while it is fully faded out, has shrunk to nothing or has been
+	 *     taken apart ({@link #unbuild})
+	 */
 	boolean visible()
 	{
-		return level != OpacityFade.HIDDEN && size > 0.0;
+		return level != OpacityFade.HIDDEN && size > 0.0 && !unbuilt;
 	}
 
 	/** @return the id of the NPC this body shows */

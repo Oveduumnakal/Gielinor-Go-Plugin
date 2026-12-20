@@ -85,6 +85,11 @@ Every feature and every number, in detail. For the short version, see the [READM
   more for each extra tile, up to 4 seconds. In the fading looks creatures simply appear; with **Window animations**
   set to Off the window's pictures skip it.
 
+  The catch plays in shards too. Instead of shrinking into the jar, the creature breaks into shards that stream into
+  its mouth, the nearest first, each glowing in its own colour. One that breaks free rebuilds itself outward from the
+  shattered jar, and one that runs away rebuilds the same way, then comes apart from the head down as it runs instead
+  of fading. The timing is the same as in the fading looks, which keep the shrink, pop and fade.
+
 - **Earn jars by playing**
 
   You start with 10 Bronze jars. Walking earns more ("Found a Bronze jar" every 300 tiles), every level-up in the real game gives three, and battle wins

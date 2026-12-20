@@ -2667,8 +2667,11 @@ public class GielinorGoPlugin extends Plugin
 
 		WildBody body = bodies.get(wildId);
 		boolean throwing = config.catchEffects() && effects.throwJar();
-		int delay = throwing ? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId)) : 0;
-		boolean played = config.catchEffects() && body != null && body.beginCatch(outcome, delay);
+		int delay = throwing
+			? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId), () -> bodies.shardsOf(wildId))
+			: 0;
+		boolean played = config.catchEffects() && body != null
+			&& body.beginCatch(outcome, delay, windowStyle().shard());
 		if (throwing)
 			effects.react(outcome, delay);
 

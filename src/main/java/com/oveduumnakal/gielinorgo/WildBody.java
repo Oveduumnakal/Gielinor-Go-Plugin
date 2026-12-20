@@ -8,6 +8,7 @@ import java.awt.Polygon;
 import java.awt.Shape;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 
@@ -67,6 +68,7 @@ final class WildBody
 	private volatile StageAnchors.Spot spot;
 	private volatile LastPlace lastSpot;
 	private BodyCatch scene;
+	private volatile ShardStream shards;
 	private boolean turningAway;
 	private double runFromX;
 	private double runFromY;
@@ -374,6 +376,22 @@ final class WildBody
 	 */
 	boolean beginCatch(CatchOutcome outcome, int delay)
 	{
+		return beginCatch(outcome, delay, false);
+	}
+
+	/**
+	 * Starts the catch scene on the body, in a Shard look or not. In a Shard look the creature breaks into shards
+	 * that stream into the jar instead of shrinking ({@link #shards()}), one that gets away rebuilds from the jar
+	 * instead of popping out, and one that flees unbuilds from the head down instead of fading.
+	 *
+	 * @param outcome what the throw led to
+	 * @param delay client ticks this jar lands later than a short throw
+	 * @param shard whether a Shard look is chosen
+	 * @return true when the scene plays; false when the throw touches nothing or the creature is already leaving, so
+	 *     the caller ends the creature itself if it was caught or fled
+	 */
+	boolean beginCatch(CatchOutcome outcome, int delay, boolean shard)
+	{
 		if (body == null || !BodyCatch.plays(outcome) || life.leaving())
 			return false;
 
@@ -384,7 +402,8 @@ final class WildBody
 		body.endTurn();
 		route.clear();
 		turningAway = false;
-		scene = new BodyCatch(outcome, lying, entry.defeated(), delay);
+		shards = null;
+		scene = new BodyCatch(outcome, lying, entry.defeated(), delay, shard);
 		return true;
 	}
 
@@ -425,6 +444,18 @@ final class WildBody
 		if (current.turn() != TargetScript.Turn.NONE)
 			startCatchTurn(current.turn());
 
+		if (current.streams())
+			shards = breakUp();
+
+		if (current.rebuilds())
+			body.rebuild(TargetScript.REBUILD_TICKS);
+
+		if (current.unbuilds())
+			body.unbuild(TargetScript.UNBUILD_TICKS);
+
+		if (current.stream() < 0)
+			shards = null;
+
 		body.setSize(current.size());
 		if (turningAway)
 		{
@@ -450,6 +481,57 @@ final class WildBody
 			else
 				body.recover();
 		}
+	}
+
+	/**
+	 * Copies the body as it stands posed now into the shards it breaks into, for the stream into the jar. Any failure
+	 * counts as no shards: the body simply goes out of sight.
+	 *
+	 * @return the shards, or null when the body is not drawn or cannot be read
+	 */
+	private ShardStream breakUp()
+	{
+		try
+		{
+			LocalPoint at = body.getLocation();
+			Model model = body.isActive() ? body.getModel() : null;
+			if (at == null || model == null)
+				return null;
+
+			int count = model.getVerticesCount();
+			int faces = model.getFaceCount();
+			float[][] vertices = {copy(model.getVerticesX(), count), copy(model.getVerticesY(), count),
+				copy(model.getVerticesZ(), count)};
+			int[][] corners = {copy(model.getFaceIndices1(), faces), copy(model.getFaceIndices2(), faces),
+				copy(model.getFaceIndices3(), faces)};
+			int[][] colors = {copy(model.getFaceColors1(), faces), copy(model.getFaceColors2(), faces),
+				copy(model.getFaceColors3(), faces)};
+			byte[] see = model.getFaceTransparencies();
+			byte[] transparencies = see == null ? null : Arrays.copyOf(see, Math.min(see.length, faces));
+			double[] place = {at.getX(), at.getY(), body.getZ()};
+			return ShardStream.of(vertices, corners, colors, transparencies, place, body.getOrientation());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not break a wild body into shards", e);
+			return null;
+		}
+	}
+
+	private static float[] copy(float[] values, int count)
+	{
+		return Arrays.copyOf(values, Math.min(values.length, count));
+	}
+
+	private static int[] copy(int[] values, int count)
+	{
+		return Arrays.copyOf(values, Math.min(values.length, count));
+	}
+
+	/** @return the shards the body broke into as it went into the jar, in a Shard look; null while it has none */
+	ShardStream shards()
+	{
+		return shards;
 	}
 
 	/**
@@ -645,6 +727,7 @@ final class WildBody
 	void remove()
 	{
 		route.clear();
+		shards = null;
 		removeFromScene();
 		body = null;
 		spot = null;

@@ -58,6 +58,15 @@ public class ModelAssemblyTest
 
 		private float[] order()
 		{
+			return keys(0);
+		}
+
+		/**
+		 * @param kind 0 for the growth order, 1 for outward from the ground under the middle, 2 for by height
+		 * @return when each face starts
+		 */
+		private float[] keys(int kind)
+		{
 			int n = vertices.size();
 			float[] x = new float[n];
 			float[] y = new float[n];
@@ -75,6 +84,12 @@ public class ModelAssemblyTest
 				for (int c = 0; c < 3; c++)
 					corners[c][f] = faces.get(f)[c];
 			}
+
+			if (kind == 1)
+				return ModelAssembly.outward(x, y, z, corners[0], corners[1], corners[2], faces.size());
+
+			if (kind == 2)
+				return ModelAssembly.upward(x, y, z, corners[0], corners[1], corners[2], faces.size());
 
 			return ModelAssembly.order(x, y, z, corners[0], corners[1], corners[2], faces.size());
 		}
@@ -245,5 +260,62 @@ public class ModelAssemblyTest
 		assertEquals(ModelAssembly.HIDDEN, out[2][1]);
 		assertTrue((faded[0] & 0xFF) > 0);
 		assertEquals(2, faded.length);
+	}
+
+	@Test
+	public void aRebuildSpreadsOutwardFromTheGroundUnderTheMiddle()
+	{
+		Shape shape = new Shape();
+		int[] middle = shape.strip(-5, 0, 40, 4);
+		int[] far = shape.strip(60, 0, 40, 4);
+		int[] high = shape.strip(-5, 200, 240, 4);
+		float[] order = shape.keys(1);
+		assertEquals("the foot of the middle strip comes back first", 0f, order[middle[0]], 0.05f);
+		assertTrue("nearer the jar first", order[middle[0]] < order[far[0]]);
+		assertTrue(order[far[far.length - 1]] < order[high[0]]);
+		assertEquals("the farthest comes back last", 1f, order[high[high.length - 1]], 1e-6f);
+	}
+
+	@Test
+	public void byHeightTheLowestGoesFirstWhateverTouchesWhat()
+	{
+		Shape shape = new Shape();
+		int[] low = shape.strip(0, 0, 20, 2);
+		int[] floating = shape.strip(100, 50, 70, 2);
+		int[] top = shape.strip(0, 80, 100, 2);
+		float[] order = shape.keys(2);
+		assertEquals(0f, order[low[0]], 1e-6f);
+		assertTrue(order[low[3]] < order[floating[0]]);
+		assertTrue(order[floating[3]] < order[top[0]]);
+		assertEquals(1f, order[top[3]], 1e-6f);
+	}
+
+	@Test
+	public void theNewOrdersGiveAFaceThatCannotBeDrawnTheLastPlace()
+	{
+		float[] x = {0, 10, 0};
+		float[] y = {0, 0, -10};
+		float[] z = {0, 0, 0};
+		int[] first = {0, 0};
+		int[] second = {1, 7};
+		int[] third = {2, 2};
+		assertEquals(1f, ModelAssembly.outward(x, y, z, first, second, third, 2)[1], 0f);
+		assertEquals(1f, ModelAssembly.upward(x, y, z, first, second, third, 2)[1], 0f);
+		assertEquals("one face alone starts at once", 0f, ModelAssembly.upward(x, y, z, first, second, third, 2)[0],
+			0f);
+	}
+
+	@Test
+	public void playedBackwardTheTopGoesFirstAndGlowsBeforeItGoes()
+	{
+		float[] order = {0f, 0.5f, 1f};
+		byte[] seen = new byte[3];
+		short[] colors = {100, 100, 100};
+		ModelAssembly.paint(colors, seen, null, order, 1.0 - 0.5);
+		assertEquals("the top is gone", -1, seen[2]);
+		assertEquals("the feet stay", 0, seen[0]);
+		assertEquals(100, colors[0]);
+		assertTrue("the middle glows on its way out", colors[1] != 100);
+		assertTrue("and is a little see-through", seen[1] != 0);
 	}
 }
