@@ -85,6 +85,21 @@ final class WindowStyle
 	}
 
 	/**
+	 * Gives a style like this one for painting into a picture off screen whose top-left corner is at a place on the
+	 * screen, so its glass still reads the scene where the picture will be shown.
+	 *
+	 * @param x where the picture's left edge is on the screen, in pixels
+	 * @param y where the picture's top edge is on the screen, in pixels
+	 * @return the style
+	 */
+	WindowStyle shifted(int x, int y)
+	{
+		WashSource under = washes;
+		return withWashes((surface, box) -> under.wash(surface, new Rectangle(box.x + x, box.y + y, box.width,
+			box.height)));
+	}
+
+	/**
 	 * @param theme the colours
 	 * @param scale the window scale, from {@link WindowFit#scale}
 	 * @return a style that paints in the theme at the scale

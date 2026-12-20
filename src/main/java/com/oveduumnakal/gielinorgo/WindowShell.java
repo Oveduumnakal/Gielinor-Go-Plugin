@@ -18,6 +18,7 @@ import java.awt.Stroke;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -55,6 +56,9 @@ final class WindowShell
 	private final ContextMenu menu = new ContextMenu();
 	private final Tooltip tooltip = new Tooltip();
 	private final StillLayers layers = new StillLayers();
+	private final UiReveal shellReveal = new UiReveal();
+	private final UiReveal pageReveal = new UiReveal();
+	private boolean shellBuilding;
 	private volatile WindowSnapshot snapshot = WindowSnapshot.EMPTY;
 	private PageActions pages = PageActions.NONE;
 	private boolean open;
@@ -144,6 +148,15 @@ final class WindowShell
 		default void openLink(String url)
 		{
 			return;
+		}
+
+		/**
+		 * @return where the window opens from and closes into, such as the jar button, in window pixels; null for its
+		 *     top-left corner
+		 */
+		default Point2D opener()
+		{
+			return null;
 		}
 	}
 
@@ -1044,7 +1057,10 @@ final class WindowShell
 			return false;
 
 		MotionMode mode = host.motion();
-		ShellMotion.Frame frame = ShellMotion.frame(mode, phase, nowMs - phaseMs);
+		long buildMs = host.theme().builds() ? UiReveal.durationMs(width, height, width / (double) WindowFit.DESIGN_W)
+			: 0;
+		ShellMotion.Frame frame = ShellMotion.built(mode, phase, nowMs - phaseMs, buildMs);
+		shellBuilding = frame.built < 1.0;
 		if (!open && frame.done)
 		{
 			visible = false;
@@ -1078,18 +1094,27 @@ final class WindowShell
 		g.scale(frame.scale, frame.scale);
 		g.translate(-width / 2.0, -height / 2.0);
 		g.setComposite(AlphaComposite.SrcOver.derive((float) Math.max(0.0, Math.min(1.0, frame.alpha))));
+		WindowStyle plain = style;
 		try
 		{
-			paintFrame(g, shown, mode, nowMs);
-			Rectangle canvas = layout.window;
-			menu.paint(g, style, canvas, mode, nowMs);
-			if (modal != null)
-				modal.paint(g, style, canvas, mode, nowMs);
+			int pad = style.bodyPad();
+			Point2D opener = host.opener();
+			shellReveal.paint(g, style, new Rectangle2D.Double(-pad, -pad, width + 2.0 * pad, height + 2.0 * pad),
+				opener != null ? opener : new Point2D.Double(0, 0), frame.built, (layer, st) ->
+				{
+					style = st;
+					paintFrame(layer, shown, mode, nowMs);
+					Rectangle canvas = layout.window;
+					menu.paint(layer, style, canvas, mode, nowMs);
+					if (modal != null)
+						modal.paint(layer, style, canvas, mode, nowMs);
 
-			tooltip.paint(g, style, canvas, nowMs);
+					tooltip.paint(layer, style, canvas, nowMs);
+				});
 		}
 		finally
 		{
+			style = plain;
 			g.setTransform(savedTransform);
 			g.setComposite(savedComposite);
 			g.setRenderingHints(savedHints);
@@ -1161,13 +1186,39 @@ final class WindowShell
 	private void paintPage(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs)
 	{
 		Rectangle body = layout.body;
-		long fadeMs = mode.fadeMs(WindowTimes.TAB);
+		boolean builds = style.theme().builds() && mode.moves();
+		if (builds && !shellBuilding)
+		{
+			long buildMs = UiReveal.durationMs(body.width, body.height, layout.scale);
+			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs) / buildMs));
+			Rectangle from = introShown || changelog != null ? null : layout.tabs[tab.ordinal()];
+			Point2D source = from == null ? new Point2D.Double(body.getCenterX(), body.y)
+				: new Point2D.Double(from.getCenterX(), from.getMaxY());
+			WindowStyle plain = style;
+			pageReveal.paint(g, style, rect(body), source, built, (layer, st) ->
+			{
+				style = st;
+				paintPageNow(layer, shown, mode, nowMs, 0);
+			});
+			style = plain;
+			return;
+		}
+
+		long fadeMs = builds ? 0 : mode.fadeMs(WindowTimes.TAB);
 		double t = fadeMs <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs) / fadeMs));
 		double eased = Easing.OUT_CUBIC.apply(t);
-		int lift = mode.moves() ? (int) Math.round(style.px(WindowTimes.PAGE_MOVE_UNITS) * (1.0 - eased)) : 0;
+		int lift = mode.moves() && !builds ? (int) Math.round(style.px(WindowTimes.PAGE_MOVE_UNITS) * (1.0 - eased))
+			: 0;
 		Composite saved = g.getComposite();
 		float own = ((AlphaComposite) saved).getAlpha();
 		g.setComposite(AlphaComposite.SrcOver.derive((float) (own * eased)));
+		paintPageNow(g, shown, mode, nowMs, lift);
+		g.setComposite(saved);
+	}
+
+	private void paintPageNow(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs, int lift)
+	{
+		Rectangle body = layout.body;
 		WindowTab page = tab;
 		WindowStyle st = style;
 		AffineTransform savedTransform = g.getTransform();
@@ -1200,7 +1251,6 @@ final class WindowShell
 		}
 
 		g.setTransform(savedTransform);
-		g.setComposite(saved);
 	}
 
 	private static void paintPlaceholder(Graphics2D g, WindowStyle st, WindowTab page, WindowSnapshot shown, int w,

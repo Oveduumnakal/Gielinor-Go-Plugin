@@ -3682,15 +3682,29 @@ public class GielinorGoPlugin extends Plugin
 			window.applyPreset(config.windowSize());
 	}
 
-	/** @return the style the painted window and its overlays use: glass with its border, or solid when it is off */
+	/**
+	 * @return the style the painted window and its overlays use: glass with its border, or solid when it is off, each
+	 *     building up when the Build-up look is on
+	 */
 	private WindowTheme windowStyle()
 	{
-		return WindowTheme.of(config.glassLook(), config.glassBorder());
+		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.windowBuildUp());
+	}
+
+	/** Writes the look a player chose before the build-up looks arrived, so it stays as it was. */
+	private void keepChosenLook()
+	{
+		String group = GielinorGoConfig.GROUP;
+		LookRollout.writes(configManager.getConfiguration(group, GielinorGoConfig.GLASS_LOOK),
+			configManager.getConfiguration(group, GielinorGoConfig.GLASS_BORDER),
+			configManager.getConfiguration(group, GielinorGoConfig.WINDOW_BUILD_UP))
+			.forEach((key, value) -> configManager.setConfiguration(group, key, value));
 	}
 
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
 	private void startWindow()
 	{
+		keepChosenLook();
 		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight);
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
@@ -3717,6 +3731,7 @@ public class GielinorGoPlugin extends Plugin
 		BufferedImage jar = ImageUtil.loadImageResource(GielinorGoPlugin.class, "panel_icon_large.png");
 		windowToggle = new WindowToggle(this::windowStyle, config::windowAnimations,
 			System::currentTimeMillis, jar);
+		window.opener(windowToggle::bounds);
 		dragKey = new DragKey(runeLiteConfig::dragHotkey);
 		windowInput = new WindowInput(window::view, windowToggle::bounds, dragKey, windowSink());
 		quickNavFailed = false;
@@ -3801,6 +3816,9 @@ public class GielinorGoPlugin extends Plugin
 				if (theme.glass())
 					configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_BORDER,
 						theme.border());
+
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.WINDOW_BUILD_UP,
+					theme.builds());
 			}
 
 			@Override
@@ -3885,8 +3903,10 @@ public class GielinorGoPlugin extends Plugin
 
 	private TrackerOverlay pinBox(TrackerView.Kind kind, Runnable clear)
 	{
-		return new TrackerOverlay(kind, this::windowStyle, config::windowFraction, client::getCanvasWidth,
-			client::getCanvasHeight, config::showTracker, () -> loaded, clear);
+		TrackerOverlay box = new TrackerOverlay(kind, this::windowStyle, config::windowFraction,
+			client::getCanvasWidth, client::getCanvasHeight, config::showTracker, () -> loaded, clear);
+		box.builds(new PinnedBuild(config::windowAnimations, System::currentTimeMillis));
+		return box;
 	}
 
 	/** Creates the pinned party box and the mouse input that reorders the party from it, and registers both. */
@@ -3899,6 +3919,7 @@ public class GielinorGoPlugin extends Plugin
 			point -> bubbleOverlay != null && bubbleOverlay.hits().at(point.x, point.y) != null,
 			(from, onto) -> onGameThread(() -> swapTeam(from, onto)));
 		partyBoxOverlay.reorder(this::mayReorderParty, partyBoxInput);
+		partyBoxOverlay.builds(new PinnedBuild(config::windowAnimations, System::currentTimeMillis));
 		partyBoxOverlay.scenery(biomeStills);
 		overlayManager.add(partyBoxOverlay);
 		mouseManager.registerMouseListener(partyBoxInput);

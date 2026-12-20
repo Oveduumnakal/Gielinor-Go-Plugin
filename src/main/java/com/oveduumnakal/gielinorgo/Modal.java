@@ -13,6 +13,7 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -45,6 +46,7 @@ final class Modal
 	private int hovered = -1;
 	private int pressed = -1;
 	private long openedMs;
+	private final UiReveal reveal = new UiReveal();
 	private Rectangle dialog = new Rectangle();
 	private Rectangle fieldBox = new Rectangle();
 	private List<Rectangle> buttonBoxes = Collections.emptyList();
@@ -433,7 +435,8 @@ final class Modal
 	}
 
 	/**
-	 * Paints the dim, the dialog, the text box and the buttons, fading in as the modal opens.
+	 * Paints the dim, the dialog, the text box and the buttons, fading in as the modal opens. In a build-up look the
+	 * dialog builds up from its middle while the dim fades in.
 	 *
 	 * @param g the graphics
 	 * @param style the style
@@ -452,7 +455,9 @@ final class Modal
 		FontMetrics bold = g.getFontMetrics(boldFont);
 		layout(area, style, regular, bold);
 		Composite saved = g.getComposite();
-		long fadeMs = mode.fadeMs(WindowTimes.TAB);
+		boolean builds = style.theme().builds() && mode.moves();
+		long buildMs = UiReveal.durationMs(dialog.width, dialog.height, style.scale());
+		long fadeMs = builds ? buildMs : mode.fadeMs(WindowTimes.TAB);
 		if (fadeMs > 0)
 		{
 			float alpha = (float) Easing.OUT_CUBIC.apply((double) (nowMs - openedMs) / fadeMs);
@@ -464,6 +469,28 @@ final class Modal
 		g.setColor(style.color(ThemeColor.SCRIM));
 		g.fillRect(area.x, area.y, area.width, area.height);
 		g.setClip(savedClip);
+		if (builds)
+		{
+			g.setComposite(saved);
+			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - openedMs) / buildMs));
+			int shadow = style.bodyPad();
+			reveal.paint(g, style, new Rectangle2D.Double(dialog.x - shadow, dialog.y - shadow,
+				dialog.width + 2.0 * shadow, dialog.height + 2.0 * shadow),
+				new Point2D.Double(dialog.getCenterX(), dialog.getCenterY()), built,
+				(layer, st) -> paintDialog(layer, st, font, boldFont, mode, nowMs));
+		}
+		else
+		{
+			paintDialog(g, style, font, boldFont, mode, nowMs);
+		}
+
+		g.setComposite(saved);
+	}
+
+	private void paintDialog(Graphics2D g, WindowStyle style, Font font, Font boldFont, MotionMode mode, long nowMs)
+	{
+		FontMetrics regular = g.getFontMetrics(font);
+		FontMetrics bold = g.getFontMetrics(boldFont);
 		style.popup(g, new Rectangle2D.Double(dialog.x, dialog.y, dialog.width, dialog.height), "modal",
 			ThemeColor.PANEL_BOX, ThemeColor.PANEL_BORDER, false, Readability.BODY);
 		int pad = style.metrics().pad;
@@ -483,7 +510,5 @@ final class Modal
 			if (i == selected && field == null)
 				style.focusRing(g, style.outline(WindowStyle.Kind.BUTTON, shape));
 		}
-
-		g.setComposite(saved);
 	}
 }

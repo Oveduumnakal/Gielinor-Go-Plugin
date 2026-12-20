@@ -30,6 +30,9 @@ public interface GielinorGoConfig extends Config
 	/** The key of the glass border, which the intro writes. */
 	String GLASS_BORDER = "glassBorder";
 
+	/** The key of the Build-up look setting, which the intro writes when the player picks a look. */
+	String WINDOW_BUILD_UP = "windowBuildUp";
+
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
 	String GROUP = "gielinorgo";
 
@@ -622,7 +625,7 @@ public interface GielinorGoConfig extends Config
 			+ "\nKeys go to the window only while it has focus; click the window to give it focus."
 			+ "\nChat typing is never touched.",
 		section = SECTION_WINDOW,
-		position = 6
+		position = 7
 	)
 	default boolean windowKeyboard()
 	{
@@ -815,19 +818,38 @@ public interface GielinorGoConfig extends Config
 	/**
 	 * The metal of the thin border the Glass look draws round buttons and pop-ups.
 	 *
-	 * @return the border, bronze by default
+	 * @return the border, steel blue by default
 	 */
 	@ConfigItem(
 		keyName = GLASS_BORDER,
 		name = "Glass border",
 		description = "The thin metal edge round buttons, tooltips and menus in the Glass look.\nBronze: warm brass."
-			+ "\nSteel blue: the blue of the Info card's edge.",
+			+ "\nSteel blue: the blue of the Info card's edge. The default.",
 		section = SECTION_WINDOW,
 		position = 5
 	)
 	default GlassBorder glassBorder()
 	{
-		return GlassBorder.BRONZE;
+		return GlassBorder.STEEL_BLUE;
+	}
+
+	/**
+	 * Whether the window, its menus and the pop-ups build up from small triangles instead of fading in and out.
+	 *
+	 * @return true for the build-up looks, false for the fading ones
+	 */
+	@ConfigItem(
+		keyName = WINDOW_BUILD_UP,
+		name = "Build-up look",
+		description = "The window, menus, bubbles and notices build up from small triangles, growing out of"
+			+ " what opened them,\nand fold back into it when they close. Needs Full window animations."
+			+ "\nOff: they fade in and out.",
+		section = SECTION_WINDOW,
+		position = 6
+	)
+	default boolean windowBuildUp()
+	{
+		return true;
 	}
 
 	/**

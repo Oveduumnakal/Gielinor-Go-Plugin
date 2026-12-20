@@ -58,6 +58,7 @@ final class TrackerOverlay extends Overlay
 	private final BooleanSupplier loaded;
 	private volatile List<TrackerView.Line> frame = Collections.emptyList();
 	private volatile boolean drawn;
+	private PinnedBuild build;
 
 	/**
 	 * Creates a box, showing nothing.
@@ -113,6 +114,16 @@ final class TrackerOverlay extends Overlay
 		frame = Collections.unmodifiableList(TrackerView.only(lines, kind));
 	}
 
+	/**
+	 * Lets the box build up from the screen edge when it comes into view, in the build-up looks.
+	 *
+	 * @param build times and paints the build
+	 */
+	void builds(PinnedBuild build)
+	{
+		this.build = build;
+	}
+
 	/** @return where the tracker was last drawn on the canvas, or an empty box while it is hidden */
 	Rectangle drawnBounds()
 	{
@@ -129,7 +140,12 @@ final class TrackerOverlay extends Overlay
 			boolean show = TrackerRules.visible(enabled.getAsBoolean(), loaded.getAsBoolean(), lines.size());
 			drawn = show;
 			if (!show)
+			{
+				if (build != null)
+					build.hidden();
+
 				return null;
+			}
 
 			Dimension window = WindowFit.sizeFor(fraction.getAsDouble(), canvasWidth.getAsInt(),
 				canvasHeight.getAsInt());
@@ -157,7 +173,11 @@ final class TrackerOverlay extends Overlay
 		g.setComposite(AlphaComposite.SrcOver);
 		try
 		{
-			painter.paint(g, style, lines);
+			if (build == null)
+				painter.paint(g, style, lines);
+			else
+				build.paint(g, style, TrackerPainter.size(style, lines.size()), getBounds(), canvasWidth.getAsInt(),
+					canvasHeight.getAsInt(), (layer, st) -> painter.paint(layer, st, lines));
 		}
 		finally
 		{

@@ -271,6 +271,11 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Build-up effect.** A wild creature, your lead follower and a creature just caught, hatched or evolved build
   themselves up from the ground, triangle by triangle, with a glow in their own colours along the growing edge. It
   takes 1 second for a small creature and up to 4 for a big one. Switch it off with **Build-up effect**.
+- **Build-up looks.** Three new looks, RuneLite dark, Bronze glass and Steel glass that build up: the window, its
+  pages, menus, dialogs, the Info card, the catch notice and the pinned boxes grow from small triangles out of what
+  opened them, with a glow in their own colours, and fold back when they close. Bigger parts use bigger triangles and
+  take longer, up to 0.65 seconds for the window. Pick one in the intro or with **Build-up look**. New players start
+  with Steel glass that builds up; a look you chose before stays.
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

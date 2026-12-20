@@ -876,8 +876,23 @@ Every feature and every number, in detail. For the short version, see the [READM
   Hold RuneLite's drag key (Alt unless you changed it) and drag the window or the jar button to move them. To resize
   the window, drag the grip in its bottom-right corner or its right or bottom edge, no key needed. It keeps its
   shape, never gets smaller than its smallest readable size or bigger than the game screen, and follows the size of
-  the game window. A new window is Small. The window always uses the
-  RuneLite dark look, and **Window animations** sets Full, Reduced or Off.
+  the game window. A new window is Small. **Window animations** sets Full, Reduced or Off.
+
+- **Looks**
+
+  There are six looks, offered in the intro and in the settings: RuneLite dark, Bronze glass and Steel glass, each
+  either fading or building up. **Glass look** picks glass or the solid RuneLite dark, **Glass border** picks
+  Bronze or Steel blue, and **Build-up look** picks building up or fading. A new player starts with Steel glass that
+  builds up; a look you chose before stays as it was.
+
+  In a build-up look the window, its pages, menus, dialogs, the Info card, the catch notice and the pinned boxes
+  build themselves up from small triangles, each glowing in its own colour as it forms, like the creatures do. Each
+  grows out of what opened it: the window from the jar button, a page from the tab you clicked, a menu from the
+  pointer, a submenu from its row, the Info card from the Info bubble, a dialog or the notice from its middle and a
+  pinned box from the screen edge it sits nearest. The window folds back into the jar button when it closes, and the
+  notice folds away the same way. Bigger parts use bigger triangles and take longer: the window takes 0.65 seconds,
+  a small menu about a quarter of a second. The build-up needs **Window animations** on Full; on Reduced or Off
+  everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set
   another key in RuneLite's own settings (Configuration, RuneLite, **Drag hotkey**; Shift or Ctrl work), or change

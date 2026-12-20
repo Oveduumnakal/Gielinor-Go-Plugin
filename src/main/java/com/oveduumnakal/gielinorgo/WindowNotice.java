@@ -11,6 +11,8 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -32,6 +34,11 @@ final class WindowNotice extends Overlay
 {
 	private static final Logger log = LoggerFactory.getLogger(WindowNotice.class);
 	private static final double SCALE = 1.0;
+
+	/** How long a notice takes to build up in the build-up looks: the time of a typical notice's size. */
+	private static final long BUILD_MS = UiReveal.durationMs(240, 36, SCALE);
+
+	private final UiReveal reveal = new UiReveal();
 
 	private final Supplier<MotionMode> motion;
 	private final Supplier<WindowTheme> theme;
@@ -94,14 +101,15 @@ final class WindowNotice extends Overlay
 			if (shown == null)
 				return null;
 
-			NoticeClock.Frame frame = shown.frame(motion.get(), clock.getAsLong());
+			WindowStyle style = WindowStyle.of(theme.get(), SCALE);
+			long buildMs = style.theme().builds() ? BUILD_MS : 0;
+			NoticeClock.Frame frame = shown.frame(motion.get(), clock.getAsLong(), buildMs);
 			if (!frame.visible)
 			{
 				slot = null;
 				return null;
 			}
 
-			WindowStyle style = WindowStyle.of(theme.get(), SCALE);
 			RenderingHints savedHints = graphics.getRenderingHints();
 			Stroke savedStroke = graphics.getStroke();
 			Color savedColor = graphics.getColor();
@@ -115,7 +123,10 @@ final class WindowNotice extends Overlay
 				int halfH = (fm.getHeight() + pad) / 2;
 				int cx = NoticeSlot.clampCenter(shown.centerX(), halfW, canvasWidth.getAsInt());
 				int cy = NoticeSlot.clampCenter(shown.centerY(), halfH, canvasHeight.getAsInt());
-				style.notice(graphics, shown.message().text(), cx, cy, frame.scale, frame.alpha);
+				int shadow = style.bodyPad();
+				reveal.paint(graphics, style, new Rectangle2D.Double(cx - halfW - shadow, cy - halfH - shadow,
+					2.0 * (halfW + shadow), 2.0 * (halfH + shadow)), new Point2D.Double(cx, cy), frame.built,
+					(layer, st) -> st.notice(layer, shown.message().text(), cx, cy, frame.scale, frame.alpha));
 			}
 			finally
 			{
