@@ -9,6 +9,7 @@ import java.util.List;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -317,5 +318,40 @@ public class ModelAssemblyTest
 		assertEquals(100, colors[0]);
 		assertTrue("the middle glows on its way out", colors[1] != 100);
 		assertTrue("and is a little see-through", seen[1] != 0);
+	}
+
+	@Test
+	public void aRushedBuildCarriesOnFromWhereItWasAndEndsInTime()
+	{
+		int[][] builds = {{40, 200}, {20, 200}, {180, 200}, {5, 50}, {10, 87}};
+		for (int[] build : builds)
+		{
+			int[] rushed = ModelAssembly.rush(build[0], build[1], ModelAssembly.RUSH_TICKS);
+			String which = build[0] + " of " + build[1];
+			assertEquals(which, ModelAssembly.RUSH_TICKS, rushed[1] - rushed[0]);
+			assertTrue(which, rushed[0] / (double) rushed[1] >= build[0] / (double) build[1]);
+			assertEquals(which, build[0] / (double) build[1], rushed[0] / (double) rushed[1], 0.05);
+		}
+
+		assertArrayEquals("nearly done already", new int[] {195, 200}, ModelAssembly.rush(195, 200,
+			ModelAssembly.RUSH_TICKS));
+		assertArrayEquals("just begun", new int[] {0, ModelAssembly.RUSH_TICKS}, ModelAssembly.rush(0, 200,
+			ModelAssembly.RUSH_TICKS));
+		assertTrue("whole well before the jar lands", ModelAssembly.RUSH_TICKS < TargetScript.LAND);
+	}
+
+	@Test
+	public void aRushedBuildNeverStepsBackward()
+	{
+		int ticks = ModelAssembly.clientTicks(5);
+		int steps = ModelAssembly.steps(ticks);
+		for (int age = 0; age < ticks; age++)
+		{
+			int before = ModelAssembly.stepAt(age, ticks, steps);
+			int[] rushed = ModelAssembly.rush(age, ticks, ModelAssembly.RUSH_TICKS);
+			int after = ModelAssembly.stepAt(rushed[0], rushed[1], steps);
+			assertTrue("at " + age + ": " + before + " then " + after, after >= before);
+			assertEquals(steps, ModelAssembly.stepAt(rushed[1], rushed[1], steps));
+		}
 	}
 }

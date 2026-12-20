@@ -40,6 +40,12 @@ final class ModelAssembly
 	/** The most steps a build in the scene is shown in, which bounds how many models it makes. */
 	static final int MOST_STEPS = 40;
 
+	/**
+	 * Client ticks the rest of a build is rushed into when a jar is thrown at a creature still building: a quarter
+	 * of a second, so it is whole well before the jar lands ({@link TargetScript#LAND}).
+	 */
+	static final int RUSH_TICKS = 13;
+
 	/** How much of a triangle shows when it first appears; it is solid once it has settled. */
 	static final double FIRST_OPACITY = 0.6;
 
@@ -129,6 +135,26 @@ final class ModelAssembly
 			return steps;
 
 		return Math.max(0, (int) ((long) age * steps / ticks));
+	}
+
+	/**
+	 * Hurries a build that is under way so the rest of it plays within a time, from where it is. Its progress, age
+	 * over length, stays where it was or a hair further on, never back, and the length is stretched so that exactly
+	 * the given time is left.
+	 *
+	 * @param age client ticks since the build started
+	 * @param ticks how long the build takes, in client ticks
+	 * @param within client ticks the rest of it may take
+	 * @return the new age and length, in client ticks; the same ones when no more than that is left already
+	 */
+	static int[] rush(int age, int ticks, int within)
+	{
+		int left = ticks - age;
+		if (left <= within || within <= 0)
+			return new int[] {age, ticks};
+
+		int length = Math.max(within, (int) Math.ceil(within * (double) ticks / left));
+		return new int[] {length - within, length};
 	}
 
 	/**

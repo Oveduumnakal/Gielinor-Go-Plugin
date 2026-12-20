@@ -276,6 +276,8 @@ A Creature Log, daily tasks and daily events give you goals.
   with **Shard look**. New players start with Steel glass shard; a look you chose before stays. (#566, #567)
 - **Shard catch scenes.** In a Shard look a creature hit by a jar breaks into shards that stream into it, rebuilds
   from the shattered jar when it breaks free, and comes apart from the head down as it runs away. (#572)
+- **Whole before the jar lands.** A jar thrown at a creature still building itself up in a Shard look rushes the rest
+  of its build into a quarter of a second, glow and all. (#571)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

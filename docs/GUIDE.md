@@ -88,7 +88,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   The catch plays in shards too. Instead of shrinking into the jar, the creature breaks into shards that stream into
   its mouth, the nearest first, each glowing in its own colour. One that breaks free rebuilds itself outward from the
   shattered jar, and one that runs away rebuilds the same way, then comes apart from the head down as it runs instead
-  of fading. The timing is the same as in the fading looks, which keep the shrink, pop and fade.
+  of fading. The timing is the same as in the fading looks, which keep the shrink, pop and fade. A jar thrown at a
+  creature that is still building hurries the rest of its build into a quarter of a second, so it is whole before
+  the jar lands.
 
 - **Earn jars by playing**
 

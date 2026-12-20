@@ -382,7 +382,8 @@ final class WildBody
 	/**
 	 * Starts the catch scene on the body, in a Shard look or not. In a Shard look the creature breaks into shards
 	 * that stream into the jar instead of shrinking ({@link #shards()}), one that gets away rebuilds from the jar
-	 * instead of popping out, and one that flees unbuilds from the head down instead of fading.
+	 * instead of popping out, and one that flees unbuilds from the head down instead of fading. A creature still
+	 * building itself up when the jar is thrown rushes the rest of its build, so it is whole before the jar lands.
 	 *
 	 * @param outcome what the throw led to
 	 * @param delay client ticks this jar lands later than a short throw
@@ -400,6 +401,7 @@ final class WildBody
 			return false;
 
 		body.endTurn();
+		body.rushBuild(ModelAssembly.RUSH_TICKS);
 		route.clear();
 		turningAway = false;
 		shards = null;

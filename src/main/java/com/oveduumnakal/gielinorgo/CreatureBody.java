@@ -451,6 +451,24 @@ final class CreatureBody extends RuneLiteObject
 	}
 
 	/**
+	 * Hurries a build-up that is under way, as when a jar is thrown at a creature still building: the rest of it
+	 * plays from where it is, glow and all, within the given time ({@link ModelAssembly#rush}). Does nothing while
+	 * the body is not building, or is being taken apart.
+	 *
+	 * @param ticks client ticks the rest of the build may take
+	 */
+	void rushBuild(int ticks)
+	{
+		if (!assembling() || buildBackward)
+			return;
+
+		int[] rushed = ModelAssembly.rush(buildAge, buildTicks, ticks);
+		buildAge = rushed[0];
+		buildTicks = rushed[1];
+		showBuild();
+	}
+
+	/**
 	 * Starts a build: forward it grows the body in the order given, backward it takes it apart in the reverse order.
 	 *
 	 * @param keys when each face starts, from 0 to 1
