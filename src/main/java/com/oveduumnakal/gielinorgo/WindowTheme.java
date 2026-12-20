@@ -31,49 +31,49 @@ public enum WindowTheme
 		GlassBorder.STEEL_BLUE, false),
 
 	/** {@link #RUNELITE_DARK} whose window, menus and pop-ups build up from triangles instead of fading. */
-	RUNELITE_DARK_BUILD("RuneLite dark, build-up", runeLitePalette(null), false, GlassBorder.BRONZE, true),
+	RUNELITE_DARK_SHARD("RuneLite dark, shard", runeLitePalette(null), false, GlassBorder.BRONZE, true),
 
 	/** {@link #RUNELITE_GLASS} whose window, menus and pop-ups build up from triangles instead of fading. */
-	RUNELITE_GLASS_BUILD("RuneLite glass, build-up", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE,
+	RUNELITE_GLASS_SHARD("RuneLite glass, shard", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE,
 		true),
 
 	/**
 	 * {@link #RUNELITE_GLASS_STEEL} whose window, menus and pop-ups build up from triangles instead of fading. The
 	 * look a new player starts with.
 	 */
-	RUNELITE_GLASS_STEEL_BUILD("RuneLite glass, steel border, build-up", runeLitePalette(GlassBorder.STEEL_BLUE), true,
+	RUNELITE_GLASS_STEEL_SHARD("RuneLite glass, steel border, shard", runeLitePalette(GlassBorder.STEEL_BLUE), true,
 		GlassBorder.STEEL_BLUE, true);
 
 	private final String label;
 	private final Map<ThemeColor, Color> colors;
 	private final boolean glass;
 	private final GlassBorder border;
-	private final boolean builds;
+	private final boolean shard;
 
-	WindowTheme(String label, Palette palette, boolean glass, GlassBorder border, boolean builds)
+	WindowTheme(String label, Palette palette, boolean glass, GlassBorder border, boolean shard)
 	{
 		this.label = label;
 		this.colors = palette.colors;
 		this.glass = glass;
 		this.border = border;
-		this.builds = builds;
+		this.shard = shard;
 	}
 
 	/**
-	 * The one place the Glass look, Glass border and Build-up look settings pick a style, so the window and its
+	 * The one place the Glass look, Glass border and Shard look settings pick a style, so the window and its
 	 * overlays always agree.
 	 *
 	 * @param glass the Glass look setting
 	 * @param border the Glass border setting
-	 * @param builds the Build-up look setting
-	 * @return the glass style with that border when on, the solid one when off, each building up when asked
+	 * @param shard the Shard look setting
+	 * @return the glass style with that border when on, the solid one when off, each in its Shard form when asked
 	 */
-	static WindowTheme of(boolean glass, GlassBorder border, boolean builds)
+	static WindowTheme of(boolean glass, GlassBorder border, boolean shard)
 	{
 		GlassBorder metal = border == GlassBorder.STEEL_BLUE ? GlassBorder.STEEL_BLUE : GlassBorder.BRONZE;
 		for (WindowTheme theme : values())
 		{
-			if (theme.glass == glass && theme.builds == builds && (!glass || theme.border == metal))
+			if (theme.glass == glass && theme.shard == shard && (!glass || theme.border == metal))
 				return theme;
 		}
 
@@ -92,10 +92,13 @@ public enum WindowTheme
 		return glass;
 	}
 
-	/** @return true when the window, menus and pop-ups build up from triangles instead of fading in and out */
-	boolean builds()
+	/**
+	 * @return true for a Shard look: the window, menus and pop-ups build up from triangles instead of fading in and
+	 *     out, and creatures build themselves up from theirs as they appear
+	 */
+	boolean shard()
 	{
-		return builds;
+		return shard;
 	}
 
 	/**

@@ -87,38 +87,38 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void theStylesAreRuneLiteDarkAndRuneLiteGlassWithEitherBorderEachFadingOrBuildingUp()
+	public void theStylesAreRuneLiteDarkAndRuneLiteGlassWithEitherBorderEachFadingOrShard()
 	{
 		assertEquals(6, WindowTheme.values().length);
 		assertEquals("RuneLite dark", WindowTheme.RUNELITE_DARK.toString());
 		assertEquals("RuneLite glass", WindowTheme.RUNELITE_GLASS.toString());
-		assertEquals("RuneLite glass, steel border, build-up", WindowTheme.RUNELITE_GLASS_STEEL_BUILD.toString());
+		assertEquals("RuneLite glass, steel border, shard", WindowTheme.RUNELITE_GLASS_STEEL_SHARD.toString());
 		assertTrue(WindowTheme.RUNELITE_GLASS.glass());
 		assertTrue(WindowTheme.RUNELITE_GLASS_STEEL.glass());
 		assertFalse(WindowTheme.RUNELITE_DARK.glass());
-		assertFalse(WindowTheme.RUNELITE_DARK_BUILD.glass());
-		assertFalse(WindowTheme.RUNELITE_GLASS_STEEL.builds());
-		assertTrue(WindowTheme.RUNELITE_DARK_BUILD.builds());
-		assertTrue(WindowTheme.RUNELITE_GLASS_BUILD.builds());
+		assertFalse(WindowTheme.RUNELITE_DARK_SHARD.glass());
+		assertFalse(WindowTheme.RUNELITE_GLASS_STEEL.shard());
+		assertTrue(WindowTheme.RUNELITE_DARK_SHARD.shard());
+		assertTrue(WindowTheme.RUNELITE_GLASS_SHARD.shard());
 	}
 
 	@Test
-	public void theSettingsPickTheStyleAndSteelGlassBuildingUpIsTheDefault()
+	public void theSettingsPickTheStyleAndSteelGlassShardIsTheDefault()
 	{
 		assertEquals(WindowTheme.RUNELITE_GLASS, WindowTheme.of(true, GlassBorder.BRONZE, false));
 		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL, WindowTheme.of(true, GlassBorder.STEEL_BLUE, false));
 		assertEquals(WindowTheme.RUNELITE_GLASS, WindowTheme.of(true, null, false));
 		assertEquals(WindowTheme.RUNELITE_DARK, WindowTheme.of(false, GlassBorder.STEEL_BLUE, false));
-		assertEquals(WindowTheme.RUNELITE_DARK_BUILD, WindowTheme.of(false, GlassBorder.STEEL_BLUE, true));
-		assertEquals(WindowTheme.RUNELITE_GLASS_BUILD, WindowTheme.of(true, GlassBorder.BRONZE, true));
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL_BUILD, WindowTheme.of(true, GlassBorder.STEEL_BLUE, true));
+		assertEquals(WindowTheme.RUNELITE_DARK_SHARD, WindowTheme.of(false, GlassBorder.STEEL_BLUE, true));
+		assertEquals(WindowTheme.RUNELITE_GLASS_SHARD, WindowTheme.of(true, GlassBorder.BRONZE, true));
+		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, WindowTheme.of(true, GlassBorder.STEEL_BLUE, true));
 		assertEquals(GlassBorder.BRONZE, WindowTheme.RUNELITE_GLASS.border());
 		assertEquals(GlassBorder.STEEL_BLUE, WindowTheme.RUNELITE_GLASS_STEEL.border());
 		GielinorGoConfig defaults = new GielinorGoConfig()
 		{
 		};
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL_BUILD, WindowTheme.of(defaults.glassLook(),
-			defaults.glassBorder(), defaults.windowBuildUp()));
+		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, WindowTheme.of(defaults.glassLook(),
+			defaults.glassBorder(), defaults.shardLook()));
 	}
 
 	@Test

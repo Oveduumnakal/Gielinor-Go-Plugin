@@ -897,7 +897,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		long now = System.currentTimeMillis();
 		refreshRecords();
-		bodies.setBuildUp(config.buildUp());
+		bodies.setBuildUp(windowStyle().shard());
 		for (int wildId : bodies.gameTick(now))
 		{
 			tracker.remove(wildId);
@@ -2342,7 +2342,7 @@ public class GielinorGoPlugin extends Plugin
 		leadTag = lead != null && config.showLeadName()
 			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.setWander(config.followerWander() && !followerModel.open());
-		follower.setBuildUp(config.buildUp());
+		follower.setBuildUp(windowStyle().shard());
 		follower.gameTick(lead == null ? null : lead.species, lead == null ? 0 : lead.npcId,
 			lead != null && lead.gilded);
 	}
@@ -3684,20 +3684,20 @@ public class GielinorGoPlugin extends Plugin
 
 	/**
 	 * @return the style the painted window and its overlays use: glass with its border, or solid when it is off, each
-	 *     building up when the Build-up look is on
+	 *     in its Shard form when the Shard look is on
 	 */
 	private WindowTheme windowStyle()
 	{
-		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.windowBuildUp());
+		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
 	}
 
-	/** Writes the look a player chose before the build-up looks arrived, so it stays as it was. */
+	/** Writes the look a player chose before the Shard looks arrived, so it stays as it was. */
 	private void keepChosenLook()
 	{
 		String group = GielinorGoConfig.GROUP;
 		LookRollout.writes(configManager.getConfiguration(group, GielinorGoConfig.GLASS_LOOK),
 			configManager.getConfiguration(group, GielinorGoConfig.GLASS_BORDER),
-			configManager.getConfiguration(group, GielinorGoConfig.WINDOW_BUILD_UP))
+			configManager.getConfiguration(group, GielinorGoConfig.SHARD_LOOK))
 			.forEach((key, value) -> configManager.setConfiguration(group, key, value));
 	}
 
@@ -3710,7 +3710,7 @@ public class GielinorGoPlugin extends Plugin
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight, this::showNotice);
 		windowPortraits = new PortraitCache(portraits, System::currentTimeMillis);
-		windowPortraits.buildUp(config::buildUp);
+		windowPortraits.buildUp(() -> windowStyle().shard());
 		portraits.paintBuildsWith(executor);
 		WindowPages pages = new WindowPages(window.shell(), panelActions(), windowPortraits,
 			System::currentTimeMillis, PageText.Sink.NONE);
@@ -3817,8 +3817,8 @@ public class GielinorGoPlugin extends Plugin
 					configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_BORDER,
 						theme.border());
 
-				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.WINDOW_BUILD_UP,
-					theme.builds());
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.SHARD_LOOK,
+					theme.shard());
 			}
 
 			@Override

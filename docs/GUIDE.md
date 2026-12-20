@@ -75,15 +75,15 @@ Every feature and every number, in detail. For the short version, see the [READM
   over and roll, then dashes off in a trail of dust and fades. Each break and escape plays a little differently. The result text floats over the creature's copy. Only you see this, and no real monster is ever hidden or
   changed. You can switch it off in the settings: a caught or fled creature then just disappears.
 
-- **Build-up effect**
+- **Shard build-up**
 
-  A wild creature builds itself up from the ground when it appears: its triangles grow outward from where it
+  In a Shard look (see Looks), a wild creature builds itself up from the ground when it appears: its triangles grow outward from where it
   stands, each one glowing in its own colour as it forms and settling as the growth moves on. Loose parts such as
   wings or a tail start from the point nearest what has already grown. Your lead follower builds up the same way when
   it comes out, changes or evolves, and so do the window's pictures of a creature you just caught, hatched or evolved,
   and any picture the window draws for the first time. It takes 1 second for a one-tile creature and 0.75 seconds
-  more for each extra tile, up to 4 seconds. Switch it off with **Build-up effect** in the settings (Messages and
-  sounds); with **Window animations** set to Off the window's pictures skip it.
+  more for each extra tile, up to 4 seconds. In the fading looks creatures simply appear; with **Window animations**
+  set to Off the window's pictures skip it.
 
 - **Earn jars by playing**
 
@@ -881,17 +881,17 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Looks**
 
   There are six looks, offered in the intro and in the settings: RuneLite dark, Bronze glass and Steel glass, each
-  either fading or building up. **Glass look** picks glass or the solid RuneLite dark, **Glass border** picks
-  Bronze or Steel blue, and **Build-up look** picks building up or fading. A new player starts with Steel glass that
-  builds up; a look you chose before stays as it was.
+  either fading or Shard. **Glass look** picks glass or the solid RuneLite dark, **Glass border** picks
+  Bronze or Steel blue, and **Shard look** picks Shard or fading. A new player starts with Steel glass shard; a look
+  you chose before stays as it was.
 
-  In a build-up look the window, its pages, menus, dialogs, the Info card, the catch notice and the pinned boxes
+  In a Shard look creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus, dialogs, the Info card, the catch notice and the pinned boxes
   build themselves up from small triangles, each glowing in its own colour as it forms, like the creatures do. Each
   grows out of what opened it: the window from the jar button, a page from the tab you clicked, a menu from the
   pointer, a submenu from its row, the Info card from the Info bubble, a dialog or the notice from its middle and a
   pinned box from the screen edge it sits nearest. The window folds back into the jar button when it closes, and the
   notice folds away the same way. Bigger parts use bigger triangles and take longer: the window takes 0.65 seconds,
-  a small menu about a quarter of a second. The build-up needs **Window animations** on Full; on Reduced or Off
+  a small menu about a quarter of a second. The window's build-up needs **Window animations** on Full; on Reduced or Off
   everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set

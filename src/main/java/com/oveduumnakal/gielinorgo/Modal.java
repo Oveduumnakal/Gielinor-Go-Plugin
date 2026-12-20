@@ -435,7 +435,7 @@ final class Modal
 	}
 
 	/**
-	 * Paints the dim, the dialog, the text box and the buttons, fading in as the modal opens. In a build-up look the
+	 * Paints the dim, the dialog, the text box and the buttons, fading in as the modal opens. In a Shard look the
 	 * dialog builds up from its middle while the dim fades in.
 	 *
 	 * @param g the graphics
@@ -455,7 +455,7 @@ final class Modal
 		FontMetrics bold = g.getFontMetrics(boldFont);
 		layout(area, style, regular, bold);
 		Composite saved = g.getComposite();
-		boolean builds = style.theme().builds() && mode.moves();
+		boolean builds = style.theme().shard() && mode.moves();
 		long buildMs = UiReveal.durationMs(dialog.width, dialog.height, style.scale());
 		long fadeMs = builds ? buildMs : mode.fadeMs(WindowTimes.TAB);
 		if (fadeMs > 0)

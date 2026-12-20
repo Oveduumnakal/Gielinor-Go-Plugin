@@ -58,7 +58,7 @@ final class ShellMotion
 	}
 
 	/**
-	 * Gives the look of a shell that builds up instead of fading (the build-up looks): it grows from its source while
+	 * Gives the look of a shell that builds up instead of fading (the Shard looks): it grows from its source while
 	 * opening and folds back into it while closing, at full size and opacity. A combat close still fades.
 	 *
 	 * @param mode the motion mode; the shell only builds up in {@link MotionMode#FULL}

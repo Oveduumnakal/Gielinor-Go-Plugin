@@ -600,7 +600,7 @@ final class ContextMenu
 	}
 
 	/**
-	 * Paints the menu: scaled out from the click point and fading in while it opens, then plain. In a build-up look it
+	 * Paints the menu: scaled out from the click point and fading in while it opens, then plain. In a Shard look it
 	 * builds up from the click point instead.
 	 *
 	 * @param g the graphics
@@ -618,7 +618,7 @@ final class ContextMenu
 		Font font = font(style);
 		FontMetrics fm = g.getFontMetrics(font);
 		layout(canvas, style, fm);
-		if (style.theme().builds() && mode.moves())
+		if (style.theme().shard() && mode.moves())
 		{
 			long buildMs = UiReveal.durationMs(bounds.width, bounds.height, style.scale());
 			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - openedMs) / buildMs));

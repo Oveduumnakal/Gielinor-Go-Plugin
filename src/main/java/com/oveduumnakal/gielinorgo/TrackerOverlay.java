@@ -115,7 +115,7 @@ final class TrackerOverlay extends Overlay
 	}
 
 	/**
-	 * Lets the box build up from the screen edge when it comes into view, in the build-up looks.
+	 * Lets the box build up from the screen edge when it comes into view, in the Shard looks.
 	 *
 	 * @param build times and paints the build
 	 */

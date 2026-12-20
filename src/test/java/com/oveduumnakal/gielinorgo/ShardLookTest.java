@@ -17,10 +17,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Checks the build-up looks: who gets them, how the window and the notice build up and fold away, where a pinned box
+ * Checks the Shard looks: who gets them, how the window and the notice build up and fold away, where a pinned box
  * grows from, and that the intro offers all six looks.
  */
-public class BuildUpLookTest
+public class ShardLookTest
 {
 	@Test
 	public void aPlayerWhoNeverChoseALookGetsTheNewDefault()
@@ -33,11 +33,11 @@ public class BuildUpLookTest
 	{
 		Map<String, Object> bronze = new LinkedHashMap<>();
 		bronze.put(GielinorGoConfig.GLASS_BORDER, GlassBorder.BRONZE);
-		bronze.put(GielinorGoConfig.WINDOW_BUILD_UP, false);
+		bronze.put(GielinorGoConfig.SHARD_LOOK, false);
 		assertEquals(bronze, LookRollout.writes("true", null, null));
-		assertEquals(Collections.singletonMap(GielinorGoConfig.WINDOW_BUILD_UP, false),
+		assertEquals(Collections.singletonMap(GielinorGoConfig.SHARD_LOOK, false),
 			LookRollout.writes("true", "STEEL_BLUE", null));
-		assertEquals(Collections.singletonMap(GielinorGoConfig.WINDOW_BUILD_UP, false),
+		assertEquals(Collections.singletonMap(GielinorGoConfig.SHARD_LOOK, false),
 			LookRollout.writes(null, "BRONZE", null));
 	}
 
@@ -106,6 +106,6 @@ public class BuildUpLookTest
 	{
 		assertEquals(WindowTheme.values().length, IntroChoices.THEMES.size());
 		assertEquals(IntroChoices.THEMES.size(), IntroChoices.labels(IntroScript.Kind.THEME).size());
-		assertTrue(IntroChoices.THEMES.contains(WindowTheme.RUNELITE_GLASS_STEEL_BUILD));
+		assertTrue(IntroChoices.THEMES.contains(WindowTheme.RUNELITE_GLASS_STEEL_SHARD));
 	}
 }

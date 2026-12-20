@@ -30,8 +30,8 @@ public interface GielinorGoConfig extends Config
 	/** The key of the glass border, which the intro writes. */
 	String GLASS_BORDER = "glassBorder";
 
-	/** The key of the Build-up look setting, which the intro writes when the player picks a look. */
-	String WINDOW_BUILD_UP = "windowBuildUp";
+	/** The key of the Shard look setting, which the intro writes when the player picks a look. */
+	String SHARD_LOOK = "shardLook";
 
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
 	String GROUP = "gielinorgo";
@@ -94,7 +94,7 @@ public interface GielinorGoConfig extends Config
 	/** The messages and sounds section of the settings. */
 	@ConfigSection(
 		name = "Messages and sounds",
-		description = "Floating text, chat lines, catch effects, the build-up effect and sounds.",
+		description = "Floating text, chat lines, catch effects and sounds.",
 		position = 5
 	)
 	String SECTION_MESSAGES = "messages";
@@ -205,26 +205,6 @@ public interface GielinorGoConfig extends Config
 		position = 2
 	)
 	default boolean catchEffects()
-	{
-		return true;
-	}
-
-	/**
-	 * Whether a creature builds itself up out of its own triangles when it appears.
-	 *
-	 * @return true to play the build-up
-	 */
-	@ConfigItem(
-		keyName = "buildUp",
-		name = "Build-up effect",
-		description = "A creature builds itself up triangle by triangle from the ground when it appears:\n"
-			+ "a wild creature, your lead when it comes out, changes or evolves, and a new picture in the window.\n"
-			+ "The growing edge glows in the creature's own colours. Bigger creatures take longer, up to 4 seconds."
-			+ "\nWindow animations set to Off skips it in the window.",
-		section = SECTION_MESSAGES,
-		position = 4
-	)
-	default boolean buildUp()
 	{
 		return true;
 	}
@@ -834,20 +814,22 @@ public interface GielinorGoConfig extends Config
 	}
 
 	/**
-	 * Whether the window, its menus and the pop-ups build up from small triangles instead of fading in and out.
+	 * Whether the window, its menus and the pop-ups build up from small triangles instead of fading in and out, and
+	 * creatures build themselves up from theirs as they appear: the Shard looks.
 	 *
-	 * @return true for the build-up looks, false for the fading ones
+	 * @return true for the Shard looks, false for the fading ones
 	 */
 	@ConfigItem(
-		keyName = WINDOW_BUILD_UP,
-		name = "Build-up look",
-		description = "The window, menus, bubbles and notices build up from small triangles, growing out of"
-			+ " what opened them,\nand fold back into it when they close. Needs Full window animations."
-			+ "\nOff: they fade in and out.",
+		keyName = SHARD_LOOK,
+		name = "Shard look",
+		description = "The window, menus, bubbles and notices build up from small glowing shards, growing out of"
+			+ " what opened them,\nand fold back into it when they close. Creatures build themselves up the same way"
+			+ " as they appear.\nThe window needs Full window animations.\nOff: they fade in and out, and creatures"
+			+ " simply appear.",
 		section = SECTION_WINDOW,
 		position = 6
 	)
-	default boolean windowBuildUp()
+	default boolean shardLook()
 	{
 		return true;
 	}

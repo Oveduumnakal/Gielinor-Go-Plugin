@@ -25,7 +25,7 @@ import java.util.function.BiConsumer;
 
 /**
  * Shows a part of the window, a menu or a pop-up building up from small triangles, the way creatures build up from
- * theirs, for the build-up looks. The part is painted as usual into a picture off screen, cut into a lattice of
+ * theirs, for the Shard looks. The part is painted as usual into a picture off screen, cut into a lattice of
  * triangles, and each triangle shows once the growth, spreading out from the place the part came from (the jar
  * button, the tab clicked, the pointer), reaches it. A triangle eases in over the last fifth of the growth with a
  * glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source. Triangles

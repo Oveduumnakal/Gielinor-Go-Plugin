@@ -87,7 +87,7 @@ final class GoWindow extends Overlay
 			@Override
 			public WindowTheme theme()
 			{
-				return WindowTheme.of(config.glassLook(), config.glassBorder(), config.windowBuildUp());
+				return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
 			}
 
 			@Override
@@ -203,7 +203,7 @@ final class GoWindow extends Overlay
 	}
 
 	/**
-	 * Says where the jar button is, which the window opens from and closes into in the build-up looks.
+	 * Says where the jar button is, which the window opens from and closes into in the Shard looks.
 	 *
 	 * @param button the button's bounds on the canvas, or null while it is not shown
 	 */

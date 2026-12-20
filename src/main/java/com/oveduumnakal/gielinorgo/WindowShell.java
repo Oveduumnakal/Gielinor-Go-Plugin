@@ -1057,7 +1057,7 @@ final class WindowShell
 			return false;
 
 		MotionMode mode = host.motion();
-		long buildMs = host.theme().builds() ? UiReveal.durationMs(width, height, width / (double) WindowFit.DESIGN_W)
+		long buildMs = host.theme().shard() ? UiReveal.durationMs(width, height, width / (double) WindowFit.DESIGN_W)
 			: 0;
 		ShellMotion.Frame frame = ShellMotion.built(mode, phase, nowMs - phaseMs, buildMs);
 		shellBuilding = frame.built < 1.0;
@@ -1186,7 +1186,7 @@ final class WindowShell
 	private void paintPage(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs)
 	{
 		Rectangle body = layout.body;
-		boolean builds = style.theme().builds() && mode.moves();
+		boolean builds = style.theme().shard() && mode.moves();
 		if (builds && !shellBuilding)
 		{
 			long buildMs = UiReveal.durationMs(body.width, body.height, layout.scale);

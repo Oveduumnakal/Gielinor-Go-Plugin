@@ -35,7 +35,7 @@ final class WindowNotice extends Overlay
 	private static final Logger log = LoggerFactory.getLogger(WindowNotice.class);
 	private static final double SCALE = 1.0;
 
-	/** How long a notice takes to build up in the build-up looks: the time of a typical notice's size. */
+	/** How long a notice takes to build up in the Shard looks: the time of a typical notice's size. */
 	private static final long BUILD_MS = UiReveal.durationMs(240, 36, SCALE);
 
 	private final UiReveal reveal = new UiReveal();
@@ -102,7 +102,7 @@ final class WindowNotice extends Overlay
 				return null;
 
 			WindowStyle style = WindowStyle.of(theme.get(), SCALE);
-			long buildMs = style.theme().builds() ? BUILD_MS : 0;
+			long buildMs = style.theme().shard() ? BUILD_MS : 0;
 			NoticeClock.Frame frame = shown.frame(motion.get(), clock.getAsLong(), buildMs);
 			if (!frame.visible)
 			{

@@ -557,7 +557,7 @@ final class BubblePainter
 			: card.side() == BubbleFrame.Side.ABOVE ? box.x + box.width / 2.0 : box.x;
 		double ay = card.side() == BubbleFrame.Side.ABOVE ? box.y + box.height : box.y + box.height / 2.0;
 		WindowStyle washed = style.withWashes(washes);
-		if (style.theme().builds() && card.built() < 1.0)
+		if (style.theme().shard() && card.built() < 1.0)
 		{
 			int shadow = style.bodyPad();
 			cardReveal.paint(g, washed, new Rectangle2D.Double(box.x - shadow, box.y - shadow,

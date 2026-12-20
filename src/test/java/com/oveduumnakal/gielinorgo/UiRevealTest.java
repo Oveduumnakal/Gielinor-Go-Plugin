@@ -124,7 +124,7 @@ public class UiRevealTest
 	public void glassPaintedOffScreenReadsTheSceneWhereThePartReallyIs()
 	{
 		List<Rectangle> asked = new ArrayList<>();
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_STEEL_BUILD, 1.0)
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, 1.0)
 			.withWashes((surface, box) ->
 			{
 				asked.add(box);
@@ -151,7 +151,7 @@ public class UiRevealTest
 	{
 		Graphics2D g = image.createGraphics();
 		g.translate(10, 10);
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_BUILD, 1.0);
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
 		new UiReveal().paint(g, style, new Rectangle2D.Double(0, 0, 200, 140), new Point2D.Double(0, 0), progress,
 			(layer, st) ->
 			{

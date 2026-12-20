@@ -46,7 +46,7 @@ final class NoticeClock
 	}
 
 	/**
-	 * Gives the look of a notice that builds up instead of popping and fading (the build-up looks): it builds up from
+	 * Gives the look of a notice that builds up instead of popping and fading (the Shard looks): it builds up from
 	 * its middle, holds, and folds back into its middle over the time it would have faded. It is on screen as long.
 	 *
 	 * @param mode the motion mode; the notice only builds up in {@link MotionMode#FULL}

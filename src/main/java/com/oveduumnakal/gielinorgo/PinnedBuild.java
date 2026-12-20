@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 
 /**
  * Builds a box pinned to the game screen (the tracker or the party box) up from the screen edge it sits nearest, each
- * time it comes into view, in the build-up looks with Full window animations. In the other looks it simply shows, as
+ * time it comes into view, in the Shard looks with Full window animations. In the other looks it simply shows, as
  * it always has. Holds no RuneLite types.
  */
 final class PinnedBuild
@@ -88,7 +88,7 @@ final class PinnedBuild
 			shownMs = now;
 		}
 
-		if (!style.theme().builds() || !motion.get().moves() || onCanvas == null || onCanvas.isEmpty())
+		if (!style.theme().shard() || !motion.get().moves() || onCanvas == null || onCanvas.isEmpty())
 		{
 			painter.accept(g, style);
 			return;
