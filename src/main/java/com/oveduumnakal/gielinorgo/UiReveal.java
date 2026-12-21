@@ -39,10 +39,10 @@ final class UiReveal
 	static final double FRONT = 0.2;
 
 	/** How long the quickest part takes to build, in milliseconds. */
-	static final long FASTEST_MS = 200;
+	static final long FASTEST_MS = 300;
 
 	/** How long the main window takes to build, in milliseconds; nothing takes longer. */
-	static final long SLOWEST_MS = 650;
+	static final long SLOWEST_MS = 975;
 
 	/** The smallest triangle side, in pixels. */
 	static final double MIN_CELL = 3;

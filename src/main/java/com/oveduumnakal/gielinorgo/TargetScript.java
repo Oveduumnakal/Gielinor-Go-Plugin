@@ -68,28 +68,34 @@ final class TargetScript
 	static final double FADE_FROM = 0.6;
 
 	/**
-	 * In a Shard look, the client tick at which the creature breaks into shards that stream into the jar, in place of
-	 * the shrink: the start of the second act.
+	 * In a Shard look, client ticks the shards take to stream into the jar: half as long again as the shrink, so the
+	 * shards can be seen.
 	 */
-	static final int STREAM_TICK = ACT_TICK;
+	static final int STREAM_TICKS = (int) Math.round(SHRINK_TICKS * 1.5);
 
-	/** In a Shard look, client ticks the shards take to stream into the jar: as long as the shrink takes. */
-	static final int STREAM_TICKS = SHRINK_TICKS;
+	/**
+	 * In a Shard look, the client tick at which the creature breaks into shards that stream into the jar, in place of
+	 * the shrink: early enough that the last shard is in when the shrink would have ended ({@link #CAUGHT_END}).
+	 */
+	static final int STREAM_TICK = CAUGHT_END - STREAM_TICKS;
 
 	/**
 	 * In a Shard look, client ticks a creature that gets away takes to rebuild itself from the jar outward, in place
 	 * of the pop: it overlaps the start of the attack or the run.
 	 */
-	static final int REBUILD_TICKS = 20;
+	static final int REBUILD_TICKS = 30;
+
+	/**
+	 * In a Shard look, client ticks a fleeing creature takes to unbuild: half as long again as the fade, so the
+	 * shards can be seen.
+	 */
+	static final int UNBUILD_TICKS = (int) Math.round(RUN_TICKS * (1.0 - FADE_FROM) * 1.5);
 
 	/**
 	 * In a Shard look, the client tick at which a fleeing creature starts to unbuild from the head down, in place of
-	 * the fade: the same moment of its run.
+	 * the fade: early enough that it is gone at the end of its run ({@link #FLED_END}).
 	 */
-	static final int UNBUILD_TICK = DASH_TICK + (int) Math.round(RUN_TICKS * FADE_FROM);
-
-	/** In a Shard look, client ticks a fleeing creature takes to unbuild: until the end of its run. */
-	static final int UNBUILD_TICKS = FLED_END - UNBUILD_TICK;
+	static final int UNBUILD_TICK = FLED_END - UNBUILD_TICKS;
 
 	/** How much of a fleeing creature's run is at a steady pace; the rest is the speeding up. */
 	private static final double STEADY = 0.35;

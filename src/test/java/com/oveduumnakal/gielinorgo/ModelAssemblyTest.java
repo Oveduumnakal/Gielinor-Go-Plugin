@@ -97,15 +97,15 @@ public class ModelAssemblyTest
 	}
 
 	@Test
-	public void aBiggerCreatureTakesLongerUpToFourSeconds()
+	public void aBiggerCreatureTakesLongerUpToSixSeconds()
 	{
-		assertEquals(1.0, ModelAssembly.seconds(1), 1e-9);
-		assertEquals(1.75, ModelAssembly.seconds(2), 1e-9);
-		assertEquals(4.0, ModelAssembly.seconds(5), 1e-9);
-		assertEquals(4.0, ModelAssembly.seconds(9), 1e-9);
-		assertEquals(1.0, ModelAssembly.seconds(0), 1e-9);
-		assertEquals(50, ModelAssembly.clientTicks(1));
-		assertEquals(200, ModelAssembly.clientTicks(5));
+		assertEquals(1.5, ModelAssembly.seconds(1), 1e-9);
+		assertEquals(2.625, ModelAssembly.seconds(2), 1e-9);
+		assertEquals(6.0, ModelAssembly.seconds(5), 1e-9);
+		assertEquals(6.0, ModelAssembly.seconds(9), 1e-9);
+		assertEquals(1.5, ModelAssembly.seconds(0), 1e-9);
+		assertEquals(75, ModelAssembly.clientTicks(1));
+		assertEquals(300, ModelAssembly.clientTicks(5));
 	}
 
 	@Test

@@ -23,13 +23,13 @@ final class ModelAssembly
 	static final double FRONT = 0.2;
 
 	/** Seconds a creature one tile wide takes to build. */
-	static final double BASE_SECONDS = 1.0;
+	static final double BASE_SECONDS = 1.5;
 
 	/** Seconds added for each tile a creature is wider than one. */
-	static final double SECONDS_PER_TILE = 0.75;
+	static final double SECONDS_PER_TILE = 1.125;
 
 	/** The longest a build takes, however big the creature. */
-	static final double MOST_SECONDS = 4.0;
+	static final double MOST_SECONDS = 6.0;
 
 	/** Client ticks in one second: one every 20 ms. */
 	static final int CLIENT_TICKS_PER_SECOND = 50;
@@ -41,10 +41,10 @@ final class ModelAssembly
 	static final int MOST_STEPS = 40;
 
 	/**
-	 * Client ticks the rest of a build is rushed into when a jar is thrown at a creature still building: a quarter
-	 * of a second, so it is whole well before the jar lands ({@link TargetScript#LAND}).
+	 * Client ticks the rest of a build is rushed into when a jar is thrown at a creature still building: 0.4 of a
+	 * second, so it is whole well before the jar lands ({@link TargetScript#LAND}).
 	 */
-	static final int RUSH_TICKS = 13;
+	static final int RUSH_TICKS = 20;
 
 	/** How much of a triangle shows when it first appears; it is solid once it has settled. */
 	static final double FIRST_OPACITY = 0.6;
