@@ -291,6 +291,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
+- **Lines on the blow.** A battle line no longer floats early when the attacker is still turning before its blow.
+  (#626)
 - **Saves.** Closing the client, switching profile or turning the plugin off no longer loses progress or writes
   into the wrong save, and a waiting boss egg stays with its own save. (#126, #127, #131, #132)
 - **Daily rules.** Setting the clock back no longer resets daily tasks or rematch rewards, the starter offer stays
