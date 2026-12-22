@@ -601,7 +601,8 @@ final class StoragePage
 			Rectangle box = list.rowBounds(i);
 			StorageView.Entry entry = entries.get(i);
 			if (box != null)
-				hits.add(new Hit(rowId(entry.place()), Hit.Kind.ROW, box, order++, true, tooltip(entry.view())));
+				hits.add(new Hit(rowId(entry.place()), Hit.Kind.ROW, box, order++, true,
+					tooltip(entry.view(), selecting)));
 		}
 
 		return hits;
@@ -621,7 +622,8 @@ final class StoragePage
 			if (!item.heading())
 			{
 				StorageView.Entry entry = item.entry();
-				hits.add(new Hit(rowId(entry.place()), Hit.Kind.ROW, box, order++, true, tooltip(entry.view())));
+				hits.add(new Hit(rowId(entry.place()), Hit.Kind.ROW, box, order++, true,
+					tooltip(entry.view(), selecting)));
 			}
 			else if (selecting)
 			{
@@ -658,7 +660,7 @@ final class StoragePage
 				{
 					StorageView.Entry entry = entries.get(slot);
 					hits.add(new Hit(rowId(entry.place()), Hit.Kind.ROW, box, order++, true,
-						tooltip(entry.view())));
+						tooltip(entry.view(), selecting)));
 				}
 				else
 				{
@@ -700,12 +702,22 @@ final class StoragePage
 	}
 
 	/**
+	 * @param selecting whether Select mode is on
+	 * @return what a left click on a stored creature does, for its tooltip and the Box view's card
+	 */
+	static String clickLine(boolean selecting)
+	{
+		return selecting ? "Click to tick" : "Click to move to your team";
+	}
+
+	/**
 	 * Words a stored creature's tooltip.
 	 *
 	 * @param view the creature
+	 * @param selecting whether Select mode is on, where a click ticks the creature
 	 * @return the lines
 	 */
-	static String tooltip(CreatureView view)
+	static String tooltip(CreatureView view, boolean selecting)
 	{
 		RowModel row = RowModel.of(view, NOT_ON_TEAM);
 		StringBuilder text = new StringBuilder(row.name());
@@ -724,7 +736,7 @@ final class StoragePage
 		text.append('\n').append(view.rating().label()).append(" · ").append(view.temperamentLabel())
 			.append(": ").append(view.temperamentEffect());
 		text.append('\n').append(view.rollsLine());
-		text.append("\nClick to move to your team");
+		text.append('\n').append(clickLine(selecting));
 		text.append("\nReleasing pays ")
 			.append(ReleaseRules.xp(view))
 			.append(" XP to your lead");
@@ -869,7 +881,7 @@ final class StoragePage
 			}
 		});
 		if (!card.isEmpty())
-			StorageBoxPainter.card(g, ctx, text, card, highlighted(ctx), dragHint());
+			StorageBoxPainter.card(g, ctx, text, card, highlighted(ctx), clickLine(selecting), dragHint());
 
 		if (dragging && drag.from() < entries.size())
 			StorageBoxPainter.ghost(g, ctx, pictures, behind(entries.get(drag.from()).view()),
