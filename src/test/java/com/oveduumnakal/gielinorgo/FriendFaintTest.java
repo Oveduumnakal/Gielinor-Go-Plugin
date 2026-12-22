@@ -17,6 +17,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /** Friend battles: a fainted creature is not sent, one that reaches 0 health faints, and nothing else is written. */
@@ -186,6 +187,31 @@ public class FriendFaintTest
 	}
 
 	@Test
+	public void aFaintOfAnAutomaticBattleIsMarkedForSavingAndTheLeadGivesUpItsPlace()
+	{
+		GoGame game = new GoGame(table, new Random(5), () -> now, notice ->
+		{
+		});
+		bob.whenFainted(game::friendFainted);
+		annData.team.add(new Creature("chicken", 40, now));
+		Creature imp = new Creature("imp", 1, now);
+		Creature dragon = new Creature("king black dragon", 90, now);
+		game.data().team.add(imp);
+		game.data().team.add(dragon);
+		bobData.team.add(imp);
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		game.takeDirty();
+
+		bob.receive(last(fromAnn), BOB, "Ann", game.data(), true);
+
+		assertTrue(imp.fainted);
+		assertFalse(dragon.fainted);
+		assertSame(dragon, game.data().team.get(0));
+		assertTrue(game.takeDirty());
+	}
+
+	@Test
 	public void theTurnBattleFaintsAFighterThatFellAndWritesNothingElse()
 	{
 		SpeciesTable species = new SpeciesTable(Arrays.asList(IMP, CHICKEN, DRAGON));
@@ -240,6 +266,7 @@ public class FriendFaintTest
 		assertTrue(mine.over());
 		assertNotNull(mine.state().ended());
 		assertTrue(weak.fainted);
+		assertTrue(game.takeDirty());
 		assertEquals(oldStamp, old.hpStampMs);
 		assertEquals(0, game.data().battlesWon);
 	}

@@ -352,3 +352,5 @@ A Creature Log, daily tasks and daily events give you goals.
   code. (#594)
 - **Berries from battles.** Battle wins drop the berries your Farming level allows from login, not only after you
   train Farming, and another account's level is no longer used. (#590)
+- **Faints from friend battles.** They are saved even when you log out straight away, and a fainted lead now gives
+  its place to the next creature. (#611)
