@@ -316,6 +316,8 @@ A Creature Log, daily tasks and daily events give you goals.
   the one it replaces. (#592)
 - **Spell projectiles.** Bind, Hex, Flame Lash and Hellfire show their own bolt instead of the Fire Strike
   bolt. (#197)
+- **Support move lines.** The line of a heal, prayer or other move with no damage now floats once, when the move is
+  shown. (#591)
 - **World.** The follower and the arena foe stay on your side of walls, projectile colours no longer change other
   models, floating text stays on its tile, a model loads once, and water creatures such as the dolphin stand on top
   of the ground. (#134, #135, #140, #150, #151, #218)
@@ -348,6 +350,7 @@ A Creature Log, daily tasks and daily events give you goals.
   still swapped, so the trade no longer copies one creature and loses the other. (#587)
 - **Trades during an Elite run.** A creature swap is now refused when Storage is full during an Elite run, instead of
   losing the incoming creature. (#588)
-
 - **Wiki markup in names.** "Zombies&" is now Zombies Champion, and 14 examine texts no longer show raw wiki
   code. (#594)
+- **Berries from battles.** Battle wins drop the berries your Farming level allows from login, not only after you
+  train Farming, and another account's level is no longer used. (#590)

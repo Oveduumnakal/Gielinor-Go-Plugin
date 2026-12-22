@@ -208,14 +208,15 @@ final class BattleLine
 
 	/**
 	 * Tells whether a scene acts the line out with a beat of its own and floats it over a creature: a blow, a
-	 * creature hurt by its status, a creature that loses its turn, or a status that starts or ends.
+	 * creature hurt by its status, a creature that loses its turn, a status that starts or ends, or a move that deals
+	 * no damage.
 	 *
 	 * @return true for those lines, false for text that is only text
 	 */
 	boolean blow()
 	{
 		return kind == Kind.LEAD_HIT || kind == Kind.FOE_HIT || kind == Kind.STATUS_DAMAGE || kind == Kind.SKIPPED
-			|| kind == Kind.STATUS;
+			|| kind == Kind.STATUS || kind == Kind.SUPPORT;
 	}
 
 	/** @return true when the attack missed: it is still acted out, but the target does not react */

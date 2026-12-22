@@ -23,6 +23,7 @@ import java.util.TreeSet;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -140,7 +141,7 @@ final class GoGame
 	private final SpeciesTable species;
 	private final EvolutionTable evolutions;
 	private Conditions conditions = Conditions.NONE;
-	private int farming = 1;
+	private IntSupplier farming = () -> 1;
 	private ExamineTable examine = ExamineTable.empty();
 	private LocationTable locations = LocationTable.empty();
 	private SkillingTable skilling = SkillingTable.empty();
@@ -774,18 +775,20 @@ final class GoGame
 	}
 
 	/**
-	 * Notes the player's Farming level, which decides which berries can be found.
+	 * Sets where the player's Farming level is read from, which decides which berries can be found. It is asked at
+	 * each find, so a level read at login counts before any Farming XP is gained, and another account's does not
+	 * linger (#590). Without this call the level is 1.
 	 *
-	 * @param level the level in the real game
+	 * @param level gives the level in the real game
 	 */
-	void farmingLevel(int level)
+	void farmingFrom(IntSupplier level)
 	{
 		farming = level;
 	}
 
 	private void rollSkillHeld(String skill, int gained)
 	{
-		List<HeldItem> pool = HeldItem.forSkill(skill, farming);
+		List<HeldItem> pool = HeldItem.forSkill(skill, farming.getAsInt());
 		if (pool.isEmpty() || random.nextDouble() >= HeldRules.xpChance(pool.get(0).oneUse(), gained))
 			return;
 
@@ -797,7 +800,7 @@ final class GoGame
 		if (random.nextDouble() >= HeldRules.WIN_CHANCE)
 			return;
 
-		List<HeldItem> pool = HeldItem.droppable(farming);
+		List<HeldItem> pool = HeldItem.droppable(farming.getAsInt());
 		findHeld(pool.get(random.nextInt(pool.size())), "battle win");
 	}
 

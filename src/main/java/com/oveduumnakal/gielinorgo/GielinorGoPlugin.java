@@ -305,6 +305,7 @@ public class GielinorGoPlugin extends Plugin
 			System::currentTimeMillis, this::announce);
 		calendar = new SpawnCalendar(species);
 		game.milestones(loadMilestones(species));
+		game.farmingFrom(() -> lastLevel.getOrDefault(Skill.FARMING, 1));
 		game.bosses(loadBosses(species));
 		game.setCues(this::playCue);
 		game.autoPinEggs(config::autoPinEggs);
@@ -689,9 +690,6 @@ public class GielinorGoPlugin extends Plugin
 		Integer previousLevel = lastLevel.put(skill, event.getLevel());
 		if (previousXp == null || previousLevel == null || !loaded)
 			return;
-
-		if (skill == Skill.FARMING)
-			game.farmingLevel(event.getLevel());
 
 		game.addSkillXp(skill.name(), event.getXp() - previousXp);
 		actionStep(skill.name(), event.getXp() - previousXp);
