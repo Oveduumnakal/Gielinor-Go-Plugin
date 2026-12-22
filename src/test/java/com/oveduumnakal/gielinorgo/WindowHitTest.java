@@ -114,6 +114,24 @@ public class WindowHitTest
 	}
 
 	@Test
+	public void whileTheGameMenuIsOpenEveryPressAndTheWheelGoToTheGame()
+	{
+		input.gameMenu(() -> true);
+
+		MouseEvent inside = press(150, 80, MouseEvent.BUTTON1, 0);
+		MouseEvent up = release(150, 80, MouseEvent.BUTTON1);
+		MouseEvent click = WindowEvents.mouse(MouseEvent.MOUSE_CLICKED, 150, 80, MouseEvent.BUTTON1, 0);
+		input.mouseClicked(click);
+		MouseEvent jar = press(10, 10, MouseEvent.BUTTON1, 0);
+
+		assertFalse(inside.isConsumed());
+		assertFalse(up.isConsumed());
+		assertFalse(click.isConsumed());
+		assertFalse(jar.isConsumed());
+		assertEquals(Collections.emptyList(), calls);
+	}
+
+	@Test
 	public void altAndARightClickInsideResetsAndIsConsumedEvenWithAltAsTheDragKey()
 	{
 		int mask = InputEvent.ALT_DOWN_MASK | InputEvent.BUTTON3_DOWN_MASK;

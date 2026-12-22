@@ -1168,6 +1168,7 @@ public class GielinorGoPlugin extends Plugin
 			this::windowStyle, config::windowAnimations, config::windowFraction, () -> loaded && bubblesOn(),
 			System::currentTimeMillis, this::bubblesBroke);
 		bubbleInput = new BubbleInput(bubbleOverlay::hits, dragKey, bubbleSink());
+		bubbleInput.gameMenu(client::isMenuOpen);
 		overlayManager.add(bubbleOverlay);
 		mouseManager.registerMouseListener(bubbleInput);
 	}
@@ -1180,6 +1181,7 @@ public class GielinorGoPlugin extends Plugin
 		followerView = new FollowerBubbleView(client, followerModel, new FollowerBubblePainter(windowPortraits),
 			bubbleOverlay::style, () -> dragKey.held(),
 			press -> clientThread.invoke(() -> followerPressed(press)), () -> followerBubblesFailed = true);
+		followerView.gameMenu(client::isMenuOpen);
 		overlayManager.add(followerView);
 		mouseManager.registerMouseListener(followerView);
 	}
@@ -3764,6 +3766,7 @@ public class GielinorGoPlugin extends Plugin
 		window.opener(windowToggle::bounds);
 		dragKey = new DragKey(runeLiteConfig::dragHotkey);
 		windowInput = new WindowInput(window::view, windowToggle::bounds, dragKey, windowSink());
+		windowInput.gameMenu(client::isMenuOpen);
 		quickNavFailed = false;
 		quickNav = new QuickNav();
 		QuickNavPainter navPainter = new QuickNavPainter(new BubblePainter(() -> combatSprite, WashSource.NONE));
@@ -3772,6 +3775,7 @@ public class GielinorGoPlugin extends Plugin
 			() -> window.shell().snapshot().storageEnabled(), () -> dragKey.held(),
 			tab -> clientThread.invoke(() -> openWindowOn(tab)), () -> quickNavFailed = true,
 			() -> windowToggle.isLocked() ? "" : JarNews.tip(window.shell().news()));
+		quickNavView.gameMenu(client::isMenuOpen);
 		windowKeys = new WindowKeys(window::view, dragKey, config::windowKey, config::windowKeyboard,
 			() -> chatTyping, windowKeySink());
 		overlayManager.add(window);
@@ -3916,6 +3920,7 @@ public class GielinorGoPlugin extends Plugin
 			client::getCanvasWidth, client::getCanvasHeight);
 		battleControls.avoid(this::pinnedBoxes);
 		controlsInput = new WindowInput(battleControls::view, () -> null, dragKey, controlsSink(model));
+		controlsInput.gameMenu(client::isMenuOpen);
 		overlayManager.add(battleControls);
 		mouseManager.registerMouseListener(controlsInput);
 		mouseManager.registerMouseWheelListener(controlsInput);

@@ -56,6 +56,17 @@ public class BubbleInputTest
 	}
 
 	@Test
+	public void aPressOnABubbleUnderTheGameMenuGoesToTheGame()
+	{
+		input.gameMenu(() -> true);
+
+		MouseEvent event = press(202, 151, MouseEvent.BUTTON1, 0);
+
+		assertFalse(event.isConsumed());
+		assertTrue(calls.isEmpty());
+	}
+
+	@Test
 	public void aLeftPressOnABubbleIsTakenAndSentOn()
 	{
 		MouseEvent event = press(202, 151, MouseEvent.BUTTON1, 0);

@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import net.runelite.client.input.MouseListener;
@@ -33,6 +34,8 @@ final class WindowInput implements MouseListener, MouseWheelListener
 	private boolean toggleDown;
 	private boolean resetDown;
 	private boolean inside;
+	private BooleanSupplier gameMenu = () -> false;
+	private boolean leftToMenu;
 
 	/** Where the events go: the game thread side of the window. Called on the UI thread, which queues each one. */
 	interface Sink
@@ -118,12 +121,27 @@ final class WindowInput implements MouseListener, MouseWheelListener
 		this.sink = sink;
 	}
 
+	/**
+	 * Says when the game's own right-click menu is open. A press then belongs to that menu, also where it
+	 * covers the window (#600).
+	 *
+	 * @param open asked on the UI thread for each event
+	 */
+	void gameMenu(BooleanSupplier open)
+	{
+		this.gameMenu = open;
+	}
+
 	@Override
 	public MouseEvent mousePressed(MouseEvent event)
 	{
 		WindowView v = view.get();
 		int x = event.getX();
 		int y = event.getY();
+		leftToMenu = gameMenu.getAsBoolean();
+		if (leftToMenu)
+			return event;
+
 		if (isReset(event) && v.covers(x, y) && sink.resetRequested())
 		{
 			resetDown = true;
@@ -191,6 +209,9 @@ final class WindowInput implements MouseListener, MouseWheelListener
 	@Override
 	public MouseEvent mouseClicked(MouseEvent event)
 	{
+		if (leftToMenu)
+			return event;
+
 		if (isReset(event) && view.get().covers(event.getX(), event.getY()) || !drag.heldIn(event)
 			&& (view.get().covers(event.getX(), event.getY()) || overToggle(event.getX(), event.getY())))
 			event.consume();
@@ -249,7 +270,7 @@ final class WindowInput implements MouseListener, MouseWheelListener
 	public MouseWheelEvent mouseWheelMoved(MouseWheelEvent event)
 	{
 		WindowView v = view.get();
-		if (drag.heldIn(event) || !v.covers(event.getX(), event.getY()))
+		if (drag.heldIn(event) || gameMenu.getAsBoolean() || !v.covers(event.getX(), event.getY()))
 			return event;
 
 		event.consume();

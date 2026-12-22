@@ -5,6 +5,7 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.event.MouseEvent;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 import net.runelite.client.input.MouseListener;
@@ -26,6 +27,7 @@ final class BubbleInput implements MouseListener
 	private boolean releaseTaken;
 	private boolean clickTaken;
 	private boolean pressDown;
+	private BooleanSupplier gameMenu = () -> false;
 
 	/** Where the events go: the game thread side of the bubbles. Called on the UI thread, which queues each one. */
 	interface Sink
@@ -62,13 +64,24 @@ final class BubbleInput implements MouseListener
 		this.sink = sink;
 	}
 
+	/**
+	 * Says when the game's own right-click menu is open. A press then belongs to that menu, also where it
+	 * covers a bubble (#600).
+	 *
+	 * @param open asked on the UI thread for each event
+	 */
+	void gameMenu(BooleanSupplier open)
+	{
+		this.gameMenu = open;
+	}
+
 	@Override
 	public MouseEvent mousePressed(MouseEvent event)
 	{
 		pressDown = false;
 		releaseTaken = false;
 		clickTaken = false;
-		if (drag.heldIn(event))
+		if (drag.heldIn(event) || gameMenu.getAsBoolean())
 			return event;
 
 		int button = event.getButton();
