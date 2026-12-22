@@ -99,6 +99,15 @@ final class BattleControls extends Overlay
 		return view;
 	}
 
+	/**
+	 * Takes the published view back, so nothing is clickable. RuneLite draws no overlay on the login screen, so the
+	 * view of the last frame would otherwise stay in force there (#576).
+	 */
+	void hidden()
+	{
+		view = WindowView.CLOSED;
+	}
+
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{
