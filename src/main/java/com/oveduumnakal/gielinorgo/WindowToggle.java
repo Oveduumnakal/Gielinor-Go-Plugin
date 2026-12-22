@@ -148,6 +148,15 @@ final class WindowToggle extends Overlay
 		return b == null ? null : new Rectangle(b);
 	}
 
+	/**
+	 * Forgets where the icon was drawn, so a click there is not taken. RuneLite draws no overlay on the login screen,
+	 * so the place of the last frame would otherwise stay clickable there (#576).
+	 */
+	void hidden()
+	{
+		bounds = null;
+	}
+
 	@Override
 	public Dimension render(Graphics2D graphics)
 	{

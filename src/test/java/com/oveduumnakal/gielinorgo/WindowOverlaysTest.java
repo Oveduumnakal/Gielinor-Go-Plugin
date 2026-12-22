@@ -156,6 +156,22 @@ public class WindowOverlaysTest
 	}
 
 	@Test
+	public void aHiddenToggleTakesNoClickUntilItIsDrawnAgain()
+	{
+		WindowToggle toggle = toggle();
+		toggle.getBounds().setBounds(5, 5, WindowToggle.SIZE, WindowToggle.SIZE);
+		BufferedImage image = new BufferedImage(80, 80, BufferedImage.TYPE_INT_ARGB);
+		render(toggle, image);
+		assertNotNull(toggle.bounds());
+
+		toggle.hidden();
+		assertNull(toggle.bounds());
+
+		render(toggle, image);
+		assertNotNull(toggle.bounds());
+	}
+
+	@Test
 	public void theNoticePaintsWhileItLastsAndThenGoesAway()
 	{
 		WindowNotice notice = new WindowNotice(() -> motion, () -> WindowTheme.RUNELITE_DARK, () -> now, () -> 765,
