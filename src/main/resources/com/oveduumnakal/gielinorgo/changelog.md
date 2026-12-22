@@ -327,3 +327,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Battle health bars.** The bars over the fighters in a battle use the colours of your window look. (#489)
 - **Memory when resizing.** Dragging the window larger and smaller in a glass look no longer keeps hundreds of MB
   of pictures, and turning the plugin off frees them. (#579)
+- **The right creature on stage.** When your lead is too tired to fight, the battle scene now shows the creature
+  that fights in its place. (#575)

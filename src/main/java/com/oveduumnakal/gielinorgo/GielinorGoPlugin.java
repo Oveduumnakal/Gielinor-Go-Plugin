@@ -3033,6 +3033,10 @@ public class GielinorGoPlugin extends Plugin
 		if (body != null)
 			noteUnreachable(wildId, body);
 
+		Combatant standIn = staged ? battle.standIn(game.followerCreature()) : null;
+		if (standIn != null)
+			stage.showLead(standIn);
+
 		WildScene scene = staged ? new WildScene(stage) : null;
 		if (automatic)
 			director.beginAutomatic(battle, scene);
