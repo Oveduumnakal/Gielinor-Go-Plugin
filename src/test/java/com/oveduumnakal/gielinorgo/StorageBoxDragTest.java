@@ -115,6 +115,43 @@ public class StorageBoxDragTest
 	}
 
 	@Test
+	public void onlyTheLeftButtonDragsACreature()
+	{
+		for (int button : new int[] {MouseEvent.BUTTON2, MouseEvent.BUTTON3})
+		{
+			PartyRig rig = box(10);
+			int[] from = centre(rig, StoragePage.rowId(1));
+			int[] to = centre(rig, StoragePage.rowId(4));
+
+			rig.shell.onPressed(from[0], from[1], button, 0, rig.now);
+			rig.shell.onDragged(to[0], to[1]);
+			rig.paint();
+			rig.shell.onReleased(to[0], to[1], button, rig.now);
+			rig.paint();
+
+			assertEquals(Collections.emptyList(), rig.calls);
+		}
+	}
+
+	@Test
+	public void anotherButtonComingUpDoesNotEndADrag()
+	{
+		PartyRig rig = box(10);
+		int[] from = centre(rig, StoragePage.rowId(1));
+		int[] to = centre(rig, StoragePage.rowId(4));
+
+		rig.shell.onPressed(from[0], from[1], MouseEvent.BUTTON1, 0, rig.now);
+		rig.shell.onDragged(to[0], to[1]);
+		rig.shell.onPressed(to[0], to[1], MouseEvent.BUTTON2, 0, rig.now);
+		rig.shell.onReleased(to[0], to[1], MouseEvent.BUTTON2, rig.now);
+		assertEquals(Collections.emptyList(), rig.calls);
+
+		rig.shell.onReleased(to[0], to[1], MouseEvent.BUTTON1, rig.now);
+
+		assertEquals(Collections.singletonList("arrangeStorage STORAGE#1 STORAGE#4"), rig.calls);
+	}
+
+	@Test
 	public void draggingOntoAnEmptyCellAsksToPutItLast()
 	{
 		PartyRig rig = box(10);
