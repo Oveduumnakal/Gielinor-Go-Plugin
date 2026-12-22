@@ -246,13 +246,16 @@ final class ContextMenuRules
 	private static List<ContextMenu.Item> storedActions(Facts facts, StoredCommands commands)
 	{
 		List<ContextMenu.Item> list = new ArrayList<>();
-		if (facts.teamSize >= SaveData.TEAM_SIZE)
+		if (facts.eliteBusy)
+			list.add(ContextMenu.Item.disabled(StoragePageFlow.MOVE_TO_TEAM, ELITE_REASON));
+		else if (facts.teamSize >= SaveData.TEAM_SIZE)
 			list.add(ContextMenu.Item.disabled(StoragePageFlow.MOVE_TO_TEAM, TEAM_FULL_REASON));
 		else
 			list.add(ContextMenu.Item.of(StoragePageFlow.MOVE_TO_TEAM, commands::moveToTeam));
 
 		if (facts.row.state() == RowModel.State.FAINTED)
-			list.add(ContextMenu.Item.of(REVIVE, commands::revive));
+			list.add(facts.eliteBusy ? ContextMenu.Item.disabled(REVIVE, ELITE_REASON)
+				: ContextMenu.Item.of(REVIVE, commands::revive));
 
 		list.add(ContextMenu.Item.of(StoragePageFlow.RENAME, commands::rename));
 		list.add(ContextMenu.Item.of(MOVES, commands::moves));

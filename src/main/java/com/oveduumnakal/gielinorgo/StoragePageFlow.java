@@ -105,6 +105,12 @@ final class StoragePageFlow
 		/** @return how many creatures are on the team now, which Move to team needs room in */
 		int teamSize();
 
+		/** @return whether an Elite run is open, which closes the team */
+		default boolean eliteBusy()
+		{
+			return false;
+		}
+
 		/**
 		 * Opens the Summary page of a stored creature.
 		 *
@@ -372,7 +378,7 @@ final class StoragePageFlow
 	private ContextMenuRules.Facts facts(CreatureView view)
 	{
 		Map<ItemType, Integer> owned = host.items() == null ? new EnumMap<>(ItemType.class) : host.items();
-		return new ContextMenuRules.Facts(RowModel.of(view, -1), false, true, owned, host.teamSize())
+		return new ContextMenuRules.Facts(RowModel.of(view, -1), host.eliteBusy(), true, owned, host.teamSize())
 			.owning(host.heldItems());
 	}
 

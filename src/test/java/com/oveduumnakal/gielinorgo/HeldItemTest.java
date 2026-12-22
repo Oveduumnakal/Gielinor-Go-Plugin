@@ -185,13 +185,30 @@ public class HeldItemTest
 	@Test
 	public void farmingOnlyFindsTheBerriesItsLevelAllows()
 	{
-		game.farmingLevel(10);
+		game.farmingFrom(() -> 10);
 		for (int i = 0; i < 200; i++)
 			game.addSkillXp("FARMING", 5_000);
 
 		assertTrue(game.data().heldCount(HeldItem.REDBERRIES) > 0);
 		assertEquals(0, game.data().heldCount(HeldItem.CADAVA_BERRIES));
 		assertEquals(Arrays.asList(HeldItem.WHETSTONE), HeldItem.forSkill("SMITHING", 1));
+	}
+
+	@Test
+	public void theFarmingLevelIsReadAtEachFind()
+	{
+		int[] level = {1};
+		game.farmingFrom(() -> level[0]);
+		for (int i = 0; i < 50; i++)
+			game.addSkillXp("FARMING", 5_000);
+
+		assertEquals(0, game.data().heldCount(HeldItem.REDBERRIES));
+
+		level[0] = 10;
+		for (int i = 0; i < 200; i++)
+			game.addSkillXp("FARMING", 5_000);
+
+		assertTrue(game.data().heldCount(HeldItem.REDBERRIES) > 0);
 	}
 
 	@Test
