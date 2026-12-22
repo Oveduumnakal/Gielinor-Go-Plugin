@@ -27,6 +27,7 @@ wiki ids. Without it only the wiki ids are written.
 Hunter creatures (issue #207): the game gives them no combat level, so no wiki row above lists them. The hand-kept
 scripts/species-hunter.json adds them (level = Hunter level, "hunter": true) so a regenerated file keeps them.
 """
+import html
 import json
 import re
 import sys
@@ -193,23 +194,30 @@ def traits_of(name, row):
     return [t for t in TRAIT_ORDER if t in found]
 
 
+def plain_text(value):
+    """A wiki value in plain words: no tags, links, HTML codes, bold or italic marks, bullets or [sic] notes (#594).
+
+    The codes are decoded after the tags are gone, so a "#" inside a code is never taken for a page anchor.
+    """
+    text = re.sub(r"<br\s*/?>", " ", str(value or ""))
+    text = re.sub(r"<[^>]*>", "", text)
+    text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)
+    text = html.unescape(text)
+    text = text.replace("[sic]", "").replace("'''", "").replace("''", "").replace("\u2022", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def examine_of(row):
-    """The first non-empty examine line of a wiki row, without wiki markup, or an empty string."""
+    """The first non-empty examine line of a wiki row in plain words, or an empty string."""
     for value in as_list(row.get("examine")):
-        text = re.sub(r"<[^>]*>", "", str(value or ""))
-        text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)
-        text = re.sub(r"\s+", " ", text).strip()
+        text = plain_text(value)
         if text:
             return text
     return ""
 
 
 def clean_name(name):
-    name = re.sub(r"<[^>]*>", "", name or "")
-    name = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", name)
-    name = name.split("#")[0]
-    name = re.sub(r"\s+", " ", name).strip()
-    return name
+    return plain_text(name).split("#")[0].strip()
 
 
 def record(entry, stats=None):

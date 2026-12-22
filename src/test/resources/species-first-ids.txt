@@ -1004,6 +1004,6 @@ Zombie	54
 Zombie pirate	13492
 Zombie rat	3969
 Zombie swab	619
-Zombies&	3359
+Zombies Champion	3359
 Zulrah	2042
 Zygomite	1024
