@@ -779,6 +779,9 @@ public class GielinorGoPlugin extends Plugin
 		noticeBoard.tick(System.currentTimeMillis());
 
 		portraits.tick();
+		for (Creature fresh : game.takeFresh())
+			windowPortraits.replay(fresh.species, fresh.npcId);
+
 		idleStrips.tick();
 		introStrips.tick();
 		speakers.tick();
@@ -894,6 +897,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		long now = System.currentTimeMillis();
 		refreshRecords();
+		bodies.setBuildUp(windowStyle().shard());
 		for (int wildId : bodies.gameTick(now))
 		{
 			tracker.remove(wildId);
@@ -2338,6 +2342,7 @@ public class GielinorGoPlugin extends Plugin
 		leadTag = lead != null && config.showLeadName()
 			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.setWander(config.followerWander() && !followerModel.open());
+		follower.setBuildUp(windowStyle().shard());
 		follower.gameTick(lead == null ? null : lead.species, lead == null ? 0 : lead.npcId,
 			lead != null && lead.gilded);
 	}
@@ -2662,8 +2667,11 @@ public class GielinorGoPlugin extends Plugin
 
 		WildBody body = bodies.get(wildId);
 		boolean throwing = config.catchEffects() && effects.throwJar();
-		int delay = throwing ? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId)) : 0;
-		boolean played = config.catchEffects() && body != null && body.beginCatch(outcome, delay);
+		int delay = throwing
+			? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId), () -> bodies.shardsOf(wildId))
+			: 0;
+		boolean played = config.catchEffects() && body != null
+			&& body.beginCatch(outcome, delay, windowStyle().shard());
 		if (throwing)
 			effects.react(outcome, delay);
 
@@ -3677,20 +3685,36 @@ public class GielinorGoPlugin extends Plugin
 			window.applyPreset(config.windowSize());
 	}
 
-	/** @return the style the painted window and its overlays use: glass with its border, or solid when it is off */
+	/**
+	 * @return the style the painted window and its overlays use: glass with its border, or solid when it is off, each
+	 *     in its Shard form when the Shard look is on
+	 */
 	private WindowTheme windowStyle()
 	{
-		return WindowTheme.of(config.glassLook(), config.glassBorder());
+		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
+	}
+
+	/** Writes the look a player chose before the Shard looks arrived, so it stays as it was. */
+	private void keepChosenLook()
+	{
+		String group = GielinorGoConfig.GROUP;
+		LookRollout.writes(configManager.getConfiguration(group, GielinorGoConfig.GLASS_LOOK),
+			configManager.getConfiguration(group, GielinorGoConfig.GLASS_BORDER),
+			configManager.getConfiguration(group, GielinorGoConfig.SHARD_LOOK))
+			.forEach((key, value) -> configManager.setConfiguration(group, key, value));
 	}
 
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
 	private void startWindow()
 	{
+		keepChosenLook();
 		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight);
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight, this::showNotice);
 		windowPortraits = new PortraitCache(portraits, System::currentTimeMillis);
+		windowPortraits.buildUp(() -> windowStyle().shard());
+		portraits.paintBuildsWith(executor);
 		WindowPages pages = new WindowPages(window.shell(), panelActions(), windowPortraits,
 			System::currentTimeMillis, PageText.Sink.NONE);
 		biomePlayer = BiomePlayer.bundled(executor, gson);
@@ -3710,6 +3734,7 @@ public class GielinorGoPlugin extends Plugin
 		BufferedImage jar = ImageUtil.loadImageResource(GielinorGoPlugin.class, "panel_icon_large.png");
 		windowToggle = new WindowToggle(this::windowStyle, config::windowAnimations,
 			System::currentTimeMillis, jar);
+		window.opener(windowToggle::bounds);
 		dragKey = new DragKey(runeLiteConfig::dragHotkey);
 		windowInput = new WindowInput(window::view, windowToggle::bounds, dragKey, windowSink());
 		quickNavFailed = false;
@@ -3794,6 +3819,9 @@ public class GielinorGoPlugin extends Plugin
 				if (theme.glass())
 					configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_BORDER,
 						theme.border());
+
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.SHARD_LOOK,
+					theme.shard());
 			}
 
 			@Override
@@ -3878,8 +3906,10 @@ public class GielinorGoPlugin extends Plugin
 
 	private TrackerOverlay pinBox(TrackerView.Kind kind, Runnable clear)
 	{
-		return new TrackerOverlay(kind, this::windowStyle, config::windowFraction, client::getCanvasWidth,
-			client::getCanvasHeight, config::showTracker, () -> loaded, clear);
+		TrackerOverlay box = new TrackerOverlay(kind, this::windowStyle, config::windowFraction,
+			client::getCanvasWidth, client::getCanvasHeight, config::showTracker, () -> loaded, clear);
+		box.builds(new PinnedBuild(config::windowAnimations, System::currentTimeMillis));
+		return box;
 	}
 
 	/** Creates the pinned party box and the mouse input that reorders the party from it, and registers both. */
@@ -3892,6 +3922,7 @@ public class GielinorGoPlugin extends Plugin
 			point -> bubbleOverlay != null && bubbleOverlay.hits().at(point.x, point.y) != null,
 			(from, onto) -> onGameThread(() -> swapTeam(from, onto)));
 		partyBoxOverlay.reorder(this::mayReorderParty, partyBoxInput);
+		partyBoxOverlay.builds(new PinnedBuild(config::windowAnimations, System::currentTimeMillis));
 		partyBoxOverlay.scenery(biomeStills);
 		overlayManager.add(partyBoxOverlay);
 		mouseManager.registerMouseListener(partyBoxInput);

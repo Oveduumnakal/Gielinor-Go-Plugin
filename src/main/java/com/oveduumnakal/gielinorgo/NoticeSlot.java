@@ -63,6 +63,19 @@ final class NoticeSlot
 	}
 
 	/**
+	 * Gives the notice's look now, for a notice that may build up.
+	 *
+	 * @param mode the motion mode
+	 * @param nowMs the time in milliseconds
+	 * @param buildMs how long it takes to build up, or 0 when it pops and fades
+	 * @return the frame
+	 */
+	NoticeClock.Frame frame(MotionMode mode, long nowMs, long buildMs)
+	{
+		return NoticeClock.at(mode, nowMs - startMs, buildMs);
+	}
+
+	/**
 	 * Keeps a notice's centre far enough from the canvas edges that all of it shows.
 	 *
 	 * @param center the wanted centre

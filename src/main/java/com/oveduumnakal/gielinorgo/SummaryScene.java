@@ -128,11 +128,14 @@ final class SummaryScene
 	private void creature(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D box,
 		double[] topAndBob, IdleStrip idle)
 	{
-		BufferedImage image = idle == null ? pictures.image(row.species(), row.view().npcId()) : idle.at(ctx.now);
+		BufferedImage still = pictures.image(row.species(), row.view().npcId());
+		BufferedImage built = still == null ? null : pictures.buildFrame(row.species(), row.view().npcId(), ctx.now,
+			ctx.mode);
+		BufferedImage image = built != null ? built : idle == null ? still : idle.at(ctx.now);
 		if (image == null)
 			return;
 
-		Rectangle shape = idle == null ? trimmed(image) : idle.shape();
+		Rectangle shape = built != null ? trimmed(still) : idle == null ? trimmed(image) : idle.shape();
 		double dx = parallax.x() * Parallax.BACKGROUND * Parallax.MODEL * box.getWidth();
 		double dy = parallax.y() * Parallax.BACKGROUND * Parallax.MODEL * box.getHeight();
 		Rectangle2D stood = place(box, topAndBob[0], shape);
@@ -146,7 +149,7 @@ final class SummaryScene
 		double left = stood.getX() + dx - shape.x * scale;
 		double up = stood.getY() + dy - shape.y * scale - topAndBob[1];
 		BufferedImage shown = row.desaturated() ? PortraitFrame.grey(image) : image;
-		if (idle != null)
+		if (built != null || idle != null)
 		{
 			PortraitFrame.scaled(g, shown, left, up, side);
 			return;

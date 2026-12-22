@@ -185,6 +185,7 @@ final class BubbleFrame
 		private final double alpha;
 		private final Side side;
 		private final boolean clickable;
+		private final double built;
 
 		/**
 		 * @param bounds the card's rectangle at scale 1; copied
@@ -198,6 +199,23 @@ final class BubbleFrame
 		Card(Rectangle bounds, WildCardContent content, boolean pinned, double scale, double alpha, Side side,
 			boolean clickable)
 		{
+			this(bounds, content, pinned, scale, alpha, side, clickable, 1.0);
+		}
+
+		/**
+		 * @param bounds the card's rectangle at scale 1; copied
+		 * @param content the words
+		 * @param pinned whether the player pinned it, which draws a focus ring
+		 * @param scale the size now, from 0.85 to 1
+		 * @param alpha how opaque, from 0 to 1
+		 * @param side the side of the bubbles it is on, which sets the edge it grows from
+		 * @param clickable whether a click on it counts yet
+		 * @param built how far it has built up in a Shard look, from 0 to 1, instead of its size and opacity
+		 */
+		Card(Rectangle bounds, WildCardContent content, boolean pinned, double scale, double alpha, Side side,
+			boolean clickable, double built)
+		{
+			this.built = built;
 			this.x = bounds.x;
 			this.y = bounds.y;
 			this.width = bounds.width;
@@ -250,6 +268,12 @@ final class BubbleFrame
 		boolean clickable()
 		{
 			return clickable;
+		}
+
+		/** @return how far it has built up in a Shard look, from 0 to 1; 1 when it scales and fades instead */
+		double built()
+		{
+			return built;
 		}
 	}
 

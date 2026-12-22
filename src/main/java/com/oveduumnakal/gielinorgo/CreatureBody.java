@@ -93,14 +93,29 @@ final class CreatureBody extends RuneLiteObject
 	private double settleFrom;
 	private int settleAge = TurnMotion.SETTLE_TICKS;
 	private int drawnHeight;
+	private final int tiles;
+	private float[] buildOrder;
+	private float[] rebuildOrder;
+	private float[] unbuildOrder;
+	private float[] buildKeys;
+	private boolean buildBackward;
+	private boolean unbuilt;
+	private int buildAge = -1;
+	private int buildTicks;
+	private int buildSteps;
+	private int buildStep = -1;
+	private int buildLevel = -1;
+	private ModelData buildData;
+	private Model buildStill;
 
-	private CreatureBody(Client client, AnimationTable animations, int npcId, ModelData source, Model still,
-		Model posable, int widthScale, int heightScale)
+	private CreatureBody(Client client, AnimationTable animations, int npcId, int tiles, ModelData source,
+		Model still, Model posable, int widthScale, int heightScale)
 	{
 		super(client);
 		this.client = client;
 		this.animations = animations;
 		this.npcId = npcId;
+		this.tiles = tiles;
 		this.source = source;
 		this.stills[OpacityFade.SOLID] = still;
 		this.posables[OpacityFade.SOLID] = posable;
@@ -136,8 +151,8 @@ final class CreatureBody extends RuneLiteObject
 		if (still == null || posable == null)
 			return null;
 
-		CreatureBody body = new CreatureBody(client, animations, parts.npcId(), data, still, posable, widthScale,
-			heightScale);
+		CreatureBody body = new CreatureBody(client, animations, parts.npcId(), parts.size(), data, still, posable,
+			widthScale, heightScale);
 		if (lift > 0)
 			log.debug("Gielinor Go: lifted NPC {} by {} units", parts.npcId(), lift);
 
@@ -339,8 +354,249 @@ final class CreatureBody extends RuneLiteObject
 			build(wanted);
 
 		level = wanted;
-		if (wanted != OpacityFade.HIDDEN)
+		if (assembling())
+			showBuild();
+		else if (wanted != OpacityFade.HIDDEN)
 			setModel(posables[wanted]);
+	}
+
+	/**
+	 * Starts the build-up: the body grows out of its own triangles from the ground up over a time that suits its size
+	 * ({@link ModelAssembly#seconds(int)}), the growing front glowing in its own colours. It goes on playing its
+	 * animation meanwhile, and stands whole when the build ends. A body that is down, or whose model cannot be read,
+	 * appears whole at once.
+	 */
+	void assemble()
+	{
+		if (lying || defeated)
+			return;
+
+		try
+		{
+			if (buildOrder == null)
+				buildOrder = ModelAssembly.varied(source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(),
+					source.getFaceIndices1(), source.getFaceIndices2(), source.getFaceIndices3(),
+					source.getFaceCount(), System.nanoTime());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not work out how NPC {} builds up", npcId, e);
+			return;
+		}
+
+		startBuild(buildOrder, ModelAssembly.clientTicks(tiles), false);
+	}
+
+	/**
+	 * Rebuilds the body out of its own triangles outward from a jar at its feet ({@link ModelAssembly#outward}), as a
+	 * creature that gets out of a jar does in a Shard look. A body that is down, or whose model cannot be read, is
+	 * shown whole at once.
+	 *
+	 * @param ticks how long the rebuild takes, in client ticks
+	 */
+	void rebuild(int ticks)
+	{
+		if (lying || defeated)
+			return;
+
+		try
+		{
+			if (rebuildOrder == null)
+				rebuildOrder = ModelAssembly.outward(source.getVerticesX(), source.getVerticesY(),
+					source.getVerticesZ(), source.getFaceIndices1(), source.getFaceIndices2(),
+					source.getFaceIndices3(), source.getFaceCount());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not work out how NPC {} rebuilds", npcId, e);
+			endBuild();
+			return;
+		}
+
+		startBuild(rebuildOrder, ticks, false);
+	}
+
+	/**
+	 * Takes the body apart from the head down ({@link ModelAssembly#upward} played backward), each triangle glowing
+	 * in its own colour before it goes, as a fleeing creature does in a Shard look. Once it is done the body is out
+	 * of sight ({@link #visible()}). A body that is down, or whose model cannot be read, goes out of sight at once.
+	 *
+	 * @param ticks how long it takes, in client ticks
+	 */
+	void unbuild(int ticks)
+	{
+		if (lying || defeated)
+		{
+			endBuild();
+			unbuilt = true;
+			return;
+		}
+
+		try
+		{
+			if (unbuildOrder == null)
+				unbuildOrder = ModelAssembly.upward(source.getVerticesX(), source.getVerticesY(),
+					source.getVerticesZ(), source.getFaceIndices1(), source.getFaceIndices2(),
+					source.getFaceIndices3(), source.getFaceCount());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: NPC {} goes at once instead of unbuilding", npcId, e);
+			endBuild();
+			unbuilt = true;
+			return;
+		}
+
+		startBuild(unbuildOrder, ticks, true);
+	}
+
+	/**
+	 * Hurries a build-up that is under way, as when a jar is thrown at a creature still building: the rest of it
+	 * plays from where it is, glow and all, within the given time ({@link ModelAssembly#rush}). Does nothing while
+	 * the body is not building, or is being taken apart.
+	 *
+	 * @param ticks client ticks the rest of the build may take
+	 */
+	void rushBuild(int ticks)
+	{
+		if (!assembling() || buildBackward)
+			return;
+
+		int[] rushed = ModelAssembly.rush(buildAge, buildTicks, ticks);
+		buildAge = rushed[0];
+		buildTicks = rushed[1];
+		showBuild();
+	}
+
+	/**
+	 * Starts a build: forward it grows the body in the order given, backward it takes it apart in the reverse order.
+	 *
+	 * @param keys when each face starts, from 0 to 1
+	 * @param ticks how long it takes, in client ticks
+	 * @param backward whether the body is taken apart instead of built
+	 */
+	private void startBuild(float[] keys, int ticks, boolean backward)
+	{
+		buildKeys = keys;
+		buildBackward = backward;
+		unbuilt = false;
+		buildTicks = ticks;
+		buildSteps = ModelAssembly.steps(buildTicks);
+		buildAge = 0;
+		buildStep = -1;
+		showBuild();
+	}
+
+	/** @return whether the body is building itself up ({@link #assemble()}) */
+	boolean assembling()
+	{
+		return buildAge >= 0;
+	}
+
+	/** Moves the build-up on by one client tick. */
+	private void advanceBuild()
+	{
+		if (buildAge < 0)
+			return;
+
+		buildAge++;
+		showBuild();
+	}
+
+	/**
+	 * Shows the step of the build-up that is due, making its model when the step or the opacity has changed. The
+	 * build ends when its time is up, or at once when a step cannot be made.
+	 */
+	private void showBuild()
+	{
+		int step = ModelAssembly.stepAt(buildAge, buildTicks, buildSteps);
+		if (step >= buildSteps)
+		{
+			unbuilt = buildBackward;
+			endBuild();
+			return;
+		}
+
+		if (level == OpacityFade.HIDDEN || (step == buildStep && level == buildLevel))
+			return;
+
+		try
+		{
+			ModelData data = builtData(step);
+			Model posable = data.light();
+			if (posable == null)
+			{
+				endBuild();
+				return;
+			}
+
+			buildData = data;
+			buildStill = null;
+			buildStep = step;
+			buildLevel = level;
+			setModel(posable);
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not build up NPC {}", npcId, e);
+			endBuild();
+		}
+	}
+
+	/** Ends the build-up, so the body stands whole. */
+	private void endBuild()
+	{
+		boolean was = buildAge >= 0;
+		buildAge = -1;
+		buildStep = -1;
+		buildLevel = -1;
+		buildData = null;
+		buildStill = null;
+		if (was && level != OpacityFade.HIDDEN && posables[level] != null)
+			setModel(posables[level]);
+	}
+
+	/**
+	 * @param step the step of the build-up
+	 * @return a private copy of the model at the current opacity, with the faces of that step hidden, glowing or
+	 *     settled
+	 */
+	private ModelData builtData(int step)
+	{
+		ModelData copy = faded(level).shallowCopy();
+		copy.cloneColors();
+		copy.cloneTransparencies(true);
+		byte[] faces = copy.getFaceTransparencies();
+		if (faces == null)
+			throw new IllegalStateException("no transparencies to build up with");
+
+		double done = step / (double) buildSteps;
+		ModelAssembly.paint(copy.getFaceColors(), faces, copy.getFaceTextures(), buildKeys,
+			buildBackward ? 1.0 - done : done);
+		return copy;
+	}
+
+	/** @return the model of the build-up's step standing still, scaled here; made the first time it is drawn */
+	private Model buildStillNow()
+	{
+		if (buildStill == null && buildData != null)
+		{
+			try
+			{
+				buildStill = buildData.shallowCopy()
+					.cloneVertices()
+					.scale(widthScale, heightScale, widthScale)
+					.translate(0, -restLift, 0)
+					.light();
+			}
+			catch (RuntimeException | AssertionError e)
+			{
+				log.debug("Gielinor Go: could not build up NPC {} standing still", npcId, e);
+				endBuild();
+			}
+		}
+
+		return buildStill != null ? buildStill : stillNow();
 	}
 
 	/**
@@ -378,10 +634,13 @@ final class CreatureBody extends RuneLiteObject
 		size = Math.max(0.0, Math.min(1.0, factor));
 	}
 
-	/** @return whether any of the body is drawn: false while it is fully faded out or has shrunk to nothing */
+	/**
+	 * @return whether any of the body is drawn: false while it is fully faded out, has shrunk to nothing or has been
+	 *     taken apart ({@link #unbuild})
+	 */
 	boolean visible()
 	{
-		return level != OpacityFade.HIDDEN && size > 0.0;
+		return level != OpacityFade.HIDDEN && size > 0.0 && !unbuilt;
 	}
 
 	/** @return the id of the NPC this body shows */
@@ -451,6 +710,7 @@ final class CreatureBody extends RuneLiteObject
 				break;
 
 			default:
+				endBuild();
 				defeated = pose(animations.death(npcId), Mode.HOLD);
 				if (!defeated)
 					layDown();
@@ -608,9 +868,10 @@ final class CreatureBody extends RuneLiteObject
 		controller.setAnimation(animation(base));
 	}
 
-	/** Moves the lunge, recoil or melee turn on by one client tick. */
+	/** Moves the build-up, lunge, recoil or melee turn on by one client tick. */
 	void clientTick()
 	{
+		advanceBuild();
 		if (lungeAge < BattleTimeline.LUNGE_TICKS)
 			lungeAge++;
 
@@ -664,11 +925,11 @@ final class CreatureBody extends RuneLiteObject
 			return lyingNow();
 
 		if (controller.getAnimation() == null)
-			return stillNow();
+			return drawnStill();
 
 		Model posed = super.getModel();
 		if (posed == null || posed == getBaseModel())
-			return stillNow();
+			return drawnStill();
 
 		int wide = Math.max(1, (int) Math.round(widthScale * size));
 		int tall = Math.max(1, (int) Math.round(heightScale * size));
@@ -820,6 +1081,12 @@ final class CreatureBody extends RuneLiteObject
 	private Animation animation(int animationId)
 	{
 		return animationId == AnimationTable.NONE ? null : client.loadAnimation(animationId);
+	}
+
+	/** @return the model to draw while the body stands with no animation: the build-up's step while it builds */
+	private Model drawnStill()
+	{
+		return assembling() ? buildStillNow() : stillNow();
 	}
 
 	private Model stillNow()

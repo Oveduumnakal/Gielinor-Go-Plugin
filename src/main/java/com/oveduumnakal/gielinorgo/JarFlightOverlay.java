@@ -61,6 +61,9 @@ final class JarFlightOverlay extends Overlay
 	/** The widest or tallest picture drawn for the model, in pixels; a camera right on the jar shows the flat one. */
 	private static final int LARGEST = 400;
 
+	/** How high a standing jar's mouth is, as a share of its height: where the shards of a creature go in. */
+	static final double MOUTH = 0.85;
+
 	/** What {@link #standingModel} gives for a jar behind the camera: nothing is drawn, not even the flat picture. */
 	private static final double[] BEHIND = new double[0];
 
@@ -86,6 +89,7 @@ final class JarFlightOverlay extends Overlay
 	private boolean gilded;
 	private long seed;
 	private Supplier<StageAnchors.Spot> target;
+	private Supplier<ShardStream> shards;
 	private End release;
 	private End landed;
 	private End[] trail = new End[0];
@@ -116,6 +120,25 @@ final class JarFlightOverlay extends Overlay
 	 */
 	int start(JarType thrown, CatchOutcome result, boolean gold, Supplier<StageAnchors.Spot> place)
 	{
+		return start(thrown, result, gold, place, null);
+	}
+
+	/**
+	 * Starts a flight to a creature's feet, in a Shard look: the creature's shards stream into the jar once it has
+	 * landed ({@link ShardStream}).
+	 *
+	 * @param thrown the jar that was thrown
+	 * @param result what the throw leads to, which says how the jar acts once it lands
+	 * @param gold whether the creature is gilded, which adds gold to the burst of a catch
+	 * @param place finds where the creature's body is drawn each time it is asked, or null for nothing to draw
+	 * @param stream finds the creature's shards each time it is asked, null until it has broken into them; or null
+	 *     for no stream
+	 * @return client ticks this throw lands later than a short one, for everything timed from the landing
+	 */
+	int start(JarType thrown, CatchOutcome result, boolean gold, Supplier<StageAnchors.Spot> place,
+		Supplier<ShardStream> stream)
+	{
+		shards = stream;
 		jar = place == null ? null : thrown;
 		outcome = result;
 		gilded = gold;
@@ -167,6 +190,7 @@ final class JarFlightOverlay extends Overlay
 	{
 		jar = null;
 		target = null;
+		shards = null;
 		release = null;
 		landed = null;
 		trail = new End[0];
@@ -283,6 +307,7 @@ final class JarFlightOverlay extends Overlay
 		double lean = JarLanding.tilt(outcome, since, seed);
 		double roll = JarLanding.roll(outcome, since, seed);
 		boolean shown = JarLanding.opacity(outcome, since) > 0;
+		drawShards(graphics, spot, since);
 		Graphics2D faded = (Graphics2D) graphics.create();
 		try
 		{
@@ -300,6 +325,34 @@ final class JarFlightOverlay extends Overlay
 		finally
 		{
 			faded.dispose();
+		}
+	}
+
+	/**
+	 * Draws the creature's shards streaming into the jar's mouth, in a Shard look, behind the jar so they go into it.
+	 * A failure ends the stream for this throw.
+	 *
+	 * @param graphics the canvas
+	 * @param spot the middle of the jar's base where it landed
+	 * @param since client ticks since the landing
+	 */
+	private void drawShards(Graphics2D graphics, End spot, int since)
+	{
+		Supplier<ShardStream> source = shards;
+		double progress = TargetScript.stream(outcome, TargetScript.LAND + since);
+		ShardStream stream = source == null || progress < 0 ? null : source.get();
+		if (stream == null)
+			return;
+
+		try
+		{
+			double[] mouth = {spot.point.getX(), spot.point.getY(), -spot.height - MOUTH * JarLiveView.JAR_HEIGHT};
+			ShardStreamPainter.paint(graphics, stream.at(progress, mouth), camera());
+		}
+		catch (RuntimeException e)
+		{
+			log.debug("Gielinor Go: could not draw the shards going into the jar", e);
+			shards = null;
 		}
 	}
 

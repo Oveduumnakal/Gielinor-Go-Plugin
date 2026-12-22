@@ -31,8 +31,8 @@ import net.runelite.api.coords.WorldPoint;
 /**
  * Owns the bodies of every wild creature: puts one down beside the real monster it came from, wanders it, ends it
  * when its time is up, keeps it through map loads, and finds the one under the mouse. The real monster is never
- * touched. Every method must be called on the game thread, except {@link #spotOf(int)}, which the render thread may
- * call.
+ * touched. Every method must be called on the game thread, except {@link #spotOf(int)} and {@link #shardsOf(int)},
+ * which the render thread may call.
  */
 final class WildBodies
 {
@@ -59,6 +59,7 @@ final class WildBodies
 	private final Client client;
 	private final AnimationTable animations;
 	private final Random random;
+	private boolean buildUp = true;
 	private final Map<Integer, WildBody> bodies = new LinkedHashMap<>();
 	private final Map<Integer, Farewell> farewells = new HashMap<>();
 	private final SceneReload reload = new SceneReload();
@@ -160,6 +161,9 @@ final class WildBodies
 				there.getPlane(), idle, walk, facing);
 			if (!body.build())
 				return null;
+
+			if (buildUp)
+				body.assemble();
 
 			bodies.put(entry.wildId(), body);
 			return body;
@@ -291,6 +295,17 @@ final class WildBodies
 	}
 
 	/**
+	 * Sets whether a creature that appears builds itself up out of its own triangles instead of fading in. Called
+	 * once per game tick from the setting.
+	 *
+	 * @param on true to build creatures up
+	 */
+	void setBuildUp(boolean on)
+	{
+		buildUp = on;
+	}
+
+	/**
 	 * Moves every body on by one client tick, and puts them back in the scene after a map load: a load drops every
 	 * object the plugin added, so each body is taken out on one tick and built again on the next.
 	 *
@@ -380,6 +395,18 @@ final class WildBodies
 		Farewell gone = farewells.get(wildId);
 		LastPlace place = body != null && body.lastSpot() != null ? body.lastSpot() : gone == null ? null : gone.spot;
 		return place == null ? null : place.in(client.getTopLevelWorldView());
+	}
+
+	/**
+	 * Finds the shards a wild creature broke into as it went into a jar, in a Shard look.
+	 *
+	 * @param wildId the wild creature's id
+	 * @return its shards, or null while it has none
+	 */
+	ShardStream shardsOf(int wildId)
+	{
+		WildBody body = bodies.get(wildId);
+		return body == null ? null : body.shards();
 	}
 
 	/**

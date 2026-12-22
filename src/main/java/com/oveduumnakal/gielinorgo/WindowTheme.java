@@ -18,45 +18,66 @@ import java.util.Map;
 public enum WindowTheme
 {
 	/** RuneLite's own grey and orange, with an amber lead row, painted as solid fills. */
-	RUNELITE_DARK("RuneLite dark", runeLitePalette(null), false, GlassBorder.BRONZE),
+	RUNELITE_DARK("RuneLite dark", runeLitePalette(null), false, GlassBorder.BRONZE, false),
 
 	/**
 	 * The same colours as {@link #RUNELITE_DARK}, painted as tinted glass the game shows through
 	 * (#324). Switched on by the Glass look setting.
 	 */
-	RUNELITE_GLASS("RuneLite glass", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE),
+	RUNELITE_GLASS("RuneLite glass", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE, false),
 
 	/** {@link #RUNELITE_GLASS} with the steel blue border, for the Glass border setting. */
 	RUNELITE_GLASS_STEEL("RuneLite glass, steel border", runeLitePalette(GlassBorder.STEEL_BLUE), true,
-		GlassBorder.STEEL_BLUE);
+		GlassBorder.STEEL_BLUE, false),
+
+	/** {@link #RUNELITE_DARK} whose window, menus and pop-ups build up from triangles instead of fading. */
+	RUNELITE_DARK_SHARD("RuneLite dark, shard", runeLitePalette(null), false, GlassBorder.BRONZE, true),
+
+	/** {@link #RUNELITE_GLASS} whose window, menus and pop-ups build up from triangles instead of fading. */
+	RUNELITE_GLASS_SHARD("RuneLite glass, shard", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE,
+		true),
+
+	/**
+	 * {@link #RUNELITE_GLASS_STEEL} whose window, menus and pop-ups build up from triangles instead of fading. The
+	 * look a new player starts with.
+	 */
+	RUNELITE_GLASS_STEEL_SHARD("RuneLite glass, steel border, shard", runeLitePalette(GlassBorder.STEEL_BLUE), true,
+		GlassBorder.STEEL_BLUE, true);
 
 	private final String label;
 	private final Map<ThemeColor, Color> colors;
 	private final boolean glass;
 	private final GlassBorder border;
+	private final boolean shard;
 
-	WindowTheme(String label, Palette palette, boolean glass, GlassBorder border)
+	WindowTheme(String label, Palette palette, boolean glass, GlassBorder border, boolean shard)
 	{
 		this.label = label;
 		this.colors = palette.colors;
 		this.glass = glass;
 		this.border = border;
+		this.shard = shard;
 	}
 
 	/**
-	 * The one place the Glass look and Glass border settings pick a style, so the window and its overlays always
-	 * agree.
+	 * The one place the Glass look, Glass border and Shard look settings pick a style, so the window and its
+	 * overlays always agree.
 	 *
 	 * @param glass the Glass look setting
 	 * @param border the Glass border setting
-	 * @return the glass style with that border when on, {@link #RUNELITE_DARK} when off
+	 * @param shard the Shard look setting
+	 * @return the glass style with that border when on, the solid one when off, each in its Shard form when asked
 	 */
-	static WindowTheme of(boolean glass, GlassBorder border)
+	static WindowTheme of(boolean glass, GlassBorder border, boolean shard)
 	{
-		if (!glass)
-			return RUNELITE_DARK;
+		GlassBorder metal = border == GlassBorder.STEEL_BLUE ? GlassBorder.STEEL_BLUE : GlassBorder.BRONZE;
+		for (WindowTheme theme : values())
+		{
+			if (theme.glass == glass && theme.shard == shard && (!glass || theme.border == metal))
+				return theme;
+		}
 
-		return border == GlassBorder.STEEL_BLUE ? RUNELITE_GLASS_STEEL : RUNELITE_GLASS;
+		return RUNELITE_DARK;
 	}
 
 	/** @return the metal border glass buttons and pop-ups wear; unused by the solid look */
@@ -69,6 +90,15 @@ public enum WindowTheme
 	public boolean glass()
 	{
 		return glass;
+	}
+
+	/**
+	 * @return true for a Shard look: the window, menus and pop-ups build up from triangles instead of fading in and
+	 *     out, and creatures build themselves up from theirs as they appear
+	 */
+	boolean shard()
+	{
+		return shard;
 	}
 
 	/**

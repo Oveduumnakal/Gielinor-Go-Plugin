@@ -30,6 +30,9 @@ public interface GielinorGoConfig extends Config
 	/** The key of the glass border, which the intro writes. */
 	String GLASS_BORDER = "glassBorder";
 
+	/** The key of the Shard look setting, which the intro writes when the player picks a look. */
+	String SHARD_LOOK = "shardLook";
+
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
 	String GROUP = "gielinorgo";
 
@@ -602,7 +605,7 @@ public interface GielinorGoConfig extends Config
 			+ "\nKeys go to the window only while it has focus; click the window to give it focus."
 			+ "\nChat typing is never touched.",
 		section = SECTION_WINDOW,
-		position = 6
+		position = 7
 	)
 	default boolean windowKeyboard()
 	{
@@ -795,19 +798,40 @@ public interface GielinorGoConfig extends Config
 	/**
 	 * The metal of the thin border the Glass look draws round buttons and pop-ups.
 	 *
-	 * @return the border, bronze by default
+	 * @return the border, steel blue by default
 	 */
 	@ConfigItem(
 		keyName = GLASS_BORDER,
 		name = "Glass border",
 		description = "The thin metal edge round buttons, tooltips and menus in the Glass look.\nBronze: warm brass."
-			+ "\nSteel blue: the blue of the Info card's edge.",
+			+ "\nSteel blue: the blue of the Info card's edge. The default.",
 		section = SECTION_WINDOW,
 		position = 5
 	)
 	default GlassBorder glassBorder()
 	{
-		return GlassBorder.BRONZE;
+		return GlassBorder.STEEL_BLUE;
+	}
+
+	/**
+	 * Whether the window, its menus and the pop-ups build up from small triangles instead of fading in and out, and
+	 * creatures build themselves up from theirs as they appear: the Shard looks.
+	 *
+	 * @return true for the Shard looks, false for the fading ones
+	 */
+	@ConfigItem(
+		keyName = SHARD_LOOK,
+		name = "Shard look",
+		description = "The window, menus, bubbles and notices build up from small glowing shards, growing out of"
+			+ " what opened them,\nand fold back into it when they close. Creatures build themselves up the same way"
+			+ " as they appear.\nThe window needs Full window animations.\nOff: they fade in and out, and creatures"
+			+ " simply appear.",
+		section = SECTION_WINDOW,
+		position = 6
+	)
+	default boolean shardLook()
+	{
+		return true;
 	}
 
 	/**

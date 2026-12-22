@@ -23,12 +23,14 @@ final class IntroChoices
 {
 	/** The window looks offered, in the order shown. */
 	static final List<WindowTheme> THEMES = Collections.unmodifiableList(Arrays.asList(WindowTheme.RUNELITE_DARK,
-		WindowTheme.RUNELITE_GLASS, WindowTheme.RUNELITE_GLASS_STEEL));
+		WindowTheme.RUNELITE_GLASS, WindowTheme.RUNELITE_GLASS_STEEL, WindowTheme.RUNELITE_DARK_SHARD,
+		WindowTheme.RUNELITE_GLASS_SHARD, WindowTheme.RUNELITE_GLASS_STEEL_SHARD));
 
 	private static final List<String> BATTLE_LABELS = Arrays.asList("Automatic", "Turn based");
 	private static final List<String> BATTLE_TIPS = Arrays.asList("A battle is one click and plays itself",
 		"You choose each turn: Attack, Switch, Catch or Run");
-	private static final List<String> THEME_LABELS = Arrays.asList("RuneLite dark", "Bronze glass", "Steel glass");
+	private static final List<String> THEME_LABELS = Arrays.asList("RuneLite dark", "Bronze glass", "Steel glass",
+		"RuneLite dark shard", "Bronze glass shard", "Steel glass shard");
 	private static final double BUTTON_WIDTH_UNITS = 170;
 	private static final double BUTTON_HEIGHT_UNITS = 30;
 	private static final double BUTTON_GAP_UNITS = 8;

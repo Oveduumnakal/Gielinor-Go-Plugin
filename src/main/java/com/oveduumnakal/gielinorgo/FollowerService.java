@@ -66,6 +66,7 @@ final class FollowerService
 	private final Function<String, Species> speciesLookup;
 	private final FollowerPath path = new FollowerPath();
 	private boolean wander;
+	private boolean buildUp = true;
 	private boolean strollFailed;
 	private CreatureBody body;
 	private String shownKey;
@@ -145,6 +146,17 @@ final class FollowerService
 			return;
 
 		wanted = true;
+	}
+
+	/**
+	 * Sets whether a creature that comes out builds itself up out of its own triangles. Called once per game tick
+	 * from the setting.
+	 *
+	 * @param on true to build the follower up when it comes out, changes or evolves
+	 */
+	void setBuildUp(boolean on)
+	{
+		buildUp = on;
 	}
 
 	/**
@@ -314,7 +326,7 @@ final class FollowerService
 	private void renewBody()
 	{
 		String key = shownKey;
-		swap(key, shownNpc, shownGilded);
+		swap(key, shownNpc, shownGilded, false);
 		if (body == null)
 			shownKey = null;
 	}
@@ -378,7 +390,7 @@ final class FollowerService
 		boolean different = key != null
 			&& (speciesKey != null || !key.equals(shownKey) || look != shownGilded || npc != shownNpc);
 		if (different && wanted && client.getGameState() == GameState.LOGGED_IN)
-			swap(key, npc, look);
+			swap(key, npc, look, true);
 	}
 
 	/** @return whether another creature than the lead is shown, so the lead's name tag must not be drawn */
@@ -695,7 +707,7 @@ final class FollowerService
 		if (path.onErrand())
 			path.reset();
 
-		swap(speciesKey, npcId, gilded);
+		swap(speciesKey, npcId, gilded, true);
 	}
 
 	/**
@@ -704,8 +716,10 @@ final class FollowerService
 	 * @param speciesKey the species to show
 	 * @param npcId the NPC id to draw it with, 0 for the species' first
 	 * @param gilded whether to paint it gold
+	 * @param comesOut whether the creature is coming out, changing or evolving, so it builds itself up (when the
+	 *     setting allows); false for the same creature drawn again after a map load
 	 */
-	private void swap(String speciesKey, int npcId, boolean gilded)
+	private void swap(String speciesKey, int npcId, boolean gilded, boolean comesOut)
 	{
 		if (body != null && body.isActive())
 			body.setActive(false);
@@ -726,6 +740,8 @@ final class FollowerService
 		idle = animations.idle(body.npcId());
 		walk = animations.walk(body.npcId());
 		body.setBase(idle);
+		if (comesOut && buildUp)
+			body.assemble();
 	}
 
 	/**

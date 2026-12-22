@@ -915,7 +915,8 @@ final class WildBubbles
 
 		boolean clickable = live && g.card != CardState.NONE && t >= CLICKABLE_AT;
 		return new BubbleFrame.Card(geom.card.bounds(), g.offer.card(), g.card == CardState.PINNED,
-			BubbleMotion.cardScale(t, mode), BubbleMotion.clamp(t), geom.card.side(), clickable);
+			BubbleMotion.cardScale(t, mode), BubbleMotion.clamp(t), geom.card.side(), clickable,
+			mode.moves() ? BubbleMotion.clamp(t) : 1.0);
 	}
 
 	private static boolean over(BubbleFrame.Disc disc, double px, double py)

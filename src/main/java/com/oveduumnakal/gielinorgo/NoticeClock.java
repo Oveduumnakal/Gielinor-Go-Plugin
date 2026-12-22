@@ -28,12 +28,46 @@ final class NoticeClock
 		/** Whether it is still on screen. */
 		final boolean visible;
 
+		/** How far it has built up, from 0 to 1; 1 unless it builds up instead of popping and fading. */
+		final double built;
+
 		Frame(double scale, double alpha, boolean visible)
+		{
+			this(scale, alpha, visible, 1.0);
+		}
+
+		Frame(double scale, double alpha, boolean visible, double built)
 		{
 			this.scale = scale;
 			this.alpha = alpha;
 			this.visible = visible;
+			this.built = built;
 		}
+	}
+
+	/**
+	 * Gives the look of a notice that builds up instead of popping and fading (the Shard looks): it builds up from
+	 * its middle, holds, and folds back into its middle over the time it would have faded. It is on screen as long.
+	 *
+	 * @param mode the motion mode; the notice only builds up in {@link MotionMode#FULL}
+	 * @param elapsedMs the time since the notice appeared
+	 * @param buildMs how long it takes to build up, from {@link UiReveal#durationMs}
+	 * @return the frame; the same as {@link #at(MotionMode, long)} when it does not build up
+	 */
+	static Frame at(MotionMode mode, long elapsedMs, long buildMs)
+	{
+		if (!mode.moves() || buildMs <= 0)
+			return at(mode, elapsedMs);
+
+		long total = totalMs(mode);
+		if (elapsedMs < 0 || elapsedMs >= total)
+			return new Frame(1.0, 0.0, false);
+
+		long foldStart = total - WindowTimes.NOTICE_FADE;
+		if (elapsedMs >= foldStart)
+			return new Frame(1.0, 1.0, true, 1.0 - (double) (elapsedMs - foldStart) / WindowTimes.NOTICE_FADE);
+
+		return new Frame(1.0, 1.0, true, Math.min(1.0, (double) elapsedMs / buildMs));
 	}
 
 	/**

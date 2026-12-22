@@ -168,4 +168,95 @@ public class BodyCatchTest
 		assertTrue(at(CatchOutcome.CAUGHT, true, 0).startedLying());
 		assertFalse(at(CatchOutcome.CAUGHT, false, 0).startedLying());
 	}
+
+	private static BodyCatch shard(CatchOutcome outcome, boolean lying, boolean beaten)
+	{
+		return new BodyCatch(outcome, lying, beaten, 0, true);
+	}
+
+	@Test
+	public void inAShardLookTheBodyBreaksUpOnceRebuildsOnceAndUnbuildsOnce()
+	{
+		for (CatchOutcome outcome : new CatchOutcome[] {CatchOutcome.CAUGHT, CatchOutcome.BROKE_FREE,
+			CatchOutcome.FLED})
+		{
+			BodyCatch scene = shard(outcome, false, false);
+			int streams = 0;
+			int rebuilds = 0;
+			int unbuilds = 0;
+			for (int age = 0; age <= TargetScript.end(outcome); age++)
+			{
+				if (scene.streams())
+				{
+					streams++;
+					assertEquals(TargetScript.STREAM_TICK, scene.age());
+					assertEquals(0.0, scene.stream(), 0);
+				}
+
+				rebuilds += scene.rebuilds() ? 1 : 0;
+				unbuilds += scene.unbuilds() ? 1 : 0;
+				assertEquals(outcome + " " + age, 1.0, scene.opacity(), 0);
+				scene.tick();
+			}
+
+			assertEquals(outcome.toString(), 1, streams);
+			assertEquals(outcome.toString(), outcome == CatchOutcome.CAUGHT ? 0 : 1, rebuilds);
+			assertEquals(outcome.toString(), outcome == CatchOutcome.FLED ? 1 : 0, unbuilds);
+		}
+	}
+
+	@Test
+	public void inAShardLookTheBodyKeepsItsSizeButIsHiddenInTheJar()
+	{
+		BodyCatch scene = shard(CatchOutcome.BROKE_FREE, false, false);
+		for (int age = 0; age < TargetScript.STREAM_TICK; age++)
+			scene.tick();
+
+		assertEquals(0.0, scene.size(), 0);
+		for (int age = scene.age(); age < TargetScript.OUT_TICK; age++)
+			scene.tick();
+
+		assertEquals("whole as it rebuilds, no pop", 1.0, scene.size(), 0);
+		assertTrue(scene.rebuilds());
+	}
+
+	@Test
+	public void aBeatenCreatureThatStaysDownPopsBackOutInAShardLook()
+	{
+		BodyCatch scene = shard(CatchOutcome.BROKE_FREE, true, true);
+		for (int age = 0; age <= TargetScript.end(CatchOutcome.BROKE_FREE); age++)
+		{
+			assertFalse(scene.rebuilds());
+			if (scene.age() >= TargetScript.OUT_TICK)
+				assertEquals(TargetScript.size(CatchOutcome.BROKE_FREE, scene.age()), scene.size(), 0);
+
+			scene.tick();
+		}
+	}
+
+	@Test
+	public void withoutAShardLookNothingBreaksUp()
+	{
+		BodyCatch scene = new BodyCatch(CatchOutcome.FLED, false, false, 0);
+		for (int age = 0; age <= TargetScript.end(CatchOutcome.FLED); age++)
+		{
+			assertFalse(scene.streams() || scene.rebuilds() || scene.unbuilds());
+			assertEquals(-1.0, scene.stream(), 0);
+			assertEquals(TargetScript.size(CatchOutcome.FLED, age), scene.size(), 0);
+			scene.tick();
+		}
+	}
+
+	@Test
+	public void aFarThrowMakesTheShardsWaitForTheJar()
+	{
+		BodyCatch scene = new BodyCatch(CatchOutcome.CAUGHT, false, false, 12, true);
+		for (int age = 0; age < TargetScript.STREAM_TICK + 12; age++)
+		{
+			assertFalse(scene.streams());
+			scene.tick();
+		}
+
+		assertTrue(scene.streams());
+	}
 }

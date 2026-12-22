@@ -41,6 +41,7 @@ final class ContextMenu
 	private List<Rectangle> boxes = Collections.emptyList();
 	private int itemHeight;
 	private long openedMs;
+	private final UiReveal reveal = new UiReveal();
 	private long lastMs;
 	private Rectangle canvasSeen = new Rectangle();
 	private WindowStyle styleSeen;
@@ -599,7 +600,8 @@ final class ContextMenu
 	}
 
 	/**
-	 * Paints the menu: scaled out from the click point and fading in while it opens, then plain.
+	 * Paints the menu: scaled out from the click point and fading in while it opens, then plain. In a Shard look it
+	 * builds up from the click point instead.
 	 *
 	 * @param g the graphics
 	 * @param style the style
@@ -616,23 +618,45 @@ final class ContextMenu
 		Font font = font(style);
 		FontMetrics fm = g.getFontMetrics(font);
 		layout(canvas, style, fm);
-		AffineTransform saved = g.getTransform();
-		Composite savedComposite = g.getComposite();
-		long scaleMs = mode.moveMs(WindowTimes.MENU);
-		long fadeMs = mode.fadeMs(WindowTimes.MENU);
-		double scale = 1.0;
-		if (scaleMs > 0)
-			scale = 0.85 + 0.15 * Easing.OUT_CUBIC.apply((double) (nowMs - openedMs) / scaleMs);
-
-		if (fadeMs > 0)
+		if (style.theme().shard() && mode.moves())
 		{
-			float alpha = (float) Easing.OUT_CUBIC.apply((double) (nowMs - openedMs) / fadeMs);
-			g.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, Math.min(1f, alpha))));
+			long buildMs = UiReveal.durationMs(bounds.width, bounds.height, style.scale());
+			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - openedMs) / buildMs));
+			int shadow = style.bodyPad();
+			reveal.paint(g, style, new Rectangle2D.Double(bounds.x - shadow, bounds.y - shadow,
+				bounds.width + 2.0 * shadow, bounds.height + 2.0 * shadow), anchor, built,
+				(layer, st) -> paintBody(layer, st, font, layer.getFontMetrics(font)));
+		}
+		else
+		{
+			AffineTransform saved = g.getTransform();
+			Composite savedComposite = g.getComposite();
+			long scaleMs = mode.moveMs(WindowTimes.MENU);
+			long fadeMs = mode.fadeMs(WindowTimes.MENU);
+			double scale = 1.0;
+			if (scaleMs > 0)
+				scale = 0.85 + 0.15 * Easing.OUT_CUBIC.apply((double) (nowMs - openedMs) / scaleMs);
+
+			if (fadeMs > 0)
+			{
+				float alpha = (float) Easing.OUT_CUBIC.apply((double) (nowMs - openedMs) / fadeMs);
+				g.setComposite(AlphaComposite.SrcOver.derive(Math.max(0f, Math.min(1f, alpha))));
+			}
+
+			g.translate(anchor.x, anchor.y);
+			g.scale(scale, scale);
+			g.translate(-anchor.x, -anchor.y);
+			paintBody(g, style, font, fm);
+			g.setTransform(saved);
+			g.setComposite(savedComposite);
 		}
 
-		g.translate(anchor.x, anchor.y);
-		g.scale(scale, scale);
-		g.translate(-anchor.x, -anchor.y);
+		if (child != null && child.open)
+			child.paint(g, style, canvas, mode, nowMs);
+	}
+
+	private void paintBody(Graphics2D g, WindowStyle style, Font font, FontMetrics fm)
+	{
 		style.popup(g, new Rectangle2D.Double(bounds.x, bounds.y, bounds.width, bounds.height), "menu",
 			ThemeColor.PANEL_BOX, ThemeColor.PANEL_BORDER, false, Readability.BODY);
 		int pad = style.metrics().pad;
@@ -663,11 +687,6 @@ final class ContextMenu
 			if (item.opens)
 				paintArrow(g, style, box, fm, pad);
 		}
-
-		g.setTransform(saved);
-		g.setComposite(savedComposite);
-		if (child != null && child.open)
-			child.paint(g, style, canvas, mode, nowMs);
 	}
 
 	private static int arrowWidth(FontMetrics fm)

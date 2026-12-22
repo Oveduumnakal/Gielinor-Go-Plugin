@@ -8,8 +8,10 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.geom.Point2D;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +59,7 @@ final class GoWindow extends Overlay
 	private boolean introBig;
 	private Point introReturn;
 	private Point introOffset = new Point();
+	private volatile Supplier<Rectangle> jar;
 
 	/**
 	 * Creates the window, closed.
@@ -84,7 +87,7 @@ final class GoWindow extends Overlay
 			@Override
 			public WindowTheme theme()
 			{
-				return WindowTheme.of(config.glassLook(), config.glassBorder());
+				return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
 			}
 
 			@Override
@@ -154,6 +157,18 @@ final class GoWindow extends Overlay
 			{
 				LinkBrowser.browse(url);
 			}
+
+			@Override
+			public Point2D opener()
+			{
+				Supplier<Rectangle> source = jar;
+				Rectangle button = source == null ? null : source.get();
+				Rectangle at = getBounds();
+				if (button == null || button.isEmpty() || at == null)
+					return null;
+
+				return new Point2D.Double(button.getCenterX() - at.x, button.getCenterY() - at.y);
+			}
 		});
 		setPosition(OverlayPosition.DETACHED);
 		setLayer(OverlayLayer.ABOVE_WIDGETS);
@@ -185,6 +200,16 @@ final class GoWindow extends Overlay
 	WindowView view()
 	{
 		return view;
+	}
+
+	/**
+	 * Says where the jar button is, which the window opens from and closes into in the Shard looks.
+	 *
+	 * @param button the button's bounds on the canvas, or null while it is not shown
+	 */
+	void opener(Supplier<Rectangle> button)
+	{
+		this.jar = button;
 	}
 
 	/** @return where the window is on the canvas, or an empty rectangle before it was first drawn */

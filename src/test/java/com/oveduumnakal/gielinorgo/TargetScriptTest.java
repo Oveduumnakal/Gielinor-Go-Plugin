@@ -179,4 +179,61 @@ public class TargetScriptTest
 		assertEquals(TargetScript.OUT_TICK, TargetScript.turnTick(CatchOutcome.BROKE_FREE));
 		assertTrue("the run starts after it is out", TargetScript.DASH_TICK > TargetScript.OUT_TICK);
 	}
+
+	@Test
+	public void inAShardLookTheBodyIsHiddenWhileItsShardsStreamInAndWhileItIsInTheJar()
+	{
+		for (CatchOutcome outcome : REACTING)
+		{
+			assertEquals(1.0, TargetScript.shardSize(outcome, TargetScript.STREAM_TICK - 1), 0);
+			assertEquals(0.0, TargetScript.shardSize(outcome, TargetScript.STREAM_TICK), 0);
+			assertEquals(0.0, TargetScript.shardSize(outcome, TargetScript.OUT_TICK - 1), 0);
+		}
+
+		assertEquals("a caught creature stays in", 0.0, TargetScript.shardSize(CatchOutcome.CAUGHT,
+			TargetScript.OUT_TICK + 5), 0);
+		assertEquals("no pop: it is whole again as it rebuilds", 1.0, TargetScript.shardSize(CatchOutcome.BROKE_FREE,
+			TargetScript.OUT_TICK), 0);
+		assertEquals(1.0, TargetScript.shardSize(CatchOutcome.FLED, TargetScript.FLED_END - 1), 0);
+		assertEquals("a throw that touches nothing", 1.0, TargetScript.shardSize(CatchOutcome.NO_JARS, 70), 0);
+	}
+
+	@Test
+	public void theShardsStreamInHalfAgainAsLongAsTheShrinkAndEndWithIt()
+	{
+		assertEquals(Math.round(TargetScript.SHRINK_TICKS * 1.5), TargetScript.STREAM_TICKS);
+		assertTrue("the jar has landed first", TargetScript.STREAM_TICK > TargetScript.LAND);
+		assertEquals(TargetScript.CAUGHT_END, TargetScript.STREAM_TICK + TargetScript.STREAM_TICKS);
+		for (CatchOutcome outcome : REACTING)
+		{
+			assertEquals(-1.0, TargetScript.stream(outcome, TargetScript.STREAM_TICK - 1), 0);
+			assertEquals(0.0, TargetScript.stream(outcome, TargetScript.STREAM_TICK), 0);
+			assertEquals(0.5, TargetScript.stream(outcome, TargetScript.STREAM_TICK + TargetScript.STREAM_TICKS / 2),
+				0.05);
+			assertEquals(-1.0, TargetScript.stream(outcome, TargetScript.CAUGHT_END), 0);
+		}
+
+		assertEquals(-1.0, TargetScript.stream(CatchOutcome.NO_JARS, TargetScript.STREAM_TICK), 0);
+	}
+
+	@Test
+	public void aCreatureThatGetsAwayRebuildsAsItComesOutAndAFleeingOneUnbuildsToTheEndOfItsRun()
+	{
+		for (int age = 0; age <= TargetScript.FLED_END; age++)
+		{
+			assertEquals(age == TargetScript.OUT_TICK, TargetScript.rebuildsAt(CatchOutcome.BROKE_FREE, age));
+			assertEquals(age == TargetScript.OUT_TICK, TargetScript.rebuildsAt(CatchOutcome.FLED, age));
+			assertFalse(TargetScript.rebuildsAt(CatchOutcome.CAUGHT, age));
+			assertEquals(age == TargetScript.UNBUILD_TICK, TargetScript.unbuildsAt(CatchOutcome.FLED, age));
+			assertFalse(TargetScript.unbuildsAt(CatchOutcome.BROKE_FREE, age));
+		}
+
+		assertEquals("half again as long as the fade",
+			Math.round(TargetScript.RUN_TICKS * (1.0 - TargetScript.FADE_FROM) * 1.5), TargetScript.UNBUILD_TICKS);
+		assertTrue("it starts once the run has", TargetScript.UNBUILD_TICK > TargetScript.DASH_TICK);
+		assertEquals("and ends with the run", TargetScript.FLED_END,
+			TargetScript.UNBUILD_TICK + TargetScript.UNBUILD_TICKS);
+		assertTrue("the rebuild is done before a fleeing creature unbuilds",
+			TargetScript.OUT_TICK + TargetScript.REBUILD_TICKS < TargetScript.UNBUILD_TICK);
+	}
 }

@@ -53,6 +53,7 @@ final class PartyBoxOverlay extends Overlay
 	private volatile List<RowModel> frame = Collections.emptyList();
 	private volatile List<Rectangle> draggable = Collections.emptyList();
 	private volatile boolean drawn;
+	private PinnedBuild build;
 	private BooleanSupplier reorderable = () -> false;
 	private PartyBoxInput input;
 
@@ -130,6 +131,16 @@ final class PartyBoxOverlay extends Overlay
 		return draggable;
 	}
 
+	/**
+	 * Lets the box build up from the screen edge when it comes into view, in the Shard looks.
+	 *
+	 * @param build times and paints the build
+	 */
+	void builds(PinnedBuild build)
+	{
+		this.build = build;
+	}
+
 	/** @return where the box was last drawn on the canvas, or an empty box while it is hidden */
 	Rectangle drawnBounds()
 	{
@@ -147,6 +158,9 @@ final class PartyBoxOverlay extends Overlay
 			drawn = show;
 			if (!show)
 			{
+				if (build != null)
+					build.hidden();
+
 				draggable = Collections.emptyList();
 				return null;
 			}
@@ -196,7 +210,13 @@ final class PartyBoxOverlay extends Overlay
 		g.setComposite(AlphaComposite.SrcOver);
 		try
 		{
-			painter.paint(g, style, rows, clock.getAsLong());
+			long now = clock.getAsLong();
+			if (build == null)
+				painter.paint(g, style, rows, now);
+			else
+				build.paint(g, style, PartyBoxPainter.size(style, rows.size()), getBounds(), canvasWidth.getAsInt(),
+					canvasHeight.getAsInt(), (layer, st) -> painter.paint(layer, st, rows, now));
+
 			if (input != null)
 				painter.paintDrag(g, style, rows.size(), input.from(), input.over());
 		}

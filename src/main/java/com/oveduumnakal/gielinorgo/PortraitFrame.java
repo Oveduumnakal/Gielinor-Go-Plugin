@@ -21,9 +21,9 @@ import java.util.WeakHashMap;
 /**
  * Paints a creature's portrait the way the Party row and the Summary page both show it: on a backdrop, in a slanted
  * clip, a gold frame and a light sweep when the creature is gilded, washed out while it rests or has fainted,
- * bobbing a little while idle, and fading in when its picture arrives. A creature whose picture has not arrived (or
- * never will) shows its backdrop alone. The party views and Storage put the creature's home biome on the backdrop.
- * Holds no RuneLite types.
+ * bobbing a little while idle, and fading in or building itself up when its picture arrives. A creature whose
+ * picture has not arrived (or never will) shows its backdrop alone. The party views and Storage put the creature's
+ * home biome on the backdrop. Holds no RuneLite types.
  */
 final class PortraitFrame
 {
@@ -118,13 +118,14 @@ final class PortraitFrame
 	{
 		Shape savedClip = g.getClip();
 		g.clip(clip);
-		BufferedImage image = idle == null ? pictures.image(row.species(), row.view().npcId()) : null;
-		if (idle != null)
+		BufferedImage image = pictures.image(row.species(), row.view().npcId());
+		BufferedImage built = image == null ? null : pictures.buildFrame(row.species(), row.view().npcId(), now, mode);
+		if (built != null || idle != null)
 		{
 			double side = Math.min(box.getWidth(), box.getHeight());
-			BufferedImage frame = idle.at(now);
+			BufferedImage frame = built != null ? built : idle.at(now);
 			scaled(g, row.desaturated() ? grey(frame) : frame, box.getCenterX() - side / 2.0,
-				box.getCenterY() - side / 2.0, side);
+				box.getCenterY() - side / 2.0 - (built != null ? bob : 0.0), side);
 		}
 		else if (image != null)
 		{

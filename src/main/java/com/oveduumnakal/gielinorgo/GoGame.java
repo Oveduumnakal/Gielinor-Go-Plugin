@@ -172,6 +172,7 @@ final class GoGame
 	private final TaskCalendar taskCalendar = new TaskCalendar();
 	private TaskBoard board;
 	private final List<String> pinNews = new ArrayList<>();
+	private final List<Creature> fresh = new ArrayList<>();
 	private Milestones milestoneTable = Milestones.NONE;
 	private boolean milestonesDue;
 	private boolean evolutionDue;
@@ -280,6 +281,7 @@ final class GoGame
 		data = loaded.sanitized();
 		dropRemovedSpecies();
 		pinNews.clear();
+		fresh.clear();
 		settleMoves();
 		log = null;
 		starters = null;
@@ -2868,6 +2870,19 @@ final class GoGame
 		return news;
 	}
 
+	/**
+	 * Hands over the creatures caught, hatched, received or evolved since the last call, so their pictures can build
+	 * themselves up.
+	 *
+	 * @return the creatures; empty when there are none
+	 */
+	List<Creature> takeFresh()
+	{
+		List<Creature> taken = new ArrayList<>(fresh);
+		fresh.clear();
+		return taken;
+	}
+
 	private boolean taskPinned(int slot)
 	{
 		return slot == TaskCalendar.DAILY_COUNT ? data.tasks.pinnedWeekly : data.tasks.pinnedDaily[slot];
@@ -3039,6 +3054,7 @@ final class GoGame
 	 */
 	private void recordOwned(Creature creature)
 	{
+		fresh.add(creature);
 		data.caught.merge(creature.species, 1, Integer::sum);
 		data.seen.add(creature.species);
 		if (creature.gilded)

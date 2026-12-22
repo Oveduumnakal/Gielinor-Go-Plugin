@@ -40,12 +40,43 @@ final class ShellMotion
 		/** Whether the motion is over: an open window rests at alpha 1, a closed one is gone. */
 		final boolean done;
 
+		/** How far the window has built up, from 0 to 1; 1 unless it builds up instead of fading. */
+		final double built;
+
 		Frame(double scale, double alpha, boolean done)
+		{
+			this(scale, alpha, done, 1.0);
+		}
+
+		Frame(double scale, double alpha, boolean done, double built)
 		{
 			this.scale = scale;
 			this.alpha = alpha;
 			this.done = done;
+			this.built = built;
 		}
+	}
+
+	/**
+	 * Gives the look of a shell that builds up instead of fading (the Shard looks): it grows from its source while
+	 * opening and folds back into it while closing, at full size and opacity. A combat close still fades.
+	 *
+	 * @param mode the motion mode; the shell only builds up in {@link MotionMode#FULL}
+	 * @param phase what the shell is doing
+	 * @param elapsedMs the time since the phase started
+	 * @param buildMs how long the build takes, from {@link UiReveal#durationMs}
+	 * @return the frame; the same as {@link #frame} when the shell does not build up
+	 */
+	static Frame built(MotionMode mode, Phase phase, long elapsedMs, long buildMs)
+	{
+		if (!mode.moves() || phase == Phase.COMBAT_CLOSE || buildMs <= 0)
+			return frame(mode, phase, elapsedMs);
+
+		boolean done = elapsedMs >= buildMs;
+		double t = Math.max(0.0, Math.min(1.0, (double) elapsedMs / buildMs));
+		boolean opening = phase == Phase.OPEN;
+		double rest = opening ? 1.0 : 0.0;
+		return new Frame(1.0, done ? rest : 1.0, done, opening ? t : 1.0 - t);
 	}
 
 	/**

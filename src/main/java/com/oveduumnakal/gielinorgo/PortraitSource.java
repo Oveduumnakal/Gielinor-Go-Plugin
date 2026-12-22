@@ -46,6 +46,18 @@ interface PortraitSource
 	}
 
 	/**
+	 * Asks for a creature's picture building itself up from its triangles, played once when it first shows. A source
+	 * that cannot draw one never answers.
+	 *
+	 * @param speciesName the species name, as shown on a creature card
+	 * @param npcId the NPC id to draw it as, or 0 for the species' first
+	 * @param onReady receives the pictures, on any thread, framed like the still picture
+	 */
+	default void requestBuild(String speciesName, int npcId, Consumer<IdleStrip> onReady)
+	{
+	}
+
+	/**
 	 * Names a picture, so two variants of one species never share one.
 	 *
 	 * @param speciesName the species name or key
