@@ -129,7 +129,8 @@ final class BattleTrade
 		for (int i = 0; i < state.eggs().size(); i++)
 		{
 			EggView egg = state.eggs().get(i);
-			choices.add(new Choice(TradePick.of(i, egg), egg.label() + "  (" + egg.tilesLeft() + " tiles left)"));
+			String unit = egg.tilesLeft() == 1 ? " tile left)" : " tiles left)";
+			choices.add(new Choice(TradePick.of(i, egg), egg.label() + "  (" + egg.tilesLeft() + unit));
 		}
 
 		return choices;
