@@ -335,3 +335,4 @@ A Creature Log, daily tasks and daily events give you goals.
   300 MB. (#580)
 - **Friend battle time-outs.** A turn-by-turn friend battle no longer ends with "Your friend stopped answering" when
   your own time runs out and your attack knocks out their creature. (#581)
+- **Friend battle timer.** The seconds in the title of a turn-by-turn friend battle now count down. (#582)

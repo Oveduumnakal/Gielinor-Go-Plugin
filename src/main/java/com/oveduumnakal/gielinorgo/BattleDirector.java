@@ -468,7 +468,8 @@ final class BattleDirector
 	/**
 	 * Moves a battle against a friend on by one game tick: ends it when the friend left or stopped answering, shows
 	 * the turns that were played, and keeps the choice on screen once the scene has caught up. The time to choose
-	 * is kept by the battle itself, which chooses for the player when it runs out.
+	 * is kept by the battle itself, which chooses for the player when it runs out; the clock here only counts the
+	 * seconds shown (#582).
 	 */
 	private void friendTick()
 	{
@@ -487,6 +488,7 @@ final class BattleDirector
 			return;
 		}
 
+		clock.tick();
 		friendPlayed();
 		if (session == null || promptOpen || (scene != null && !scene.waiting()))
 			return;
