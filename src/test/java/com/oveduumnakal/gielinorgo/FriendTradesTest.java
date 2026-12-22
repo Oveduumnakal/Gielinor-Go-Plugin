@@ -1054,6 +1054,30 @@ public class FriendTradesTest
 		assertFalse(bob.expire());
 	}
 
+	/** The friend has already swapped, so a promised creature that faints in the holding battle still goes (#587). */
+	@Test
+	public void aPromisedCreatureThatFaintsInTheHoldingBattleIsStillSwapped()
+	{
+		boolean[] battle = {false};
+		bob.battleOn(() -> battle[0]);
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", 5, 0, false));
+		bob.receive(last(fromAnn), BOB, "Ann");
+		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
+		ann.receive(last(fromBob), ANN, "Bob");
+		battle[0] = true;
+		bob.receive(last(fromAnn), BOB, "Ann");
+
+		bobCow.faint(now);
+		battle[0] = false;
+		assertTrue(bob.expire());
+
+		Creature bobGot = only(bobGame.data().team);
+		Creature annGot = only(annGame.data().team);
+		assertEquals("imp", bobGot.species);
+		assertEquals("cow", annGot.species);
+		assertEquals("Traded Cow (Lv 5) for Ann's gilded Imp (Lv 20)", last(bobTold));
+	}
+
 	@Test
 	public void aNewOfferFromSomeoneWithAnOpenOfferIsIgnored()
 	{

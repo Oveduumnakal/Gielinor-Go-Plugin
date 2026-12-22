@@ -315,6 +315,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **World.** The follower and the arena foe stay on your side of walls, projectile colours no longer change other
   models, floating text stays on its tile, a model loads once, and water creatures such as the dolphin stand on top
   of the ground. (#134, #135, #140, #150, #151, #218)
+- **Break-free in battle.** A creature that breaks out of a jar in the middle of a battle now goes into it and pops
+  back out, and its attack waits for that. (#593)
 - **Open bug fixes.** Bag counts are never cut to "..." beside a larger count, the follower eases back after a battle
   errand, friend battles notice a status that lasts a different number of turns, a failed projectile is not rebuilt
   every shot, a party swap redraws once, the Reset box counts the same species as the panel, and species counts and
@@ -338,5 +340,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Friend battle time-outs.** A turn-by-turn friend battle no longer ends with "Your friend stopped answering" when
   your own time runs out and your attack knocks out their creature. (#581)
 - **Friend battle timer.** The seconds in the title of a turn-by-turn friend battle now count down. (#582)
-- **Break-free in battle.** A creature that breaks out of a jar in the middle of a battle now goes into it and pops
-  back out, and its attack waits for that. (#593)
+- **Trades and fainting.** A creature you promised in a trade that faints in a battle before your half is made is
+  still swapped, so the trade no longer copies one creature and loses the other. (#587)
