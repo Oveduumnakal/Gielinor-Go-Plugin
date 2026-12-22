@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -271,6 +272,18 @@ public class TeamScriptTest
 		assertTrue(TeamScript.noticeOf(knockOut()).overPlayer());
 		assertTrue("an arena foe has no monster, so it falls back to the player", TeamScript.noticeOf(mine)
 			.overPlayer());
+	}
+
+	@Test
+	public void aSupportMoveIsActedOutAndItsLineFloatsOverItsUser()
+	{
+		BattleLine mine = new BattleLine("Imp uses Heal", Tone.GOOD, true, BattleLine.Kind.SUPPORT);
+		BattleLine theirs = new BattleLine("Gob uses Heal", Tone.BAD, false, BattleLine.Kind.SUPPORT);
+
+		assertTrue(mine.blow());
+		assertEquals(1, BattleTimeline.stepsOf(Collections.singletonList(mine)).size());
+		assertEquals(Notice.Anchor.STAGE_LEAD, TeamScript.noticeOf(mine).anchor());
+		assertEquals(Notice.Anchor.STAGE_FOE, TeamScript.noticeOf(theirs).anchor());
 	}
 
 	@Test
