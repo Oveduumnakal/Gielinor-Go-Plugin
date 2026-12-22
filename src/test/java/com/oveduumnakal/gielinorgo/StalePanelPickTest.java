@@ -13,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** Checks that panel actions on a creature do nothing when the list moved since the panel drew it. */
@@ -42,6 +43,31 @@ public class StalePanelPickTest
 	{
 		List<CreatureView> team = game.snapshot().team();
 		return TradePick.of(Holding.TEAM, index, team.get(index));
+	}
+
+	@Test
+	public void aPickStillMatchesAfterItsCreatureGainsExperience()
+	{
+		Creature goblin = new Creature("goblin", 5, 0);
+		game.data().team.add(goblin);
+		TradePick pick = teamPick(0);
+
+		goblin.xp += 10;
+		assertTrue(pick.matches(game.snapshot()));
+
+		goblin.xp = XpRules.xpForLevel(8);
+		assertTrue(pick.matches(game.snapshot()));
+	}
+
+	@Test
+	public void aPickDoesNotMatchAnotherCreatureOfTheSameSpecies()
+	{
+		game.data().team.add(new Creature("goblin", 5, 0));
+		TradePick pick = teamPick(0);
+
+		game.data().team.set(0, new Creature("goblin", 5, 1));
+
+		assertFalse(pick.matches(game.snapshot()));
 	}
 
 	@Test
