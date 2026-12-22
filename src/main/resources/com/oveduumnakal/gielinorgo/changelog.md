@@ -340,3 +340,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Friend battle timer.** The seconds in the title of a turn-by-turn friend battle now count down. (#582)
 - **Trades and fainting.** A creature you promised in a trade that faints in a battle before your half is made is
   still swapped, so the trade no longer copies one creature and loses the other. (#587)
+- **Berries from battles.** Battle wins drop the berries your Farming level allows from login, not only after you
+  train Farming, and another account's level is no longer used. (#590)
