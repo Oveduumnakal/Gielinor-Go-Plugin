@@ -310,6 +310,8 @@ A Creature Log, daily tasks and daily events give you goals.
   when the status ends, a reply waits until a melee attacker is back on its spot, defeated creatures lie on top of
   the ground, and a shortened team battle always shows both creatures attacking. (#133, #137, #138, #199, #200,
   #201)
+- **A clean switch.** The creature that steps in during a battle no longer wears the status tag or health bar of
+  the one it replaces. (#592)
 - **Spell projectiles.** Bind, Hex, Flame Lash and Hellfire show their own bolt instead of the Fire Strike
   bolt. (#197)
 - **World.** The follower and the arena foe stay on your side of walls, projectile colours no longer change other
