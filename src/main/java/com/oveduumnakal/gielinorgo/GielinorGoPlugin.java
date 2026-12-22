@@ -210,6 +210,7 @@ public class GielinorGoPlugin extends Plugin
 	private BiomeStills biomeStills;
 	private IdleService idleStrips;
 	private IdleService introStrips;
+	private boolean introUp;
 	private SpeakerPortraits speakers;
 	private IntroScript introScript;
 	private FollowerBubbleView followerView;
@@ -416,12 +417,13 @@ public class GielinorGoPlugin extends Plugin
 		actionSteps.reset();
 	}
 
-	/** Frees the pictures the glass look keeps between frames, which would otherwise outlive the plugin (#579). */
+	/** Frees the pictures kept between frames, which would otherwise outlive the plugin (#579, #580). */
 	private static void forgetPictures()
 	{
 		SoftShadows.clear();
 		GlassPanel.clear();
 		GlassStyle.clearSprites();
+		CrispImages.clear();
 	}
 
 	/**
@@ -4388,6 +4390,7 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private void tellNewPlayer(long now)
 	{
+		freeIntroPictures();
 		WindowSnapshot snapshot = window.shell().snapshot();
 		if (!snapshot.firstRun())
 		{
@@ -4408,6 +4411,22 @@ public class GielinorGoPlugin extends Plugin
 			askForSpeakers(introScript, false);
 
 		noticeUnderToggle(message);
+	}
+
+	/**
+	 * Lets the intro's loops go once it is no longer on screen: finished, or closed with the window half way through.
+	 * One left for later draws them again when it comes back (#580).
+	 */
+	private void freeIntroPictures()
+	{
+		boolean up = window.shell().isOpen() && window.shell().holdsIntro();
+		if (introUp && !up)
+		{
+			speakers.clear();
+			introStrips.clear();
+		}
+
+		introUp = up;
 	}
 
 	private void onGameThread(Runnable action)

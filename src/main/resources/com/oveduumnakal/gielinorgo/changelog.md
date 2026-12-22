@@ -327,3 +327,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Battle health bars.** The bars over the fighters in a battle use the colours of your window look. (#489)
 - **Memory when resizing.** Dragging the window larger and smaller in a glass look no longer keeps hundreds of MB
   of pictures, and turning the plugin off frees them. (#579)
+- **Memory after the intro.** The intro's moving pictures are let go when it closes, instead of holding up to
+  300 MB. (#580)

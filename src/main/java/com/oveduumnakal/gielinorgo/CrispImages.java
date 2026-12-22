@@ -8,23 +8,26 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Draws square pictures so they stay sharp at any scale. A picture is never stretched on the canvas: it is first
  * scaled to the exact number of device pixels it will cover (counting the canvas's own scale, such as a high-DPI
  * display or RuneLite's UI scale), by repeated halving and then one last step, and that copy is kept. Drawing it then
- * maps one image pixel to one screen pixel. Only the game thread draws, but the cache is synchronized anyway.
+ * maps one image pixel to one screen pixel. The copies are limited in number and in bytes (#580). A moving loop of
+ * many large pictures is better drawn with {@link PortraitFrame#scaled}, which keeps none. Only the game thread
+ * draws, but the cache is synchronized anyway.
  */
 final class CrispImages
 {
+	/** How many bytes of scaled copies the cache keeps. */
+	static final long MAX_BYTES = 32L * 1024 * 1024;
+
 	private static final int MAX_CACHED = 256;
 	private static final int SHARPEN_MAX = 32;
 	private static final double SHARPEN_AMOUNT = 1.2;
 	private static final double CENTRE = 0.667;
 	private static final double SIDE = 0.1665;
-	private static final Map<Key, BufferedImage> CACHE = new HashMap<>();
+	private static final PictureCache<Key> CACHE = new PictureCache<>(MAX_CACHED, MAX_BYTES);
 
 	private CrispImages()
 	{
@@ -83,15 +86,30 @@ final class CrispImages
 		if (cached != null)
 			return cached;
 
-		if (CACHE.size() >= MAX_CACHED)
-			CACHE.clear();
-
 		BufferedImage image = scaled(source, pixels);
 		if (pixels <= SHARPEN_MAX && source.getWidth() >= 2 * pixels)
 			image = sharpened(image);
 
 		CACHE.put(key, image);
 		return image;
+	}
+
+	/** Forgets every scaled copy, and with it every source picture the cache holds on to. */
+	static synchronized void clear()
+	{
+		CACHE.clear();
+	}
+
+	/** @return how many bytes of copies are kept; for tests */
+	static synchronized long cachedBytes()
+	{
+		return CACHE.bytes();
+	}
+
+	/** @return how many copies are kept; for tests */
+	static synchronized int cached()
+	{
+		return CACHE.count();
 	}
 
 	/**
