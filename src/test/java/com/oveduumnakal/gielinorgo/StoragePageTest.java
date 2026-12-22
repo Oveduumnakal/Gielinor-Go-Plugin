@@ -208,6 +208,47 @@ public class StoragePageTest
 	}
 
 	@Test
+	public void theSecondClickOfADoubleClickMovesNothing()
+	{
+		PartyRig rig = page(stored(4));
+		rig.click(StoragePage.rowId(1));
+		rig.publish(state(stored(3)), true);
+		rig.paint();
+
+		rig.now += 200;
+		rig.click(StoragePage.rowId(1));
+		assertEquals(Collections.singletonList("moveToTeam STORAGE#1"), rig.calls);
+
+		rig.now += 600;
+		rig.click(StoragePage.rowId(1));
+		assertEquals(Arrays.asList("moveToTeam STORAGE#1", "moveToTeam STORAGE#1"), rig.calls);
+	}
+
+	@Test
+	public void quickClicksOnDifferentRowsBothMove()
+	{
+		PartyRig rig = page(stored(4));
+
+		rig.click(StoragePage.rowId(0));
+		rig.click(StoragePage.rowId(2));
+
+		assertEquals(Arrays.asList("moveToTeam STORAGE#0", "moveToTeam STORAGE#2"), rig.calls);
+	}
+
+	@Test
+	public void selectModeStillTicksOnAQuickSecondClick()
+	{
+		PartyRig rig = page(stored(3));
+		rig.click(StoragePage.ID_SELECT);
+
+		rig.click(StoragePage.rowId(1));
+		rig.click(StoragePage.rowId(1));
+
+		StoragePage storage = rig.pages.storagePage();
+		assertTrue(storage.ticked().isEmpty());
+	}
+
+	@Test
 	public void selectModeTicksRowsAndOneConfirmReleasesThemAll()
 	{
 		PartyRig rig = page(stored(4));
