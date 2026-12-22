@@ -21,17 +21,20 @@ import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 import java.util.function.BiConsumer;
 
 /**
  * Shows a part of the window, a menu or a pop-up building up from small triangles, the way creatures build up from
  * theirs, for the Shard looks. The part is painted as usual into a picture off screen, cut into a lattice of
- * triangles, and each triangle shows once the growth, spreading out from the place the part came from (the jar
- * button, the tab clicked, the pointer), reaches it. A triangle eases in over the last fifth of the growth with a
- * glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source. Triangles
- * are sized to the part: the main window uses the medium size, about 36 across, and smaller parts use smaller
- * triangles in proportion, as do their times: the window takes 650 ms and a small menu about 250 ms. One reveal is
- * kept per place that uses it, holding its picture and lattice between frames. Holds no RuneLite types.
+ * triangles of mixed sizes, and each triangle shows once the growth, spreading out from the place the part came from
+ * (the jar button, the tab clicked, the pointer), reaches it. A triangle eases in over the last fifth of the growth
+ * with a glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source.
+ * Triangles come in three sizes, each twice the one below, and each sets off a little early or late
+ * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 36 of
+ * the smallest across, and smaller parts use smaller triangles in proportion, as do their times: the window takes
+ * {@link #SLOWEST_MS} and a small menu little more than {@link #FASTEST_MS}. One reveal is kept per place that uses
+ * it, holding its picture and lattice between frames. Holds no RuneLite types.
  */
 final class UiReveal
 {
@@ -52,6 +55,19 @@ final class UiReveal
 
 	private static final double ROW = Math.sqrt(3) / 2;
 	private static final int BINS = 4;
+
+	/** How many times a triangle may be split in four: twice, which makes three sizes. */
+	private static final int MOST_SPLITS = 2;
+
+	/** The chance that one of the biggest triangles is split in four. */
+	private static final double FIRST_SPLIT = 0.72;
+
+	/** The chance that each of those four is split again. */
+	private static final double SECOND_SPLIT = 0.6;
+
+	/** Picks the pattern of sizes. It is fixed, so a part whose source moves while it grows keeps its triangles. */
+	private static final long PATTERN = 566;
+
 	private static final double FIRST_OPACITY = 0.55;
 	private static final double GLOW_FILL = 0.34;
 	private static final double GLOW_EDGE = 0.8;
@@ -63,7 +79,7 @@ final class UiReveal
 	private Lattice lattice;
 
 	/**
-	 * Gives the side of the triangles a part is cut into.
+	 * Gives the side of the smallest triangles a part is cut into; the others are two and four times as big.
 	 *
 	 * @param width the part's width in pixels
 	 * @param height the part's height in pixels
@@ -286,10 +302,70 @@ final class UiReveal
 		}
 	}
 
+	/** Cuts big triangles into smaller ones by chance and keeps what comes out. */
+	private static final class Cutter
+	{
+		private final Random random = new Random(PATTERN);
+		private final float[] points;
+		private final int[] splits;
+		private int count;
+
+		private Cutter(int most)
+		{
+			points = new float[most * 6];
+			splits = new int[most];
+		}
+
+		/**
+		 * Keeps a triangle, or splits it in four at the middles of its sides and does the same with each. One with
+		 * next to no area, at the edge of the part, is dropped.
+		 *
+		 * @param a a corner
+		 * @param b another
+		 * @param c the third
+		 * @param split how many times it has been split already
+		 */
+		private void cut(double[] a, double[] b, double[] c, int split)
+		{
+			if (split < MOST_SPLITS && random.nextDouble() < (split == 0 ? FIRST_SPLIT : SECOND_SPLIT))
+			{
+				double[] ab = middle(a, b);
+				double[] bc = middle(b, c);
+				double[] ca = middle(c, a);
+				cut(a, ab, ca, split + 1);
+				cut(ab, b, bc, split + 1);
+				cut(ca, bc, c, split + 1);
+				cut(ab, bc, ca, split + 1);
+				return;
+			}
+
+			double area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+			if (Math.abs(area) < 0.02)
+				return;
+
+			double[] second = area > 0 ? b : c;
+			double[] third = area > 0 ? c : b;
+			int o = count * 6;
+			points[o] = (float) a[0];
+			points[o + 1] = (float) a[1];
+			points[o + 2] = (float) second[0];
+			points[o + 3] = (float) second[1];
+			points[o + 4] = (float) third[0];
+			points[o + 5] = (float) third[1];
+			splits[count++] = split;
+		}
+
+		private static double[] middle(double[] a, double[] b)
+		{
+			return new double[] {(a[0] + b[0]) / 2, (a[1] + b[1]) / 2};
+		}
+	}
+
 	/**
-	 * A part's area cut into triangles, each with the time it starts. Rows of equal triangles alternate pointing up
-	 * and down; the outer ones are clipped to the area. A triangle's start is its distance from the source, scaled
-	 * so the nearest starts at 0 and the farthest at 1.
+	 * A part's area cut into triangles, each with the time it starts. Rows of big triangles alternate pointing up and
+	 * down; the outer ones are clipped to the area, and most are split in four, some of those once more. A triangle's
+	 * start is its distance from the source, moved a little early or late, a small one by more than a big one, then
+	 * scaled so the first starts at 0 and the last at 1.
 	 */
 	static final class Lattice
 	{
@@ -308,34 +384,34 @@ final class UiReveal
 			this.cell = cell;
 			this.fromX = fromX;
 			this.fromY = fromY;
-			double rowHeight = cell * ROW;
+			double big = cell * (1 << MOST_SPLITS);
+			double rowHeight = big * ROW;
 			int rows = (int) Math.ceil(height / rowHeight);
-			int cols = (int) Math.ceil(width / cell) + 2;
-			float[] all = new float[rows * (cols + 1) * 2 * 6];
-			int n = 0;
+			int cols = (int) Math.ceil(width / big) + 2;
+			Cutter cutter = new Cutter(rows * (cols + 1) * 2 << 2 * MOST_SPLITS);
 			for (int r = 0; r < rows; r++)
 			{
 				for (int c = 0; c <= cols; c++)
 				{
-					double[] topLeft = vertex(r, c, rowHeight);
-					double[] topRight = vertex(r, c + 1, rowHeight);
-					double[] bottomLeft = vertex(r + 1, c, rowHeight);
-					double[] bottomRight = vertex(r + 1, c + 1, rowHeight);
+					double[] topLeft = vertex(r, c, big);
+					double[] topRight = vertex(r, c + 1, big);
+					double[] bottomLeft = vertex(r + 1, c, big);
+					double[] bottomRight = vertex(r + 1, c + 1, big);
 					if (r % 2 == 0)
 					{
-						n = put(all, n, topLeft, topRight, bottomLeft);
-						n = put(all, n, bottomLeft, bottomRight, topRight);
+						cutter.cut(topLeft, topRight, bottomLeft, 0);
+						cutter.cut(bottomLeft, bottomRight, topRight, 0);
 					}
 					else
 					{
-						n = put(all, n, bottomLeft, bottomRight, topLeft);
-						n = put(all, n, topLeft, topRight, bottomRight);
+						cutter.cut(bottomLeft, bottomRight, topLeft, 0);
+						cutter.cut(topLeft, topRight, bottomRight, 0);
 					}
 				}
 			}
 
-			points = Arrays.copyOf(all, n);
-			key = keys(points, fromX, fromY);
+			points = Arrays.copyOf(cutter.points, cutter.count * 6);
+			key = keys(points, cutter.splits, cutter.random, fromX, fromY);
 		}
 
 		/** @return how many triangles there are */
@@ -349,36 +425,19 @@ final class UiReveal
 			return w == width && h == height && Math.abs(x - fromX) < 0.5 && Math.abs(y - fromY) < 0.5;
 		}
 
-		private double[] vertex(int row, int col, double rowHeight)
+		private double[] vertex(int row, int col, double side)
 		{
-			double x = (col - 1) * cell + (row % 2 == 1 ? cell / 2 : 0);
-			double y = row * rowHeight;
+			double x = (col - 1) * side + (row % 2 == 1 ? side / 2 : 0);
+			double y = row * side * ROW;
 			return new double[]{Math.max(0, Math.min(width, x)), Math.max(0, Math.min(height, y))};
 		}
 
-		private static int put(float[] out, int n, double[] a, double[] b, double[] c)
-		{
-			double area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-			if (Math.abs(area) < 0.02)
-				return n;
-
-			double[] second = area > 0 ? b : c;
-			double[] third = area > 0 ? c : b;
-			out[n] = (float) a[0];
-			out[n + 1] = (float) a[1];
-			out[n + 2] = (float) second[0];
-			out[n + 3] = (float) second[1];
-			out[n + 4] = (float) third[0];
-			out[n + 5] = (float) third[1];
-			return n + 6;
-		}
-
-		private static double[] keys(float[] points, double fromX, double fromY)
+		private static double[] keys(float[] points, int[] splits, Random random, double fromX, double fromY)
 		{
 			int count = points.length / 6;
 			double[] out = new double[count];
 			double near = Double.MAX_VALUE;
-			double far = 0;
+			double reach = 0;
 			for (int i = 0; i < count; i++)
 			{
 				int o = i * 6;
@@ -386,12 +445,22 @@ final class UiReveal
 				double cy = (points[o + 1] + points[o + 3] + points[o + 5]) / 3.0;
 				out[i] = Math.hypot(cx - fromX, cy - fromY);
 				near = Math.min(near, out[i]);
-				far = Math.max(far, out[i]);
+				reach = Math.max(reach, out[i]);
 			}
 
-			double span = far - near;
+			reach -= near;
+			double first = Double.MAX_VALUE;
+			double last = -Double.MAX_VALUE;
 			for (int i = 0; i < count; i++)
-				out[i] = span <= 0 ? 0 : (out[i] - near) / span;
+			{
+				out[i] += reach * ShardVariety.shift(random, 1.0 - splits[i] / (double) MOST_SPLITS);
+				first = Math.min(first, out[i]);
+				last = Math.max(last, out[i]);
+			}
+
+			double span = last - first;
+			for (int i = 0; i < count; i++)
+				out[i] = span <= 0 ? 0 : (out[i] - first) / span;
 
 			return out;
 		}

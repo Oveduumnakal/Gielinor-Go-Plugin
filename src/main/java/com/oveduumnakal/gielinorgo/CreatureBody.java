@@ -374,9 +374,9 @@ final class CreatureBody extends RuneLiteObject
 		try
 		{
 			if (buildOrder == null)
-				buildOrder = ModelAssembly.order(source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(),
+				buildOrder = ModelAssembly.varied(source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(),
 					source.getFaceIndices1(), source.getFaceIndices2(), source.getFaceIndices3(),
-					source.getFaceCount());
+					source.getFaceCount(), System.nanoTime());
 		}
 		catch (RuntimeException | AssertionError e)
 		{

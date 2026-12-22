@@ -15,6 +15,7 @@ import java.util.List;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -62,12 +63,13 @@ public class UiRevealTest
 	}
 
 	@Test
-	public void theLatticeCoversThePartOnceAndStartsAtTheSource()
+	public void theLatticeCoversThePartOnceAndGrowsAwayFromTheSource()
 	{
 		UiReveal.Lattice cut = new UiReveal.Lattice(203, 117, 13, 0, 117);
 		double area = 0;
-		double nearest = Double.MAX_VALUE;
-		int first = -1;
+		double least = 1;
+		double most = 0;
+		double reach = Math.hypot(203, 117);
 		for (int i = 0; i < cut.size(); i++)
 		{
 			int o = i * 6;
@@ -79,15 +81,50 @@ public class UiRevealTest
 			double cx = (p[o] + p[o + 2] + p[o + 4]) / 3;
 			double cy = (p[o + 1] + p[o + 3] + p[o + 5]) / 3;
 			double d = Math.hypot(cx, cy - 117);
-			if (d < nearest)
-			{
-				nearest = d;
-				first = i;
-			}
+			least = Math.min(least, cut.key[i]);
+			most = Math.max(most, cut.key[i]);
+			assertEquals("near its turn", d / reach, cut.key[i], ShardVariety.CHIP_SHIFT);
 		}
 
 		assertEquals(203.0 * 117.0, area, 0.5);
-		assertEquals(0.0, cut.key[first], 1e-9);
+		assertEquals(0.0, least, 1e-9);
+		assertEquals(1.0, most, 1e-9);
+	}
+
+	@Test
+	public void theLatticeMixesThreeSizesOfTriangle()
+	{
+		double cell = 10;
+		UiReveal.Lattice cut = new UiReveal.Lattice(400, 300, cell, 0, 0);
+		int[] sizes = new int[3];
+		for (int i = 0; i < cut.size(); i++)
+		{
+			double small = cell * cell * Math.sqrt(3) / 4;
+			for (int size = 0; size < 3; size++)
+			{
+				if (Math.abs(area(cut, i) - small * (1 << 2 * size)) < 0.01 * small)
+					sizes[size]++;
+			}
+		}
+
+		assertTrue("chips " + sizes[0], sizes[0] > sizes[1]);
+		assertTrue("middle ones " + sizes[1], sizes[1] > sizes[2]);
+		assertTrue("plates " + sizes[2], sizes[2] > 5);
+	}
+
+	@Test
+	public void theTrianglesStayTheSameWhenOnlyTheSourceMoves()
+	{
+		UiReveal.Lattice before = new UiReveal.Lattice(203, 117, 5, 0, 117);
+		UiReveal.Lattice after = new UiReveal.Lattice(203, 117, 5, 40, 90);
+		assertArrayEquals(before.points, after.points, 0f);
+	}
+
+	private static double area(UiReveal.Lattice cut, int i)
+	{
+		int o = i * 6;
+		float[] p = cut.points;
+		return ((p[o + 2] - p[o]) * (p[o + 5] - p[o + 1]) - (p[o + 4] - p[o]) * (p[o + 3] - p[o + 1])) / 2;
 	}
 
 	@Test

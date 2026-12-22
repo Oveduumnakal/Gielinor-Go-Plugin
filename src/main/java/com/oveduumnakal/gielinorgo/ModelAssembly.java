@@ -14,7 +14,8 @@ import java.util.Map;
  * glow in a lightened, richer version of their own colour and are a little see-through, then cool to their own
  * colour. A model is made of separate pieces (a body, a head, horns); a piece that touches the ground starts growing
  * at once, and any other piece starts from the spot where it is closest to what has already grown, so a horn grows
- * out of the head instead of appearing in the air. The whole build takes longer for a bigger creature
+ * out of the head instead of appearing in the air. Triangles come in as plates of mixed sizes, each a little early or
+ * late, so the front is ragged ({@link #varied}). The whole build takes longer for a bigger creature
  * ({@link #seconds(int)}). Holds no RuneLite types, so it can be tested on its own.
  */
 final class ModelAssembly
@@ -91,8 +92,8 @@ final class ModelAssembly
 	}
 
 	/**
-	 * Gives how long a creature takes to build: one second for one tile, and three quarters of a second for each
-	 * tile more, up to {@link #MOST_SECONDS}.
+	 * Gives how long a creature takes to build: {@link #BASE_SECONDS} for one tile, and
+	 * {@link #SECONDS_PER_TILE} for each tile more, up to {@link #MOST_SECONDS}.
 	 *
 	 * @param tiles how many tiles wide the creature stands in the game; values below 1 count as 1
 	 * @return the length in seconds
@@ -420,6 +421,38 @@ final class ModelAssembly
 		}
 
 		return order;
+	}
+
+	/**
+	 * Works out when each triangle of a model starts to grow, like {@link #order}, but less evenly: triangles come in
+	 * together as plates of mixed sizes, and each plate sets off a little early or late ({@link ShardVariety}).
+	 *
+	 * @param x vertex x coordinates
+	 * @param y vertex y coordinates; up is negative, as in the game
+	 * @param z vertex z coordinates
+	 * @param first each face's first corner, as a vertex index
+	 * @param second each face's second corner
+	 * @param third each face's third corner
+	 * @param faces how many faces to read
+	 * @param seed picks the pattern; the same seed gives the same one
+	 * @return for each face, when it starts, from 0 (first) to 1 (last); a face with a corner the model does not have
+	 *     gets 1
+	 */
+	static float[] varied(float[] x, float[] y, float[] z, int[] first, int[] second, int[] third, int faces, long seed)
+	{
+		float[] order = order(x, y, z, first, second, third, faces);
+		int vertices = Math.min(x.length, Math.min(y.length, z.length));
+		int[][] corners = {first, second, third};
+		boolean[] usable = new boolean[order.length];
+		for (int face = 0; face < order.length; face++)
+		{
+			usable[face] = true;
+			for (int[] corner : corners)
+				usable[face] &= corner[face] >= 0 && corner[face] < vertices;
+		}
+
+		int[][] touching = touching(corners, usable, weld(x, y, z, vertices), order.length, vertices);
+		return spread(ShardVariety.plates(order, touching, usable, seed));
 	}
 
 	/**

@@ -263,8 +263,8 @@ final class PortraitPainter
 
 		Mesh whole = raiseShadow(Collections.singletonList(mesh)).get(0);
 		int triangles = whole.triangles();
-		float[] order = ModelAssembly.order(whole.x, whole.y, whole.z, whole.corners[0], whole.corners[1],
-			whole.corners[2], triangles);
+		float[] order = ModelAssembly.varied(whole.x, whole.y, whole.z, whole.corners[0], whole.corners[1],
+			whole.corners[2], triangles, triangles);
 		double[] bounds = bounds(view(whole, whole.vertices()), whole.vertices(), emptyBounds());
 		List<BufferedImage> pictures = new ArrayList<>();
 		for (double at : progress)

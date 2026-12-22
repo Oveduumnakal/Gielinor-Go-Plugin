@@ -77,19 +77,20 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Shard build-up**
 
-  In a Shard look (see Looks), a wild creature builds itself up from the ground when it appears: its triangles grow outward from where it
-  stands, each one glowing in its own colour as it forms and settling as the growth moves on. Loose parts such as
-  wings or a tail start from the point nearest what has already grown. Your lead follower builds up the same way when
-  it comes out, changes or evolves, and so do the window's pictures of a creature you just caught, hatched or evolved,
-  and any picture the window draws for the first time. It takes 1 second for a one-tile creature and 0.75 seconds
-  more for each extra tile, up to 4 seconds. In the fading looks creatures simply appear; with **Window animations**
-  set to Off the window's pictures skip it.
+  In a Shard look (see Looks), a wild creature builds itself up from the ground when it appears: its triangles grow
+  outward from where it stands, each one glowing in its own colour as it forms and settling as the growth moves on.
+  Loose parts such as wings or a tail start from the point nearest what has already grown. The triangles come in as
+  shards of mixed sizes, big plates and small chips, each a little early or late, so the growing edge is ragged. Your
+  lead follower builds up the same way when it comes out, changes or evolves, and so do the window's pictures of a
+  creature you just caught, hatched or evolved, and any picture the window draws for the first time. It takes 1.5
+  seconds for a one-tile creature and about 1.1 seconds more for each extra tile, up to 6 seconds. In the fading looks
+  creatures simply appear; with **Window animations** set to Off the window's pictures skip it.
 
   The catch plays in shards too. Instead of shrinking into the jar, the creature breaks into shards that stream into
   its mouth, the nearest first, each glowing in its own colour. One that breaks free rebuilds itself outward from the
   shattered jar, and one that runs away rebuilds the same way, then comes apart from the head down as it runs instead
   of fading. The timing is the same as in the fading looks, which keep the shrink, pop and fade. A jar thrown at a
-  creature that is still building hurries the rest of its build into a quarter of a second, so it is whole before
+  creature that is still building hurries the rest of its build into 0.4 seconds, so it is whole before
   the jar lands.
 
 - **Earn jars by playing**
@@ -892,14 +893,15 @@ Every feature and every number, in detail. For the short version, see the [READM
   Bronze or Steel blue, and **Shard look** picks Shard or fading. A new player starts with Steel glass shard; a look
   you chose before stays as it was.
 
-  In a Shard look creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus, dialogs, the Info card, the catch notice and the pinned boxes
-  build themselves up from small triangles, each glowing in its own colour as it forms, like the creatures do. Each
-  grows out of what opened it: the window from the jar button, a page from the tab you clicked, a menu from the
-  pointer, a submenu from its row, the Info card from the Info bubble, a dialog or the notice from its middle and a
-  pinned box from the screen edge it sits nearest. The window folds back into the jar button when it closes, and the
-  notice folds away the same way. Bigger parts use bigger triangles and take longer: the window takes 0.65 seconds,
-  a small menu about a quarter of a second. The window's build-up needs **Window animations** on Full; on Reduced or Off
-  everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
+  In a Shard look creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
+  dialogs, the Info card, the catch notice and the pinned boxes build themselves up from triangles of mixed sizes,
+  each a little early or late and glowing in its own colour as it forms, like the creatures do. Each grows out of what
+  opened it: the window from the jar button, a page from the tab you clicked, a menu from the pointer, a submenu from
+  its row, the Info card from the Info bubble, a dialog or the notice from its middle and a pinned box from the screen
+  edge it sits nearest. The window folds back into the jar button when it closes, and the notice folds away the same
+  way. Bigger parts use bigger triangles and take longer: the window takes about a second, a small menu about 0.4
+  seconds. The window's build-up needs **Window animations** on Full; on Reduced or Off everything fades or is
+  instant, as in the other looks, and closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set
   another key in RuneLite's own settings (Configuration, RuneLite, **Drag hotkey**; Shift or Ctrl work), or change
