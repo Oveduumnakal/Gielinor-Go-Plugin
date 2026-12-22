@@ -451,12 +451,13 @@ final class ArenaStage implements StageAnchors
 		switch (entry.kind())
 		{
 			case ENTER_FOE:
+				acting.stepIn(false);
 				acting.showHealth(false, 1.0);
 				enterFoe(entry.species());
 				break;
 
 			case ENTER_MINE:
-				acting.showHealth(true, null);
+				acting.stepIn(true);
 				follower.fadeTo(0.0);
 				follower.showAs(entry.species(), entry.npcId(), entry.gilded());
 				leadFade = new OpacityFade(0.0);

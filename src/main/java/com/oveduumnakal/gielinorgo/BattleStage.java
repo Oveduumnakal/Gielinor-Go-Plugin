@@ -360,6 +360,9 @@ final class BattleStage implements StageAnchors
 		if (turn.mineFainted() && turn.status() == TurnResult.Status.NEEDS_SWITCH)
 			steps.add(new BattleTimeline.Step(BattleTimeline.Beat.LEAD_FELL, null));
 
+		if (turn.enteredMine() != null)
+			acting.showHealth(true, turn.enteredMineHealth());
+
 		current.append(steps);
 	}
 
@@ -416,6 +419,7 @@ final class BattleStage implements StageAnchors
 		try
 		{
 			acting.settle();
+			acting.stepIn(true);
 			follower.showAs(entered.speciesKey(), entered.npcId(), entered.isGilded());
 			switched = true;
 		}

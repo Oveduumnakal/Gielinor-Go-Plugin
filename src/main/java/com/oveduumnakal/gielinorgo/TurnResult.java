@@ -182,6 +182,27 @@ final class TurnResult
 		return enteredMine;
 	}
 
+	/**
+	 * Tells the health the player's creature that stepped in has as it arrives, before anything of this turn reaches
+	 * it.
+	 *
+	 * @return the share of full health, or null when no creature of the player stepped in
+	 */
+	Double enteredMineHealth()
+	{
+		if (enteredMine == null)
+			return null;
+
+		for (BattleLine hit : hits)
+		{
+			BattleHealth around = hit.health();
+			if (around != null)
+				return around.leadBefore();
+		}
+
+		return enteredMine.hpFraction();
+	}
+
 	/** @return the opposing creature that stepped in during this turn, or null */
 	Combatant enteredFoe()
 	{
