@@ -325,3 +325,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Choosing who switches in.** In a battle, a click on the Switch bubble now asks which creature to bring in,
   instead of bringing in the next one. (#544)
 - **Battle health bars.** The bars over the fighters in a battle use the colours of your window look. (#489)
+- **Scenes outlast the lead.** A battle scene now plays to its end when your lead faints or evolves in it, instead
+  of finishing as text only. (#574)

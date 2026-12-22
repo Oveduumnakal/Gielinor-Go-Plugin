@@ -2338,11 +2338,18 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private void updateFollower()
 	{
-		Creature lead = config.showFollower() && !hiddenForPvp() ? game.followerCreature() : null;
-		leadTag = lead != null && config.showLeadName()
-			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.setWander(config.followerWander() && !followerModel.open());
 		follower.setBuildUp(windowStyle().shard());
+		if (!config.showFollower() || hiddenForPvp())
+		{
+			leadTag = null;
+			follower.hide();
+			return;
+		}
+
+		Creature lead = game.followerCreature();
+		leadTag = lead != null && config.showLeadName()
+			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.gameTick(lead == null ? null : lead.species, lead == null ? 0 : lead.npcId,
 			lead != null && lead.gilded);
 	}
