@@ -338,3 +338,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Friend battle time-outs.** A turn-by-turn friend battle no longer ends with "Your friend stopped answering" when
   your own time runs out and your attack knocks out their creature. (#581)
 - **Friend battle timer.** The seconds in the title of a turn-by-turn friend battle now count down. (#582)
+- **Trades and fainting.** A creature you promised in a trade that faints in a battle before your half is made is
+  still swapped, so the trade no longer copies one creature and loses the other. (#587)
