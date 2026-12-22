@@ -912,8 +912,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Keyboard and controller**
 
-  Click the window to give it focus, and the keys go to it instead of the game: Left and Right change tab, Up and
-  Down move the highlight, Enter or Space press it, Esc goes back and then closes, and Backspace goes back without
+  Click the window to give it focus, and the keys go to it instead of the game: Left and Right change tab (in the
+  first-run intro they move the highlight instead), Up and Down move the highlight, Enter or Space press it, Esc goes back and then closes, and Backspace goes back without
   closing. Click in the game world and the arrow keys and Enter go back to the game; typing in chat is never touched.
   Turn this off with **Window keyboard**, and set **Open window key** to open and close the window from the keyboard
   (not set by default). **Controls** in the Party page's **More** menu lists every key.
