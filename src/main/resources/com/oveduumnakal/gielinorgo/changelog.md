@@ -307,6 +307,8 @@ A Creature Log, daily tasks and daily events give you goals.
   #147)
 - **Panel and team.** Release and team moves act on the creature you clicked, Storage ticks stay, new creatures go
   to storage during an Elite run, and Battle shows whenever a battle can start. (#125, #129, #130, #139)
+- **Jars and new areas.** A thrown jar no longer jumps many tiles away when a new map area loads; it goes away
+  instead. (#603)
 - **Changing your team.** You can now move creatures between your team and Storage in Varlamore, Zeah and Prifddinas
   towns and other cities, next to any bank (even one that was already in view), and while the bank is open.
   (#202, #203)

@@ -553,6 +553,7 @@ public class GielinorGoPlugin extends Plugin
 			stage.clear();
 			arena.clear();
 			follower.sceneLoading();
+			jarFlight.clear();
 			bankSpots.clear();
 		}
 
