@@ -867,7 +867,8 @@ final class WindowShell
 	}
 
 	/**
-	 * A mouse button went down inside the window. A click inside gives the window key focus.
+	 * A mouse button went down inside the window. A click inside gives the window key focus. Only the left button
+	 * starts a page's scroll or drag (#599).
 	 *
 	 * @param x the pointer's x in window pixels
 	 * @param y the pointer's y in window pixels
@@ -907,7 +908,8 @@ final class WindowShell
 			return;
 		}
 
-		if (changelog != null ? changelog.pressed(x, y) : !introShown && pages.pointerPressed(x, y))
+		boolean left = button == MouseEvent.BUTTON1;
+		if (left && (changelog != null ? changelog.pressed(x, y) : !introShown && pages.pointerPressed(x, y)))
 		{
 			pressedId = null;
 			return;
@@ -954,8 +956,8 @@ final class WindowShell
 			return;
 		}
 
-		if (changelog != null ? changelog.released(x, y, host::openLink)
-			: !introShown && pages.pointerReleased(x, y))
+		if (button == MouseEvent.BUTTON1 && (changelog != null ? changelog.released(x, y, host::openLink)
+			: !introShown && pages.pointerReleased(x, y)))
 			return;
 
 		Hit hit = hitAt(x, y);
