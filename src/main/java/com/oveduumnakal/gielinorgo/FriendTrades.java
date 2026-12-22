@@ -898,7 +898,8 @@ final class FriendTrades implements GoGame.TradeLocks
 	}
 
 	/**
-	 * Checks there is room for what a trade brings in. A creature for a creature and an egg for an egg always fit.
+	 * Checks there is room for what a trade brings in. An egg for an egg always fits, and so does a creature for a
+	 * creature, unless a team creature goes during an Elite run, whose place a newcomer cannot take (#588).
 	 *
 	 * @param coming what the player would receive, or null for nothing
 	 * @param going what the player would give, or null for nothing
@@ -910,9 +911,9 @@ final class FriendTrades implements GoGame.TradeLocks
 			return true;
 
 		if (coming.egg() != null)
-			return (going != null && going.egg != null) || game.hasRoomForEgg();
+			return takesPlaceOf(coming, going) || game.hasRoomForEgg();
 
-		return (going != null && going.creature != null) || game.hasRoomForCreature();
+		return takesPlaceOf(coming, going) || game.hasRoomForCreature();
 	}
 
 	/**
@@ -938,13 +939,24 @@ final class FriendTrades implements GoGame.TradeLocks
 		return slots;
 	}
 
-	private static int needs(Item coming, Mine going, boolean eggs)
+	private int needs(Item coming, Mine going, boolean eggs)
 	{
 		if (coming == null || (coming.egg() != null) != eggs)
 			return 0;
 
-		boolean swapped = going != null && (going.egg != null) == eggs;
-		return swapped ? 0 : 1;
+		return takesPlaceOf(coming, going) ? 0 : 1;
+	}
+
+	/** @return whether what goes out leaves a slot that what comes in can take */
+	private boolean takesPlaceOf(Item coming, Mine going)
+	{
+		if (going == null)
+			return false;
+
+		if (coming.egg() != null)
+			return going.egg != null;
+
+		return going.creature != null && game.givingFreesRoom(going.creature);
 	}
 
 	private static boolean stale(Incoming offer, long now)

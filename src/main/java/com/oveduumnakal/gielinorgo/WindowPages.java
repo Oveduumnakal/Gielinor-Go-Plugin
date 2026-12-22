@@ -1046,6 +1046,12 @@ final class WindowPages implements WindowShell.PageActions
 	}
 
 	@Override
+	public boolean movesCreature(Hit hit)
+	{
+		return listShown() && !storage.selecting() && storage.carrying() < 0 && StoragePage.place(hit.id()) >= 0;
+	}
+
+	@Override
 	public boolean pointerPressed(int x, int y)
 	{
 		return tab == WindowTab.TASKS && tasks.pressed(x, y)

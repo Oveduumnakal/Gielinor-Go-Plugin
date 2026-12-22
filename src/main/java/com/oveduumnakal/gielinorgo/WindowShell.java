@@ -47,6 +47,13 @@ final class WindowShell
 	static final int PAGE_ORDER = 10;
 
 	private static final int CLOSE_ORDER = 6;
+
+	/** How soon after a click another one on the same spot counts as the second of a double-click. */
+	private static final long DOUBLE_CLICK_MS = 500;
+
+	/** How far apart, in window pixels, the two clicks of a double-click may be. */
+	private static final double DOUBLE_CLICK_PX = 8;
+
 	private static final String TAB_BAR = "tabBar";
 	private static final String PREVIEW_NOTE = "This window is a preview: the pages come soon.";
 
@@ -71,6 +78,12 @@ final class WindowShell
 	private WindowLayout layout;
 	private WindowStyle style;
 	private String pressedId;
+
+	/** Where the last left click that pressed something was, or null before the first. */
+	private Point clickedAt;
+
+	/** When that click was, in milliseconds. */
+	private long clickedMs;
 	private String litId;
 	private long litMs;
 	private String lockedId;
@@ -362,6 +375,18 @@ final class WindowShell
 		default void typed(char c, int modifiers, long nowMs)
 		{
 			return;
+		}
+
+		/**
+		 * Tells whether a left click on a hit takes a creature out of the list it is in, so the rows below move up
+		 * into its place.
+		 *
+		 * @param hit the hit
+		 * @return true when a double-click must not press the hit a second time
+		 */
+		default boolean movesCreature(Hit hit)
+		{
+			return false;
 		}
 
 		/**
@@ -867,7 +892,8 @@ final class WindowShell
 	}
 
 	/**
-	 * A mouse button went down inside the window. A click inside gives the window key focus.
+	 * A mouse button went down inside the window. A click inside gives the window key focus. Only the left button
+	 * starts a page's scroll or drag (#599).
 	 *
 	 * @param x the pointer's x in window pixels
 	 * @param y the pointer's y in window pixels
@@ -907,7 +933,8 @@ final class WindowShell
 			return;
 		}
 
-		if (changelog != null ? changelog.pressed(x, y) : !introShown && pages.pointerPressed(x, y))
+		boolean left = button == MouseEvent.BUTTON1;
+		if (left && (changelog != null ? changelog.pressed(x, y) : !introShown && pages.pointerPressed(x, y)))
 		{
 			pressedId = null;
 			return;
@@ -954,8 +981,8 @@ final class WindowShell
 			return;
 		}
 
-		if (changelog != null ? changelog.released(x, y, host::openLink)
-			: !introShown && pages.pointerReleased(x, y))
+		if (button == MouseEvent.BUTTON1 && (changelog != null ? changelog.released(x, y, host::openLink)
+			: !introShown && pages.pointerReleased(x, y)))
 			return;
 
 		Hit hit = hitAt(x, y);
@@ -974,7 +1001,7 @@ final class WindowShell
 			return;
 
 		if (button == MouseEvent.BUTTON1)
-			perform(hit, nowMs);
+			click(hit, x, y, nowMs);
 		else if (button == MouseEvent.BUTTON3 && hit.kind() == Hit.Kind.ROW)
 			pages.menu(hit, x, y, false);
 	}
@@ -1412,6 +1439,22 @@ final class WindowShell
 			default:
 				break;
 		}
+	}
+
+	/**
+	 * Presses a hit that was left clicked. The second click of a double-click is dropped where it would move a
+	 * creature: the list has already moved up, so it would move the next one too (#598).
+	 */
+	private void click(Hit hit, int x, int y, long nowMs)
+	{
+		boolean again = clickedAt != null && nowMs - clickedMs < DOUBLE_CLICK_MS
+			&& clickedAt.distance(x, y) <= DOUBLE_CLICK_PX;
+		if (again && pages.movesCreature(hit))
+			return;
+
+		clickedAt = new Point(x, y);
+		clickedMs = nowMs;
+		perform(hit, nowMs);
 	}
 
 	private void perform(Hit hit, long nowMs)

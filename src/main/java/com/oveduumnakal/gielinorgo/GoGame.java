@@ -2608,6 +2608,18 @@ final class GoGame
 		tradeLocks = locks == null ? NO_LOCKS : locks;
 	}
 
+	/**
+	 * Tells whether giving a creature away would leave a slot a new one can take. During an Elite run the team takes
+	 * no newcomers, so a place freed on it is none (#588).
+	 *
+	 * @param creature the creature going
+	 * @return false for a team creature while a run is open
+	 */
+	boolean givingFreesRoom(Creature creature)
+	{
+		return !eliteOpen() || !data.team.contains(creature);
+	}
+
 	/** @return whether the team or the storage can take one more creature, past the room trades will need */
 	boolean hasRoomForCreature()
 	{
