@@ -298,6 +298,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Friend battles.** A chosen-turns battle no longer stops at the start, a late accept no longer ends the battle
   you are in, items are never used up, both sides share one turn clock, and a friend's switch shows before your
   hit. (#123, #124, #136, #143, #144, #145, #148)
+- **A hurt foe stays hurt.** A creature your friend brings back into a turn-by-turn battle arrives with the health
+  it has, not a full bar. (#609)
 - **Trades.** Accept agrees only to the offer you saw, a busy party no longer drops a confirm, a trade that
   confirms mid-battle waits for the battle to end, and a friend can no longer block a reset. (#122, #128, #146,
   #147)
