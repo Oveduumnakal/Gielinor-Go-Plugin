@@ -524,7 +524,7 @@ final class WindowPages implements WindowShell.PageActions
 				text.append('\n');
 
 			text.append(egg.label()).append(egg.tilesLeft() <= 0 ? ": ready, waiting for room"
-				: ": " + egg.tilesLeft() + " steps to go");
+				: ": " + BagText.steps(egg.tilesLeft()) + " to go");
 		}
 
 		return text.toString();

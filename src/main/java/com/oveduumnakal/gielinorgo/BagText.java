@@ -83,13 +83,33 @@ final class BagText
 	}
 
 	/**
+	 * @param count how many steps
+	 * @return the count and its word, such as {@code 1 step} or {@code 780 steps}
+	 */
+	static String steps(int count)
+	{
+		return count + (count == 1 ? " step" : " steps");
+	}
+
+	/**
+	 * @param level the trainer level
+	 * @param progress how far through the level the trainer is, from 0 to 1
+	 * @return the tooltip of the trainer level bar
+	 */
+	static String trainerTip(int level, double progress)
+	{
+		return level >= XpRules.MAX_LEVEL ? "Highest trainer level"
+			: Math.round(progress * 100) + "% to the next trainer level";
+	}
+
+	/**
 	 * @param egg the egg
 	 * @return the egg's tooltip: its name and how far it has to go
 	 */
 	static String eggTip(EggView egg)
 	{
-		return egg.label() + (egg.tilesLeft() <= 0 ? ": ready, waiting for room" : ": " + egg.tilesLeft()
-			+ " steps to go");
+		return egg.label() + (egg.tilesLeft() <= 0 ? ": ready, waiting for room"
+			: ": " + steps(egg.tilesLeft()) + " to go");
 	}
 
 	/**
@@ -123,7 +143,8 @@ final class BagText
 	 */
 	static String stepsTip(int progress)
 	{
-		return "Walk " + (GoGame.TILES_PER_JAR - progress) + " more tiles to find a Bronze jar";
+		int left = GoGame.TILES_PER_JAR - progress;
+		return "Walk " + left + " more " + (left == 1 ? "tile" : "tiles") + " to find a Bronze jar";
 	}
 
 	/**

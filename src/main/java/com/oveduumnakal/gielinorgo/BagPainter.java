@@ -167,7 +167,7 @@ final class BagPainter
 		hits.add(new Hit("bag:steps", Hit.Kind.AREA, layout.stepsLine, -1, true,
 			state.starters().isEmpty() ? BagText.stepsTip(state.stepProgress()) : GoGame.STARTER_FIRST_TEXT));
 		hits.add(new Hit("bag:level", Hit.Kind.AREA, layout.trainerBar, -1, true,
-			Math.round(state.trainerProgress() * 100) + "% to the next trainer level"));
+			BagText.trainerTip(state.trainerLevel(), state.trainerProgress())));
 		return hits;
 	}
 
@@ -423,7 +423,7 @@ final class BagPainter
 			int half = layout.eggLine;
 			text.draw(g, egg.label(), new Rectangle(row.x, row.y, row.width, half), small, ThemeColor.TEXT,
 				PageText.Align.LEFT);
-			String steps = egg.tilesLeft() <= 0 ? "Ready" : egg.tilesLeft() + " steps";
+			String steps = egg.tilesLeft() <= 0 ? "Ready" : BagText.steps(egg.tilesLeft());
 			text.draw(g, steps, new Rectangle(row.x, row.y, row.width, half), small, ThemeColor.SUBTEXT,
 				PageText.Align.RIGHT);
 			Rectangle bar = new Rectangle(row.x, row.y + half + 1, row.width, Math.max(3, st.metrics().bar / 2));
