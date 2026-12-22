@@ -277,7 +277,7 @@ final class IntroStage
 		platform(g, ctx.style, spot.x + spot.side / 2.0, floor, spot.side * 0.7);
 		IntroScript.Line line = flow.line();
 		IntroScript.Emote emote = who == line.speaker() ? line.emote() : IntroScript.Emote.NONE;
-		CrispImages.draw(g, picture(ctx, who, standing, emote, flow.since()), spot.x, spot.y, spot.side);
+		PortraitFrame.scaled(g, picture(ctx, who, standing, emote, flow.since()), spot.x, spot.y, spot.side);
 		g.setComposite(saved);
 	}
 
@@ -438,7 +438,7 @@ final class IntroStage
 		if (out >= 1.0)
 		{
 			platform(g, ctx.style, spot.x + spot.side / 2.0, floor, spot.side * 0.7);
-			CrispImages.draw(g, image, spot.x, spot.y, spot.side);
+			PortraitFrame.scaled(g, image, spot.x, spot.y, spot.side);
 		}
 		else
 		{
