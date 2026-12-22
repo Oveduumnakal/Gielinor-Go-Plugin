@@ -806,7 +806,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   **Turn based** battles, a window look and your first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and meet
   Bryn, your rival, who takes the style that beats yours. Your choices save only when you press **Confirm**, and **Skip**
   or the X at the top right leaves at any time. **Replay intro** in the More menu plays the explanation again
-  without changing your choices or starter. You can change the battle type and look later in the settings.
+  from its first line, without changing your choices or starter. You can change the battle type and look later in the settings.
 
 - **Opening it**
 
@@ -820,11 +820,13 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Party lists your team of up to six as rows with portrait, nickname, gender, style, level, health and XP bars. A new
   player sees **Choose your first creature** here. Left-click a row for its **Summary** (left: style badge, name,
-  gender and level, chips, picture, description and **Grows into...** with the next form, shown as `???` until you have
-  seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or press Enter on a highlighted one, for **Make lead**, **Move to storage**,
-  **Rename**, **Moves**, **Use item** and **Open wiki**, and **Revive** for a fainted creature, whose row is grey with a **Fainted** tag.
-  A small column on the right shows your eggs and top tasks. Each portrait here, in the pinned party and in Storage
-  has a soft, blurred view of the creature's home biome behind it.
+  gender and level, chips, picture, description and **Grows into...** with the next form, shown as `???` until you
+  have seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or
+  press Enter on a highlighted one, for **Summary**, **Make lead**, **Move to storage**, **Rename**, **Moves** and
+  **Use item**, plus **Give item** when you have a held item, **Take item** when the creature holds one and **Revive**
+  for a fainted creature, whose row is grey with a **Fainted** tag. A small column on the right shows your eggs and
+  top tasks. Each portrait here, in the pinned party and in Storage has a soft, blurred view of the creature's home
+  biome behind it.
 
   The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
   `Hatched in Varrock, 3 Dec 2026` or `Gift from the Wise Old Man`. The place is the area the wild creature appeared
