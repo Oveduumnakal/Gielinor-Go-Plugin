@@ -10,35 +10,27 @@ import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * Soft shadows for the glass look (#324): an outer shadow that falls only outside a shape, like a CSS box-shadow, and
  * an inner shadow that falls only inside it. Each shadow is blurred once into an image keyed by the shape's form, the
  * colour, the offset and the blur, and kept in a small least-recently-used cache, so painting the same shadow again
- * is one image draw. The images carry the shape's cut-out themselves, so no clip is needed. Only the game thread
- * uses it. Holds no RuneLite types.
+ * is one image draw. The cache is limited in bytes too, and a shadow its caller keeps in a picture of its own, such
+ * as a window's, is not cached here (#579). The images carry the shape's cut-out themselves, so no clip is needed.
+ * Only the game thread uses it. Holds no RuneLite types.
  */
 final class SoftShadows
 {
 	/** How many shadow images the cache keeps. */
 	static final int CAPACITY = 128;
 
+	/** How many bytes of shadow pixels the cache keeps. */
+	static final long MAX_BYTES = 8L * 1024 * 1024;
+
 	private static final int PASSES_OUTER = 3;
 	private static final int PASSES_INNER = 2;
 
-	private static final Map<Key, BufferedImage> CACHE = new LinkedHashMap<Key, BufferedImage>(CAPACITY + 1, 0.75f,
-		true)
-	{
-		private static final long serialVersionUID = 1L;
-
-		@Override
-		protected boolean removeEldestEntry(Map.Entry<Key, BufferedImage> eldest)
-		{
-			return size() > CAPACITY;
-		}
-	};
+	private static final PictureCache<Key> CACHE = new PictureCache<>(CAPACITY, MAX_BYTES);
 
 	private static int blurs;
 
@@ -58,7 +50,23 @@ final class SoftShadows
 	 */
 	static synchronized void outer(Graphics2D g, Shape shape, Color color, int dx, int dy, int blur)
 	{
-		draw(g, shape, color, dx, dy, blur, false);
+		draw(g, shape, color, dx, dy, blur, false, true);
+	}
+
+	/**
+	 * Paints an outer shadow as {@link #outer} does, without keeping its picture: for a large shape whose caller keeps
+	 * the whole painted surface itself. Every window size would otherwise leave a window-sized picture behind.
+	 *
+	 * @param g the graphics
+	 * @param shape the shape that casts it
+	 * @param color the shadow colour, with its opacity
+	 * @param dx how far right the shadow is shifted
+	 * @param dy how far down the shadow is shifted
+	 * @param blur the blur radius in pixels; 0 for a hard shadow
+	 */
+	static synchronized void outerUnkept(Graphics2D g, Shape shape, Color color, int dx, int dy, int blur)
+	{
+		draw(g, shape, color, dx, dy, blur, false, false);
 	}
 
 	/**
@@ -73,7 +81,7 @@ final class SoftShadows
 	 */
 	static synchronized void inner(Graphics2D g, Shape shape, Color color, int dx, int dy, int blur)
 	{
-		draw(g, shape, color, dx, dy, blur, true);
+		draw(g, shape, color, dx, dy, blur, true, true);
 	}
 
 	/** @return how many shadows have been blurred since the start; for tests */
@@ -82,7 +90,7 @@ final class SoftShadows
 		return blurs;
 	}
 
-	/** Empties the cache; for tests. */
+	/** Empties the cache. */
 	static synchronized void clear()
 	{
 		CACHE.clear();
@@ -91,10 +99,17 @@ final class SoftShadows
 	/** @return how many images the cache holds; for tests */
 	static synchronized int cached()
 	{
-		return CACHE.size();
+		return CACHE.count();
 	}
 
-	private static void draw(Graphics2D g, Shape shape, Color color, int dx, int dy, int blur, boolean inner)
+	/** @return how many bytes of pixels the cache holds; for tests */
+	static synchronized long cachedBytes()
+	{
+		return CACHE.bytes();
+	}
+
+	private static void draw(Graphics2D g, Shape shape, Color color, int dx, int dy, int blur, boolean inner,
+		boolean keep)
 	{
 		if (color.getAlpha() == 0)
 			return;
@@ -107,7 +122,9 @@ final class SoftShadows
 		{
 			image = inner ? makeInner(shape, b, color, dx, dy, blur, pad)
 				: makeOuter(shape, b, color, dx, dy, blur, pad);
-			CACHE.put(key, image);
+			if (keep)
+				CACHE.put(key, image);
+
 			blurs++;
 		}
 

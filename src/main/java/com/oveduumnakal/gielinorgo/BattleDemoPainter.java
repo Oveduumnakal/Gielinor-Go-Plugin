@@ -25,9 +25,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Draws the {@link BattleDemo}: two tabs, Automatic and Turn based, over one large game view that plays the battle
@@ -93,7 +93,7 @@ final class BattleDemoPainter
 
 	private static volatile BufferedImage combatSprite;
 	private static final BubblePainter BUBBLES = new BubblePainter(() -> combatSprite);
-	private static final Map<BufferedImage, BufferedImage> EDGES = new IdentityHashMap<>();
+	private static final Map<BufferedImage, BufferedImage> EDGES = new WeakHashMap<>();
 	private static Map<BattleDemo.Spot, Point2D> followerSpots;
 
 	private BattleDemoPainter()
@@ -607,20 +607,21 @@ final class BattleDemoPainter
 	/**
 	 * Draws a picture scaled straight to the size it lands at on the screen, so it is resampled once and stays sharp
 	 * however far the view is scaled. A turned view cannot be drawn that way and is drawn through its turn instead.
+	 * No scaled copy is kept: a creature's loop has many pictures, and the copies outlived the intro (#580).
 	 */
 	private static void sharp(Graphics2D g, BufferedImage image, double x, double y, double side)
 	{
 		AffineTransform t = g.getTransform();
 		if (t.getShearX() != 0 || t.getShearY() != 0)
 		{
-			CrispImages.draw(g, image, x, y, side);
+			PortraitFrame.scaled(g, image, x, y, side);
 			return;
 		}
 
 		Point2D at = t.transform(new Point2D.Double(x, y), null);
 		Graphics2D d = (Graphics2D) g.create();
 		d.setTransform(new AffineTransform());
-		CrispImages.draw(d, image, at.getX(), at.getY(), side * t.getScaleX());
+		PortraitFrame.scaled(d, image, at.getX(), at.getY(), side * t.getScaleX());
 		d.dispose();
 	}
 

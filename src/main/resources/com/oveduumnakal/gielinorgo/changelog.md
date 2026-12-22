@@ -327,3 +327,9 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Battle health bars.** The bars over the fighters in a battle use the colours of your window look. (#489)
 - **One shot per attack.** The last arrow or bolt of a battle no longer flies again in the melee turns after it.
   (#584)
+- **Scenes outlast the lead.** A battle scene now plays to its end when your lead faints or evolves in it, instead
+  of finishing as text only. (#574)
+- **Memory when resizing.** Dragging the window larger and smaller in a glass look no longer keeps hundreds of MB
+  of pictures, and turning the plugin off frees them. (#579)
+- **Memory after the intro.** The intro's moving pictures are let go when it closes, instead of holding up to
+  300 MB. (#580)

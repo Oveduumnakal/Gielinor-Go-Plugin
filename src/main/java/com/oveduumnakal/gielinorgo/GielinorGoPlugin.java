@@ -210,6 +210,7 @@ public class GielinorGoPlugin extends Plugin
 	private BiomeStills biomeStills;
 	private IdleService idleStrips;
 	private IdleService introStrips;
+	private boolean introUp;
 	private SpeakerPortraits speakers;
 	private IntroScript introScript;
 	private FollowerBubbleView followerView;
@@ -399,6 +400,7 @@ public class GielinorGoPlugin extends Plugin
 		clientThread.invoke(follower::remove);
 		clientThread.invoke(effects::clear);
 		clientThread.invoke(jarFlight::clear);
+		clientThread.invoke(GielinorGoPlugin::forgetPictures);
 		overlayManager.remove(jarFlight);
 		overlayManager.remove(wildOverlay);
 		overlayManager.remove(floatingText);
@@ -413,6 +415,15 @@ public class GielinorGoPlugin extends Plugin
 		ledger.reset();
 		stepCounter.reset();
 		actionSteps.reset();
+	}
+
+	/** Frees the pictures kept between frames, which would otherwise outlive the plugin (#579, #580). */
+	private static void forgetPictures()
+	{
+		SoftShadows.clear();
+		GlassPanel.clear();
+		GlassStyle.clearSprites();
+		CrispImages.clear();
 	}
 
 	/**
@@ -946,7 +957,7 @@ public class GielinorGoPlugin extends Plugin
 			}
 
 			bubbleTick(mouse, overScene, menuOpen);
-			followerBubbleTick(mouse, menuOpen);
+			followerBubbleTick(mouse, overScene, menuOpen);
 			if (mouse != null && !menuOpen && followerView.covers(mouse.getX(), mouse.getY()) && !dragKey.held())
 			{
 				client.getMenu().setMenuEntries(new MenuEntry[0]);
@@ -1184,20 +1195,21 @@ public class GielinorGoPlugin extends Plugin
 
 	/**
 	 * Moves the follower bubbles on by one client tick. A wild creature's bubbles win over these out of battle, and
-	 * they stay away while the pointer is over the painted window. A failure turns them off for the session; the
-	 * window, the battle box and the hotkeys do everything they do.
+	 * they stay away while the pointer is over the painted window, the bank or another interface. A failure turns them
+	 * off for the session; the window, the battle box and the hotkeys do everything they do.
 	 *
 	 * @param mouse the pointer on the canvas, or null when it is outside it
+	 * @param overScene whether the pointer is over the game view and no interface
 	 * @param menuOpen whether the game's menu is open, which leaves the bubbles as they are
 	 */
-	private void followerBubbleTick(net.runelite.api.Point mouse, boolean menuOpen)
+	private void followerBubbleTick(net.runelite.api.Point mouse, boolean overScene, boolean menuOpen)
 	{
 		if (menuOpen)
 			return;
 
 		try
 		{
-			StageAnchors.Spot spot = followerBubblesWanted(mouse) ? followerSpot() : null;
+			StageAnchors.Spot spot = followerBubblesWanted(mouse, overScene) ? followerSpot() : null;
 			net.runelite.api.Point head = spot == null ? null
 				: Perspective.localToCanvas(client, spot.point(), spot.plane(),
 					spot.height() + WildOverlay.TAG_HEIGHT_OFFSET);
@@ -1232,9 +1244,12 @@ public class GielinorGoPlugin extends Plugin
 		}
 	}
 
-	private boolean followerBubblesWanted(net.runelite.api.Point mouse)
+	private boolean followerBubblesWanted(net.runelite.api.Point mouse, boolean overScene)
 	{
 		if (!config.followerBubbles() || followerBubblesFailed || !loaded || !saveLive() || mouse == null)
+			return false;
+
+		if (!overScene && !followerView.covers(mouse.getX(), mouse.getY()))
 			return false;
 
 		if (window.shell().isOpen() && window.screenBounds().contains(mouse.getX(), mouse.getY()))
@@ -2339,11 +2354,18 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private void updateFollower()
 	{
-		Creature lead = config.showFollower() && !hiddenForPvp() ? game.followerCreature() : null;
-		leadTag = lead != null && config.showLeadName()
-			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.setWander(config.followerWander() && !followerModel.open());
 		follower.setBuildUp(windowStyle().shard());
+		if (!config.showFollower() || hiddenForPvp())
+		{
+			leadTag = null;
+			follower.hide();
+			return;
+		}
+
+		Creature lead = game.followerCreature();
+		leadTag = lead != null && config.showLeadName()
+			? FollowerTagOverlay.nameFor(lead.nickname, game.speciesNameOf(lead), lead.level()) : null;
 		follower.gameTick(lead == null ? null : lead.species, lead == null ? 0 : lead.npcId,
 			lead != null && lead.gilded);
 	}
@@ -4379,6 +4401,7 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private void tellNewPlayer(long now)
 	{
+		freeIntroPictures();
 		WindowSnapshot snapshot = window.shell().snapshot();
 		if (!snapshot.firstRun())
 		{
@@ -4399,6 +4422,22 @@ public class GielinorGoPlugin extends Plugin
 			askForSpeakers(introScript, false);
 
 		noticeUnderToggle(message);
+	}
+
+	/**
+	 * Lets the intro's loops go once it is no longer on screen: finished, or closed with the window half way through.
+	 * One left for later draws them again when it comes back (#580).
+	 */
+	private void freeIntroPictures()
+	{
+		boolean up = window.shell().isOpen() && window.shell().holdsIntro();
+		if (introUp && !up)
+		{
+			speakers.clear();
+			introStrips.clear();
+		}
+
+		introUp = up;
 	}
 
 	private void onGameThread(Runnable action)

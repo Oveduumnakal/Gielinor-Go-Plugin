@@ -79,6 +79,7 @@ final class FollowerService
 	private String asKey;
 	private boolean asGilded;
 	private volatile boolean showingAs;
+	private boolean leadHeld;
 	private double fade = 1.0;
 	private int height;
 	private int idle = AnimationTable.NONE;
@@ -118,7 +119,11 @@ final class FollowerService
 	/**
 	 * Tells the follower which creature to be, drawn as the NPC it was caught as.
 	 *
-	 * @param speciesKey the lead creature's species, or null when no follower should show
+	 * <p>While the follower is on an errand, a battle scene owns it: it keeps its look and stays on screen even when
+	 * the lead changes or no creature is left to walk, and the change shows once the errand is over. Use
+	 * {@link #hide()} to take it off the screen in the middle of an errand.
+	 *
+	 * @param speciesKey the lead creature's species, or null when no creature is to walk
 	 * @param npcId the NPC id the lead was caught as, or 0 for the species' first; one the species does not have
 	 *     counts as 0 ({@link Species#npcIdFor(int)})
 	 * @param gilded whether the lead creature is gilded
@@ -127,15 +132,27 @@ final class FollowerService
 	{
 		Player player = client.getLocalPlayer();
 		WorldView view = player == null ? null : player.getWorldView();
-		if (speciesKey == null || view == null || !view.isTopLevel())
+		boolean acting = onErrand();
+		if (speciesKey == null && !acting || view == null || !view.isTopLevel())
 		{
 			hide();
 			return;
 		}
 
-		leadKey = speciesKey;
-		leadGilded = gilded;
-		leadNpc = npcId;
+		if (speciesKey != null)
+		{
+			leadKey = speciesKey;
+			leadGilded = gilded;
+			leadNpc = npcId;
+		}
+
+		leadHeld = acting && (speciesKey == null || !speciesKey.equals(shownKey));
+		if (acting)
+		{
+			wanted = true;
+			return;
+		}
+
 		String key = asKey != null ? asKey : speciesKey;
 		boolean look = asKey != null ? asGilded : gilded;
 		int npc = asKey != null ? asNpc : npcId;
@@ -335,6 +352,7 @@ final class FollowerService
 	void hide()
 	{
 		wanted = false;
+		leadHeld = false;
 		path.reset();
 		if (body == null)
 			return;
@@ -396,7 +414,7 @@ final class FollowerService
 	/** @return whether another creature than the lead is shown, so the lead's name tag must not be drawn */
 	boolean showingAs()
 	{
-		return showingAs;
+		return showingAs || leadHeld;
 	}
 
 	/**
