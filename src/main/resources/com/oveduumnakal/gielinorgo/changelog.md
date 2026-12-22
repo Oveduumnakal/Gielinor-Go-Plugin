@@ -291,6 +291,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
+- **Lines on the blow.** A battle line no longer floats early when the attacker is still turning before its blow.
+  (#626)
 - **Saves.** Closing the client, switching profile or turning the plugin off no longer loses progress or writes
   into the wrong save, and a waiting boss egg stays with its own save. (#126, #127, #131, #132)
 - **Beaten creatures lie down.** A jar that breaks right after the winning blow no longer leaves the beaten creature
@@ -316,6 +318,8 @@ A Creature Log, daily tasks and daily events give you goals.
   the one it replaces. (#592)
 - **Spell projectiles.** Bind, Hex, Flame Lash and Hellfire show their own bolt instead of the Fire Strike
   bolt. (#197)
+- **Support move lines.** The line of a heal, prayer or other move with no damage now floats once, when the move is
+  shown. (#591)
 - **World.** The follower and the arena foe stay on your side of walls, projectile colours no longer change other
   models, floating text stays on its tile, a model loads once, and water creatures such as the dolphin stand on top
   of the ground. (#134, #135, #140, #150, #151, #218)

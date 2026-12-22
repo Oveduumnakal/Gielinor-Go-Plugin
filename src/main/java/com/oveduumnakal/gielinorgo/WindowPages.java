@@ -524,7 +524,7 @@ final class WindowPages implements WindowShell.PageActions
 				text.append('\n');
 
 			text.append(egg.label()).append(egg.tilesLeft() <= 0 ? ": ready, waiting for room"
-				: ": " + egg.tilesLeft() + " steps to go");
+				: ": " + BagText.steps(egg.tilesLeft()) + " to go");
 		}
 
 		return text.toString();
@@ -1394,6 +1394,13 @@ final class WindowPages implements WindowShell.PageActions
 		{
 			PanelState panel = loaded();
 			return panel == null ? 0 : panel.team().size();
+		}
+
+		@Override
+		public boolean eliteBusy()
+		{
+			PanelState panel = loaded();
+			return panel != null && panel.elite().mode() == EliteView.Mode.RUNNING;
 		}
 
 		@Override

@@ -185,6 +185,40 @@ public class NoticeBoardTest
 		assertEquals(2, board.visible(second * 600L).size());
 	}
 
+	@Test
+	public void aHeldBlowDelaysItsOwnLine()
+	{
+		NoticeBoard board = new NoticeBoard();
+		board.queue(Arrays.asList(Notice.player("first", Tone.GOOD), Notice.player("second", Tone.BAD)));
+		board.tick(0);
+		board.delayNext(2);
+
+		int second = NoticeBoard.LINE_TICKS + 2;
+		for (int tick = 1; tick < second; tick++)
+		{
+			board.tick(tick * 600L);
+			assertEquals(1, board.visible(tick * 600L).size());
+		}
+
+		board.tick(second * 600L);
+		assertEquals(2, board.visible(second * 600L).size());
+	}
+
+	@Test
+	public void aHoldBeforeItsLineIsQueuedStillCounts()
+	{
+		NoticeBoard board = new NoticeBoard();
+		board.delayNext(1);
+		board.tick(0);
+		board.queue(Arrays.asList(Notice.player("blow", Tone.GOOD)));
+
+		board.tick(600L);
+		assertTrue(board.visible(600L).isEmpty());
+
+		board.tick(1_200L);
+		assertEquals(1, board.visible(1_200L).size());
+	}
+
 	private static Notice noticeAt(List<NoticeBoard.Shown> lines, int index)
 	{
 		return lines.get(index).notice();
