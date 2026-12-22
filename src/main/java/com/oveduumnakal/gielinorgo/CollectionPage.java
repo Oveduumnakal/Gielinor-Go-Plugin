@@ -524,9 +524,16 @@ final class CollectionPage
 		return selected < 0 ? null : list.rowBounds(selected);
 	}
 
+	/** Scrolls the list back to the chosen species, for when the keys return to it from the buttons. */
+	void showChosen()
+	{
+		if (selected >= 0 && selected < shown.size())
+			list.ensureVisible(selected);
+	}
+
 	/**
 	 * A key was pressed over the page. Up, Down, Page Up, Page Down, Home and End move the chosen species and keep
-	 * it in view.
+	 * it in view. Up on the first species is left to the window, which moves on to the buttons (#623).
 	 *
 	 * @param keyCode the key
 	 * @return whether the page used it
@@ -542,6 +549,9 @@ final class CollectionPage
 		switch (keyCode)
 		{
 			case KeyEvent.VK_UP:
+				if (selected == 0)
+					return false;
+
 				to = selected < 0 ? 0 : from - 1;
 				break;
 			case KeyEvent.VK_DOWN:
