@@ -193,9 +193,11 @@ final class StorageBoxPainter
 	 * @param text draws strings and tells the tests about them
 	 * @param card the card's box
 	 * @param view the highlighted creature, or null
+	 * @param click the first hint line: what a click does
 	 * @param how the middle hint line: what a drag does now, or why it does nothing
 	 */
-	static void card(Graphics2D g, PageContext ctx, PageText text, Rectangle card, CreatureView view, String how)
+	static void card(Graphics2D g, PageContext ctx, PageText text, Rectangle card, CreatureView view, String click,
+		String how)
 	{
 		WindowStyle st = ctx.style;
 		st.panel(g, rect(card));
@@ -232,7 +234,7 @@ final class StorageBoxPainter
 		st.hpBar(g, new Rectangle2D.Double(inner.x, y, inner.width, barH), model.hp());
 		y += barH + m.pad;
 		int room = inner.y + inner.height - y;
-		text.drawWrapped(g, "Click to move to your team.\n" + how + "\nRight-click for more.",
+		text.drawWrapped(g, click + ".\n" + how + "\nRight-click for more.",
 			new Rectangle(inner.x, y, inner.width, Math.max(0, room)), small, ThemeColor.SUBTEXT);
 	}
 
