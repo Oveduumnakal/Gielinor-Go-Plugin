@@ -133,6 +133,18 @@ public class WindowKeysTest
 	}
 
 	@Test
+	public void thePagingKeysReachTheWindowSoItsListsCanScroll()
+	{
+		for (int code : new int[] {KeyEvent.VK_PAGE_UP, KeyEvent.VK_PAGE_DOWN, KeyEvent.VK_HOME, KeyEvent.VK_END})
+		{
+			assertTrue(pressed(code));
+			assertTrue(released(code));
+		}
+
+		assertEquals(List.of("pressed 33", "pressed 34", "pressed 36", "pressed 35"), calls);
+	}
+
+	@Test
 	public void aKeyTheWindowDoesNotUseGoesToTheGame()
 	{
 		assertFalse(pressed(KeyEvent.VK_F5));
