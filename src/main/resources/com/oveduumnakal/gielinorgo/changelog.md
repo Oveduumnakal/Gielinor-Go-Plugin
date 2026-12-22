@@ -329,3 +329,5 @@ A Creature Log, daily tasks and daily events give you goals.
   of pictures, and turning the plugin off frees them. (#579)
 - **Memory after the intro.** The intro's moving pictures are let go when it closes, instead of holding up to
   300 MB. (#580)
+- **Friend battle time-outs.** A turn-by-turn friend battle no longer ends with "Your friend stopped answering" when
+  your own time runs out and your attack knocks out their creature. (#581)
