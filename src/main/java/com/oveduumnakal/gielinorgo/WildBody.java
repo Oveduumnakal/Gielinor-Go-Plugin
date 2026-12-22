@@ -478,10 +478,10 @@ final class WildBody
 			turningAway = false;
 			facingHeld = false;
 			body.setSize(1.0);
-			if (entry.defeated())
-				life.defeat();
-			else
+			if (!entry.defeated())
 				body.recover();
+			else if (life.defeat() && !body.felled())
+				body.act(CreatureBody.Act.DEFEATED);
 		}
 	}
 

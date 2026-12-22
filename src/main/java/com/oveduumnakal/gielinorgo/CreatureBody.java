@@ -903,6 +903,12 @@ final class CreatureBody extends RuneLiteObject
 		return lying;
 	}
 
+	/** @return whether the creature was put down, holding its death animation or tipped onto the ground */
+	boolean felled()
+	{
+		return lying || defeated;
+	}
+
 	/**
 	 * Gives the model to hit-test a click against. It is a model that already exists and is never changed here: the
 	 * body tipped onto the ground while it lies down, else the body standing still. An animation that is playing is
