@@ -69,6 +69,36 @@ public class SoftShadowsTest
 		assertEquals(SoftShadows.CAPACITY, SoftShadows.cached());
 	}
 
+	/** Window-sized shadows, as a drag-resize makes them, must not add up past the byte limit (#579). */
+	@Test
+	public void largeShadowsStayUnderTheByteLimit()
+	{
+		SoftShadows.clear();
+		BufferedImage image = WidgetKit.canvas(40, 40);
+		Graphics2D g = WidgetKit.graphics(image);
+		for (int i = 0; i < 20; i++)
+			SoftShadows.outer(g, new Rectangle2D.Double(5, 5, 800 + i, 520), new Color(0, 0, 0, 100), 1, 1, 1);
+
+		g.dispose();
+		assertTrue("held " + SoftShadows.cachedBytes(), SoftShadows.cachedBytes() <= SoftShadows.MAX_BYTES);
+		assertTrue(SoftShadows.cached() > 0);
+		SoftShadows.clear();
+		assertEquals(0, SoftShadows.cachedBytes());
+	}
+
+	@Test
+	public void aLargeRaisedSurfaceLeavesNoShadowPictureBehind()
+	{
+		SoftShadows.clear();
+		BufferedImage image = WidgetKit.canvas(200, 120);
+		Graphics2D g = WidgetKit.graphics(image);
+		GlassStyle.raisedLarge(g, Shapes.roundedSlant(new Rectangle2D.Double(30, 30, 100, 40), 10, 6),
+			WidgetKit.style(1.0));
+		g.dispose();
+		assertEquals(0, SoftShadows.cached());
+		assertTrue((image.getRGB(80, 78) >>> 24) > 0);
+	}
+
 	@Test
 	public void aCachedChipShadowCostsUnderTwentyMicroseconds()
 	{

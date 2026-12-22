@@ -39,17 +39,7 @@ final class GlassStyle
 	private static final int KIND_HEART = 6;
 	private static final int KIND_HEART_EMPTY = 7;
 
-	private static final Map<SpriteKey, BufferedImage> SPRITES = new LinkedHashMap<SpriteKey, BufferedImage>(257,
-		0.75f, true)
-	{
-		private static final long serialVersionUID = 1L;
-
-		@Override
-		protected boolean removeEldestEntry(Map.Entry<SpriteKey, BufferedImage> eldest)
-		{
-			return size() > 256;
-		}
-	};
+	private static final PictureCache<SpriteKey> SPRITES = new PictureCache<>(256, 32L * 1024 * 1024);
 
 	private GlassStyle()
 	{
@@ -77,9 +67,10 @@ final class GlassStyle
 	 */
 	static void raisedLarge(Graphics2D g, Shape shape, WindowStyle style)
 	{
-		SoftShadows.outer(g, shape, GlassTokens.black(GlassTokens.LARGE_DARK), px(style, GlassTokens.LARGE_DARK_DX),
+		SoftShadows.outerUnkept(g, shape, GlassTokens.black(GlassTokens.LARGE_DARK),
+			px(style, GlassTokens.LARGE_DARK_DX),
 			px(style, GlassTokens.LARGE_DARK_DY), Math.max(1, px(style, GlassTokens.LARGE_DARK_BLUR)));
-		SoftShadows.outer(g, shape, GlassTokens.white(GlassTokens.LARGE_LIGHT),
+		SoftShadows.outerUnkept(g, shape, GlassTokens.white(GlassTokens.LARGE_LIGHT),
 			px(style, GlassTokens.LARGE_LIGHT_OFFSET), px(style, GlassTokens.LARGE_LIGHT_OFFSET),
 			Math.max(1, px(style, GlassTokens.LARGE_LIGHT_BLUR)));
 	}
@@ -195,7 +186,7 @@ final class GlassStyle
 		g.drawImage(image, (int) Math.round(b.getX()) - pad, (int) Math.round(b.getY()) - pad, null);
 	}
 
-	/** Forgets every cached element picture; for tests. */
+	/** Forgets every cached element picture. */
 	static void clearSprites()
 	{
 		synchronized (SPRITES)

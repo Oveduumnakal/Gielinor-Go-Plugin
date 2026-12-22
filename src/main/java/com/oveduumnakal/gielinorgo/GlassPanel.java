@@ -33,17 +33,10 @@ final class GlassPanel
 	/** How many still layers the cache keeps. */
 	static final int CAPACITY = 24;
 
-	private static final Map<Key, BufferedImage> STILLS = new LinkedHashMap<Key, BufferedImage>(CAPACITY + 1, 0.75f,
-		true)
-	{
-		private static final long serialVersionUID = 1L;
+	/** How many bytes of still layers the cache keeps, and of baked washes. */
+	static final long MAX_BYTES = 32L * 1024 * 1024;
 
-		@Override
-		protected boolean removeEldestEntry(Map.Entry<Key, BufferedImage> eldest)
-		{
-			return size() > CAPACITY;
-		}
-	};
+	private static final PictureCache<Key> STILLS = new PictureCache<>(CAPACITY, MAX_BYTES);
 
 	private static final Map<TamedKey, BufferedImage> TAMED = new LinkedHashMap<TamedKey, BufferedImage>(17, 0.75f,
 		true)
@@ -57,17 +50,7 @@ final class GlassPanel
 		}
 	};
 
-	private static final Map<BakedKey, BufferedImage> BAKED = new LinkedHashMap<BakedKey, BufferedImage>(17, 0.75f,
-		true)
-	{
-		private static final long serialVersionUID = 1L;
-
-		@Override
-		protected boolean removeEldestEntry(Map.Entry<BakedKey, BufferedImage> eldest)
-		{
-			return size() > 12;
-		}
-	};
+	private static final PictureCache<BakedKey> BAKED = new PictureCache<>(12, MAX_BYTES);
 
 	private static int paints;
 
@@ -294,12 +277,18 @@ final class GlassPanel
 		return cached;
 	}
 
-	/** Forgets every cached still layer and tamed wash; for tests and the cost test. */
+	/** Forgets every cached still layer and tamed wash. */
 	static synchronized void clear()
 	{
 		STILLS.clear();
 		TAMED.clear();
 		BAKED.clear();
+	}
+
+	/** @return how many bytes of still layers and baked washes are kept; for tests */
+	static synchronized long cachedBytes()
+	{
+		return STILLS.bytes() + BAKED.bytes();
 	}
 
 	/** @return how many times a still layer has been painted since the start; for tests */

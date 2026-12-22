@@ -399,6 +399,7 @@ public class GielinorGoPlugin extends Plugin
 		clientThread.invoke(follower::remove);
 		clientThread.invoke(effects::clear);
 		clientThread.invoke(jarFlight::clear);
+		clientThread.invoke(GielinorGoPlugin::forgetPictures);
 		overlayManager.remove(jarFlight);
 		overlayManager.remove(wildOverlay);
 		overlayManager.remove(floatingText);
@@ -413,6 +414,14 @@ public class GielinorGoPlugin extends Plugin
 		ledger.reset();
 		stepCounter.reset();
 		actionSteps.reset();
+	}
+
+	/** Frees the pictures the glass look keeps between frames, which would otherwise outlive the plugin (#579). */
+	private static void forgetPictures()
+	{
+		SoftShadows.clear();
+		GlassPanel.clear();
+		GlassStyle.clearSprites();
 	}
 
 	/**
@@ -568,6 +577,7 @@ public class GielinorGoPlugin extends Plugin
 		jarFlight.clear();
 		bodies.clear();
 		hideBubbles();
+		forgetClickAreas();
 		tracker.clear();
 		bankSpots.clear();
 		game.setBankNear(false);
@@ -4261,6 +4271,28 @@ public class GielinorGoPlugin extends Plugin
 		window.shell().close(now, ShellMotion.Phase.COMBAT_CLOSE);
 		Rectangle b = window.screenBounds();
 		showNotice(NoticeMessage.CLOSED_BATTLE, b.x + b.width / 2, b.y + b.height / 2);
+	}
+
+	/**
+	 * Takes back every place that takes clicks, for logout and world hop. They are otherwise only refreshed while their
+	 * overlay is drawn, and nothing is drawn on the login screen.
+	 */
+	private void forgetClickAreas()
+	{
+		if (window != null)
+			window.hidden();
+
+		if (windowToggle != null)
+			windowToggle.hidden();
+
+		if (battleControls != null)
+			battleControls.hidden();
+
+		if (quickNavView != null)
+			quickNavView.clear();
+
+		if (followerView != null)
+			followerView.clear();
 	}
 
 	/** Closes the painted window at once, for logout and world hop. */

@@ -203,6 +203,15 @@ final class GoWindow extends Overlay
 	}
 
 	/**
+	 * Takes the published view back, so nothing is clickable or takes keys. RuneLite draws no overlay on the login
+	 * screen, so the view of the last frame would otherwise stay in force there (#576).
+	 */
+	void hidden()
+	{
+		view = WindowView.CLOSED;
+	}
+
+	/**
 	 * Says where the jar button is, which the window opens from and closes into in the Shard looks.
 	 *
 	 * @param button the button's bounds on the canvas, or null while it is not shown
