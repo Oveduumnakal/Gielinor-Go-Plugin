@@ -2118,6 +2118,7 @@ public class GielinorGoPlugin extends Plugin
 		BattleState state = battle.state();
 		Combatant first = state.mine();
 		boolean leadFirst = !battle.fighters().isEmpty() && battle.fighters().get(0) == game.followerCreature();
+		stage.endIfOver();
 		boolean staged = config.battleAnimations() && !stage.active()
 			&& arena.startOpen(state.foe().speciesKey(), first.speciesKey(), first.isGilded(), first.npcId(),
 				leadFirst);
@@ -2893,6 +2894,7 @@ public class GielinorGoPlugin extends Plugin
 		if (result != null)
 			closeWindowForBattle();
 
+		stage.endIfOver();
 		boolean staged = result != null && allowScene && config.battleAnimations() && !stage.active()
 			&& arena.start(result.duels(), result.leadFirst(), result.rival());
 		if (!staged)
@@ -3041,7 +3043,7 @@ public class GielinorGoPlugin extends Plugin
 		steerWild = wildId;
 		steerHome = null;
 		WildBody body = bodies.get(wildId);
-		boolean staged = body != null && config.battleAnimations() && !arena.active() && !stage.active()
+		boolean staged = body != null && config.battleAnimations() && !arena.active()
 			&& stage.startOpen(body, opening);
 		if (body != null)
 			noteUnreachable(wildId, body);
@@ -3103,6 +3105,7 @@ public class GielinorGoPlugin extends Plugin
 		Combatant first = state.mine();
 		List<Creature> fighters = battle.fighters();
 		boolean leadFirst = fighters.get(0) == game.followerCreature();
+		stage.endIfOver();
 		boolean staged = config.battleAnimations() && !stage.active()
 			&& arena.startOpen(state.foe().speciesKey(), first.speciesKey(), first.isGilded(), first.npcId(),
 				leadFirst, battle.rival());
