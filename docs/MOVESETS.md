@@ -314,7 +314,6 @@ Each move is followed by the level it is learned at.
 | Cow | 2 | CRUSH | beast | Bite 1, Claw 8, Intimidate 12, Pounce 18, Quicken 26, Maul 32 |
 | Cow calf | 2 | CRUSH | beast | Bite 1, Claw 8, Intimidate 12, Pounce 18, Quicken 26, Maul 32 |
 | Crab | 23 | CRUSH | crawler | Pincer 1, Sting 9, Stone skin 14, Shell bash 20, Toxic spit 26, Lunge 34 |
-| Crandor shark | 31 | SLASH | aquatic | Bite 1, Tentacle lash 10, Ink cloud 15, Crush 22, Purify 28, Wave crash 36 |
 | Crawling Hand | 12 | CRUSH | default_crush | Punch 1, Kick 8, Stone skin 14, Slam 20, Smash 35 |
 | Crazy archaeologist | 204 | RANGED | default_ranged | Throw 1, Aimed shot 10, Quicken 14, Rapid fire 22, Piercing bolt 38 |
 | Crimson swift | 1 | STAB | bird | Peck 1, Claw 8, Quicken 12, Dive 20, Mend 24, Rend 34 |
@@ -432,7 +431,6 @@ Each move is followed by the level it is learned at.
 | Experiment | 51 | STAB | default_stab | Stab 1, Jab 8, Focus 14, Thrust 20, Impale 35 |
 | Experiment No.2 | 109 | STAB | default_stab | Stab 1, Jab 8, Focus 14, Thrust 20, Impale 35 |
 | Ezekiel | 984 | MAGIC | default_magic | Magic bolt 1, Hex 8, Mend 14, Arcane blast 20, Weaken 26, Arcane surge 38 |
-| Famished shark | 16 | SLASH | aquatic | Bite 1, Tentacle lash 10, Ink cloud 15, Crush 22, Purify 28, Wave crash 36 |
 | Farmer | 7 | STAB | default_stab | Stab 1, Jab 8, Focus 14, Thrust 20, Impale 35 |
 | Fear reaper | 55 | SLASH | default_slash | Slash 1, Slice 8, Focus 14, Cleave 20, Eviscerate 35 |
 | Feral Vampyre | 130 | SLASH | undead | Rusty slash 1, Bone crush 10, Curse 14, Grave chill 20, Soul leech 26, Rend 34 |
@@ -636,7 +634,6 @@ Each move is followed by the level it is learned at.
 | Kalphite Queen | 333 | STAB | crawler | Pincer 1, Sting 9, Stone skin 14, Shell bash 20, Toxic spit 26, Lunge 34 |
 | Kalphite Soldier | 85 | CRUSH | crawler | Pincer 1, Sting 9, Stone skin 14, Shell bash 20, Toxic spit 26, Lunge 34 |
 | Kalphite Worker | 28 | CRUSH | crawler | Pincer 1, Sting 9, Stone skin 14, Shell bash 20, Toxic spit 26, Lunge 34 |
-| Karamjan tiger shark | 25 | SLASH | aquatic | Bite 1, Tentacle lash 10, Ink cloud 15, Crush 22, Purify 28, Wave crash 36 |
 | Karil the Tainted | 98 | RANGED | default_ranged | Throw 1, Aimed shot 10, Quicken 14, Rapid fire 22, Piercing bolt 38 |
 | Keef | 178 | CRUSH | default_crush | Punch 1, Kick 8, Stone skin 14, Slam 20, Smash 35 |
 | Kephri | 341 | MAGIC | default_magic | Magic bolt 1, Hex 8, Mend 14, Arcane blast 20, Weaken 26, Arcane surge 38 |

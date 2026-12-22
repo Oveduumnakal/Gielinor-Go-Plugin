@@ -349,3 +349,5 @@ A Creature Log, daily tasks and daily events give you goals.
 
 - **Wiki markup in names.** "Zombies&" is now Zombies Champion, and 14 examine texts no longer show raw wiki
   code. (#594)
+- **Sharks that could not be drawn.** Crandor shark, Famished shark and Karamjan tiger shark existed only in the
+  Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)
