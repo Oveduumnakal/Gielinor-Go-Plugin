@@ -776,7 +776,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Offer a friend one of your creatures or eggs, for one of theirs or as a gift. They see the offer on your card
   and choose Accept or Decline, and nothing changes hands until they accept. A traded creature keeps its level,
-  and an egg keeps the walking already done. Rolls and temperament travel with it, and the offer shows the rating. Jars cannot be traded. Promised creatures and eggs cannot be released or hatched until the trade ends. If your friend confirms while you are in a battle, your half waits until it ends, and it still happens if the creature you promised faints in it. There is no server to referee, so a trade
+  and an egg keeps the walking already done. Rolls and temperament travel with it, and the offer shows the rating. Jars cannot be traded. During an Elite run a new creature can only go to Storage, so a swap of a team creature is refused while Storage is full. Promised creatures and eggs cannot be released or hatched until the trade ends. If your friend confirms while you are in a battle, your half waits until it ends, and it still happens if the creature you promised faints in it. There is no server to referee, so a trade
   can complete on one side only: if either player leaves the party, logs out or changes world in the middle of a
   trade, one creature can end up with both of you while the other one is lost.
 

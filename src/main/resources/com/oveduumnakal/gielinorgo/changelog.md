@@ -340,3 +340,5 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Friend battle timer.** The seconds in the title of a turn-by-turn friend battle now count down. (#582)
 - **Trades and fainting.** A creature you promised in a trade that faints in a battle before your half is made is
   still swapped, so the trade no longer copies one creature and loses the other. (#587)
+- **Trades during an Elite run.** A creature swap is now refused when Storage is full during an Elite run, instead of
+  losing the incoming creature. (#588)
