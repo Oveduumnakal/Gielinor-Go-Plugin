@@ -342,3 +342,6 @@ A Creature Log, daily tasks and daily events give you goals.
   still swapped, so the trade no longer copies one creature and loses the other. (#587)
 - **Trades during an Elite run.** A creature swap is now refused when Storage is full during an Elite run, instead of
   losing the incoming creature. (#588)
+
+- **Wiki markup in names.** "Zombies&" is now Zombies Champion, and 14 examine texts no longer show raw wiki
+  code. (#594)

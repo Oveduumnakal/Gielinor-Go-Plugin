@@ -1051,7 +1051,7 @@
 {"name":"Zombie pirate","level":34,"style":"CRUSH","traits":["UNHOLY","AQUATIC"],"ids":[13492,13493,13490,13491,13489,563,564,565,566,567,568,569,570,571,572,573,574,575,576,577,578,579,580,581,582,583,584,585,586,587,588,589,590,591,592,593,594,595,596,597,598,599,613,614,615,616,617,618],"stats":[1.08,0.88,1.03,1.04]},
 {"name":"Zombie rat","level":3,"style":"STAB","traits":["UNHOLY"],"ids":[3969,3971,3970],"stats":[1.08,1.04,0.91,0.95]},
 {"name":"Zombie swab","level":55,"style":"CRUSH","traits":["UNHOLY"],"ids":[619,621,620,623,622,624],"stats":[0.93,0.94,1.13,0.97]},
-{"name":"Zombies&","level":51,"style":"STAB","ids":[3359],"stats":[1.02,0.89,1.1,0.96]},
+{"name":"Zombies Champion","level":51,"style":"STAB","ids":[3359],"stats":[1.02,0.89,1.1,0.96]},
 {"name":"Zulrah","level":725,"style":"RANGED","traits":["FAST","LARGE","POISONOUS"],"ids":[2042,2043,2044],"stats":[0.92,0.99,1.0,1.25]},
 {"name":"Zygomite","level":86,"style":"MAGIC","traits":["SLAYER"],"ids":[1024,537],"stats":[0.98,0.98,1.2,0.97]}
 ]

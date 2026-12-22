@@ -12,11 +12,13 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.google.gson.Gson;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -69,6 +71,21 @@ public class ExamineTableTest
 
 			assertNotNull(entry.name() + " has no examine line", line);
 			assertTrue(entry.name() + " has an empty line", !line.isEmpty());
+		}
+	}
+
+	/** The wiki's HTML codes, bold and italic marks and {@code [sic]} notes never reach the player (#594). */
+	@Test
+	public void noNameOrExamineLineCarriesWikiMarkup() throws IOException
+	{
+		Pattern markup = Pattern.compile("&#|&[a-z]+;|''|\\[sic\\]|\\[\\[|<|\u2022|&$");
+		ExamineTable table = bundledExamine();
+		for (Species entry : bundledSpecies().all())
+		{
+			assertFalse(entry.name(), markup.matcher(entry.name()).find());
+			String line = table.textFor(entry.key());
+			if (line != null)
+				assertFalse(entry.name() + ": " + line, markup.matcher(line).find());
 		}
 	}
 
