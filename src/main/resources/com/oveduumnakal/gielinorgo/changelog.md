@@ -354,3 +354,5 @@ A Creature Log, daily tasks and daily events give you goals.
   code. (#594)
 - **Berries from battles.** Battle wins drop the berries your Farming level allows from login, not only after you
   train Farming, and another account's level is no longer used. (#590)
+- **Sharks that could not be drawn.** Crandor shark, Famished shark and Karamjan tiger shark existed only in the
+  Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)

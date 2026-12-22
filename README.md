@@ -58,7 +58,7 @@ work, then you pick one of **5 starter creatures**, one for each combat style: a
 cards: Imp, Gnome Archer, Wizard, Bat and Frog, with the Wizard selected" width="660">
 </p>
 
-### 🐉 1,055 creatures, including 73 bosses
+### 🐉 1,052 creatures, including 73 bosses
 
 Any monster you can fight can turn wild, from chickens to Hunter creatures like kebbits and implings. Kill a real boss
 and you can get its **egg**: always on the first kill, then one kill in 20. Hatch Vorkath, the Great Olm, or Verzik
