@@ -388,7 +388,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   box does and are dim until it is your turn. A wild battle that plays itself offers **Switch**, **Item** and **Run**;
   a switch takes the place of your creature's next attack. The bubbles pop out one after another and go back the same
   way. A click on Item, the backpack, opens your items: click the one to use, then the creature if it would help
-  several. Wild creature bubbles come first when both would show. The **Follower bubbles** setting turns them off.
+  several. Wild creature bubbles come first when both would show. Neither kind opens while the bank or another
+  interface is under your mouse. The **Follower bubbles** setting turns them off.
 
 - **Using an item in a battle that plays itself**
 

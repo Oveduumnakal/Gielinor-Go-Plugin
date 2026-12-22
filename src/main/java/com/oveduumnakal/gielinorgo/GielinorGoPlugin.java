@@ -955,7 +955,7 @@ public class GielinorGoPlugin extends Plugin
 			}
 
 			bubbleTick(mouse, overScene, menuOpen);
-			followerBubbleTick(mouse, menuOpen);
+			followerBubbleTick(mouse, overScene, menuOpen);
 			if (mouse != null && !menuOpen && followerView.covers(mouse.getX(), mouse.getY()) && !dragKey.held())
 			{
 				client.getMenu().setMenuEntries(new MenuEntry[0]);
@@ -1193,20 +1193,21 @@ public class GielinorGoPlugin extends Plugin
 
 	/**
 	 * Moves the follower bubbles on by one client tick. A wild creature's bubbles win over these out of battle, and
-	 * they stay away while the pointer is over the painted window. A failure turns them off for the session; the
-	 * window, the battle box and the hotkeys do everything they do.
+	 * they stay away while the pointer is over the painted window, the bank or another interface. A failure turns them
+	 * off for the session; the window, the battle box and the hotkeys do everything they do.
 	 *
 	 * @param mouse the pointer on the canvas, or null when it is outside it
+	 * @param overScene whether the pointer is over the game view and no interface
 	 * @param menuOpen whether the game's menu is open, which leaves the bubbles as they are
 	 */
-	private void followerBubbleTick(net.runelite.api.Point mouse, boolean menuOpen)
+	private void followerBubbleTick(net.runelite.api.Point mouse, boolean overScene, boolean menuOpen)
 	{
 		if (menuOpen)
 			return;
 
 		try
 		{
-			StageAnchors.Spot spot = followerBubblesWanted(mouse) ? followerSpot() : null;
+			StageAnchors.Spot spot = followerBubblesWanted(mouse, overScene) ? followerSpot() : null;
 			net.runelite.api.Point head = spot == null ? null
 				: Perspective.localToCanvas(client, spot.point(), spot.plane(),
 					spot.height() + WildOverlay.TAG_HEIGHT_OFFSET);
@@ -1241,9 +1242,12 @@ public class GielinorGoPlugin extends Plugin
 		}
 	}
 
-	private boolean followerBubblesWanted(net.runelite.api.Point mouse)
+	private boolean followerBubblesWanted(net.runelite.api.Point mouse, boolean overScene)
 	{
 		if (!config.followerBubbles() || followerBubblesFailed || !loaded || !saveLive() || mouse == null)
+			return false;
+
+		if (!overScene && !followerView.covers(mouse.getX(), mouse.getY()))
 			return false;
 
 		if (window.shell().isOpen() && window.screenBounds().contains(mouse.getX(), mouse.getY()))
