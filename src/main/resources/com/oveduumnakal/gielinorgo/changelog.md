@@ -293,6 +293,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
 - **Saves.** Closing the client, switching profile or turning the plugin off no longer loses progress or writes
   into the wrong save, and a waiting boss egg stays with its own save. (#126, #127, #131, #132)
+- **Beaten creatures lie down.** A jar that breaks right after the winning blow no longer leaves the beaten creature
+  standing. (#627)
 - **Daily rules.** Setting the clock back no longer resets daily tasks or rematch rewards, the starter offer stays
   the same after a relog, and the first XP drop after turning the plugin on trains your team. (#141, #142, #149)
 - **Friend battles.** A chosen-turns battle no longer stops at the start, a late accept no longer ends the battle
