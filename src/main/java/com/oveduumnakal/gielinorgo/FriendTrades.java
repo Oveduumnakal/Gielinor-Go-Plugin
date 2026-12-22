@@ -681,10 +681,11 @@ final class FriendTrades implements GoGame.TradeLocks
 
 	/**
 	 * Makes the player's half of a swap the friend has just confirmed. The asked creature may have gained XP or
-	 * evolved since the player agreed: the friend already holds the agreed description, so the swap goes ahead as
-	 * long as the player still owns it. A promised item cannot be released and its room is reserved, so the checks
-	 * here are a last guard. The friend has already swapped, so the swap is never refused for a battle: while one
-	 * is on it is held, and {@link #expire()} makes it once the battle ends.
+	 * evolved since the player agreed, or fainted in a battle that held the swap back: the friend already holds the
+	 * agreed description, so the swap goes ahead as long as the player still owns it (#587). A promised item cannot
+	 * be released and its room is reserved, so the checks here are a last guard. The friend has already swapped, so
+	 * the swap is never refused for a battle: while one is on it is held, and {@link #expire()} makes it once the
+	 * battle ends.
 	 *
 	 * @param message the confirmation
 	 * @param senderName the friend's name
@@ -710,7 +711,7 @@ final class FriendTrades implements GoGame.TradeLocks
 	private boolean swapConfirmed(long sender, Incoming offer, String senderName)
 	{
 		incoming.remove(sender);
-		boolean kept = offer.asked == null || owns(offer.asked) && offer.asked.tradeable();
+		boolean kept = offer.asked == null || owns(offer.asked);
 		if (!kept || !roomFor(offer.theirs, offer.asked))
 		{
 			send(GielinorGoPartyMessage.REFUSE, sender, offer.id);

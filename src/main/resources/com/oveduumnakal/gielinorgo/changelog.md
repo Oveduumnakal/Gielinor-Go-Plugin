@@ -310,6 +310,8 @@ A Creature Log, daily tasks and daily events give you goals.
   when the status ends, a reply waits until a melee attacker is back on its spot, defeated creatures lie on top of
   the ground, and a shortened team battle always shows both creatures attacking. (#133, #137, #138, #199, #200,
   #201)
+- **A clean switch.** The creature that steps in during a battle no longer wears the status tag or health bar of
+  the one it replaces. (#592)
 - **Spell projectiles.** Bind, Hex, Flame Lash and Hellfire show their own bolt instead of the Fire Strike
   bolt. (#197)
 - **World.** The follower and the arena foe stay on your side of walls, projectile colours no longer change other
@@ -331,10 +333,12 @@ A Creature Log, daily tasks and daily events give you goals.
   of finishing as text only. (#574)
 - **Memory when resizing.** Dragging the window larger and smaller in a glass look no longer keeps hundreds of MB
   of pictures, and turning the plugin off frees them. (#579)
+- **The right creature on stage.** When your lead is too tired to fight, the battle scene now shows the creature
+  that fights in its place. (#575)
 - **Memory after the intro.** The intro's moving pictures are let go when it closes, instead of holding up to
   300 MB. (#580)
 - **Friend battle time-outs.** A turn-by-turn friend battle no longer ends with "Your friend stopped answering" when
   your own time runs out and your attack knocks out their creature. (#581)
 - **Friend battle timer.** The seconds in the title of a turn-by-turn friend battle now count down. (#582)
-- **A clean switch.** The creature that steps in during a battle no longer wears the status tag or health bar of
-  the one it replaces. (#592)
+- **Trades and fainting.** A creature you promised in a trade that faints in a battle before your half is made is
+  still swapped, so the trade no longer copies one creature and loses the other. (#587)

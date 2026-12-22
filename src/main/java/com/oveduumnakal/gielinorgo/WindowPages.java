@@ -72,6 +72,7 @@ final class WindowPages implements WindowShell.PageActions
 
 	/** The Controls dialog's text: which keys do what. */
 	static final String CONTROLS_TEXT = "Left/Right: switch tab\nUp/Down: select\nEnter: press\nEsc: go back or close\n"
+		+ "Page Up/Down, Home/End: move through a long list\n"
 		+ "In a menu: Up/Down move, Enter choose, Esc close\n"
 		+ "In a dialog: Left/Right pick, Enter confirm, Esc cancel\n"
 		+ "In a text box: type, Enter save, Esc cancel";

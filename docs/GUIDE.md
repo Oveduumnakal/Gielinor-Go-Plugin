@@ -776,7 +776,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Offer a friend one of your creatures or eggs, for one of theirs or as a gift. They see the offer on your card
   and choose Accept or Decline, and nothing changes hands until they accept. A traded creature keeps its level,
-  and an egg keeps the walking already done. Rolls and temperament travel with it, and the offer shows the rating. Jars cannot be traded. Promised creatures and eggs cannot be released or hatched until the trade ends. There is no server to referee, so a trade
+  and an egg keeps the walking already done. Rolls and temperament travel with it, and the offer shows the rating. Jars cannot be traded. Promised creatures and eggs cannot be released or hatched until the trade ends. If your friend confirms while you are in a battle, your half waits until it ends, and it still happens if the creature you promised faints in it. There is no server to referee, so a trade
   can complete on one side only: if either player leaves the party, logs out or changes world in the middle of a
   trade, one creature can end up with both of you while the other one is lost.
 
@@ -913,10 +913,12 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Keyboard and controller**
 
   Click the window to give it focus, and the keys go to it instead of the game: Left and Right change tab (in the
-  first-run intro they move the highlight instead), Up and Down move the highlight, Enter or Space press it, Esc goes back and then closes, and Backspace goes back without
-  closing. Click in the game world and the arrow keys and Enter go back to the game; typing in chat is never touched.
-  Turn this off with **Window keyboard**, and set **Open window key** to open and close the window from the keyboard
-  (not set by default). **Controls** in the Party page's **More** menu lists every key.
+  first-run intro they move the highlight instead), Up and Down move the highlight, Page Up, Page Down, Home and End
+  move through the long lists (Collection, Storage and Battle), Enter or Space press it, Esc goes back and then
+  closes, and Backspace goes back without closing. Click in the game world and the arrow keys and Enter go back to the
+  game; typing in chat is never touched. Turn this off with **Window keyboard**, and set **Open window key** to open
+  and close the window from the keyboard (not set by default). **Controls** in the Party page's **More** menu lists
+  every key.
 
   A suggested Steam Input layout: D-pad to the arrow keys, A to Enter, B to Escape, and the left and right bumpers to
   Left and Right. That plays the window like a Pokemon menu.

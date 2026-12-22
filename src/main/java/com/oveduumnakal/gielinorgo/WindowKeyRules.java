@@ -26,7 +26,7 @@ final class WindowKeyRules
 		/** The window is closed, unfocused or has its keyboard turned off: every key belongs to the game. */
 		NONE,
 
-		/** The tabs and the page: Left, Right, Up, Down, Enter, Space, Esc and Backspace. */
+		/** The tabs and the page: the arrows, Page Up, Page Down, Home, End, Enter, Space, Esc and Backspace. */
 		WINDOW,
 
 		/** A context menu is open: Up, Down, Enter, Space, Esc and Backspace. */
@@ -54,8 +54,8 @@ final class WindowKeyRules
 			case FIELD:
 				return TextBox.takes(keyCode, modifiers);
 			case WINDOW:
-				return !chorded(modifiers) && (horizontal(keyCode) || vertical(keyCode) || confirm(keyCode)
-					|| back(keyCode));
+				return !chorded(modifiers) && (horizontal(keyCode) || vertical(keyCode) || paging(keyCode)
+					|| confirm(keyCode) || back(keyCode));
 			case MENU:
 				return !chorded(modifiers) && (horizontal(keyCode) || vertical(keyCode) || confirm(keyCode)
 					|| back(keyCode));
@@ -153,6 +153,12 @@ final class WindowKeyRules
 	private static boolean vertical(int keyCode)
 	{
 		return keyCode == KeyEvent.VK_UP || keyCode == KeyEvent.VK_DOWN;
+	}
+
+	private static boolean paging(int keyCode)
+	{
+		return keyCode == KeyEvent.VK_PAGE_UP || keyCode == KeyEvent.VK_PAGE_DOWN || keyCode == KeyEvent.VK_HOME
+			|| keyCode == KeyEvent.VK_END;
 	}
 
 	private static boolean confirm(int keyCode)

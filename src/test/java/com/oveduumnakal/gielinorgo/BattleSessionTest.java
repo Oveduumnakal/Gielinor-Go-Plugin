@@ -101,6 +101,30 @@ public class BattleSessionTest
 	}
 
 	@Test
+	public void theCreatureThatOpensForATiredLeadStandsInForTheFollower()
+	{
+		game.data().team.add(new Creature("goblin", 14, now));
+		game.data().team.add(new Creature("king black dragon", 60, now));
+		lead().hpFraction = 0.10;
+		lead().hpStampMs = now;
+
+		BattleSession session = game.startAutoBattle(wild(CHICKEN, 12, 1));
+
+		assertEquals(fighter(session, 0), session.standIn(game.followerCreature()));
+		assertEquals("king black dragon", session.standIn(game.followerCreature()).speciesKey());
+	}
+
+	@Test
+	public void aRestedLeadOpensWithoutAStandIn()
+	{
+		game.data().team.add(new Creature("goblin", 14, now));
+
+		BattleSession session = game.startAutoBattle(wild(CHICKEN, 12, 1));
+
+		assertNull(session.standIn(game.followerCreature()));
+	}
+
+	@Test
 	public void aSwitchedInCreatureArrivesWithItsOwnHealthBeforeTheCounterAttack()
 	{
 		game.data().team.add(new Creature("goblin", 14, now));

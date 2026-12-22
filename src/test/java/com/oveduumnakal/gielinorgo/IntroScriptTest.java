@@ -87,6 +87,18 @@ public class IntroScriptTest
 	}
 
 	@Test
+	public void theBeatenCreatureTextsMatchTheNumberTheGameUses()
+	{
+		assertEquals(1.5, CatchRules.KNOCKED_OUT_BONUS, 0.0);
+		assertTrue(script.lines(false)
+			.stream()
+			.anyMatch(line -> line.text() != null && line.text()
+				.contains("your jars are 1.5 times as effective")));
+		assertTrue(BattleDemo.caption(false, BattleDemo.steps(false) - 1)
+			.contains("1.5 times as effective"));
+	}
+
+	@Test
 	public void anUnsoundFileLoadsAsNothing()
 	{
 		String noEnding = "{\"lines\":[{\"section\":1,\"speaker\":\"WOM\",\"text\":\"a\"}]}";

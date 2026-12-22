@@ -202,7 +202,7 @@ final class BattleDemo
 		"Your creature fights on its own",
 		"Hover your creature to use an item",
 		"It wins, and the foe is knocked out",
-		"Throw a jar: twice as effective now"};
+		"Throw a jar: 1.5 times as effective now"};
 
 	private static final String[] TURN_BASED = {
 		"Hover a wild creature, then click Battle",
