@@ -252,6 +252,19 @@ final class BattleSession
 	}
 
 	/**
+	 * Finds the creature a scene must put in the follower's place as the battle opens. That is the creature that
+	 * opens, when it is not the one following the player, as when the lead is too tired to fight. Only meant for
+	 * the start of a battle.
+	 *
+	 * @param follower the creature that follows the player
+	 * @return the combatant that steps in, or null when the follower opens
+	 */
+	Combatant standIn(Creature follower)
+	{
+		return fighters.get(0) == follower ? null : state.mine();
+	}
+
+	/**
 	 * Tells whether a fighter has lost health since the last time it was written to its saved creature.
 	 *
 	 * @param place the fighter's place in the team
