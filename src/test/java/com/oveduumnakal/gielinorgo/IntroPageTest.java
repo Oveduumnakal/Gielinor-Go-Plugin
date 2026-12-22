@@ -21,6 +21,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -403,6 +404,31 @@ public class IntroPageTest
 		assertFalse(second.equals(third));
 		assertEquals(second, words());
 		assertEquals(0, finished);
+	}
+
+	private String highlighted()
+	{
+		Hit hit = rig.shell.focus()
+			.highlighted();
+		return hit.id();
+	}
+
+	@Test
+	public void leftAndRightMoveTheHighlightAndKeepTheIntroOpen()
+	{
+		invite();
+		readTo(IntroScript.Kind.BATTLE_TYPE);
+		WindowTab tab = rig.shell.tab();
+
+		key(KeyEvent.VK_RIGHT);
+		String first = highlighted();
+		key(KeyEvent.VK_RIGHT);
+		assertNotEquals(first, highlighted());
+		key(KeyEvent.VK_LEFT);
+		assertEquals(first, highlighted());
+
+		assertNotNull("the intro stays on screen", rig.shell.introPage());
+		assertEquals(tab, rig.shell.tab());
 	}
 
 	@Test

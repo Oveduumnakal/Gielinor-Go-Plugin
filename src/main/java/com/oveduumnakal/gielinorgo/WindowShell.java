@@ -752,9 +752,18 @@ final class WindowShell
 		}
 	}
 
-	/** Space and Enter move the intro on and Backspace goes back, unless one of its buttons has the highlight. */
+	/**
+	 * Space and Enter move the intro on and Backspace goes back, unless one of its buttons has the highlight. Left and
+	 * Right move the highlight between the cards, so they never change the tab under the intro (#585).
+	 */
 	private boolean introKey(int keyCode, long nowMs)
 	{
+		if (keyCode == KeyEvent.VK_LEFT || keyCode == KeyEvent.VK_RIGHT)
+		{
+			focus.move(keyCode == KeyEvent.VK_LEFT ? -1 : 1);
+			return true;
+		}
+
 		if (keyCode == KeyEvent.VK_BACK_SPACE)
 		{
 			intro.back(nowMs);

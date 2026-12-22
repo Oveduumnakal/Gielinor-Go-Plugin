@@ -388,7 +388,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   box does and are dim until it is your turn. A wild battle that plays itself offers **Switch**, **Item** and **Run**;
   a switch takes the place of your creature's next attack. The bubbles pop out one after another and go back the same
   way. A click on Item, the backpack, opens your items: click the one to use, then the creature if it would help
-  several. Wild creature bubbles come first when both would show. The **Follower bubbles** setting turns them off.
+  several. Wild creature bubbles come first when both would show. Neither kind opens while the bank or another
+  interface is under your mouse. The **Follower bubbles** setting turns them off.
 
 - **Using an item in a battle that plays itself**
 
@@ -480,7 +481,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Right-click a creature in Storage and choose **Release**, or press **Select** at the top of the Storage page, tick
   as many creatures as you like and press **Release selected**. Filter first, then **Tick all shown**, to release a
-  whole set at once. One confirm lists the names and the total XP. Your
+  whole set at once. One confirm lists the first 10 names, counts the rest and shows the total XP. Your
   lead creature gains creature XP for each one: 20 plus 4 for every level of the released creature, times 1 for a
   Common, 1.5 for an Uncommon, 2 for a Rare, 3 for an Epic and 4 for a Legendary. A Level 10 Common pays 60 XP. The
   XP counts like any other, so it can level the lead, teach it moves and evolve it. A release never pays jars or
@@ -911,8 +912,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Keyboard and controller**
 
-  Click the window to give it focus, and the keys go to it instead of the game: Left and Right change tab, Up and
-  Down move the highlight, Enter or Space press it, Esc goes back and then closes, and Backspace goes back without
+  Click the window to give it focus, and the keys go to it instead of the game: Left and Right change tab (in the
+  first-run intro they move the highlight instead), Up and Down move the highlight, Enter or Space press it, Esc goes back and then closes, and Backspace goes back without
   closing. Click in the game world and the arrow keys and Enter go back to the game; typing in chat is never touched.
   Turn this off with **Window keyboard**, and set **Open window key** to open and close the window from the keyboard
   (not set by default). **Controls** in the Party page's **More** menu lists every key.
