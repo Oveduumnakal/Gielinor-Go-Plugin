@@ -43,6 +43,7 @@ final class FollowerBubbleView extends Overlay implements MouseListener
 	private final Tooltip tooltip = new Tooltip();
 	private volatile List<FollowerBubbles.Dot> shown = Collections.emptyList();
 	private boolean taken;
+	private BooleanSupplier gameMenu = () -> false;
 
 	/**
 	 * Creates the view.
@@ -126,13 +127,24 @@ final class FollowerBubbleView extends Overlay implements MouseListener
 		return null;
 	}
 
+	/**
+	 * Says when the game's own right-click menu is open. A press then belongs to that menu, also where it
+	 * covers a bubble (#600).
+	 *
+	 * @param open asked on the UI thread for each event
+	 */
+	void gameMenu(BooleanSupplier open)
+	{
+		this.gameMenu = open;
+	}
+
 	@Override
 	public MouseEvent mousePressed(MouseEvent event)
 	{
 		taken = false;
 		int button = event.getButton();
-		if (dragHeld.getAsBoolean() || button != MouseEvent.BUTTON1 && button != MouseEvent.BUTTON3
-			|| !covers(event.getX(), event.getY()))
+		if (dragHeld.getAsBoolean() || gameMenu.getAsBoolean()
+			|| button != MouseEvent.BUTTON1 && button != MouseEvent.BUTTON3 || !covers(event.getX(), event.getY()))
 			return event;
 
 		taken = true;

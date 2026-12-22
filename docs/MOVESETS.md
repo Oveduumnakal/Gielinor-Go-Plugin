@@ -1154,6 +1154,6 @@ Each move is followed by the level it is learned at.
 | Zombie pirate | 34 | CRUSH | undead | Rusty slash 1, Bone crush 10, Curse 14, Grave chill 20, Soul leech 26, Rend 34 |
 | Zombie rat | 3 | STAB | undead | Rusty slash 1, Bone crush 10, Curse 14, Grave chill 20, Soul leech 26, Rend 34 |
 | Zombie swab | 55 | CRUSH | undead | Rusty slash 1, Bone crush 10, Curse 14, Grave chill 20, Soul leech 26, Rend 34 |
-| Zombies& | 51 | STAB | undead | Rusty slash 1, Bone crush 10, Curse 14, Grave chill 20, Soul leech 26, Rend 34 |
+| Zombies Champion | 51 | STAB | undead | Rusty slash 1, Bone crush 10, Curse 14, Grave chill 20, Soul leech 26, Rend 34 |
 | Zulrah | 725 | RANGED | default_ranged | Throw 1, Aimed shot 10, Quicken 14, Rapid fire 22, Piercing bolt 38 |
 | Zygomite | 86 | MAGIC | default_magic | Magic bolt 1, Hex 8, Mend 14, Arcane blast 20, Weaken 26, Arcane surge 38 |
