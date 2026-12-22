@@ -4,18 +4,96 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.util.Random;
+
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
+import net.runelite.api.Client;
+import net.runelite.api.Model;
+import net.runelite.api.ModelData;
+import net.runelite.api.NPCComposition;
+import net.runelite.api.WorldView;
 
-/** Checks the size a wild creature's body is drawn at. */
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** Checks a wild creature's body: the size it is drawn at, and how it comes out of a jar. */
 public class WildBodyTest
 {
+	private static final long START_MS = 1_000_000L;
+
 	@Test
 	public void theBodyIsThreeQuartersOfTheRealSize()
 	{
 		assertEquals(96, WildBody.shrunk(128));
 		assertEquals(192, WildBody.shrunk(256));
 		assertEquals(1, WildBody.shrunk(0));
+	}
+
+	@Test
+	public void aBeatenCreatureThatBreaksFreeBeforeItFellGoesDown()
+	{
+		Client client = mock(Client.class);
+		ModelData data = modelData();
+		NPCComposition npc = npc();
+		when(client.loadModelData(anyInt())).thenReturn(data);
+		when(client.getNpcDefinition(anyInt())).thenReturn(npc);
+		WildEntry entry = new WildEntry(1, new Species("Goblin", 13, CombatType.STAB), 3, 3);
+		WildLife life = new WildLife(START_MS, new Random(1));
+		WildBody wild = new WildBody(client, AnimationTable.empty(), entry, life, 3200, 3200, 0, -1, -1, 0);
+		assertTrue(wild.build());
+		entry.markBattled(true);
+		assertFalse(wild.body().felled());
+
+		assertTrue(wild.beginCatch(CatchOutcome.BROKE_FREE, 0));
+		WorldView view = mock(WorldView.class);
+		for (int i = 0; i < 1_000 && wild.catching(); i++)
+			wild.clientTick(view, START_MS, false);
+
+		assertFalse(wild.catching());
+		assertEquals(WildLife.State.KNOCKED_OUT, life.state());
+		assertTrue(wild.body().felled());
+	}
+
+	private static NPCComposition npc()
+	{
+		NPCComposition npc = mock(NPCComposition.class);
+		when(npc.getModels()).thenReturn(new int[]{1});
+		when(npc.getSize()).thenReturn(1);
+		when(npc.getWidthScale()).thenReturn(128);
+		when(npc.getHeightScale()).thenReturn(128);
+		return npc;
+	}
+
+	private static ModelData modelData()
+	{
+		ModelData data = mock(ModelData.class);
+		Model lit = mock(Model.class);
+		float[] up = {0f, -100f, -50f};
+		when(data.shallowCopy()).thenReturn(data);
+		when(data.cloneVertices()).thenReturn(data);
+		when(data.cloneColors()).thenReturn(data);
+		when(data.cloneTransparencies(true)).thenReturn(data);
+		when(data.scale(anyInt(), anyInt(), anyInt())).thenReturn(data);
+		when(data.translate(anyInt(), anyInt(), anyInt())).thenReturn(data);
+		when(data.light()).thenReturn(lit);
+		when(data.getVerticesCount()).thenReturn(3);
+		when(data.getVerticesX()).thenReturn(new float[]{0f, 10f, -10f});
+		when(data.getVerticesY()).thenReturn(up);
+		when(data.getVerticesZ()).thenReturn(new float[]{0f, 5f, -5f});
+		when(data.getFaceCount()).thenReturn(1);
+		when(data.getFaceIndices1()).thenReturn(new int[]{0});
+		when(data.getFaceIndices2()).thenReturn(new int[]{1});
+		when(data.getFaceIndices3()).thenReturn(new int[]{2});
+		when(data.getFaceTransparencies()).thenReturn(new byte[1]);
+		when(data.getFaceColors()).thenReturn(new short[]{100});
+		when(lit.getVerticesX()).thenReturn(new float[3]);
+		when(lit.getVerticesY()).thenReturn(up);
+		when(lit.getVerticesZ()).thenReturn(new float[3]);
+		return data;
 	}
 }

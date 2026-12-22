@@ -47,6 +47,7 @@ final class BattleStage implements StageAnchors
 	private boolean steered;
 	private final DuelActing acting;
 	private int extraTicks;
+	private int heldTicks;
 
 	/**
 	 * Creates the stage with nothing playing.
@@ -256,6 +257,19 @@ final class BattleStage implements StageAnchors
 	}
 
 	/**
+	 * Hands over the game ticks the next attack was held since the last call, so its line can wait as long
+	 * ({@link NoticeBoard#delayNext(int)}).
+	 *
+	 * @return game ticks, 0 for none
+	 */
+	int takeHeldTicks()
+	{
+		int taken = heldTicks;
+		heldTicks = 0;
+		return taken;
+	}
+
+	/**
 	 * Moves the battle on by one game tick. Called once per game tick, before the battle lines are shown, so the
 	 * first line and the first blow come on the same tick.
 	 */
@@ -303,7 +317,7 @@ final class BattleStage implements StageAnchors
 		}
 
 		BattleTimeline.Step step = timeline.tick(follower.errandArrived(), acting.settled());
-		extraTicks += timeline.takeHeldTicks();
+		heldTicks += timeline.takeHeldTicks();
 		if (timeline.fightStarted() && !follower.errandArrived())
 			follower.arriveNow();
 

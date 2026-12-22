@@ -61,6 +61,7 @@ final class NoticeBoard
 	private final List<Notice> held = new ArrayList<>();
 	private int wait;
 	private int owed;
+	private int late;
 
 	/**
 	 * Shows a line straight away. When its head already has {@link #MAX_PER_HEAD} lines, the oldest one goes.
@@ -128,6 +129,18 @@ final class NoticeBoard
 			owed += extraTicks;
 	}
 
+	/**
+	 * Delays the line that shows next, for a blow that has to wait before it starts, so its line still floats as it
+	 * lands. It counts also while that line is not queued yet. Cleared by {@link #clear()}.
+	 *
+	 * @param ticks game ticks to add, 0 or less for none
+	 */
+	void delayNext(int ticks)
+	{
+		if (ticks > 0)
+			late += ticks;
+	}
+
 	/** @return whether no line waits to show, queued or held back, so the last one has been shown */
 	boolean idle()
 	{
@@ -162,6 +175,8 @@ final class NoticeBoard
 			return null;
 		}
 
+		wait += late;
+		late = 0;
 		if (wait > 0)
 		{
 			wait--;
@@ -185,6 +200,7 @@ final class NoticeBoard
 		held.clear();
 		wait = 0;
 		owed = 0;
+		late = 0;
 	}
 
 	/**

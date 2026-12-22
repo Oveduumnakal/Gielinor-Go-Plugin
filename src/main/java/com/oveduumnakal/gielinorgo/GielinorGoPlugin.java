@@ -2765,6 +2765,10 @@ public class GielinorGoPlugin extends Plugin
 
 		stage.gameTick();
 		noticeBoard.stretch(stage.takeExtraTicks());
+		int held = stage.takeHeldTicks();
+		if (!noticeBoard.idle() || !pendingLines.isEmpty())
+			noticeBoard.delayNext(held);
+
 		if (pendingTicks > 0 && --pendingTicks == 0)
 		{
 			noticeBoard.queue(pendingLines);

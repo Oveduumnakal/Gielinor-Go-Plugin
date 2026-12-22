@@ -89,6 +89,14 @@ public class ExamineTableTest
 		}
 	}
 
+	/** A species with no NPC id has no model, so it could hatch or fight and never be drawn (#595). */
+	@Test
+	public void everySpeciesHasAnNpcToDrawItFrom() throws IOException
+	{
+		for (Species entry : bundledSpecies().all())
+			assertTrue(entry.name() + " has no NPC id", entry.ids().length > 0);
+	}
+
 	private SpeciesTable bundledSpecies() throws IOException
 	{
 		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream("species.json");

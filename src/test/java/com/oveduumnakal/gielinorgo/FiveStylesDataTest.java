@@ -36,7 +36,7 @@ public class FiveStylesDataTest
 		}
 
 		assertEquals("Stab", 198, (int) counts.get(CombatType.STAB));
-		assertEquals("Slash", 204, (int) counts.get(CombatType.SLASH));
+		assertEquals("Slash", 201, (int) counts.get(CombatType.SLASH));
 		assertEquals("Crush", 418, (int) counts.get(CombatType.CRUSH));
 		assertEquals("Ranged", 82, (int) counts.get(CombatType.RANGED));
 		assertEquals("Magic", 153, (int) counts.get(CombatType.MAGIC));

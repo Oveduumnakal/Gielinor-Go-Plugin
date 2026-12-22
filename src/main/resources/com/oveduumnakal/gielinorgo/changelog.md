@@ -291,8 +291,12 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
+- **Lines on the blow.** A battle line no longer floats early when the attacker is still turning before its blow.
+  (#626)
 - **Saves.** Closing the client, switching profile or turning the plugin off no longer loses progress or writes
   into the wrong save, and a waiting boss egg stays with its own save. (#126, #127, #131, #132)
+- **Beaten creatures lie down.** A jar that breaks right after the winning blow no longer leaves the beaten creature
+  standing. (#627)
 - **Daily rules.** Setting the clock back no longer resets daily tasks or rematch rewards, the starter offer stays
   the same after a relog, and the first XP drop after turning the plugin on trains your team. (#141, #142, #149)
 - **Back-to-back battles.** A battle started while the last one's beaten creature still lies on stage is now acted
@@ -354,3 +358,5 @@ A Creature Log, daily tasks and daily events give you goals.
   code. (#594)
 - **Berries from battles.** Battle wins drop the berries your Farming level allows from login, not only after you
   train Farming, and another account's level is no longer used. (#590)
+- **Sharks that could not be drawn.** Crandor shark, Famished shark and Karamjan tiger shark existed only in the
+  Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)
