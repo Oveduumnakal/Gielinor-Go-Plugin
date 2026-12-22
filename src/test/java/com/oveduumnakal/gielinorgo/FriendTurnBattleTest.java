@@ -175,6 +175,28 @@ public class FriendTurnBattleTest
 		assertEquals("Your friend stopped answering", ann.ended().words("Bob"));
 	}
 
+	/**
+	 * The time of Ann runs out after Bob has chosen, and her automatic attack fells his creature while he has another.
+	 * The turn that waits for his switch has not opened, so it cannot be overdue (#581).
+	 */
+	@Test
+	public void anAutomaticAttackThatFellsTheirCreatureKeepsTheBattleGoing()
+	{
+		ann.opened(1_000L);
+		bob.opened(1_000L);
+		bob.local(BattleChoice.attack(), 1_100L);
+		for (GielinorGoPartyMessage message : fromBob)
+			ann.remote(from(BOB, message), 1_200L);
+
+		ann.timeout(1_000L + FriendTurnBattle.TURN_MS);
+
+		assertTrue("the chicken is down, so Bob owes a switch", ann.state().foeNeedsSwitch());
+		assertNull(ann.ended());
+		ann.timeout(1_000L + FriendTurnBattle.TURN_MS + 100);
+		assertNull(ann.ended());
+		assertEquals(GielinorGoPartyMessage.TURN, fromAnn.get(fromAnn.size() - 1).kind());
+	}
+
 	@Test
 	public void aWrongTurnNumberEndsTheBattle()
 	{
@@ -327,7 +349,9 @@ public class FriendTurnBattleTest
 		FriendTurnBattle.Played played = hurtAnn.poll();
 		assertNotNull(played);
 		assertEquals(ItemType.LARGE_SALVE, played.mine().itemType());
-		assertEquals(hurtAnn.state().stateHash(), seenByBob.state().stateHash());
+		assertEquals(hurtAnn.state()
+			.stateHash(), seenByBob.state()
+			.stateHash());
 	}
 
 	private static boolean sentKind(List<GielinorGoPartyMessage> sent, String kind)

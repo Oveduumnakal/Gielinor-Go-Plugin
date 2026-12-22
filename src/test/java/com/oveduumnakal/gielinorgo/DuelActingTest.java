@@ -86,11 +86,14 @@ public class DuelActingTest
 	private static final class FakeShot implements DuelActing.Shot
 	{
 		private final List<ProjectileLook> launched = new ArrayList<>();
+		/** Whether the shot still holds a route, so placing it would draw it. */
+		private boolean aimed;
 
 		@Override
 		public boolean launch(ProjectileLook flight, ProjectilePath route, double casterScale)
 		{
 			launched.add(flight);
+			aimed = true;
 			return true;
 		}
 
@@ -107,6 +110,7 @@ public class DuelActingTest
 		@Override
 		public void remove()
 		{
+			aimed = false;
 		}
 	}
 
@@ -128,6 +132,20 @@ public class DuelActingTest
 		assertEquals(Arrays.asList(CreatureBody.Act.ATTACK), lead.acts);
 		assertEquals(Arrays.asList(ProjectileLook.SPELL), shot.launched);
 		assertTrue(foe.acts.isEmpty());
+	}
+
+	@Test
+	public void aMeleeTurnAfterAShotHasNoProjectileLeftToFly()
+	{
+		FakeShot shot = new FakeShot();
+		DuelActing acting = new DuelActing(() -> shot, new FakeSide(), new FakeSide());
+
+		acting.play(spell(BattleTimeline.Beat.LEAD_ATTACKS), false);
+		assertTrue(shot.aimed);
+
+		acting.play(new BattleTimeline.Step(BattleTimeline.Beat.FOE_ATTACKS, CombatType.SLASH, null), false);
+
+		assertFalse(shot.aimed);
 	}
 
 	@Test

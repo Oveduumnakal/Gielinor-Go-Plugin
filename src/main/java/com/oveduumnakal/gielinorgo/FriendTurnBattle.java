@@ -18,6 +18,8 @@ import java.util.function.Consumer;
  * noticed. A choice is sent when it is made and only played when both are in; the other player's choice is not
  * shown before then. It holds no game client types and reads no clock: every time that matters is passed in.
  *
+ * <p>A turn that has not opened yet has no time limit: the clock starts once the previous turn has been shown.
+ *
  * <p>Nothing is trusted from the other side: a message must be for this battle and this turn, carry a choice that
  * can be made now and a hash that matches. Anything else ends the battle with no result. So does a friend who
  * leaves, or who has not answered 10 seconds after the turn's time ran out, counted from the later of the two
@@ -340,10 +342,14 @@ final class FriendTurnBattle
 	 * later of this player's own opening of the turn and the friend's {@link GielinorGoPartyMessage#READY}. Without
 	 * a READY the friend is counted from this player's own opening, so a friend who never opens ends it just the same.
 	 *
-	 * @return the time in milliseconds
+	 * @return the time in milliseconds, or {@link #NOT_OPEN} while the turn has not opened, as right after this
+	 *         player's automatic choice played the last one (#581)
 	 */
 	private long friendDueMs()
 	{
+		if (openedMs == NOT_OPEN)
+			return NOT_OPEN;
+
 		long from = readyTurn == turn && readyMs != NOT_OPEN ? Math.max(openedMs, readyMs) : openedMs;
 		return from + TURN_MS + GRACE_MS;
 	}

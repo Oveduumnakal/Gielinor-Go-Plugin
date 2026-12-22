@@ -12,6 +12,8 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.Test;
@@ -420,5 +422,44 @@ public class ModalTest
 
 		assertEquals("Release Rex?", modal.title());
 		assertEquals(List.of("No", "Yes"), modal.buttons());
+	}
+
+	@Test
+	public void aReleaseQuestionNamesTenCreaturesAndCountsTheRest()
+	{
+		List<String> names = Collections.nCopies(24, "Gilded Lesser demon (Lv 99)");
+
+		String listed = StoragePageFlow.listed(names);
+
+		assertTrue(listed, listed.endsWith("\nand 14 more"));
+		String[] lines = listed.substring(1)
+			.split("\n");
+		assertEquals(11, lines.length);
+		assertEquals("\nImp\nBat", StoragePageFlow.listed(Arrays.asList("Imp", "Bat")));
+	}
+
+	@Test
+	public void aBigReleaseQuestionKeepsItsButtonsInTheSmallestWindow()
+	{
+		String names = StoragePageFlow.listed(Collections.nCopies(300, "Gilded Lesser demon (Lv 99)"));
+		for (double scale : new double[] {WindowFit.MIN_SCALE, 1.0, 2.0})
+		{
+			Rectangle area = new Rectangle(0, 0, (int) Math.round(WindowFit.DESIGN_W * scale),
+				(int) Math.round(WindowFit.DESIGN_H * scale));
+			WindowStyle style = WidgetKit.style(scale);
+			Modal modal = new Modal("Release creatures", "Release for good?" + names
+				+ "\n\nYour lead gains 100000 XP. This cannot be undone.", Arrays.asList("No", "Yes, release"), 0,
+				index ->
+				{
+				}, () ->
+				{
+				});
+			modal.open(0);
+			modal.layout(area, style, WidgetKit.metrics(style, WindowFonts.Face.REGULAR),
+				WidgetKit.metrics(style, WindowFonts.Face.BOLD));
+
+			assertTrue(scale + " " + modal.buttonBounds(0), area.contains(modal.buttonBounds(0)));
+			assertTrue(scale + " " + modal.buttonBounds(1), area.contains(modal.buttonBounds(1)));
+		}
 	}
 }

@@ -568,6 +568,9 @@ final class DuelActing
 		impactPending = true;
 		impactMissed = step.missed();
 		impactOnLead = leadIsHit;
+		if (projectile != null)
+			projectile.remove();
+
 		if (step.melee() || step.look() == null || projectileFailed)
 			return;
 
