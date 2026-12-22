@@ -1182,6 +1182,77 @@ public class FriendTradesTest
 		return count;
 	}
 
+	/** Opens an Elite run for a player, with a team that can win its first battle and Storage filled. */
+	private void openEliteRun(GoGame game, int free)
+	{
+		String stages = "{\"minX\":3180,\"minY\":3346,\"maxX\":3202,\"maxY\":3372,\"firstDragonJars\":1,"
+			+ "\"firstSpecialtyJars\":1,\"firstEgg\":\"LEGENDARY\",\"laterDragonJars\":1,\"stages\":["
+			+ stage(1) + "," + stage(2) + "," + stage(3) + "," + stage(4) + "," + stage(5) + "]}";
+		game.leagues(LeagueTable.single(EliteTable.load(new Gson(), new StringReader(stages), table)));
+		for (int i = 0; i < 8; i++)
+			game.data().sigils.add("city-" + i);
+
+		game.moveTo(3191, 3367, 0);
+		Creature fighter = game.data().team.get(0);
+		fighter.xp = XpRules.xpForLevel(60);
+		game.eliteChallenge();
+		assertTrue("a run is open", game.eliteOpen());
+		while (game.data().storage.size() < SaveData.STORAGE_SIZE - free)
+			game.data().storage.add(new Creature("imp", 1, now));
+	}
+
+	private static String stage(int number)
+	{
+		return "{\"id\":\"e" + number + "\",\"city\":\"Elite " + number + "\",\"team\":[{\"species\":\"Cow\","
+			+ "\"level\":1}]}";
+	}
+
+	@Test
+	public void aSwapInAnEliteRunWithFullStorageCannotBeOffered()
+	{
+		openEliteRun(annGame, 0);
+		fromAnn.clear();
+
+		ann.offer(BOB, "Bob", annGame.data().team.get(0), Item.creature("cow", 5, 0, false));
+
+		assertTrue(fromAnn.isEmpty());
+		assertEquals("Storage is full", last(annTold));
+	}
+
+	@Test
+	public void aSwapCannotBeAcceptedInAnEliteRunWithFullStorage()
+	{
+		openEliteRun(bobGame, 0);
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", bobCow.level(), 0, false));
+		bob.receive(last(fromAnn), BOB, "Ann");
+
+		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
+
+		assertTrue("nothing was agreed", fromBob.isEmpty());
+		assertEquals("Storage is full", last(bobTold));
+		assertSame(bobCow, only(bobGame.data().team));
+	}
+
+	@Test
+	public void aSwapInAnEliteRunHoldsTheStorageSlotItNeeds()
+	{
+		openEliteRun(bobGame, 1);
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", bobCow.level(), 0, false));
+		bob.receive(last(fromAnn), BOB, "Ann");
+
+		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
+
+		assertEquals(1, bob.reservedCreatureSlots());
+		assertFalse(bobGame.hasRoomForCreature());
+		ann.receive(last(fromBob), ANN, "Bob");
+		bob.receive(last(fromAnn), BOB, "Ann");
+		assertEquals(SaveData.STORAGE_SIZE, bobGame.data().storage.size());
+		Creature got = bobGame.data()
+			.storage.get(SaveData.STORAGE_SIZE - 1);
+		assertEquals("imp", got.species);
+		assertTrue(bobGame.data().team.isEmpty());
+	}
+
 	private void fill(GoGame game, int free)
 	{
 		while (game.data().team.size() < SaveData.TEAM_SIZE)
