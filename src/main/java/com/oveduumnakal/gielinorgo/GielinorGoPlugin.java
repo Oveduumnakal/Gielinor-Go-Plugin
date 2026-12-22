@@ -3342,9 +3342,9 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Acts out a jar thrown in the middle of a battle. A catch, or a creature that runs off, ends the battle, so it
-	 * goes to the usual catch effects, and the director ends the scene right after. A jar that does not hold plays
-	 * the throw and the battle goes on.
+	 * Acts out a jar thrown in the middle of a battle, the same way as one thrown outside it. A catch, or a creature
+	 * that runs off, ends the battle, and the director ends the scene right after. A creature that breaks free goes
+	 * into the jar and back out while the scene waits for it, and the battle goes on.
 	 *
 	 * @param session the battle
 	 * @param jar the jar thrown
@@ -3354,16 +3354,9 @@ public class GielinorGoPlugin extends Plugin
 	{
 		int wildId = session.entry().wildId();
 		if (outcome == CatchOutcome.CAUGHT || outcome == CatchOutcome.FLED)
-		{
 			tracker.remove(wildId);
-			showCatch(outcome, wildId, jar, session.entry().gilded());
-			return;
-		}
 
-		if (outcome != CatchOutcome.BROKE_FREE || !config.catchEffects() || !effects.throwJar())
-			return;
-
-		effects.react(outcome, jarFlight.start(jar, outcome, session.entry().gilded(), () -> bodies.spotOf(wildId)));
+		showCatch(outcome, wildId, jar, session.entry().gilded());
 	}
 
 	/**

@@ -488,8 +488,9 @@ final class WindowShell
 	}
 
 	/**
-	 * Shows the intro over the page, at the line it was left on. A new one is started when none is held, or the held
-	 * one is of the other kind.
+	 * Shows the intro over the page. The first run goes on at the line it was left on. A replay always starts from its
+	 * first line, so it shows the settings as they are now (#604). A new intro is also started when none is held, or
+	 * the held one is a replay.
 	 *
 	 * @param replay whether this is a replay
 	 * @param cast who plays it
@@ -500,7 +501,7 @@ final class WindowShell
 		if (!open)
 			return;
 
-		if (intro == null || intro.flow().replay() != replay)
+		if (intro == null || replay || intro.flow().replay())
 		{
 			IntroFlow flow = cast.start(replay, nowMs);
 			intro = flow == null ? null : new IntroPage(flow, cast);

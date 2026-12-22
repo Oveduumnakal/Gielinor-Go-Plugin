@@ -283,6 +283,24 @@ public class IntroPageTest
 	}
 
 	@Test
+	public void aReplayLeftHalfWayStartsAgainWithTheSettingsOfNow()
+	{
+		invite();
+		join("Imp");
+		rig.shell.openIntro(true, cast, rig.now);
+		rig.paint();
+		String first = words();
+		rig.click(IntroPage.ID_NEXT);
+		key(KeyEvent.VK_ESCAPE);
+
+		rig.shell.openIntro(true, cast, rig.now);
+		rig.paint();
+
+		assertEquals(2, started);
+		assertEquals(first, words());
+	}
+
+	@Test
 	public void theMoreMenuPlaysTheIntroAgainOnceThereIsNoStarterToChoose()
 	{
 		invite();

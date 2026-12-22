@@ -806,7 +806,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   **Turn based** battles, a window look and your first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and meet
   Bryn, your rival, who takes the style that beats yours. Your choices save only when you press **Confirm**, and **Skip**
   or the X at the top right leaves at any time. **Replay intro** in the More menu plays the explanation again
-  without changing your choices or starter. You can change the battle type and look later in the settings.
+  from its first line, without changing your choices or starter. You can change the battle type and look later in the settings.
 
 - **Opening it**
 
