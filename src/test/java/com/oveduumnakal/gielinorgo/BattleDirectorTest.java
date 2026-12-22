@@ -915,6 +915,25 @@ public class BattleDirectorTest
 	}
 
 	@Test
+	public void theSecondsShownInABattleWithAFriendCountDown()
+	{
+		game.data().team.add(creature("king black dragon", 60));
+		FriendTurnBattle battle = friendBattle(new ArrayList<>(Arrays.asList(new Combatant(DRAGON, 60, 1.0))),
+			new ArrayList<>(Arrays.asList(new Combatant(CHICKEN, 2, 1.0))), true, new ArrayList<>());
+		director.begin(game.startFriendBattle(battle), null);
+		director.gameTick(false);
+		assertEquals(FriendTurnBattle.TURN_SECONDS, director.view().secondsLeft());
+
+		for (int i = 0; i < 20; i++)
+		{
+			now += 600;
+			director.gameTick(false);
+		}
+
+		assertEquals(FriendTurnBattle.TURN_SECONDS - 12, director.view().secondsLeft());
+	}
+
+	@Test
 	public void leavingABattleWithAFriendTellsTheFriendAndEndsItWithNoResult()
 	{
 		game.data().team.add(creature("king black dragon", 60));
