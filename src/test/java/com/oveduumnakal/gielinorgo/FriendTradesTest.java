@@ -839,8 +839,10 @@ public class FriendTradesTest
 		assertTrue("health recovers by itself, so it does not count", pick.matches(annGame.snapshot()));
 
 		annImp.xp += 5;
-		assertFalse("more XP is a different creature", pick.matches(annGame.snapshot()));
-		annImp.xp -= 5;
+		assertTrue("an XP drop does not make it another creature", pick.matches(annGame.snapshot()));
+		annImp.xp -= 10;
+		assertFalse("experience never goes down, so this is another creature", pick.matches(annGame.snapshot()));
+		annImp.xp += 5;
 		assertTrue(pick.matches(annGame.snapshot()));
 
 		annGame.data().team.add(0, new Creature("cow", 3, now));

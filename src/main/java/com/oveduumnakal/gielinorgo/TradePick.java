@@ -65,9 +65,11 @@ final class TradePick
 	}
 
 	/**
-	 * Checks that the same creature or egg is still at the picked place. A creature matches on name, nickname,
-	 * level, XP progress and gilded look, not on health, which recovers by itself. An egg matches on rarity and on
-	 * not having more tiles left than before, because walking wears them down.
+	 * Checks that the same creature or egg is still at the picked place. A creature matches when it is the same one
+	 * ({@link CreatureView#sameCreature}) with the same nickname, and has trained no less than it had, so an XP drop
+	 * or a level gained while a menu or dialog is open changes nothing (#577). Experience only ever grows, so one
+	 * with less of it is another creature. An egg matches on rarity and on not having more tiles left than before,
+	 * because walking wears them down.
 	 *
 	 * @param state what the player owns now
 	 * @return true when the pick still points at what the player chose
@@ -90,9 +92,15 @@ final class TradePick
 			return false;
 
 		CreatureView now = kept.get(index);
-		return now.name().equals(creature.name()) && Objects.equals(now.nickname(), creature.nickname())
-			&& now.level() == creature.level()
-			&& now.gilded() == creature.gilded() && now.rolls().equals(creature.rolls())
-			&& Double.compare(now.xpProgress(), creature.xpProgress()) == 0;
+		return now.sameCreature(creature) && Objects.equals(now.nickname(), creature.nickname())
+			&& trainedNoLess(now);
+	}
+
+	private boolean trainedNoLess(CreatureView now)
+	{
+		if (now.level() != creature.level())
+			return now.level() > creature.level();
+
+		return now.xpProgress() >= creature.xpProgress();
 	}
 }
