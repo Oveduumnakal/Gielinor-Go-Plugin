@@ -399,6 +399,7 @@ public class GielinorGoPlugin extends Plugin
 		clientThread.invoke(follower::remove);
 		clientThread.invoke(effects::clear);
 		clientThread.invoke(jarFlight::clear);
+		clientThread.invoke(GielinorGoPlugin::forgetPictures);
 		overlayManager.remove(jarFlight);
 		overlayManager.remove(wildOverlay);
 		overlayManager.remove(floatingText);
@@ -413,6 +414,14 @@ public class GielinorGoPlugin extends Plugin
 		ledger.reset();
 		stepCounter.reset();
 		actionSteps.reset();
+	}
+
+	/** Frees the pictures the glass look keeps between frames, which would otherwise outlive the plugin (#579). */
+	private static void forgetPictures()
+	{
+		SoftShadows.clear();
+		GlassPanel.clear();
+		GlassStyle.clearSprites();
 	}
 
 	/**
