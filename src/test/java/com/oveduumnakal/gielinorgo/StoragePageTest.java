@@ -208,6 +208,23 @@ public class StoragePageTest
 	}
 
 	@Test
+	public void aStoredSummaryGreysMoveToTeamDuringAnEliteRun()
+	{
+		PartyRig rig = page(stored(3));
+		EliteView running = new EliteView(EliteView.Mode.RUNNING, 8, 2, 4, "Opponent", "Team", "Reward", false);
+		rig.publish(state(stored(3)).withGoals(MilestoneView.NONE, running), true);
+		rig.paint();
+
+		menuItem(rig, StoragePage.rowId(0), 0);
+
+		assertFalse(rig.hit(WindowPages.summaryButtonId(3))
+			.enabled());
+		assertTrue(rig.hit(WindowPages.summaryButtonId(3))
+			.tip()
+			.contains(ContextMenuRules.ELITE_REASON));
+	}
+
+	@Test
 	public void theSecondClickOfADoubleClickMovesNothing()
 	{
 		PartyRig rig = page(stored(4));

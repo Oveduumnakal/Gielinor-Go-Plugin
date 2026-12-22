@@ -356,6 +356,18 @@ public class ContextMenuRulesTest
 	}
 
 	@Test
+	public void moveToTeamIsDimDuringAnEliteRunAndSaysWhy()
+	{
+		ContextMenuRules.Facts running = new ContextMenuRules.Facts(
+			RowModel.of(PartyRig.creature("Goblin", 9, 1.0, null), -1), true, true, null, 2);
+
+		ContextMenu.Item move = item(ContextMenuRules.stored(running, stored), "Move to team");
+
+		assertFalse(move.enabled());
+		assertEquals(ContextMenuRules.ELITE_REASON, move.reason());
+	}
+
+	@Test
 	public void aStoredUseItemIsDimWithNothingToUseAndLiveWithAHelpfulItem()
 	{
 		ContextMenu.Item none = item(ContextMenuRules.stored(storedFacts(0.5, 2, null), stored), "Use item");

@@ -316,6 +316,8 @@ A Creature Log, daily tasks and daily events give you goals.
   the one it replaces. (#592)
 - **Spell projectiles.** Bind, Hex, Flame Lash and Hellfire show their own bolt instead of the Fire Strike
   bolt. (#197)
+- **Support move lines.** The line of a heal, prayer or other move with no damage now floats once, when the move is
+  shown. (#591)
 - **World.** The follower and the arena foe stay on your side of walls, projectile colours no longer change other
   models, floating text stays on its tile, a model loads once, and water creatures such as the dolphin stand on top
   of the ground. (#134, #135, #140, #150, #151, #218)

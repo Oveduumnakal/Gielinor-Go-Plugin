@@ -1397,6 +1397,13 @@ final class WindowPages implements WindowShell.PageActions
 		}
 
 		@Override
+		public boolean eliteBusy()
+		{
+			PanelState panel = loaded();
+			return panel != null && panel.elite().mode() == EliteView.Mode.RUNNING;
+		}
+
+		@Override
 		public void summary(int place)
 		{
 			List<StorageView.Entry> list = storage.displayEntries();
