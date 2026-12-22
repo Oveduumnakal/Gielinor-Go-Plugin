@@ -92,3 +92,7 @@ yeti
 yrsa
 zemouregal
 zemouregal summon
+# Sailing beta only: the wiki marks their ids as beta ids, so no live NPC can draw them (#595).
+crandor shark
+famished shark
+karamjan tiger shark

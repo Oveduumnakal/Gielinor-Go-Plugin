@@ -2955,7 +2955,7 @@ final class GoGame
 			EggView egg = eggs.get(place);
 			if (egg.pinned())
 				lines.add(new TrackerView.Line(TrackerView.Kind.EGG, TrackerView.eggId(place), egg.label(),
-					egg.tilesLeft() <= 0 ? "Ready" : egg.tilesLeft() + " steps", egg.progress(), egg.rarity(),
+					egg.tilesLeft() <= 0 ? "Ready" : BagText.steps(egg.tilesLeft()), egg.progress(), egg.rarity(),
 					false));
 		}
 
