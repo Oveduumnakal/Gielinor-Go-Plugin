@@ -33,6 +33,9 @@ final class StoragePageFlow
 	/** The title of the first confirmation. */
 	static final String RELEASE_TITLE = "Release creature";
 
+	/** The most creatures a release question names before it counts the rest. */
+	private static final int NAMED_IN_QUESTION = 10;
+
 	/** The menu item that moves a creature to the team. */
 	static final String MOVE_TO_TEAM = "Move to team";
 
@@ -494,7 +497,7 @@ final class StoragePageFlow
 		List<Integer> places = new ArrayList<>();
 		List<CreatureView> views = new ArrayList<>();
 		long total = 0;
-		StringBuilder names = new StringBuilder();
+		List<String> names = new ArrayList<>();
 		TreeSet<Integer> visible = new TreeSet<>();
 		for (int place : page.shownPlaces())
 			visible.add(place);
@@ -507,15 +510,35 @@ final class StoragePageFlow
 			places.add(place);
 			views.add(storage.get(place));
 			total += ReleaseRules.xp(storage.get(place));
-			names.append('\n').append(name(storage.get(place))).append(" (Lv ").append(storage.get(place).level())
-				.append(')');
+			names.add(name(storage.get(place)) + " (Lv " + storage.get(place).level() + ")");
 		}
 
 		if (places.isEmpty())
 			return;
 
-		confirm("Release creatures", "Release for good?" + names + "\n\nYour lead gains " + total
+		confirm("Release creatures", "Release for good?" + listed(names) + "\n\nYour lead gains " + total
 			+ " XP. This cannot be undone.", places, views);
+	}
+
+	/**
+	 * Lists names for a release question, one on each line. Only the first {@link #NAMED_IN_QUESTION} are named and
+	 * the rest are counted, so the buttons under the list stay inside the window (#586).
+	 *
+	 * @param names a line for each creature
+	 * @return the lines, each after a line break
+	 */
+	static String listed(List<String> names)
+	{
+		StringBuilder lines = new StringBuilder();
+		for (String name : names.subList(0, Math.min(names.size(), NAMED_IN_QUESTION)))
+			lines.append('\n').append(name);
+
+		if (names.size() > NAMED_IN_QUESTION)
+			lines.append("\nand ")
+				.append(names.size() - NAMED_IN_QUESTION)
+				.append(" more");
+
+		return lines.toString();
 	}
 
 	private void confirm(String title, String message, List<Integer> places, List<CreatureView> views)
@@ -532,21 +555,21 @@ final class StoragePageFlow
 
 	private void askAgain(List<Integer> places, List<CreatureView> views)
 	{
-		StringBuilder special = new StringBuilder();
+		List<String> special = new ArrayList<>();
 		for (CreatureView view : views)
 		{
 			if (ReleaseRules.needsSecondConfirm(view))
-				special.append('\n').append(name(view));
+				special.add(name(view));
 		}
 
-		if (special.length() == 0)
+		if (special.isEmpty())
 		{
 			send(places, views);
 			return;
 		}
 
 		Modal ask = new Modal("Really release?", "These are special (gilded, rated Strong or Exceptional, or named)."
-			+ " Really release them?" + special, Arrays.asList(RELEASE_NO, RELEASE_YES), 0, choice ->
+			+ " Really release them?" + listed(special), Arrays.asList(RELEASE_NO, RELEASE_YES), 0, choice ->
 			{
 				if (choice == 1)
 					send(places, views);

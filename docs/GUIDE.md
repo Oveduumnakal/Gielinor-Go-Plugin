@@ -481,7 +481,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Right-click a creature in Storage and choose **Release**, or press **Select** at the top of the Storage page, tick
   as many creatures as you like and press **Release selected**. Filter first, then **Tick all shown**, to release a
-  whole set at once. One confirm lists the names and the total XP. Your
+  whole set at once. One confirm lists the first 10 names, counts the rest and shows the total XP. Your
   lead creature gains creature XP for each one: 20 plus 4 for every level of the released creature, times 1 for a
   Common, 1.5 for an Uncommon, 2 for a Rare, 3 for an Epic and 4 for a Legendary. A Level 10 Common pays 60 XP. The
   XP counts like any other, so it can level the lead, teach it moves and evolve it. A release never pays jars or
