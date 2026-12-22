@@ -14,6 +14,7 @@ import net.runelite.api.WorldView;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** Checks when a duel is settled, so the next beat of a battle may start. */
@@ -127,6 +128,26 @@ public class DuelActingTest
 		assertEquals(Arrays.asList(CreatureBody.Act.ATTACK), lead.acts);
 		assertEquals(Arrays.asList(ProjectileLook.SPELL), shot.launched);
 		assertTrue(foe.acts.isEmpty());
+	}
+
+	@Test
+	public void aCreatureThatStepsInDoesNotWearTheTagOrBarOfTheOneItReplaces()
+	{
+		DuelActing acting = new DuelActing(null, null, new FakeSide(), new FakeSide());
+		BattleLine line = new BattleLine("Poisoned", Tone.BAD, true).withTags(Status.POISON, Status.BURN);
+
+		acting.play(BattleTimeline.Step.ofStatus(BattleTimeline.Beat.TAG, line), false);
+		acting.showHealth(true, 0.5);
+		acting.showHealth(false, 0.75);
+		assertEquals(Status.POISON, acting.tagOf(true));
+		assertEquals(0.5, acting.healthOf(true), 0.0);
+
+		acting.stepIn(true);
+
+		assertNull(acting.tagOf(true));
+		assertNull(acting.healthOf(true));
+		assertEquals(Status.BURN, acting.tagOf(false));
+		assertEquals(0.75, acting.healthOf(false), 0.0);
 	}
 
 	@Test

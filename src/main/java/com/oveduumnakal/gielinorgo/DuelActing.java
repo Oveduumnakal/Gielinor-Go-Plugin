@@ -466,6 +466,29 @@ final class DuelActing
 	}
 
 	/**
+	 * Clears what floated over a creature as another one steps into its place: its status tag and its health bar. A
+	 * blow that is still to land keeps its damage for the creature that stays.
+	 *
+	 * @param onLead whether the creature stepping in is on the player's side
+	 */
+	void stepIn(boolean onLead)
+	{
+		if (struck != null)
+		{
+			leadHealth = struck.lead();
+			foeHealth = struck.foe();
+			struck = null;
+		}
+
+		if (onLead)
+			leadTag = null;
+		else
+			foeTag = null;
+
+		showHealth(onLead, null);
+	}
+
+	/**
 	 * Takes the health a beat starts with. An attack's own damage waits for the blow to land.
 	 */
 	private void startHealth(BattleTimeline.Step step)

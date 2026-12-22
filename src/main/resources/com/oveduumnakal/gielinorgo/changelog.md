@@ -331,3 +331,5 @@ A Creature Log, daily tasks and daily events give you goals.
   of pictures, and turning the plugin off frees them. (#579)
 - **Memory after the intro.** The intro's moving pictures are let go when it closes, instead of holding up to
   300 MB. (#580)
+- **A clean switch.** The creature that steps in during a battle no longer wears the status tag or health bar of
+  the one it replaces. (#592)

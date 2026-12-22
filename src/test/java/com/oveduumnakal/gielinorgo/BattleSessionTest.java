@@ -101,6 +101,20 @@ public class BattleSessionTest
 	}
 
 	@Test
+	public void aSwitchedInCreatureArrivesWithItsOwnHealthBeforeTheCounterAttack()
+	{
+		game.data().team.add(new Creature("goblin", 14, now));
+		game.data().team.add(new Creature("king black dragon", 60, now));
+		BattleSession session = game.startBattle(wild(DRAGON, 60, 1));
+
+		TurnResult attack = game.act(session, BattleChoice.attack());
+		TurnResult switched = game.act(session, BattleChoice.switchTo(1));
+
+		assertNull(attack.enteredMineHealth());
+		assertEquals(1.0, switched.enteredMineHealth(), 0.0);
+	}
+
+	@Test
 	public void aSteeredBattleThatAlwaysAttacksPaysWhatAnAutomaticOneDoes()
 	{
 		for (long seed = 1; seed <= 8; seed++)
