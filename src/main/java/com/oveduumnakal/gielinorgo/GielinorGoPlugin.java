@@ -2751,7 +2751,6 @@ public class GielinorGoPlugin extends Plugin
 		if (entry == null || body == null || body.life().leaving() || battleBusy())
 			return;
 
-		friends.cancelChallenge();
 		closeWindowForBattle();
 
 		if (config.chooseBattleActions())
@@ -2834,8 +2833,6 @@ public class GielinorGoPlugin extends Plugin
 		if (battleBusy())
 			return;
 
-		friends.cancelChallenge();
-
 		if (config.chooseBattleActions())
 		{
 			startSteeredChallenge(championId);
@@ -2843,15 +2840,13 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		heldNotices = new ArrayList<>();
-		playTeamBattle(game.challenge(championId), true);
+		playOwnBattle(game.challenge(championId));
 	}
 
 	private void eliteChallenge()
 	{
 		if (battleOpen())
 			return;
-
-		friends.cancelChallenge();
 
 		if (config.chooseBattleActions())
 		{
@@ -2860,15 +2855,13 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		heldNotices = new ArrayList<>();
-		playTeamBattle(game.eliteChallenge(), true);
+		playOwnBattle(game.eliteChallenge());
 	}
 
 	private void eliteContinue()
 	{
 		if (battleOpen())
 			return;
-
-		friends.cancelChallenge();
 
 		if (config.chooseBattleActions())
 		{
@@ -2877,7 +2870,21 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		heldNotices = new ArrayList<>();
-		playTeamBattle(game.eliteContinue(), true);
+		playOwnBattle(game.eliteContinue());
+	}
+
+	/**
+	 * Plays a team battle the player asked for. Only a battle that did start takes back the challenge sent to a
+	 * friend.
+	 *
+	 * @param result the battle, or null when none could start
+	 */
+	private void playOwnBattle(TeamBattleResult result)
+	{
+		if (result != null)
+			friends.cancelChallenge();
+
+		playTeamBattle(result, true);
 	}
 
 	/**
@@ -3080,6 +3087,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 		}
 
+		friends.cancelChallenge();
 		List<BattleLine> opening = Collections.singletonList(battle.opening());
 		steerWild = wildId;
 		steerHome = null;
@@ -3141,6 +3149,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 		}
 
+		friends.cancelChallenge();
 		closeWindowForBattle();
 		BattleState state = battle.state();
 		Combatant first = state.mine();

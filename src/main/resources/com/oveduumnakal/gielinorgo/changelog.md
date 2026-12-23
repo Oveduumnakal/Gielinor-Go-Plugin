@@ -372,3 +372,5 @@ A Creature Log, daily tasks and daily events give you goals.
   strongest attack of every creature that used it. (#612)
 - **Friend battles ask first.** A challenge now waits for Accept or Decline on the Battle tab, and the texts say
   that a friend battle can faint your team. Both players need this version. (#583)
+- **A refused battle keeps your challenge.** Your challenge to a friend is taken back only when another battle
+  really starts. (#613)
