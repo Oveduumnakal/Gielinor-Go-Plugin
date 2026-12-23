@@ -190,15 +190,43 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void bothThemesGiveTheSameLayoutNumbers()
+	public void everyThemeGivesTheSameLayoutNumbers()
 	{
 		for (double scale : new double[] {0.6667, 0.67, 1.0, 1.5, 2.0})
 		{
 			WindowStyle dark = WindowStyle.of(WindowTheme.RUNELITE_DARK, scale);
-			WindowStyle lite = WindowStyle.of(WindowTheme.RUNELITE_DARK, scale);
-			assertEquals("scale " + scale, dark.metrics(), lite.metrics());
-			assertEquals(dark.px(40), lite.px(40));
-			assertEquals(dark.font(WindowFonts.Face.BOLD, 32), lite.font(WindowFonts.Face.BOLD, 32));
+			for (WindowTheme theme : WindowTheme.values())
+			{
+				WindowStyle other = WindowStyle.of(theme, scale);
+				String where = theme + " at " + scale;
+				assertEquals(where, dark.metrics(), other.metrics());
+				assertEquals(where, dark.px(40), other.px(40));
+				assertEquals(where, dark.font(WindowFonts.Face.BOLD, 32), other.font(WindowFonts.Face.BOLD, 32));
+			}
+		}
+	}
+
+	@Test
+	public void theGlassLooksStandTheLargeShapesAndPicturesUprightAndKeepEveryOtherLean()
+	{
+		for (double scale : new double[] {0.6667, 1.0, 2.0})
+		{
+			WindowStyle dark = WindowStyle.of(WindowTheme.RUNELITE_DARK, scale);
+			for (WindowTheme theme : WindowTheme.values())
+			{
+				WindowStyle style = WindowStyle.of(theme, scale);
+				for (WindowStyle.Kind kind : WindowStyle.Kind.values())
+				{
+					boolean large = kind == WindowStyle.Kind.BODY || kind == WindowStyle.Kind.PANEL
+						|| kind == WindowStyle.Kind.CELL;
+					assertEquals(theme + " " + kind, theme.glass() && large ? 0 : dark.skew(kind), style.skew(kind));
+					assertEquals(theme + " " + kind, kind != WindowStyle.Kind.FRAME && !(theme.glass() && large),
+						style.skew(kind) > 0);
+				}
+
+				assertEquals(theme + " picture", theme.glass() ? 0.0 : dark.metrics().slant / 2.0,
+					style.pictureSkew(), 0.0);
+			}
 		}
 	}
 

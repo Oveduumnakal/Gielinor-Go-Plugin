@@ -633,7 +633,7 @@ final class WindowPages implements WindowShell.PageActions
 		int line = fontHeight(style.font(WindowFonts.Face.REGULAR, WindowFonts.BODY_UNITS));
 		int small = fontHeight(style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS));
 		String[] labels = holding == Holding.TEAM ? SummaryLayout.BUTTONS : SummaryLayout.STORED_BUTTONS;
-		return SummaryLayout.of(body, style.metrics(), line, small, labels);
+		return SummaryLayout.of(body, style, line, small, labels);
 	}
 
 	/**

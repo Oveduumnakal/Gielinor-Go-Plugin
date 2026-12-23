@@ -146,7 +146,7 @@ final class SummaryPainter
 				depth.under(g, WindowDepth.Element.PANEL, frame, WindowDepth.Pane.SUMMARY_PORTRAIT);
 
 			if (scene == null || !scene.paint(g, ctx, pictures, content.row(), box, top, lift, moving))
-				PortraitFrame.paint(g, st, pictures, content.row(), box, st.metrics().slant / 2.0, lift, ctx.now,
+				PortraitFrame.paint(g, st, pictures, content.row(), box, st.pictureSkew(), lift, ctx.now,
 					ctx.mode, moving);
 
 			if (frame != null)

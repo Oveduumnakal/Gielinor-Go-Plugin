@@ -121,7 +121,7 @@ final class PartyBoxPainter
 		{
 			ThemeColor ink = row.state() == RowModel.State.NORMAL ? ThemeColor.TEXT : ThemeColor.SUBTEXT;
 			Rectangle2D portrait = new Rectangle2D.Double(pad, y, rowH, rowH);
-			PortraitFrame.paintOver(g, style, pictures, row, portrait, style.metrics().slant / 2.0, 0.0, now,
+			PortraitFrame.paintOver(g, style, pictures, row, portrait, style.pictureSkew(), 0.0, now,
 				MotionMode.OFF, scenery == null ? null : scenery.of(row.species()));
 			int left = pad + rowH + pad;
 			int levelW = Math.min(inner / 3, sm.stringWidth(row.levelText()) + pad);

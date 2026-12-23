@@ -19,14 +19,14 @@ public class SummaryLayoutTest
 	private static SummaryLayout layout(String[] labels)
 	{
 		WindowStyle style = WidgetKit.style(1.0);
-		return SummaryLayout.of(new Rectangle(10, 40, 520, 300), style.metrics(), 16, 12, labels);
+		return SummaryLayout.of(new Rectangle(10, 40, 520, 300), style, 16, 12, labels);
 	}
 
 	@Test
 	public void theFourArgumentFormUsesTheTeamButtons()
 	{
 		WindowStyle style = WidgetKit.style(1.0);
-		SummaryLayout old = SummaryLayout.of(new Rectangle(10, 40, 520, 300), style.metrics(), 16, 12);
+		SummaryLayout old = SummaryLayout.of(new Rectangle(10, 40, 520, 300), style, 16, 12);
 
 		assertArrayEquals(SummaryLayout.BUTTONS, old.labels());
 	}
@@ -54,10 +54,14 @@ public class SummaryLayoutTest
 
 	private static SummaryLayout at(double scale, int width, int height)
 	{
-		WindowStyle style = WidgetKit.style(scale);
+		return at(WidgetKit.style(scale), scale, width, height);
+	}
+
+	private static SummaryLayout at(WindowStyle style, double scale, int width, int height)
+	{
 		int line = (int) Math.round(24 * scale * 1.25);
 		int small = (int) Math.round(20 * scale * 1.25);
-		return SummaryLayout.of(new Rectangle(8, 40, width, height), style.metrics(), line, small);
+		return SummaryLayout.of(new Rectangle(8, 40, width, height), style, line, small);
 	}
 
 	@Test
@@ -176,6 +180,28 @@ public class SummaryLayoutTest
 					l.pad);
 				clear(where + " pill bottom left", l.moves, lean, pill.x, pill.y + pill.height, l.pad);
 			}
+		}
+	}
+
+	@Test
+	public void theLinesOfAGlassPanelStartAndEndBelowEachOther()
+	{
+		for (double scale : new double[] {0.6667, 1.0, 1.6})
+		{
+			SummaryLayout l = at(WindowStyle.of(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, scale), scale, 760, 400);
+			Rectangle first = l.statRow(0);
+			for (int i = 1; i < SummaryLayout.BAR_ROWS; i++)
+			{
+				assertEquals(first.x, l.statRow(i).x);
+				assertEquals(first.width, l.statRow(i).width);
+			}
+
+			Rectangle words = l.descriptionText();
+			Rectangle grows = l.growsLine();
+			Rectangle top = l.movePill(0);
+			Rectangle under = l.movePill(2);
+			assertEquals(words.x, grows.x);
+			assertEquals(top.x, under.x);
 		}
 	}
 

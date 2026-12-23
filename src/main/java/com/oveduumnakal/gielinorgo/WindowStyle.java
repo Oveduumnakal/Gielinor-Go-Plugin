@@ -251,12 +251,15 @@ final class WindowStyle
 		return ThemeColor.HP_FILL;
 	}
 
-	/** The kinds of element in the window. Each kind has one slant, so every element of a kind has the same shape. */
+	/**
+	 * The kinds of element in the window. Within a look each kind has one slant, so every element of a kind has the
+	 * same shape. The glass look stands the large shapes upright (#782): bodies, panels and cells there have no lean.
+	 */
 	enum Kind
 	{
-		/** A card, modal, menu, tooltip or notice: the large slanted shapes. */
+		/** A card, modal, menu, tooltip or notice: the large shapes, slanted in the solid look. */
 		BODY,
-		/** The main window and the pinned boxes: plain rectangles with soft corners, the only shapes without a lean. */
+		/** The main window and the pinned boxes: plain rectangles with soft corners in every look. */
 		FRAME,
 		/** A boxed section inside a window. */
 		PANEL,
@@ -284,6 +287,9 @@ final class WindowStyle
 	 */
 	int skew(Kind kind)
 	{
+		if (theme.glass() && (kind == Kind.BODY || kind == Kind.PANEL || kind == Kind.CELL))
+			return 0;
+
 		switch (kind)
 		{
 			case FRAME:
@@ -304,6 +310,16 @@ final class WindowStyle
 			default:
 				return metrics.barSlant;
 		}
+	}
+
+	/**
+	 * Gives how far the sides of a creature's picture lean: half a row's lean in the solid look, none in glass.
+	 *
+	 * @return the lean in pixels
+	 */
+	double pictureSkew()
+	{
+		return theme.glass() ? 0.0 : metrics.slant / 2.0;
 	}
 
 	/**
