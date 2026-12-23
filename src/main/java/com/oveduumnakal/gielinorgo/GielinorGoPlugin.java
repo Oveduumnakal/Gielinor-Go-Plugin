@@ -3764,20 +3764,9 @@ public class GielinorGoPlugin extends Plugin
 		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
 	}
 
-	/** Writes the look a player chose before the Shard looks arrived, so it stays as it was. */
-	private void keepChosenLook()
-	{
-		String group = GielinorGoConfig.GROUP;
-		LookRollout.writes(configManager.getConfiguration(group, GielinorGoConfig.GLASS_LOOK),
-			configManager.getConfiguration(group, GielinorGoConfig.GLASS_BORDER),
-			configManager.getConfiguration(group, GielinorGoConfig.SHARD_LOOK))
-			.forEach((key, value) -> configManager.setConfiguration(group, key, value));
-	}
-
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
 	private void startWindow()
 	{
-		keepChosenLook();
 		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight);
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
