@@ -4,7 +4,6 @@
  */
 package com.oveduumnakal.gielinorgo;
 
-import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
@@ -115,10 +114,7 @@ final class FollowerBubblePainter
 		if (r < 0.5 || seen <= 0)
 			return;
 
-		Composite saved = g.getComposite();
-		if (seen < 1.0)
-			g.setComposite(AlphaComposite.SrcOver.derive((float) seen));
-
+		Composite saved = PageContext.fade(g, seen);
 		WindowDepth depth = style.depth();
 		Shape disc = depth.shows(WindowDepth.Element.BUBBLE) ? circle(cx, cy, r) : null;
 		if (disc != null)

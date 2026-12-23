@@ -426,4 +426,42 @@ public class CollectionPageTest
 
 		assertEquals(problems.toString(), "", problems.toString());
 	}
+
+	@Test
+	public void theWholePageFadesTogetherWhenTheWindowCloses()
+	{
+		PartyRig rig = new PartyRig();
+		rig.width = 765;
+		rig.height = 497;
+		rig.motion = MotionMode.FULL;
+		rig.publish(state(log(SPECIES), true), true);
+		rig.open();
+		rig.shell.showTab(WindowTab.COLLECTION, rig.now);
+		rig.paint();
+
+		assertNothingOutlastsTheFade(rig);
+	}
+
+	/**
+	 * Closes the window and paints it when it is nearly gone, where nothing may still be clearly drawn.
+	 *
+	 * @param rig an open rig with animations on
+	 */
+	static void assertNothingOutlastsTheFade(PartyRig rig)
+	{
+		rig.now += 5000;
+		rig.paint();
+		long close = ShellMotion.durationMs(rig.motion, ShellMotion.Phase.CLOSE);
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		rig.now += close * 93 / 100;
+		BufferedImage image = rig.paint();
+
+		int strongest = 0;
+		for (int y = 0; y < image.getHeight(); y++)
+			for (int x = 0; x < image.getWidth(); x++)
+				strongest = Math.max(strongest, image.getRGB(x, y) >>> 24);
+
+		assertTrue("the window is still being drawn", strongest > 0);
+		assertTrue("something did not fade with the page, alpha " + strongest, strongest < 80);
+	}
 }

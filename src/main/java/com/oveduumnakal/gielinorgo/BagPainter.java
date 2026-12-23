@@ -4,7 +4,6 @@
  */
 package com.oveduumnakal.gielinorgo;
 
-import java.awt.AlphaComposite;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -388,9 +387,7 @@ final class BagPainter
 		int wide = label.isEmpty() ? 0 : metrics.stringWidth(label) + 1;
 		int margin = Math.max(MIN_COUNT_MARGIN, st.skew(WindowStyle.Kind.CELL) + st.metrics().border);
 		Spot spot = spot(box, spans.computeIfAbsent(icon, BagPainter::drawnSpan), wide, margin);
-		Composite saved = g.getComposite();
-		if (!bright)
-			g.setComposite(AlphaComposite.SrcOver.derive((float) DIM));
+		Composite saved = PageContext.fade(g, bright ? 1.0 : DIM);
 
 		CrispImages.draw(g, icon, spot.left, box.y + (box.height - spot.size) / 2.0, spot.size);
 		g.setComposite(saved);
