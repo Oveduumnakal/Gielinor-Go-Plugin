@@ -389,3 +389,5 @@ A Creature Log, daily tasks and daily events give you goals.
   Creature Log; the count reads as zero. (#616)
 - **A smaller save.** Research that has not happened is no longer written out for every species, which keeps a full
   save further under the size limit for one RuneLite setting. (#619)
+- **Frogs are fights.** Fighting a Frog now counts as combat, so the window closes and wild creatures are hidden.
+  (#625)
