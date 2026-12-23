@@ -63,7 +63,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Catch them with jars**
 
   Throwing a jar has a chance to catch the creature. The menu shows your odds before you click. Stronger monsters
-  are harder to catch, and better jars (Bronze, Iron, Rune, Dragon) improve your chance.
+  are harder to catch, and better jars (Bronze, Iron, Rune, Dragon) improve your chance. A creature that breaks
+  out of a jar has a 30% chance of running away for good, gilded creatures too.
 
 - **See the catch happen**
 
