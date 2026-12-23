@@ -360,3 +360,5 @@ A Creature Log, daily tasks and daily events give you goals.
   train Farming, and another account's level is no longer used. (#590)
 - **Sharks that could not be drawn.** Crandor shark, Famished shark and Karamjan tiger shark existed only in the
   Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)
+- **Faints from friend battles.** They are saved even when you log out straight away, and a fainted lead now gives
+  its place to the next creature. (#611)

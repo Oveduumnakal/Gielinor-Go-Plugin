@@ -319,7 +319,8 @@ public class GielinorGoPlugin extends Plugin
 		game.examine(loadExamine());
 		game.today(() -> calendar.today(config.spawnEvents(), spawnClock));
 		friends = new FriendBattles(species, random, System::currentTimeMillis, this::sendToParty, this::announce)
-			.withMoves(game.moveTable());
+			.withMoves(game.moveTable())
+			.whenFainted(game::friendFainted);
 		trades = new FriendTrades(species, game, random, System::currentTimeMillis, this::sendToParty,
 			this::announce);
 		game.tradeLocks(trades);

@@ -114,6 +114,9 @@ final class FriendBattles
 	private FriendTurnBattle started;
 	private boolean helloWanted;
 	private boolean changed;
+	private Runnable fainted = () ->
+	{
+	};
 	private long lastBattleMs = -REST_MS;
 
 	/**
@@ -145,6 +148,18 @@ final class FriendBattles
 	FriendBattles withMoves(MoveTable table)
 	{
 		this.moveTable = table == null ? MoveTable.empty() : table;
+		return this;
+	}
+
+	/**
+	 * Sets what runs after creatures of the save fainted in a battle against a friend, so the save gets written.
+	 *
+	 * @param action the action
+	 * @return this service
+	 */
+	FriendBattles whenFainted(Runnable action)
+	{
+		fainted = action;
 		return this;
 	}
 
@@ -987,6 +1002,7 @@ final class FriendBattles
 	private void faintAfter(List<Creature> creatures, List<Combatant> mine)
 	{
 		long now = clock.getAsLong();
+		boolean any = false;
 		for (int i = 0; i < creatures.size() && i < mine.size(); i++)
 		{
 			Creature creature = creatures.get(i);
@@ -994,9 +1010,13 @@ final class FriendBattles
 				continue;
 
 			creature.faint(now);
+			any = true;
 			tell((creature.nickname != null ? creature.nickname : species.find(creature.species).name())
 				+ " fainted. Revive it at a bank", Tone.BAD);
 		}
+
+		if (any)
+			fainted.run();
 	}
 
 	/**
