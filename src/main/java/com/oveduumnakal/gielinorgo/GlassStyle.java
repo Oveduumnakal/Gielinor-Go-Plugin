@@ -634,16 +634,18 @@ final class GlassStyle
 
 	/**
 	 * Paints a row: pressed in when plain, raised in the lead colour when it leads; a hovered row lightens and a
-	 * pressed one darkens.
+	 * pressed one darkens. A plain row's border is drawn at the given strength, and comes up to full under the pointer.
 	 *
 	 * @param g the graphics
 	 * @param shape the row's outline
 	 * @param style the style
 	 * @param lead whether it is the lead row
+	 * @param strength how much of a plain row's border shows at rest, from 0 to 1
 	 * @param hover how much the pointer is on it, from 0 to 1
 	 * @param press how much it is pressed, from 0 to 1
 	 */
-	static void row(Graphics2D g, Shape shape, WindowStyle style, boolean lead, double hover, double press)
+	static void row(Graphics2D g, Shape shape, WindowStyle style, boolean lead, double strength, double hover,
+		double press)
 	{
 		if (lead)
 		{
@@ -653,7 +655,7 @@ final class GlassStyle
 		else
 		{
 			pressed(g, shape, style, GlassTokens.black(GlassTokens.INSET_FILL));
-			borderInset(g, shape, style, 1.0);
+			borderInset(g, shape, style, strength + (1.0 - strength) * clamp(hover));
 		}
 
 		if (hover > 0)

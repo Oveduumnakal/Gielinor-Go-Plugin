@@ -974,7 +974,11 @@ final class StoragePage
 		String id = rowId(place);
 		int gap = Math.max(2, m.pad / 3);
 		Rectangle inner = new Rectangle(box.x + m.pad / 2, box.y + gap / 2, box.width - m.pad, box.height - gap);
-		st.row(g, rect(inner), false, ctx.hoverOf(id), ctx.pressOf(id));
+		if (selecting && ticked.contains(place))
+			st.plate(g, rect(inner), false, ctx.hoverOf(id), ctx.pressOf(id));
+		else
+			st.row(g, rect(inner), false, ctx.hoverOf(id), ctx.pressOf(id));
+
 		int x = inner.x + m.slant;
 		int right = inner.x + inner.width - m.slant;
 		int face = inner.height - m.pad;
