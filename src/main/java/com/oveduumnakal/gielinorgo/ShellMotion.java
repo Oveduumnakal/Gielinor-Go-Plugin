@@ -11,6 +11,9 @@ package com.oveduumnakal.gielinorgo;
  */
 final class ShellMotion
 {
+	/** How long a built-up window takes to fold away, as a share of the time it took to build. */
+	static final double FOLD_SHARE = 0.65;
+
 	private ShellMotion()
 	{
 	}
@@ -59,7 +62,8 @@ final class ShellMotion
 
 	/**
 	 * Gives the look of a shell that builds up instead of fading (the Shard looks): it grows from its source while
-	 * opening and folds back into it while closing, at full size and opacity. A combat close still fades.
+	 * opening and folds back into it while closing, at full size and opacity. Closing takes {@link #FOLD_SHARE} of the
+	 * build time and starts {@link UiReveal#HEAD_START} of the way in. A combat close still fades.
 	 *
 	 * @param mode the motion mode; the shell only builds up in {@link MotionMode#FULL}
 	 * @param phase what the shell is doing
@@ -72,11 +76,13 @@ final class ShellMotion
 		if (!mode.moves() || phase == Phase.COMBAT_CLOSE || buildMs <= 0)
 			return frame(mode, phase, elapsedMs);
 
-		boolean done = elapsedMs >= buildMs;
-		double t = Math.max(0.0, Math.min(1.0, (double) elapsedMs / buildMs));
 		boolean opening = phase == Phase.OPEN;
+		long total = opening ? buildMs : Math.round(FOLD_SHARE * buildMs);
+		boolean done = elapsedMs >= total;
+		double t = Math.max(0.0, Math.min(1.0, (double) elapsedMs / total));
+		double built = opening ? t : (1.0 - UiReveal.HEAD_START) * (1.0 - t);
 		double rest = opening ? 1.0 : 0.0;
-		return new Frame(1.0, done ? rest : 1.0, done, opening ? t : 1.0 - t);
+		return new Frame(1.0, done ? rest : 1.0, done, built);
 	}
 
 	/**

@@ -256,7 +256,7 @@ final class TextLayout
 		int baseline = top + ascent;
 		if (line.bullet)
 		{
-			g.setColor(style.color(color));
+			g.setColor(style.textColor(color));
 			int dot = bulletSize;
 			g.fillOval(x + line.indent / 2 - dot / 2, baseline - (ascent + dot) / 2 - 1, dot, dot);
 		}
@@ -267,7 +267,7 @@ final class TextLayout
 			style.text(g, run.text, x + run.x, baseline, run.font, colour);
 			if (run.url != null)
 			{
-				g.setColor(style.color(ThemeColor.ACCENT));
+				g.setColor(style.textColor(ThemeColor.ACCENT));
 				g.fillRect(x + run.x, baseline + 1, run.width, Math.max(1, style.metrics().border / 2));
 			}
 		}

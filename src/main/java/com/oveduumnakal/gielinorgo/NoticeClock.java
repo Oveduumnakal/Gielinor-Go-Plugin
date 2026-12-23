@@ -15,8 +15,11 @@ final class NoticeClock
 	/** The width of a typical notice, in pixels. */
 	private static final double TYPICAL_WIDTH = 240;
 
-	/** How long a typical notice takes to build up. */
-	private static final long TYPICAL_BUILD_MS = UiReveal.durationMs(TYPICAL_WIDTH, 36, 1.0);
+	/**
+	 * How long a typical notice takes to build up. It is the notice's own time, apart from the window's build times
+	 * in {@link UiReveal}, so that tuning those leaves the notices as they are.
+	 */
+	private static final long TYPICAL_BUILD_MS = 397;
 
 	private NoticeClock()
 	{
