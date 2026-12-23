@@ -269,7 +269,8 @@ final class SummaryPainter
 		Font bold = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		new PageText(st, sink).draw(g, heading, layout.heading(box), bold, ThemeColor.TEXT, PageText.Align.CENTER);
 		g.setColor(st.color(ThemeColor.PANEL_BORDER));
-		g.fillRect(box.x, box.y + layout.headingH, box.width, Math.max(1, st.metrics().border / 2));
+		Rectangle rule = layout.inside(box, box.y + layout.headingH, Math.max(1, st.metrics().border / 2));
+		g.fill(rule);
 		return true;
 	}
 
@@ -317,20 +318,17 @@ final class SummaryPainter
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		int lineH = g.getFontMetrics(small).getHeight();
 		int y = box.y + layout.headingH + layout.pad;
-		int w = box.width - 2 * layout.pad;
 		if (y + lineH > box.y + box.height)
 			return;
 
-		text.draw(g, content.natureName(), new Rectangle(box.x + layout.pad, y, w, lineH), small, ThemeColor.TEXT,
-			PageText.Align.LEFT);
+		text.draw(g, content.natureName(), layout.inside(box, y, lineH), small, ThemeColor.TEXT, PageText.Align.LEFT);
 		y += lineH;
 		for (String effect : content.natureLines())
 		{
 			if (y + lineH > box.y + box.height)
 				return;
 
-			text.draw(g, effect, new Rectangle(box.x + layout.pad, y, w, lineH), small, ThemeColor.SUBTEXT,
-				PageText.Align.LEFT);
+			text.draw(g, effect, layout.inside(box, y, lineH), small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 			y += lineH;
 		}
 	}
@@ -472,7 +470,8 @@ final class SummaryPainter
 		{
 			double r = Math.max(4.0, g.getFontMetrics(regular).getHeight() / 3.0);
 			g.setColor(st.color(ThemeColor.GOLD));
-			g.fill(Icons.star(box.x + box.width - r - layout.pad, box.y + r + 1, r));
+			Rectangle top = layout.inside(box, box.y + 1, (int) Math.ceil(2 * r));
+			g.fill(Icons.star(top.x + top.width - r, box.y + r + 1, r));
 		}
 	}
 
