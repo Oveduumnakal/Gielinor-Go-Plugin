@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
 import javax.inject.Inject;
 
@@ -159,9 +159,6 @@ public class GielinorGoPlugin extends Plugin
 	private Gson gson;
 
 	@Inject
-	private ScheduledExecutorService executor;
-
-	@Inject
 	private RenderCallbackManager renderCallbackManager;
 
 	@Inject
@@ -201,6 +198,7 @@ public class GielinorGoPlugin extends Plugin
 	private WildBubbleOverlay bubbleOverlay;
 	private BubbleInput bubbleInput;
 	private FollowerBubbles followerModel;
+	private ExecutorService pictureThread;
 	private BiomePlayer biomePlayer;
 	private BiomeStills biomeStills;
 	private IdleService idleStrips;
@@ -371,6 +369,7 @@ public class GielinorGoPlugin extends Plugin
 		biomePlayer.clear();
 		idleStrips.clear();
 		introStrips.clear();
+		pictureThread.shutdownNow();
 		keyManager.unregisterKeyListener(hotkeys);
 		choiceOpen = false;
 		autoBattleOpen = false;
@@ -3574,20 +3573,21 @@ public class GielinorGoPlugin extends Plugin
 			client::getCanvasWidth, client::getCanvasHeight, this::showNotice);
 		windowPortraits = new PortraitCache(portraits, System::currentTimeMillis);
 		windowPortraits.buildUp(() -> windowStyle().shard());
-		portraits.paintBuildsWith(executor);
+		pictureThread = PictureThread.start();
+		portraits.paintBuildsWith(pictureThread);
 		WindowPages pages = new WindowPages(window.shell(), panelActions(), windowPortraits,
 			System::currentTimeMillis, PageText.Sink.NONE);
-		biomePlayer = BiomePlayer.bundled(executor, gson);
+		biomePlayer = BiomePlayer.bundled(pictureThread, gson);
 		BiomeTable biomes = BiomeTable.bundled(gson);
 		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds));
-		biomeStills = BiomeStills.bundled(biomes, executor, config::animatedBackgrounds);
+		biomeStills = BiomeStills.bundled(biomes, pictureThread, config::animatedBackgrounds);
 		pages.portraitScenery(biomeStills);
-		idleStrips = new IdleService(client, clientThread, executor, game::speciesFor, animations,
+		idleStrips = new IdleService(client, clientThread, pictureThread, game::speciesFor, animations,
 			config::idleAnimation);
 		pages.idle(idleStrips);
-		introStrips = new IdleService(client, clientThread, executor, game::speciesFor, animations,
+		introStrips = new IdleService(client, clientThread, pictureThread, game::speciesFor, animations,
 			config::idleAnimation, INTRO_LOOPS, INTRO_POSES_PER_TICK);
-		speakers = new SpeakerPortraits(client, executor);
+		speakers = new SpeakerPortraits(client, pictureThread);
 		introScript = IntroScript.load(gson);
 		pages.intro(introCast(introScript));
 		window.shell().pages(pages);
