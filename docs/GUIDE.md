@@ -910,7 +910,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   its row, the Info card from the Info bubble, a dialog or the notice from its middle and a pinned box from the screen
   edge it sits nearest. The window folds back into the jar button when it closes, and the notice folds away the same
   way. Bigger parts use bigger triangles and take longer: the window takes about a second, a small menu about 0.4
-  seconds. The window's build-up needs **Window animations** on Full; on Reduced or Off everything fades or is
+  seconds. A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up needs **Window animations** on Full; on Reduced or Off everything fades or is
   instant, as in the other looks, and closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set
