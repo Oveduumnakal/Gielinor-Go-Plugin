@@ -223,11 +223,36 @@ final class PortraitCache
 		if (!buildUp.getAsBoolean())
 			return;
 
-		long now = clock.getAsLong();
-		builds.values().removeIf(old -> old.start < 0 && now - old.asked > BUILD_KEPT);
-		Build build = new Build(now);
+		sweep();
+		Build build = new Build(clock.getAsLong());
 		if (builds.putIfAbsent(key, build) == null)
 			source.requestBuild(species, npcId, strip -> build.strip = strip);
+	}
+
+	/**
+	 * Lets go of the build-ups nothing will ask for again: those nothing has shown for {@link #BUILD_KEPT}, and those
+	 * cut short, as by the window closing, whose own length has since passed.
+	 */
+	void sweep()
+	{
+		long now = clock.getAsLong();
+		for (Map.Entry<String, Build> entry : builds.entrySet())
+		{
+			Build build = entry.getValue();
+			boolean cut = build.start >= 0 && now - build.start >= build.strip.length();
+			boolean unseen = build.start < 0 && now - build.asked > BUILD_KEPT;
+			if (cut)
+				arrived.put(entry.getKey(), -1L);
+
+			if (cut || unseen)
+				builds.remove(entry.getKey(), build);
+		}
+	}
+
+	/** @return how many build-ups are being waited for or played */
+	int buildsHeld()
+	{
+		return builds.size();
 	}
 
 	/**

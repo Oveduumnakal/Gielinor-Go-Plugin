@@ -15,8 +15,8 @@ exceptions by hand.
 The attack also follows the species' combat style (`style` in species.json, which the battle sim uses): a MAGIC
 creature prefers a sequence of its family named for casting (`cast`, `magic`, `spell`, `mage`, `blast`, `breath`,
 `fireball`), a RANGED one a shot or throw (`range`, `ranged`, `shoot`, `throw`, `bow`, `spit`, `bolt`, `arrow`),
-a MELEE one the plain `_attack` or a blow (`slash`, `stab`, `crush`, `bite`, `claw`, `punch`, `kick`). The words
-are matched as whole `_` separated parts of the name, so `fireplace` or `castle` never count. When nothing of the
+a MELEE one (Stab, Slash or Crush in species.json) the plain `_attack` or a blow (`slash`, `stab`, `crush`, `bite`,
+`claw`, `punch`, `kick`). The words are matched as whole `_` separated parts of the name, so `fireplace` or `castle` never count. When nothing of the
 family fits the style, the name-only pick is used. A species' ids, and the ids they transform into, share its
 style. Humanoids on the player skeleton get a player animation by style: `human_caststrike` (a spell with no
 staff pose), `human_bow`, or the unarmed punch. Defend and death do not depend on the style.
@@ -84,6 +84,8 @@ KINDS = {
 # What a humanoid that walks with the player's skeleton does. The attack depends on the style, see HUMAN_ATTACK.
 HUMAN = {"attack": "human_unarmedpunch", "defend": "human_unarmedblock", "death": "human_death"}
 HUMAN_ATTACK = {"MELEE": "human_unarmedpunch", "RANGED": "human_bow", "MAGIC": "human_caststrike"}
+# The melee styles of species.json. An attack animation is picked the same way for all three, as MELEE.
+MELEE_STYLES = ("STAB", "SLASH", "CRUSH")
 # Whole parts of a sequence name (split at `_`, digits dropped) that say how an attack is made, per style.
 STYLE_WORDS = {
     "MAGIC": {"cast", "casting", "spellcast", "magic", "spell", "spells", "mage", "mager", "blast", "breath",
@@ -327,6 +329,8 @@ def wanted_ids(defs):
     expanded = []
     for entry in entries:
         style = entry.get("style", "MELEE")
+        if style in MELEE_STYLES:
+            style = "MELEE"
         own = set(entry.get("ids", []))
         ids = set(own)
         for npc_id in list(own):

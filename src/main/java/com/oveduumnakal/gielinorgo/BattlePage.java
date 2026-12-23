@@ -83,12 +83,6 @@ final class BattlePage
 		return blocks;
 	}
 
-	/** @return the column's layout, for tests */
-	BattleLayout layoutNow()
-	{
-		return laid;
-	}
-
 	/**
 	 * Works out where everything sits. Call it each frame before painting and before the hits are asked for.
 	 *
@@ -349,6 +343,20 @@ final class BattlePage
 		if (who >= 0)
 		{
 			actions.challengeFriend(who);
+			return;
+		}
+
+		who = BattleModel.memberOf(id, BattleModel.FIGHT_PREFIX);
+		if (who >= 0)
+		{
+			actions.answerChallenge(who, BattleModel.offerOf(id), true);
+			return;
+		}
+
+		who = BattleModel.memberOf(id, BattleModel.REFUSE_PREFIX);
+		if (who >= 0)
+		{
+			actions.answerChallenge(who, BattleModel.offerOf(id), false);
 			return;
 		}
 
