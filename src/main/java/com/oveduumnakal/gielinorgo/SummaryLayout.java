@@ -12,7 +12,8 @@ import java.awt.Rectangle;
  * and the bond pill under that, and the Moves box under both. Two rows of three action buttons run along the foot,
  * Back at the bottom right. It is worked out from the page area, the window scale and the height of one line of text,
  * so the boxes hold the text at every size the window can have. The Description box takes what the image box can
- * spare and has no height when there is not room for its heading and one line. Holds no RuneLite types.
+ * spare and has no height when there is not room for its heading and one line. The boxes are panels with leaning
+ * sides, so what goes inside one stands clear of the lean at its own height. Holds no RuneLite types.
  */
 final class SummaryLayout
 {
@@ -83,12 +84,14 @@ final class SummaryLayout
 
 	private final int lineH;
 	private final int smallH;
+	private final int lean;
 
 	private SummaryLayout(Rectangle body, WindowStyle.Metrics m, int lineH, int smallH, String[] labels)
 	{
 		this.labels = labels.clone();
 		this.lineH = lineH;
 		this.smallH = smallH;
+		lean = m.slant / 2;
 		gap = Math.max(3, m.pad / 2);
 		pad = Math.max(3, m.pad / 3);
 		headingH = smallH + pad;
@@ -187,6 +190,22 @@ final class SummaryLayout
 	}
 
 	/**
+	 * Gives the room of a line of text inside a box of the page. Each side stands clear of the box's leaning border
+	 * at that height, by the padding and one pixel more.
+	 *
+	 * @param box a box of the page: Stats, Nature, Moves or Description
+	 * @param y the top of the line
+	 * @param height the height of the line
+	 * @return the line's rectangle
+	 */
+	Rectangle inside(Rectangle box, int y, int height)
+	{
+		int from = (int) Math.ceil(Slant.leftAt(y, box, lean)) + pad + 1;
+		int to = (int) Math.floor(Slant.rightAt(y + height, box, lean)) - pad - 1;
+		return new Rectangle(from, y, Math.max(0, to - from), height);
+	}
+
+	/**
 	 * Gives the room of one line of the Stats box.
 	 *
 	 * @param index the line, 0 for health to {@link #BAR_ROWS} minus 1
@@ -195,23 +214,25 @@ final class SummaryLayout
 	Rectangle statRow(int index)
 	{
 		int rowH = Math.max(1, (stats.height - headingH - 2 * pad) / BAR_ROWS);
-		return new Rectangle(stats.x + pad, stats.y + headingH + pad + index * rowH, stats.width - 2 * pad, rowH);
+		return inside(stats, stats.y + headingH + pad + index * rowH, rowH);
 	}
 
 	/**
 	 * Gives the pill of one move, two to a line.
 	 *
 	 * @param index the move's place, 0 to {@link SummaryContent#MAX_MOVES} minus 1
-	 * @return the pill's rectangle inside the Moves box, under its heading
+	 * @return the pill's rectangle inside the Moves box, under its heading; the pill leans more than the box, so only
+	 *     its lower left and upper right corners come near the box's sides
 	 */
 	Rectangle movePill(int index)
 	{
-		int w = Math.max(1, (moves.width - 2 * pad - gap) / 2);
 		int inner = Math.max(1, moves.height - headingH - 2 * pad);
 		int h = Math.max(1, Math.min(lineH * 3 / 2, (inner - gap) / 2));
-		int x = moves.x + pad + (index % 2) * (w + gap);
 		int y = moves.y + headingH + pad + (index / 2) * (h + gap);
-		return new Rectangle(x, y, w, h);
+		int from = (int) Math.ceil(Slant.leftAt(y + h, moves, lean)) + pad + 1;
+		int to = (int) Math.floor(Slant.rightAt(y, moves, lean)) - pad - 1;
+		int w = Math.max(1, (to - from - gap) / 2);
+		return new Rectangle(from + (index % 2) * (w + gap), y, w, h);
 	}
 
 	/**
@@ -222,8 +243,7 @@ final class SummaryLayout
 	Rectangle descriptionText()
 	{
 		int top = description.y + headingH + pad;
-		return new Rectangle(description.x + pad, top, description.width - 2 * pad,
-			description.y + description.height - pad - smallH - top);
+		return inside(description, top, description.y + description.height - pad - smallH - top);
 	}
 
 	/**
@@ -233,7 +253,6 @@ final class SummaryLayout
 	 */
 	Rectangle growsLine()
 	{
-		return new Rectangle(description.x + pad, description.y + description.height - pad - smallH,
-			description.width - 2 * pad, smallH);
+		return inside(description, description.y + description.height - pad - smallH, smallH);
 	}
 }

@@ -125,6 +125,60 @@ public class SummaryLayoutTest
 		assertTrue(big.description.contains(big.growsLine()));
 	}
 
+	/** Asserts a point stands at least a distance inside the leaning sides of a panel. */
+	private static void clear(String where, Rectangle box, double lean, double x, double y, double by)
+	{
+		assertTrue(where + " left " + x + "," + y + " " + box, x >= Slant.leftAt(y, box, lean) + by);
+		assertTrue(where + " right " + x + "," + y + " " + box, x <= Slant.rightAt(y, box, lean) - by);
+	}
+
+	private static void clear(String where, Rectangle box, double lean, Rectangle inner, double by)
+	{
+		for (int y : new int[] {inner.y, inner.y + inner.height})
+		{
+			clear(where, box, lean, inner.x, y, by);
+			clear(where, box, lean, inner.x + inner.width, y, by);
+		}
+	}
+
+	@Test
+	public void whatIsInsideAPanelStandsClearOfItsLeaningSidesAtEverySize()
+	{
+		for (int width : new int[] {533, 640, 800, 960, 1300})
+		{
+			int height = (int) Math.round(width * 520.0 / 800);
+			double scale = WindowFit.scale(width, height);
+			WindowStyle style = WidgetKit.style(scale);
+			SummaryLayout l = at(scale, width - 16, height - 60);
+			double lean = style.skew(WindowStyle.Kind.PANEL);
+			double chip = style.skew(WindowStyle.Kind.CHIP);
+			String where = "width " + width;
+
+			for (int i = 0; i < SummaryLayout.BAR_ROWS; i++)
+				clear(where + " stat " + i, l.stats, lean, l.statRow(i), l.pad);
+
+			clear(where + " description", l.description, lean, l.descriptionText(), l.pad);
+			clear(where + " grows", l.description, lean, l.growsLine(), l.pad);
+			for (Rectangle box : new Rectangle[] {l.stats, l.nature, l.moves, l.description})
+			{
+				Rectangle rule = l.inside(box, box.y + l.headingH, 1);
+				clear(where + " rule", box, lean, rule, l.pad);
+				Rectangle line = l.inside(box, box.y + l.headingH + l.pad, 12);
+				clear(where + " line", box, lean, line, l.pad);
+			}
+
+			for (int i = 0; i < SummaryContent.MAX_MOVES; i++)
+			{
+				Rectangle pill = l.movePill(i);
+				clear(where + " pill top left", l.moves, lean, pill.x + chip, pill.y, l.pad);
+				clear(where + " pill top right", l.moves, lean, pill.x + pill.width, pill.y, l.pad);
+				clear(where + " pill bottom right", l.moves, lean, pill.x + pill.width - chip, pill.y + pill.height,
+					l.pad);
+				clear(where + " pill bottom left", l.moves, lean, pill.x, pill.y + pill.height, l.pad);
+			}
+		}
+	}
+
 	@Test
 	public void theButtonsStandInTwoRowsOfThreeWithBackAtTheBottomRight()
 	{
