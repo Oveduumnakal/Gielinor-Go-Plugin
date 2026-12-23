@@ -81,8 +81,14 @@ final class GoGame
 	/** What is said when there is no jar to throw, with the ways to get more. */
 	static final String NO_JARS_TEXT = "No jars left. Walk, win battles or do tasks for more.";
 
+	/** How to make room when the team and storage have none. */
+	private static final String MAKE_ROOM_TEXT = "Release some in a city or bank.";
+
 	/** What is said when the team and storage have no room, with the way to make some. */
-	static final String STORAGE_FULL_TEXT = "Storage is full. Release some in a city or bank.";
+	static final String STORAGE_FULL_TEXT = "Storage is full. " + MAKE_ROOM_TEXT;
+
+	/** What is said when an egg is ready to hatch and there is no room for its creature. */
+	static final String EGG_WAITS_TEXT = "An egg is ready, but storage is full. " + MAKE_ROOM_TEXT;
 
 	/** Most evolutions one creature can go through in a single burst of XP. */
 	private static final int MAX_EVOLUTIONS_AT_ONCE = 5;
@@ -952,7 +958,7 @@ final class GoGame
 			if (hatch(egg))
 				carried.remove();
 			else if (!wasReady && !hasRoomForCreature())
-				tell("An egg is ready, but storage is full", Tone.BAD);
+				tell(EGG_WAITS_TEXT, Tone.BAD);
 		}
 
 		walking = false;

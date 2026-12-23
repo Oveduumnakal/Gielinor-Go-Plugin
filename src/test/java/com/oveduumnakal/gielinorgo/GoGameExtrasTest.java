@@ -323,7 +323,8 @@ public class GoGameExtrasTest
 		game.addSteps(10);
 
 		assertEquals(1, game.data().eggs.size());
-		assertEquals(1, Collections.frequency(messages, "An egg is ready, but storage is full"));
+		assertEquals(1, Collections.frequency(messages,
+			"An egg is ready, but storage is full. Release some in a city or bank."));
 
 		game.release(0);
 		game.addSteps(1);
