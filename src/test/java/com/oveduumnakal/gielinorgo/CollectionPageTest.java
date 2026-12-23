@@ -245,7 +245,8 @@ public class CollectionPageTest
 
 		assertEquals("Lv 2 · Stab · Common · gilded owned", rig.hit(CollectionPage.rowId(0)).tip());
 		assertEquals("", rig.hit(CollectionPage.rowId(2)).tip());
-		assertTrue(CollectionPage.tip(log(SPECIES).get(5)).contains("quest only, no longer catchable"));
+		assertTrue(CollectionPage.tip(log(SPECIES).get(5))
+			.contains("quest only, no longer catchable"));
 	}
 
 	@Test
@@ -256,7 +257,8 @@ public class CollectionPageTest
 		PartyRig rig = page(state(log, false), 535, 348);
 		rig.click(CollectionPage.rowId(0));
 
-		assertTrue(words(rig).toString(), words(rig).contains("Legendary. Caught 12 · gilded owned"));
+		assertTrue(words(rig).toString(), words(rig)
+			.contains("Legendary. Caught 12 · gilded owned"));
 	}
 
 	@Test
@@ -270,7 +272,8 @@ public class CollectionPageTest
 		List<String> words = words(rig);
 		assertTrue(words.toString(), words.contains("Uncommon. Seen, not caught yet"));
 		assertTrue(words.toString(), words.contains("Imp → Lesser demon → ???"));
-		assertTrue(rig.hit(CollectionPage.ID_DETAIL).tip().contains("Imp → Lesser demon → ???"));
+		assertTrue(rig.hit(CollectionPage.ID_DETAIL).tip()
+			.contains("Imp → Lesser demon → ???"));
 	}
 
 	@Test
@@ -329,7 +332,8 @@ public class CollectionPageTest
 			rows += CollectionPage.rowIndex(id) >= 0 ? 1 : 0;
 
 		assertTrue("rows: " + rows, rows > 0 && rows < 20);
-		assertTrue(rig.pages.collectionPage().list().scrollable());
+		assertTrue(rig.pages.collectionPage().list()
+			.scrollable());
 	}
 
 	private static String highlightedId(PartyRig rig)
@@ -376,16 +380,19 @@ public class CollectionPageTest
 
 		rig.key(KeyEvent.VK_END);
 		assertEquals(list.maxOffset(), list.offset());
-		assertEquals(SPECIES - 1, rig.pages.collectionPage().list().lastVisible());
+		assertEquals(SPECIES - 1, rig.pages.collectionPage().list()
+			.lastVisible());
 		rig.key(KeyEvent.VK_HOME);
 		assertEquals(0, list.offset());
 		rig.key(KeyEvent.VK_DOWN);
 		rig.key(KeyEvent.VK_DOWN);
-		assertEquals("Rat", rig.pages.collectionPage().selectedEntry().name());
+		assertEquals("Rat", rig.pages.collectionPage().selectedEntry()
+			.name());
 		rig.key(KeyEvent.VK_PAGE_DOWN);
 		rig.key(KeyEvent.VK_PAGE_DOWN);
 		assertTrue("the keys scroll the list along", list.offset() > 0);
-		int chosen = rig.pages.collectionPage().list().firstVisible();
+		int chosen = rig.pages.collectionPage().list()
+			.firstVisible();
 		assertTrue(chosen >= 0);
 		rig.key(KeyEvent.VK_PAGE_UP);
 		rig.key(KeyEvent.VK_UP);
@@ -594,7 +601,8 @@ public class CollectionPageTest
 					if (pick >= 0)
 						rig.click(CollectionPage.rowId(pick));
 
-					rig.pages.collectionPage().list().setOffset(pick > 0 ? 40 : 0);
+					rig.pages.collectionPage().list()
+						.setOffset(pick > 0 ? 40 : 0);
 					rig.drawn.clear();
 					rig.paint();
 					Rectangle body = WindowLayout.of(rig.width, rig.height).body;

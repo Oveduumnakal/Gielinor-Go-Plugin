@@ -211,9 +211,7 @@ final class WildBubbles
 			this.wildId = wildId;
 			this.generation = generation;
 			for (int i = 0; i < 3; i++)
-			{
 				hover[i] = new Smoothed(0, BubbleMotion.HOVER_MS);
-			}
 		}
 
 		private Smoothed hoverOf(JarType jar)

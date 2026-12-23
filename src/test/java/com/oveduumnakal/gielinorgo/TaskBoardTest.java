@@ -74,7 +74,8 @@ public class TaskBoardTest
 		long day = dayWith(TaskKind.CATCH_STYLE, 20_000L);
 		startOn(day);
 		int style = slot(TaskKind.CATCH_STYLE);
-		CombatType wanted = board.daily().get(style).style();
+		CombatType wanted = board.daily().get(style)
+			.style();
 		CombatType other = wanted == CombatType.STAB ? CombatType.MAGIC : CombatType.STAB;
 
 		board.caught(other, false);
@@ -129,7 +130,8 @@ public class TaskBoardTest
 	{
 		startOn(dayWith(TaskKind.WALK, 20_000L));
 		int walk = slot(TaskKind.WALK);
-		int goal = board.daily().get(walk).goal();
+		int goal = board.daily().get(walk)
+			.goal();
 
 		assertTrue(board.walked(goal - 1).isEmpty());
 		List<Task> done = board.walked(10);
@@ -150,7 +152,8 @@ public class TaskBoardTest
 		board.walked(Integer.MAX_VALUE);
 		board.walked(Integer.MAX_VALUE);
 
-		assertEquals(board.daily().get(walk).goal(), progress.daily[walk]);
+		assertEquals(board.daily().get(walk)
+			.goal(), progress.daily[walk]);
 	}
 
 	@Test
@@ -332,8 +335,10 @@ public class TaskBoardTest
 		TaskView view = board.view(START, JarType.IRON);
 
 		assertEquals(4, view.rows().size());
-		assertFalse(view.rows().get(0).weekly());
-		assertTrue(view.rows().get(3).weekly());
+		assertFalse(view.rows().get(0)
+			.weekly());
+		assertTrue(view.rows().get(3)
+			.weekly());
 		assertEquals(86_400_000L - 3_600_000L, view.millisToReset());
 		assertEquals("5h 12m", TaskView.duration(5 * 3_600_000L + 12 * 60_000L + 59_000L));
 		assertEquals("42m", TaskView.duration(42 * 60_000L));

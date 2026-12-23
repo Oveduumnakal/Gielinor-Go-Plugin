@@ -51,7 +51,8 @@ public class TodaySnapshotTest
 		game.today(() -> calendar.today(true, clock));
 		PanelState state = game.snapshot();
 
-		assertEquals(2, state.today().featured().size());
+		assertEquals(2, state.today().featured()
+			.size());
 		assertTrue(state.today().isFeatured("Dragon"));
 		assertTrue(state.today().isFeatured("Rat") || state.today().isFeatured("Goblin"));
 	}

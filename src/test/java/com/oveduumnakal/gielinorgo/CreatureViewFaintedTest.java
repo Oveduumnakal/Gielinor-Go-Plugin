@@ -40,15 +40,21 @@ public class CreatureViewFaintedTest
 		down.faint(2_000L);
 		game.data().team.add(down);
 		game.data().storage.add(new Creature("chicken", 3, 1_000L));
-		game.data().storage.get(0).faint(2_000L);
+		game.data().storage.get(0)
+			.faint(2_000L);
 		game.data().team.add(new Creature("chicken", 3, 1_000L));
 
 		PanelState state = game.snapshot();
 
-		assertTrue(state.team().get(0).fainted());
-		assertFalse(state.team().get(1).fainted());
-		assertTrue(state.storage().get(0).fainted());
-		assertEquals(0.0, state.team().get(0).hpFraction(), 1e-9);
-		assertEquals(RowModel.State.FAINTED, RowModel.of(state.team().get(0), 0).state());
+		assertTrue(state.team().get(0)
+			.fainted());
+		assertFalse(state.team().get(1)
+			.fainted());
+		assertTrue(state.storage().get(0)
+			.fainted());
+		assertEquals(0.0, state.team().get(0)
+			.hpFraction(), 1e-9);
+		assertEquals(RowModel.State.FAINTED, RowModel.of(state.team().get(0), 0)
+			.state());
 	}
 }

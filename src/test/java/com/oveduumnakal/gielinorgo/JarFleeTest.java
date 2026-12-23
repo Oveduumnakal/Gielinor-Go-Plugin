@@ -94,7 +94,8 @@ public class JarFleeTest
 		{
 			JarModel full = JarShapes.build(type, true);
 			JarModel empty = JarShapes.opened(type);
-			assertTrue(type.name(), empty.faces().size() < full.faces().size());
+			assertTrue(type.name(), empty.faces().size() < full.faces()
+				.size());
 		}
 	}
 
