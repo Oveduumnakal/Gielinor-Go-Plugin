@@ -180,6 +180,7 @@ public class GielinorGoPlugin extends Plugin
 
 	private final Random random = new Random();
 	private final CombatWatch combatWatch = new CombatWatch();
+	private final AfterCombat afterCombat = new AfterCombat();
 	private final Map<Integer, NPC> candidates = new HashMap<>();
 	private final Map<Skill, Integer> lastXp = new EnumMap<>(Skill.class);
 	private final XpLedger ledger = new XpLedger();
@@ -812,6 +813,7 @@ public class GielinorGoPlugin extends Plugin
 			offerRandomCandidate();
 		}
 
+		tellAfterCombat();
 		trackerTick();
 		partyTick();
 		if (!battleBusy())
@@ -914,6 +916,30 @@ public class GielinorGoPlugin extends Plugin
 			tracker.remove(wildId);
 			stage.forget(wildId);
 		}
+	}
+
+	/** Says once after a fight that a wild creature it hid is still there. */
+	private void tellAfterCombat()
+	{
+		List<Integer> hidden = new ArrayList<>();
+		for (WildBody body : bodies.all())
+		{
+			if (body.hidden())
+				hidden.add(body.entry().wildId());
+		}
+
+		if (afterCombat.due(combatWatch.inCombat(System.currentTimeMillis()), hidden, this::stillOut))
+			announce(Notice.player(AfterCombat.LINE, Tone.INFO));
+	}
+
+	/**
+	 * @param wildId a wild creature's id
+	 * @return whether it is still out and not on its way out
+	 */
+	private boolean stillOut(int wildId)
+	{
+		WildBody body = bodies.get(wildId);
+		return body != null && !body.life().leaving() && tracker.get(wildId) != null;
 	}
 
 	/** Brings every wild creature's seen-or-caught record up to date, so a catch changes the marks within a tick. */

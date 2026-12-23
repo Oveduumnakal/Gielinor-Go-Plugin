@@ -484,7 +484,7 @@ final class SummaryPainter
 			String id = WindowPages.summaryButtonId(i);
 			Rectangle b = layout.buttons[i];
 			Rectangle2D shape = new Rectangle2D.Double(b.x, b.y, b.width, b.height);
-			st.button(g, shape, labels[i], i == 0, !enabled[i], ctx.hoverOf(id), ctx.pressOf(id),
+			st.button(g, shape, labels[i], false, !enabled[i], ctx.hoverOf(id), ctx.pressOf(id),
 				WindowDepth.Pane.SUMMARY_BUTTONS);
 			if (ctx.focused && id.equals(ctx.highlight))
 				st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, shape));

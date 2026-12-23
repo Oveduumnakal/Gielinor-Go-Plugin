@@ -711,14 +711,15 @@ final class CollectionPage
 		int rightW = Math.min(line.width / 2, g.getFontMetrics(small).stringWidth(right) + pad);
 		boolean star = featured.contains(Species.keyFor(entry.name()));
 		String name = (star ? "* " : "") + (known ? entry.name() : "???");
+		ThemeColor ink = WindowStyle.rowText(chosen);
 		Composite saved = g.getComposite();
-		if (!known)
+		if (!known && !chosen)
 			g.setComposite(AlphaComposite.SrcOver.derive((float) UNSEEN_ALPHA));
 
 		text.draw(g, name, new Rectangle(line.x + swatchW, line.y, line.width - swatchW - rightW, line.height),
-			small, ThemeColor.ROW_TEXT, PageText.Align.LEFT);
+			small, ink, PageText.Align.LEFT);
 		text.draw(g, right, new Rectangle(line.x + line.width - rightW, line.y, rightW, line.height), small,
-			entry.gilded() ? ThemeColor.GOLD : ThemeColor.ROW_TEXT, PageText.Align.RIGHT);
+			entry.gilded() && !chosen ? ThemeColor.GOLD : ink, PageText.Align.RIGHT);
 		g.setComposite(saved);
 	}
 

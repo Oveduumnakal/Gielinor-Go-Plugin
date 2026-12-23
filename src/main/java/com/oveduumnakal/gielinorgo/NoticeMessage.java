@@ -16,7 +16,6 @@ enum NoticeMessage
 	/** The window closed because a Gielinor Go battle started. */
 	CLOSED_BATTLE("Gielinor Go closed: a battle started."),
 
-
 	/** The player tried to open the window during a Gielinor Go battle. */
 	BLOCKED_BATTLE("Can't open during a battle."),
 
