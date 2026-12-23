@@ -4,6 +4,10 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -178,5 +182,17 @@ public class WildCardContentTest
 
 		assertEquals("Knocked out: 1.5x as easy to catch", hurt.knockedOutLine());
 		assertNull(well.knockedOutLine());
+	}
+
+	/** The card and the guide state the chance the rule uses. */
+	@Test
+	public void theFleeChanceIsStatedFromTheRule() throws IOException
+	{
+		long percent = Math.round(CatchRules.FLEE_CHANCE * 100);
+
+		assertEquals("Failed throw: " + percent + "% it flees", WildCardContent.FLEE_LINE);
+		String guide = String.join(" ", Files.readAllLines(Paths.get("docs", "GUIDE.md"), StandardCharsets.UTF_8))
+			.replaceAll("\\s+", " ");
+		assertTrue("the guide states it", guide.contains("has a " + percent + "% chance of running away"));
 	}
 }

@@ -511,7 +511,7 @@ final class PartyPainter
 		{
 			EggView egg = carried.get(i);
 			Rectangle line = new Rectangle(title.x, y + i * (sm.getHeight() + 2), title.width, sm.getHeight());
-			g.setColor(st.color(ThemeColor.ACCENT));
+			g.setColor(egg.rarity().color());
 			g.fill(Icons.egg(line.x, line.y + 1, sm.getHeight() - 2));
 			String words = egg.tilesLeft() <= 0 ? "Ready" : BagText.steps(egg.tilesLeft());
 			Rectangle label = new Rectangle(line.x + sm.getHeight(), line.y, line.width - sm.getHeight(), line.height);

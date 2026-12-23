@@ -186,15 +186,26 @@ public class CollectionPageTest
 	}
 
 	@Test
+	public void theLongestRecordIsWrittenInFullInTheSmallestWindow()
+	{
+		List<LogEntry> log = Collections.singletonList(new LogEntry("Thermonuclear smoke devil", 301,
+			Rarity.LEGENDARY, CombatType.MAGIC, 12, true, true));
+		PartyRig rig = page(state(log, false), 535, 348);
+		rig.click(CollectionPage.rowId(0));
+
+		assertTrue(words(rig).toString(), words(rig).contains("Legendary. Caught 12 · gilded owned"));
+	}
+
+	@Test
 	public void theDetailStripWritesTheRecordTheExamineAndTheEvolutionLine()
 	{
 		PartyRig rig = page(state(log(SPECIES), false), 1344, 874);
 		rig.click(CollectionPage.rowId(0));
-		assertTrue(words(rig).contains("Caught 1 · gilded owned"));
+		assertTrue(words(rig).contains("Common. Caught 1 · gilded owned"));
 
 		rig.click(CollectionPage.rowId(1));
 		List<String> words = words(rig);
-		assertTrue(words.toString(), words.contains("Seen, not caught yet"));
+		assertTrue(words.toString(), words.contains("Uncommon. Seen, not caught yet"));
 		assertTrue(words.toString(), words.contains("Imp → Lesser demon → ???"));
 		assertTrue(rig.hit(CollectionPage.ID_DETAIL).tip().contains("Imp → Lesser demon → ???"));
 	}

@@ -133,8 +133,8 @@ final class BubblePainter
 
 	/**
 	 * Measures the card at scale 1: about {@value #CARD_UNITS} layout units wide, and as tall as its lines need: the
-	 * name and level, the chips, the record when there is one, the four stats, the words when there are any, the odds
-	 * and the knocked-out line when there is one.
+	 * name and level, the chips, the record when there is one, the four stats, the words when there are any, the odds,
+	 * the flee warning and the knocked-out line when there is one.
 	 *
 	 * @param g the graphics, for the fonts' measures
 	 * @param content the words, or null
@@ -163,7 +163,7 @@ final class BubblePainter
 		if (content.words() != null && !content.words().isEmpty())
 			height += line;
 
-		height += line;
+		height += 2 * line;
 		if (content.knockedOutLine() != null)
 			height += line;
 
@@ -697,6 +697,9 @@ final class BubblePainter
 		}
 
 		text.draw(g, content.odds(), new Rectangle(left, y, inner, line), small, ThemeColor.TEXT,
+			PageText.Align.LEFT);
+		y += line;
+		text.draw(g, WildCardContent.FLEE_LINE, new Rectangle(left, y, inner, line), small, ThemeColor.SUBTEXT,
 			PageText.Align.LEFT);
 		y += line;
 		if (content.knockedOutLine() != null)
