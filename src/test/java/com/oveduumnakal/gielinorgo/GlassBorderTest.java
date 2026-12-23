@@ -11,6 +11,7 @@ import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
+import java.util.function.Consumer;
 
 import org.junit.Test;
 
@@ -155,13 +156,18 @@ public class GlassBorderTest
 	/** Gives the luminance of the first (top) and last (bottom) clearly coloured pixel in a column. */
 	private static double[] edgeLuminance(BufferedImage image, int x, boolean warm)
 	{
+		return edgeLuminance(image, x, warm, 128);
+	}
+
+	private static double[] edgeLuminance(BufferedImage image, int x, boolean warm, int leastAlpha)
+	{
 		double top = -1;
 		double bottom = -1;
 		for (int y = 0; y < image.getHeight(); y++)
 		{
 			int argb = image.getRGB(x, y);
 			int tint = (argb >> 16 & 0xFF) - (argb & 0xFF);
-			if ((argb >>> 24) >= 128 && (warm ? tint : -tint) > 40)
+			if ((argb >>> 24) >= leastAlpha && (warm ? tint : -tint) > 40)
 			{
 				if (top < 0)
 					top = luminance(argb);
@@ -199,7 +205,7 @@ public class GlassBorderTest
 		Graphics2D g = WidgetKit.graphics(plain);
 		style(WindowTheme.RUNELITE_GLASS).row(g, BOX, false, 0, 0);
 		g.dispose();
-		double[] edge = edgeLuminance(plain, 120, true);
+		double[] edge = edgeLuminance(plain, 120, true, 48);
 		assertTrue("inset " + edge[0] + " " + edge[1], edge[0] > 0 && edge[0] < edge[1]);
 
 		BufferedImage lead = WidgetKit.canvas(240, 140);
@@ -209,6 +215,59 @@ public class GlassBorderTest
 		int top = lead.getRGB(120, 48);
 		int bottom = lead.getRGB(120, 92);
 		assertTrue("metal is lighter at the top", luminance(top) > luminance(bottom) + 20);
+	}
+
+	/** Paints over opaque black, so the warmest pixel tells how strongly the bronze border shows. */
+	private static BufferedImage onBlack(double opacity, Consumer<Graphics2D> paint)
+	{
+		BufferedImage canvas = WidgetKit.canvas(240, 140);
+		Graphics2D g = WidgetKit.graphics(canvas);
+		g.setColor(Color.BLACK);
+		g.fillRect(0, 0, 240, 140);
+		PageContext.fade(g, opacity);
+		paint.accept(g);
+		g.dispose();
+		return canvas;
+	}
+
+	private static int[] pixels(BufferedImage image)
+	{
+		return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+	}
+
+	@Test
+	public void aPlainRowsBorderIsAtHalfStrengthAndMultipliesTheFade()
+	{
+		WindowStyle st = style(WindowTheme.RUNELITE_GLASS);
+		int row = strongestTint(onBlack(1.0, g -> st.row(g, BOX, false, 0, 0)), true);
+		int whole = strongestTint(onBlack(1.0, g -> st.plate(g, BOX, false, 0, 0)), true);
+		int faded = strongestTint(onBlack(0.5, g -> st.row(g, BOX, false, 0, 0)), true);
+
+		assertEquals("half of " + whole, whole / 2.0, row, whole * 0.1);
+		assertEquals("half of " + row, row / 2.0, faded, row * 0.15);
+	}
+
+	@Test
+	public void aRowUnderThePointerAndTheLeadRowKeepTheWholeBorder()
+	{
+		WindowStyle st = style(WindowTheme.RUNELITE_GLASS);
+
+		assertArrayEquals(pixels(onBlack(1.0, g -> st.plate(g, BOX, false, 1, 0))),
+			pixels(onBlack(1.0, g -> st.row(g, BOX, false, 1, 0))));
+		assertArrayEquals(pixels(onBlack(1.0, g -> st.plate(g, BOX, true, 0, 0))),
+			pixels(onBlack(1.0, g -> st.row(g, BOX, true, 0, 0))));
+	}
+
+	@Test
+	public void aCreaturePicturesBorderIsAtHalfStrength()
+	{
+		WindowStyle st = style(WindowTheme.RUNELITE_GLASS);
+		RowModel plain = RowModel.of(PartyRig.team(1).get(0), 0);
+		int picture = strongestTint(onBlack(1.0,
+			g -> PortraitFrame.border(g, st, plain, BOX, BOX, 0, 0, MotionMode.OFF)), true);
+		int whole = strongestTint(onBlack(1.0, g -> GlassStyle.borderInset(g, BOX, st, 1.0)), true);
+
+		assertEquals("half of " + whole, whole / 2.0, picture, whole * 0.1);
 	}
 
 	@Test

@@ -35,6 +35,9 @@ final class GlassTokens
 	/** How much of the border's strength a disabled button keeps. */
 	static final double BORDER_DISABLED = 0.45;
 
+	/** How much of its border a row or a creature's picture keeps, so the panels round them stand out. */
+	static final double QUIET_BORDER = 0.5;
+
 	/** Where the middle colour of the border sits, from the top (0) to the bottom (1). */
 	static final double BORDER_MIDDLE = 0.45;
 

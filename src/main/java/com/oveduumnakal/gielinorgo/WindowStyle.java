@@ -920,7 +920,23 @@ final class WindowStyle
 	 */
 	Shape row(Graphics2D g, Rectangle2D box, boolean lead, double hover, double press)
 	{
-		return row(g, Kind.ROW, box, lead, hover, press);
+		return row(g, Kind.ROW, box, lead, GlassTokens.QUIET_BORDER, hover, press);
+	}
+
+	/**
+	 * Paints something shaped as a row that is not a quiet row of a list: a button, a box of words, or a row that is
+	 * ticked. It looks as {@link #row} does, but keeps the whole of its border in the glass looks.
+	 *
+	 * @param g the graphics
+	 * @param box the box
+	 * @param lead whether it is painted in the lead row's colours
+	 * @param hover how much the pointer is on it, from 0 to 1
+	 * @param press how much it is pressed, from 0 to 1
+	 * @return its slanted shape
+	 */
+	Shape plate(Graphics2D g, Rectangle2D box, boolean lead, double hover, double press)
+	{
+		return row(g, Kind.ROW, box, lead, 1.0, hover, press);
 	}
 
 	/**
@@ -936,16 +952,17 @@ final class WindowStyle
 	 */
 	Shape cell(Graphics2D g, Rectangle2D box, boolean chosen, double hover, double press)
 	{
-		return row(g, Kind.CELL, box, chosen, hover, press);
+		return row(g, Kind.CELL, box, chosen, 1.0, hover, press);
 	}
 
-	private Shape row(Graphics2D g, Kind kind, Rectangle2D box, boolean lead, double hover, double press)
+	private Shape row(Graphics2D g, Kind kind, Rectangle2D box, boolean lead, double border, double hover,
+		double press)
 	{
 		Shape shape = outline(kind, box);
 		depth.under(g, WindowDepth.Element.ROW, shape, WindowDepth.Pane.NONE);
 		if (theme.glass())
 		{
-			GlassStyle.row(g, shape, this, lead, hover, press);
+			GlassStyle.row(g, shape, this, lead, border, hover, press);
 		}
 		else
 		{
