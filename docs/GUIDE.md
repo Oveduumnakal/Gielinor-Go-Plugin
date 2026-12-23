@@ -912,9 +912,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   the bubbles round the jar button fly out as shards, one by one, and fly back when they go. On a tab switch the old
   page clears away from the clicked tab first and the new one builds close behind it. The window folds back into the
   jar button when it closes, and the notice folds away the same way. Bigger parts use bigger triangles and take longer:
-  the window takes about a second, a small menu about 0.4 seconds. A notice takes 0.3 to 0.5 seconds, by its width. The
-  window's build-up needs **Window animations** on Full; on Reduced or Off everything fades or is instant, as in the
-  other looks, and closing for combat is always a quick fade.
+  the window takes about two thirds of a second, a small menu about 0.3 seconds, and closing is quicker than opening.
+  A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up needs **Window animations** on Full; on
+  Reduced or Off everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set
   another key in RuneLite's own settings (Configuration, RuneLite, **Drag hotkey**; Shift or Ctrl work), or change

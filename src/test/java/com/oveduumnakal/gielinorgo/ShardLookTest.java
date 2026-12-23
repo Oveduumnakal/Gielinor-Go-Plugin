@@ -31,9 +31,19 @@ public class ShardLookTest
 		ShellMotion.Frame open = ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.OPEN, 600, 600);
 		assertTrue(open.done);
 		assertEquals(1.0, open.built, 1e-9);
-		assertEquals(0.75, ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, 150, 600).built, 1e-9);
-		ShellMotion.Frame closed = ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, 600, 600);
+	}
+
+	@Test
+	public void closingStartsAtOnceAndIsQuickerThanOpening()
+	{
+		double start = ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, 0, 600).built;
+		assertEquals("part of it is gone on the first frame", 1.0 - UiReveal.HEAD_START, start, 1e-9);
+		double half = ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, 195, 600).built;
+		assertEquals(start / 2, half, 1e-9);
+		assertFalse(ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, 389, 600).done);
+		ShellMotion.Frame closed = ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, 390, 600);
 		assertTrue(closed.done);
+		assertEquals(0.0, closed.built, 1e-9);
 		assertEquals(0.0, closed.alpha, 1e-9);
 	}
 
@@ -88,10 +98,37 @@ public class ShardLookTest
 		return changed;
 	}
 
+	private static int pageChanges(PartyRig rig, BufferedImage before, BufferedImage after)
+	{
+		Rectangle body = WindowLayout.of(rig.width, rig.height).body;
+		int changed = 0;
+		for (int y = body.y; y < body.y + body.height; y++)
+		{
+			for (int x = body.x; x < body.x + body.width; x++)
+				changed += before.getRGB(x, y) == after.getRGB(x, y) ? 0 : 1;
+		}
+
+		return changed;
+	}
+
 	private static long pageMs(PartyRig rig)
 	{
 		WindowLayout layout = WindowLayout.of(rig.width, rig.height);
 		return UiReveal.durationMs(layout.body.width, layout.body.height, layout.scale);
+	}
+
+	@Test
+	public void aTabSwitchShowsAtOnceAndIsOverInTwoThirdsOfASecond()
+	{
+		PartyRig rig = openOnParty();
+		BufferedImage party = rig.paint();
+		rig.click(WindowTab.BAG.hitId());
+		rig.now += 50;
+		assertTrue("the page has started to change", pageChanges(rig, party, rig.paint()) > 200);
+		rig.now += 620;
+		BufferedImage done = rig.paint();
+		rig.now += 3_000;
+		assertEquals("the new page is whole", 0, pageChanges(rig, done, rig.paint()));
 	}
 
 	@Test
@@ -136,7 +173,8 @@ public class ShardLookTest
 		long shorter = NoticeClock.buildMs(176);
 		long longer = NoticeClock.buildMs(320);
 		assertEquals("the shards spread at one speed", 320.0 / 176.0, (double) longer / shorter, 0.01);
-		assertEquals(UiReveal.durationMs(240, 36, 1.0), NoticeClock.buildMs(240));
+		assertEquals("a short notice", 291, NoticeClock.buildMs(176));
+		assertEquals("a long one", 529, NoticeClock.buildMs(320));
 		assertEquals(1.0, NoticeClock.at(MotionMode.FULL, shorter, shorter).built, 1e-9);
 		assertTrue(NoticeClock.at(MotionMode.FULL, shorter, longer).built < 0.6);
 		long last = NoticeClock.totalMs(MotionMode.FULL) - 1;
