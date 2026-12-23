@@ -74,7 +74,7 @@ final class WildMenu
 	 * @param nameRgb the colour of the name as 0xRRGGBB
 	 * @param level the creature level
 	 * @param record what the Creature Log knows of the species, or null when it is not known yet
-	 * @return the text, such as {@code Gilded <col=4aa3ff>Chicken</col> (Lv 3 - New)}
+	 * @return the text, such as {@code Gilded <col=3d8bff>Chicken</col> (Lv 3 - New)}
 	 */
 	static String target(String prefix, String name, int nameRgb, int level, WildRecord record)
 	{
