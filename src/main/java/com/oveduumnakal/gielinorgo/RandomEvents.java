@@ -9,8 +9,8 @@ import java.util.Set;
 
 /**
  * Names of the random event NPCs, which walk up to the player and interact with them without being a fight. They do
- * not count as combat. Names shared with real monsters (zombie, shade, rock golem, river troll, tree spirit) are left
- * out on purpose so real combat is never excluded. The rule is pure and has no RuneLite types.
+ * not count as combat. Names shared with real monsters (zombie, shade, rock golem, river troll, tree spirit, frog)
+ * are left out on purpose so real combat is never excluded. The rule is pure and has no RuneLite types.
  */
 final class RandomEvents
 {
@@ -18,7 +18,7 @@ final class RandomEvents
 		"genie", "drunken dwarf", "dr jekyll", "evil bob", "sandwich lady", "mysterious old man", "beekeeper",
 		"certer", "count check", "quiz master", "capt' arnav", "freaky forester", "mr. mordaut", "leo",
 		"rick turpentine", "niles", "miles", "giles", "flippa", "postie pete", "prison pete", "molly",
-		"sergeant damien", "frog", "frog prince", "frog princess", "pillory guard", "strange plant",
+		"sergeant damien", "frog prince", "frog princess", "pillory guard", "strange plant",
 		"lost sheep farmer", "bob");
 
 	private RandomEvents()

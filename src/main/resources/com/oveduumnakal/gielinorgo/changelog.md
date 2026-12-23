@@ -385,3 +385,5 @@ A Creature Log, daily tasks and daily events give you goals.
   stand still until that date. (#615)
 - **A damaged caught count.** A save with an empty count for a species, a jar or an item no longer breaks the
   Creature Log; the count reads as zero. (#616)
+- **Frogs are fights.** Fighting a Frog now counts as combat, so the window closes and wild creatures are hidden.
+  (#625)
