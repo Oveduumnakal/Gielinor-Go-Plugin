@@ -153,6 +153,19 @@ public class FollowerServiceTest
 	}
 
 	@Test
+	public void aMapLoadFromBeforeThereWasAFollowerDoesNotReplaceIt()
+	{
+		follower.remove();
+		follower.sceneLoading();
+		follower.clientTick();
+
+		follower.gameTick(first, false);
+		follower.clientTick();
+
+		assertTrue("it is on screen at once, not dropped and built again", follower.shown());
+	}
+
+	@Test
 	public void hidingTakesTheFollowerOffInTheMiddleOfAnErrand()
 	{
 		follower.hide();

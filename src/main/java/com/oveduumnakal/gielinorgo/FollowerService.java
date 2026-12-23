@@ -250,14 +250,17 @@ final class FollowerService
 		if (client.getGameState() == GameState.LOADING)
 			reload.loading();
 
-		if (body == null || !wanted || !playable)
+		if (!playable)
 			return;
 
 		WorldView view = client.getTopLevelWorldView();
 		if (view == null)
 			return;
 
-		SceneReload.Step step = reload.next(true);
+		SceneReload.Step step = reload.next(true, body != null && wanted);
+		if (body == null || !wanted)
+			return;
+
 		if (step == SceneReload.Step.DROP)
 		{
 			if (body.isActive())

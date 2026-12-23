@@ -74,10 +74,10 @@ final class SupportRules
 
 	/**
 	 * Picks the support move automatic play uses this turn, if any: it heals when low and a heal would keep it up,
-	 * cures its status, prays against the foe's strongest style, drains early, and raises, lowers, afflicts or taunts
-	 * on its first turn in the fight while the foe is still healthy; a move that changes only speed waits for a foe
-	 * that is faster. It never picks one when it can knock the foe out
-	 * with an attack, nor one that would fail.
+	 * cures its status, prays against the foe's strongest style, drains early, afflicts while the foe is still
+	 * healthy, and raises, lowers or taunts on its first turn in the fight while the foe is still healthy; a move that
+	 * changes only speed waits for a foe that is faster. It never picks one when it can knock the foe out with an
+	 * attack, nor one that would fail.
 	 *
 	 * @param user the creature choosing
 	 * @param foe the creature it faces

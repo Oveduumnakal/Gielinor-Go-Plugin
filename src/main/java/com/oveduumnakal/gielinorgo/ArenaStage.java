@@ -452,7 +452,7 @@ final class ArenaStage implements StageAnchors
 		{
 			case ENTER_FOE:
 				acting.stepIn(false);
-				acting.showHealth(false, 1.0);
+				acting.showHealth(false, entry.health() == null ? Double.valueOf(1.0) : entry.health());
 				enterFoe(entry.species());
 				break;
 

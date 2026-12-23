@@ -66,6 +66,7 @@ final class TeamScript
 		private final String species;
 		private final boolean gilded;
 		private int npcId;
+		private Double health;
 		private final BattleTimeline.Step step;
 		private final BattleLine line;
 		private final int ticks;
@@ -110,6 +111,18 @@ final class TeamScript
 		int npcId()
 		{
 			return npcId;
+		}
+
+		/** @return the share of full health a creature that steps in has, or null for full or for any other entry */
+		Double health()
+		{
+			return health;
+		}
+
+		private Entry withHealth(Double share)
+		{
+			this.health = share;
+			return this;
 		}
 
 		private Entry withNpcId(int id)
@@ -539,7 +552,7 @@ final class TeamScript
 		if (turn.voluntaryFoeSwitch() && next != null)
 		{
 			out.add(new Entry(Kind.EXIT, Side.FOE, null, false, null, null, FADE_TICKS));
-			out.add(enterFoe(next.speciesKey()));
+			out.add(enterFoe(next.speciesKey()).withHealth(turn.enteredFoeHealth()));
 		}
 
 		Combatant entered = turn.enteredMine();
@@ -568,7 +581,7 @@ final class TeamScript
 		}
 
 		if (next != null && !turn.voluntaryFoeSwitch())
-			out.add(enterFoe(next.speciesKey()));
+			out.add(enterFoe(next.speciesKey()).withHealth(turn.enteredFoeHealth()));
 
 		return out;
 	}
