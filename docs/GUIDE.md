@@ -549,6 +549,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   catching ones of one combat style, catching one underground, winning battles, walking, gaining XP in any skill or
   hatching an egg. The weekly task is bigger: beat a City Champion, catch 25 creatures, win 15 battles or walk
   10,000 tiles (the daily walking task is 1,200 tiles). They show on the Tasks tab (and the top three in the Party tab), with a bar for each and the time left to the reset.
+  Setting the computer's clock back gives no new tasks. When the stored day is more than two days ahead of the
+  clock, the clock is taken to have been wrong: the tasks return to today, marked as done, and new ones can be
+  earned from the next day.
 
 - **Rewards are paid for you**
 

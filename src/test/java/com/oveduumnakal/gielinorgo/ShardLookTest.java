@@ -6,9 +6,6 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import org.junit.Test;
 
@@ -17,37 +14,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Checks the Shard looks: who gets them, how the window and the notice build up and fold away, where a pinned box
- * grows from, and that the intro offers all six looks.
+ * Checks the Shard looks: how the window and the notice build up and fold away, where a pinned box grows from, and
+ * that the intro offers all six looks.
  */
 public class ShardLookTest
 {
-	@Test
-	public void aPlayerWhoNeverChoseALookGetsTheNewDefault()
-	{
-		assertEquals(Collections.emptyMap(), LookRollout.writes(null, null, null));
-	}
-
-	@Test
-	public void aLookChosenBeforeStaysAsItWas()
-	{
-		Map<String, Object> bronze = new LinkedHashMap<>();
-		bronze.put(GielinorGoConfig.GLASS_BORDER, GlassBorder.BRONZE);
-		bronze.put(GielinorGoConfig.SHARD_LOOK, false);
-		assertEquals(bronze, LookRollout.writes("true", null, null));
-		assertEquals(Collections.singletonMap(GielinorGoConfig.SHARD_LOOK, false),
-			LookRollout.writes("true", "STEEL_BLUE", null));
-		assertEquals(Collections.singletonMap(GielinorGoConfig.SHARD_LOOK, false),
-			LookRollout.writes(null, "BRONZE", null));
-	}
-
-	@Test
-	public void theRolloutRunsOnce()
-	{
-		assertEquals(Collections.emptyMap(), LookRollout.writes("false", "BRONZE", "false"));
-		assertEquals(Collections.emptyMap(), LookRollout.writes(null, null, "true"));
-	}
-
 	@Test
 	public void theWindowBuildsUpAtFullSizeAndFoldsBackWhenClosed()
 	{

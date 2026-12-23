@@ -102,6 +102,20 @@ public class PortraitBuildUpTest
 	}
 
 	@Test
+	public void aReaderWithoutMotionLeavesTheBuildUpForTheOthers()
+	{
+		cache.buildUp(() -> true);
+		cache.image(RAT, 0);
+		source.pictures.get(0).accept(still);
+		source.builds.get(0).accept(strip);
+
+		assertNull(cache.buildFrame(RAT, 0, clock[0], MotionMode.OFF));
+		assertEquals(1.0, cache.alpha(RAT, 0, clock[0], MotionMode.OFF), 0.0);
+
+		assertSame(first, cache.buildFrame(RAT, 0, clock[0], MotionMode.FULL));
+	}
+
+	@Test
 	public void aNewCreatureBuildsUpAgain()
 	{
 		cache.buildUp(() -> true);
@@ -128,6 +142,25 @@ public class PortraitBuildUpTest
 
 		assertNull(cache.buildFrame(RAT, 0, clock[0], MotionMode.OFF));
 		assertEquals(1.0, cache.alpha(RAT, 0, clock[0], MotionMode.OFF), 0.0);
+	}
+
+	@Test
+	public void aBuildUpCutShortIsLetGoOnceItsLengthHasPassed()
+	{
+		cache.buildUp(() -> true);
+		cache.image(RAT, 0);
+		source.pictures.get(0).accept(still);
+		source.builds.get(0).accept(strip);
+		cache.buildFrame(RAT, 0, clock[0], MotionMode.FULL);
+
+		clock[0] += 999;
+		cache.sweep();
+		assertEquals("still playing", 1, cache.buildsHeld());
+
+		clock[0] += 1;
+		cache.sweep();
+		assertEquals(0, cache.buildsHeld());
+		assertEquals("the still picture is shown at once", 1.0, alpha(), 0.0);
 	}
 
 	private double alpha()

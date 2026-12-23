@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
+import com.google.gson.Gson;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -139,6 +140,36 @@ public class ResearchTest
 
 		assertTrue(game.titles().contains(GoGame.TITLE_RESEARCHER));
 		assertEquals("Researcher", BagText.titleName(GoGame.TITLE_RESEARCHER));
+	}
+
+	@Test
+	public void aRecordSavesOnlyWhatItHoldsAndLoadsTheSame()
+	{
+		Gson gson = new Gson();
+		ResearchRecord record = new ResearchRecord();
+		assertEquals("{}", gson.toJson(record));
+
+		record.wins = 3;
+		record.night = true;
+		String json = gson.toJson(record);
+		assertEquals("{\"wins\":3,\"night\":true}", json);
+
+		ResearchRecord loaded = gson.fromJson(json, ResearchRecord.class);
+		assertEquals(3, loaded.wins);
+		assertTrue(loaded.night);
+		assertFalse(loaded.move || loaded.cave || loaded.evolved || loaded.paid);
+	}
+
+	@Test
+	public void aRecordSavedWithEveryFieldStillLoads()
+	{
+		String old = "{\"wins\":0,\"move\":true,\"night\":false,\"cave\":false,\"evolved\":false,\"paid\":true}";
+
+		ResearchRecord loaded = new Gson().fromJson(old, ResearchRecord.class);
+
+		assertTrue(loaded.move);
+		assertTrue(loaded.paid);
+		assertFalse(loaded.night);
 	}
 
 	@Test
