@@ -207,7 +207,9 @@ final class CollectionPage
 	}
 
 	/**
-	 * Works out where everything sits. Call it each frame before painting and before the hits are asked for.
+	 * Works out where everything sits. Call it each frame before painting and before the hits are asked for. When the
+	 * details strip appears or grows over a chosen row that was wholly in view, the list scrolls to keep it in view;
+	 * a row the player has scrolled away from is left where it is.
 	 *
 	 * @param body the page area
 	 * @param style the style
@@ -238,6 +240,9 @@ final class CollectionPage
 		int lines = chosen == null ? 0 : detailLines(chosen).size();
 		int fit = (bottom - top - MIN_ROWS * rowH - pad) / Math.max(1, line) - 1;
 		int shownLines = Math.min(lines, Math.max(0, fit));
+		Rectangle before = chosenRowBounds();
+		boolean wholeRow = before != null && before.height == list.rowHeight();
+		int detailWas = detail.height;
 		boolean something = chosen != null && (CollectionFilter.known(chosen) || lines > 0);
 		boolean showDetail = something && fit >= Math.min(1, lines);
 		int detailH = pad + (1 + shownLines) * line;
@@ -245,6 +250,8 @@ final class CollectionPage
 		int listBottom = showDetail ? detail.y - gap / 2 : bottom;
 		list.layout(new Rectangle(right.x + pad / 2, top, right.width - pad, Math.max(0, listBottom - top)), rowH,
 			shown.size(), style);
+		if (wholeRow && detail.height > detailWas)
+			showChosen();
 	}
 
 	private void layoutLeft(WindowStyle style, PanelState panel)
@@ -523,7 +530,7 @@ final class CollectionPage
 		return selected < 0 ? null : list.rowBounds(selected);
 	}
 
-	/** Scrolls the list back to the chosen species, for when the keys return to it from the buttons. */
+	/** Scrolls the list back to the chosen species, for when the keys return to it or the details strip grows. */
 	void showChosen()
 	{
 		if (selected >= 0 && selected < shown.size())

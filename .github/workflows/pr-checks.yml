@@ -52,7 +52,18 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -q 'persisted-schema.snapshot'; then
+          # What merging this PR would change on the base branch. Comparing the two tips also shows what the base gained
+          # after the branch left it, and so can a merge-base comparison when the two have more than one merge base.
+          # merge-tree exits 1 on a conflict and still writes the tree; any higher code means it could not compare.
+          STATUS=0
+          MERGED=$(git merge-tree --write-tree --no-messages --name-only "$BASE_SHA" "$HEAD_SHA") || STATUS=$?
+          if [ "$STATUS" -gt 1 ]; then
+            echo "::error::Could not merge $HEAD_SHA into $BASE_SHA to compare the persisted schema."
+            exit 1
+          fi
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$(echo "$MERGED" | head -n 1)")
+          # MERGED also lists conflicted files, so a conflict in the snapshot counts as a change.
+          if printf '%s\n' "$MERGED" "$CHANGED" | grep -q 'persisted-schema.snapshot'; then
             if ! echo "$BODY" | grep -Eiq 'schema-change:'; then
               echo "::error::This PR changes the persisted schema (persisted-schema.snapshot) but the body has no 'Schema-Change:' explanation. Add a 'Schema-Change:' line stating what changed, the legacy default, and why old data still loads."
               exit 1
