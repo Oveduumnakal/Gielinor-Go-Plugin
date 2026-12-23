@@ -17,27 +17,29 @@ public enum GlassBorder
 {
 	/** Warm brass, with a bronze accent of the same metal as its border: the default. */
 	BRONZE("Bronze", new int[] {0xF0CE86, 0xB8832F, 0x6A4719}, new int[] {0xE8BC6E, 0xB8832F, 0x7A5220},
-		0xFFB000, 0xFFD466, 0x1E1400),
+		0xAD7834, 0xFFB000, 0xFFD466, 0x1E1400),
 
 	/**
 	 * Cool steel blue, the blue of the wild Info card's edge, with a neutral silver accent. The silver is kept off blue
 	 * so the jar bar, which is light blue, stays different from the experience bar.
 	 */
 	STEEL_BLUE("Steel blue", new int[] {0xD6F1FF, 0x7FD3F7, 0x3F7896}, new int[] {0xF1F1F0, 0xA9A9A7, 0x6E6E6D},
-		0xC9C9C7, 0xE9E9E8, 0x181818);
+		0x8C8C8A, 0xC9C9C7, 0xE9E9E8, 0x181818);
 
 	private final String label;
 	private final Color[] border;
 	private final Color[] accent;
+	private final Color litLow;
 	private final int lead;
 	private final int leadEdge;
 	private final int accentText;
 
-	GlassBorder(String label, int[] border, int[] accent, int lead, int leadEdge, int accentText)
+	GlassBorder(String label, int[] border, int[] accent, int litLow, int lead, int leadEdge, int accentText)
 	{
 		this.label = label;
 		this.border = colors(border);
 		this.accent = colors(accent);
+		this.litLow = new Color(litLow);
 		this.lead = lead;
 		this.leadEdge = leadEdge;
 		this.accentText = accentText;
@@ -86,6 +88,15 @@ public enum GlassBorder
 	Color accentLow()
 	{
 		return accent[2];
+	}
+
+	/**
+	 * @return the dark end of the metal of a lit row, such as the lead row: lighter than {@link #accentLow}, so the
+	 *         dark text and signs on the row read down to its foot (#726)
+	 */
+	Color litLow()
+	{
+		return litLow;
 	}
 
 	/** @return the fill of the lead row as an RGB value */
