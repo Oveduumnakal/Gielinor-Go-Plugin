@@ -288,6 +288,7 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Rename box.** Typing in the rename box now shows the letters, digits and spaces you type. (#316)
 - **Party refresh.** Gaining XP no longer replays the Party window's enter animation or closes the Summary, and
   renaming a creature keeps its Summary open. (#318)
+- **Build-up memory.** A Shard portrait build-up cut short by closing the window is now let go. (#606)
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
