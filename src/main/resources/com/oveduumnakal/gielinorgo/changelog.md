@@ -313,6 +313,8 @@ A Creature Log, daily tasks and daily events give you goals.
   #147)
 - **Panel and team.** Release and team moves act on the creature you clicked, Storage ticks stay, new creatures go
   to storage during an Elite run, and Battle shows whenever a battle can start. (#125, #129, #130, #139)
+- **Jars and new areas.** A thrown jar no longer jumps many tiles away when a new map area loads; it goes away
+  instead. (#603)
 - **Changing your team.** You can now move creatures between your team and Storage in Varlamore, Zeah and Prifddinas
   towns and other cities, next to any bank (even one that was already in view), and while the bank is open.
   (#202, #203)
@@ -368,5 +370,7 @@ A Creature Log, daily tasks and daily events give you goals.
   its place to the next creature. (#611)
 - **Research from automatic battles.** Champion, rival and Elite battles that play themselves now count the
   strongest attack of every creature that used it. (#612)
+- **Friend battles ask first.** A challenge now waits for Accept or Decline on the Battle tab, and the texts say
+  that a friend battle can faint your team. Both players need this version. (#583)
 - **A refused battle keeps your challenge.** Your challenge to a friend is taken back only when another battle
   really starts. (#613)

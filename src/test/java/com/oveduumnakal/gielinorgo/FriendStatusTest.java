@@ -13,6 +13,7 @@ import java.util.Random;
 import com.google.gson.Gson;
 import org.junit.Test;
 
+import static com.oveduumnakal.gielinorgo.FriendAnswers.takeUp;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -75,12 +76,12 @@ public class FriendStatusTest
 			bobData.team.add(new Creature("spider", 45, now));
 			bobData.team.add(new Creature("king black dragon", 30, now));
 			ann.hello(annData, false);
-			bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			bob.hello(bobData, false);
 			ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			ann.challenge(BOB, "Bob", annData);
-			TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			assertNotNull(bobSaw);
