@@ -109,7 +109,7 @@ public class CollectionPageTest
 		assertTrue(words.toString(), words.contains("Caught " + Milestones.count(state.caughtSpecies()) + " / "
 			+ Milestones.count(state.totalSpecies())));
 		assertTrue(words.toString(), words.contains("Seen " + Milestones.count(state.seenSpecies())));
-		assertTrue(words.toString(), words.contains("Next reward: 5 Rune jars at 100 species"));
+		assertTrue(words.toString(), words.contains("At 100: 5 Rune jars"));
 		assertTrue(words.toString(), words.contains("Today · resets in 5h 12m"));
 		assertTrue(words.toString(), words.contains("Goblin"));
 		assertTrue(words.toString(), words.contains("Uncommon"));
