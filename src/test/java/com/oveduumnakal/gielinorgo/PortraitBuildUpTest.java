@@ -130,6 +130,20 @@ public class PortraitBuildUpTest
 		assertEquals(1.0, cache.alpha(RAT, 0, clock[0], MotionMode.OFF), 0.0);
 	}
 
+	@Test
+	public void aReaderWithoutMotionLeavesTheBuildUpForTheOthers()
+	{
+		cache.buildUp(() -> true);
+		cache.image(RAT, 0);
+		source.pictures.get(0).accept(still);
+		source.builds.get(0).accept(strip);
+
+		assertNull(cache.buildFrame(RAT, 0, clock[0], MotionMode.OFF));
+		assertEquals(1.0, cache.alpha(RAT, 0, clock[0], MotionMode.OFF), 0.0);
+
+		assertSame(first, cache.buildFrame(RAT, 0, clock[0], MotionMode.FULL));
+	}
+
 	private double alpha()
 	{
 		return cache.alpha(RAT, 0, clock[0], MotionMode.FULL);
