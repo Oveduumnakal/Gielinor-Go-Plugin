@@ -4,9 +4,12 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.Test;
 
@@ -150,21 +153,176 @@ public class ShardLookTest
 	}
 
 	@Test
-	public void aPageStillBuildingGoesAtOnceWhenAnotherTabIsClicked()
+	public void aTabClickedWhileAPageIsStillBuildingFadesInWithNoEmptyFrame()
 	{
 		PartyRig rig = openOnParty();
-		BufferedImage party = rig.paint();
+		BufferedImage blank = blankPage(rig);
 		rig.click(WindowTab.BAG.hitId());
 		rig.now += 100;
 		rig.paint();
 		rig.click(WindowTab.PARTY.hitId());
-		rig.now += 1;
-		int left = farChanges(rig, party, rig.paint());
-		assertTrue("neither page is left on the far side: " + left, left > 1_000);
-		rig.now += pageMs(rig);
-		BufferedImage done = rig.paint();
+		BufferedImage first = rig.paint();
+		rig.now += WindowTimes.TAB;
+		BufferedImage faded = rig.paint();
+		int whole = pageChanges(rig, blank, faded);
+		assertTrue("the page is there on the first frame", pageChanges(rig, blank, first) > whole / 2);
+		assertTrue("and still fading", pageChanges(rig, first, faded) > whole / 2);
+		rig.now += 700;
+		BufferedImage settled = rig.paint();
 		rig.now += 3_000;
-		assertEquals("and the next page builds without waiting", 0, farChanges(rig, done, rig.paint()));
+		assertEquals("nothing is left to build", 0, farChanges(rig, settled, rig.paint()));
+	}
+
+	@Test
+	public void quickClicksOnOneTabAfterAnotherNeverLeaveThePageEmpty()
+	{
+		PartyRig rig = openOnParty();
+		BufferedImage blank = blankPage(rig);
+		int least = pageChanges(rig, blank, rig.paint()) / 4;
+		WindowTab[] clicks = {WindowTab.BAG, WindowTab.STORAGE, WindowTab.TASKS, WindowTab.PARTY, WindowTab.BAG};
+		for (long gap : new long[] {10, 60, 200, 450})
+		{
+			for (WindowTab tab : clicks)
+			{
+				rig.click(tab.hitId());
+				for (long at = 0; at < gap; at += 10)
+				{
+					int there = pageChanges(rig, blank, rig.paint());
+					assertTrue(tab + " every " + gap + " ms, at " + at + ": " + there, there > least);
+					rig.now += 10;
+				}
+			}
+
+			rig.now += 3_000;
+			rig.paint();
+		}
+	}
+
+	@Test
+	public void aTabClickedWhileTheWindowBuildsDoesNotBuildThePageAgain()
+	{
+		PartyRig rig = openOnParty();
+		BufferedImage blank = blankPage(rig);
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		rig.now += 3_000;
+		rig.paint();
+		rig.open();
+		rig.now += 400;
+		rig.paint();
+		rig.click(WindowTab.BAG.hitId());
+		rig.now += UiReveal.SLOWEST_MS - 400 - 10;
+		rig.paint();
+		rig.now += 20;
+		BufferedImage built = rig.paint();
+		rig.now += 3_000;
+		assertEquals("the page stays whole once the window is", 0, farChanges(rig, built, rig.paint()));
+		assertTrue(pageChanges(rig, blank, built) > 0);
+	}
+
+	@Test
+	public void openingAWindowThatIsStillClosingCarriesOnFromWhereItIs()
+	{
+		PartyRig rig = openOnParty();
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		rig.paint();
+		rig.now += 150;
+		BufferedImage closing = rig.paint();
+		rig.shell.open(rig.now);
+		BufferedImage again = rig.paint();
+		assertTrue("no jump: " + changes(closing, again), changes(closing, again) < all(rig) / 50);
+		int last = 0;
+		for (int i = 0; i < 30; i++)
+		{
+			rig.now += 20;
+			BufferedImage next = rig.paint();
+			int shown = shown(next);
+			assertTrue("only ever more of it", shown >= last - all(rig) / 100);
+			last = shown;
+		}
+
+		assertTrue("whole again", shown(again) < last);
+	}
+
+	@Test
+	public void closingAWindowThatIsStillBuildingFoldsWhatThereIs()
+	{
+		PartyRig rig = openOnParty();
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		rig.now += 3_000;
+		rig.paint();
+		rig.open();
+		rig.now += 200;
+		BufferedImage building = rig.paint();
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		BufferedImage folding = rig.paint();
+		assertTrue("the same part of it is there: " + unmatched(building, folding),
+			unmatched(building, folding) < all(rig) / 50);
+		rig.now += Math.round(UiReveal.SLOWEST_MS * ShellMotion.FOLD_SHARE);
+		assertEquals(0, shown(rig.paint()));
+	}
+
+	@Test
+	public void combatClosingAHalfBuiltWindowDoesNotShowTheRestOfIt()
+	{
+		PartyRig rig = openOnParty();
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		rig.now += 3_000;
+		rig.paint();
+		rig.open();
+		rig.now += 200;
+		BufferedImage building = rig.paint();
+		rig.shell.close(rig.now, ShellMotion.Phase.COMBAT_CLOSE);
+		BufferedImage fading = rig.paint();
+		assertTrue("shown " + shown(building) + " then " + shown(fading),
+			shown(fading) <= shown(building) + all(rig) / 50);
+		rig.now += WindowTimes.COMBAT_CLOSE;
+		assertEquals(0, shown(rig.paint()));
+	}
+
+	/** Paints the window as it is with nothing on its page. */
+	private static BufferedImage blankPage(PartyRig rig)
+	{
+		rig.shell.pages(new BlankPages());
+		BufferedImage blank = rig.paint();
+		rig.shell.pages(rig.pages);
+		rig.paint();
+		return blank;
+	}
+
+	private static int all(PartyRig rig)
+	{
+		return rig.width * rig.height;
+	}
+
+	private static int changes(BufferedImage before, BufferedImage after)
+	{
+		int changed = 0;
+		for (int y = 0; y < before.getHeight(); y++)
+		{
+			for (int x = 0; x < before.getWidth(); x++)
+				changed += before.getRGB(x, y) == after.getRGB(x, y) ? 0 : 1;
+		}
+
+		return changed;
+	}
+
+	/** Counts the pixels painted on in one picture and not in the other, whatever their colour. */
+	private static int unmatched(BufferedImage before, BufferedImage after)
+	{
+		int changed = 0;
+		for (int y = 0; y < before.getHeight(); y++)
+		{
+			for (int x = 0; x < before.getWidth(); x++)
+				changed += (before.getRGB(x, y) >>> 24 == 0) == (after.getRGB(x, y) >>> 24 == 0) ? 0 : 1;
+		}
+
+		return changed;
+	}
+
+	/** Counts the pixels anything is painted on. */
+	private static int shown(BufferedImage image)
+	{
+		return changes(image, new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB));
 	}
 
 	@Test
@@ -202,5 +360,51 @@ public class ShardLookTest
 		assertEquals(WindowTheme.values().length, IntroChoices.THEMES.size());
 		assertEquals(IntroChoices.THEMES.size(), IntroChoices.labels(IntroScript.Kind.THEME).size());
 		assertTrue(IntroChoices.THEMES.contains(WindowTheme.RUNELITE_GLASS_STEEL_SHARD));
+	}
+
+	/** A page that paints nothing at all, to tell an empty page from a painted one. */
+	private static final class BlankPages implements WindowShell.PageActions
+	{
+		@Override
+		public List<Hit> hits(WindowTab tab, Rectangle body)
+		{
+			return Collections.emptyList();
+		}
+
+		@Override
+		public void press(Hit hit)
+		{
+			return;
+		}
+
+		@Override
+		public void menu(Hit hit, int x, int y, boolean keyboard)
+		{
+			return;
+		}
+
+		@Override
+		public void wheel(int x, int y, int rotation)
+		{
+			return;
+		}
+
+		@Override
+		public boolean paint(Graphics2D g, WindowTab tab, PageContext ctx)
+		{
+			return true;
+		}
+
+		@Override
+		public int depth()
+		{
+			return 0;
+		}
+
+		@Override
+		public void back()
+		{
+			return;
+		}
 	}
 }
