@@ -299,6 +299,8 @@ A Creature Log, daily tasks and daily events give you goals.
   standing. (#627)
 - **Daily rules.** Setting the clock back no longer resets daily tasks or rematch rewards, the starter offer stays
   the same after a relog, and the first XP drop after turning the plugin on trains your team. (#141, #142, #149)
+- **Back-to-back battles.** A battle started while the last one's beaten creature still lies on stage is now acted
+  out instead of shown as text only. (#608)
 - **Friend battles.** A chosen-turns battle no longer stops at the start, a late accept no longer ends the battle
   you are in, items are never used up, both sides share one turn clock, and a friend's switch shows before your
   hit. (#123, #124, #136, #143, #144, #145, #148)
@@ -358,5 +360,7 @@ A Creature Log, daily tasks and daily events give you goals.
   train Farming, and another account's level is no longer used. (#590)
 - **Sharks that could not be drawn.** Crandor shark, Famished shark and Karamjan tiger shark existed only in the
   Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)
+- **Faints from friend battles.** They are saved even when you log out straight away, and a fainted lead now gives
+  its place to the next creature. (#611)
 - **Research from automatic battles.** Champion, rival and Elite battles that play themselves now count the
   strongest attack of every creature that used it. (#612)

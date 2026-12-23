@@ -1729,6 +1729,7 @@ final class GoGame
 	private void faintFromFriend(BattleSession session)
 	{
 		long now = clock.getAsLong();
+		boolean any = false;
 		List<Creature> fighters = session.fighters();
 		for (int i = 0; i < fighters.size() && i < session.state().team().size(); i++)
 		{
@@ -1738,9 +1739,22 @@ final class GoGame
 				continue;
 
 			creature.faint(now);
-			dirty = true;
+			any = true;
 			tell(nameOf(creature) + " fainted. Revive it at a bank", Tone.BAD);
 		}
+
+		if (any)
+			friendFainted();
+	}
+
+	/**
+	 * Takes in faints from a battle against a friend: the save is marked for writing, and a fainted lead gives its
+	 * place to the first creature that stands.
+	 */
+	void friendFainted()
+	{
+		dirty = true;
+		promoteLiving();
 	}
 
 	/**
