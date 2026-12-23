@@ -168,6 +168,69 @@ public class CollectionPageTest
 	}
 
 	@Test
+	public void theRaritySquareHasADarkEdgeOnTheChosenRowOnly()
+	{
+		List<LogEntry> log = new ArrayList<>();
+		for (Rarity rarity : Rarity.values())
+			log.add(new LogEntry("Species " + rarity.label(), 2, rarity, CombatType.CRUSH, 1, true, false));
+
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			for (int[] canvas : new int[][] {{535, 348}, {765, 497}})
+			{
+				PartyRig rig = new PartyRig();
+				rig.theme = theme;
+				rig.width = canvas[0];
+				rig.height = canvas[1];
+				rig.publish(state(log, false), true);
+				rig.open();
+				rig.shell.showTab(WindowTab.COLLECTION, rig.now);
+				rig.paint();
+				for (Rarity rarity : Rarity.values())
+				{
+					rig.click(CollectionPage.rowId(rarity.ordinal()));
+					rig.now += 2_000;
+					BufferedImage image = rig.paint();
+					for (Rarity each : Rarity.values())
+					{
+						Rectangle row = rig.hit(CollectionPage.rowId(each.ordinal()))
+							.bounds();
+						String where = theme + " " + canvas[0] + ", " + each + " with " + rarity + " chosen";
+						assertEquals(where, each == rarity, hasDarkEdge(where, image, row, each.color()));
+					}
+				}
+			}
+		}
+	}
+
+	private static boolean hasDarkEdge(String where, BufferedImage image, Rectangle row, Color fill)
+	{
+		for (int y = row.y; y < row.y + row.height; y++)
+		{
+			for (int x = row.x; x < row.x + row.width / 4; x++)
+			{
+				if (image.getRGB(x, y) != fill.getRGB())
+					continue;
+
+				int size = 0;
+				while (image.getRGB(x + size, y) == fill.getRGB())
+					size++;
+
+				int mid = size / 2;
+				return dark(image, x - 1, y + mid) && dark(image, x + size, y + mid) && dark(image, x + mid, y - 1)
+					&& dark(image, x + mid, y + size);
+			}
+		}
+
+		throw new AssertionError(where + ": no square in " + row);
+	}
+
+	private static boolean dark(BufferedImage image, int x, int y)
+	{
+		return image.getRGB(x, y) == 0xFF101010;
+	}
+
+	@Test
 	public void theSpeciesMilestoneListIsNotOnThisPage()
 	{
 		PartyRig rig = page(state(log(SPECIES), true), 1344, 874);
