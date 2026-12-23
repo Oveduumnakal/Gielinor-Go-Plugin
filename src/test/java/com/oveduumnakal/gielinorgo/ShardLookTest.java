@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
+import java.awt.image.BufferedImage;
 
 import org.junit.Test;
 
@@ -59,6 +60,91 @@ public class ShardLookTest
 		assertEquals(0.5, folding, 1e-9);
 		assertFalse(NoticeClock.at(MotionMode.FULL, total, 200).visible);
 		assertEquals(1.0, NoticeClock.at(MotionMode.REDUCED, 10, 200).built, 1e-9);
+	}
+
+	private static PartyRig openOnParty()
+	{
+		PartyRig rig = new PartyRig();
+		rig.theme = WindowTheme.RUNELITE_DARK_SHARD;
+		rig.motion = MotionMode.FULL;
+		rig.publish(PartyRig.state(PartyRig.team(6)), false);
+		rig.open();
+		rig.now += 5_000;
+		rig.paint();
+		return rig;
+	}
+
+	/** Counts the pixels of the far half of the page, away from the tabs on the left, that differ. */
+	private static int farChanges(PartyRig rig, BufferedImage before, BufferedImage after)
+	{
+		Rectangle body = WindowLayout.of(rig.width, rig.height).body;
+		int changed = 0;
+		for (int y = body.y + body.height / 2; y < body.y + body.height; y++)
+		{
+			for (int x = body.x + body.width / 2; x < body.x + body.width; x++)
+				changed += before.getRGB(x, y) == after.getRGB(x, y) ? 0 : 1;
+		}
+
+		return changed;
+	}
+
+	private static long pageMs(PartyRig rig)
+	{
+		WindowLayout layout = WindowLayout.of(rig.width, rig.height);
+		return UiReveal.durationMs(layout.body.width, layout.body.height, layout.scale);
+	}
+
+	@Test
+	public void theOldPageFoldsAwayFromTheClickedTabAheadOfTheNewOne()
+	{
+		PartyRig rig = openOnParty();
+		BufferedImage party = rig.paint();
+		rig.click(WindowTab.BAG.hitId());
+		rig.now += 40;
+		BufferedImage start = rig.paint();
+		int all = farChanges(rig, party, new BufferedImage(rig.width, rig.height, BufferedImage.TYPE_INT_ARGB));
+		assertTrue("the far side still shows the old page", farChanges(rig, party, start) < all / 50);
+
+		rig.now += Math.round(pageMs(rig) * (1.0 + WindowShell.PAGE_LAG));
+		BufferedImage done = rig.paint();
+		rig.now += 3_000;
+		assertEquals("the new page is whole", 0, farChanges(rig, done, rig.paint()));
+		assertTrue(farChanges(rig, party, done) > 0);
+	}
+
+	@Test
+	public void aPageStillBuildingGoesAtOnceWhenAnotherTabIsClicked()
+	{
+		PartyRig rig = openOnParty();
+		BufferedImage party = rig.paint();
+		rig.click(WindowTab.BAG.hitId());
+		rig.now += 100;
+		rig.paint();
+		rig.click(WindowTab.PARTY.hitId());
+		rig.now += 1;
+		int left = farChanges(rig, party, rig.paint());
+		assertTrue("neither page is left on the far side: " + left, left > 1_000);
+		rig.now += pageMs(rig);
+		BufferedImage done = rig.paint();
+		rig.now += 3_000;
+		assertEquals("and the next page builds without waiting", 0, farChanges(rig, done, rig.paint()));
+	}
+
+	@Test
+	public void aLongNoticeBuildsUpSlowerThanAShortOneButStaysAsLong()
+	{
+		long shorter = NoticeClock.buildMs(176);
+		long longer = NoticeClock.buildMs(320);
+		assertEquals("the shards spread at one speed", 320.0 / 176.0, (double) longer / shorter, 0.01);
+		assertEquals(UiReveal.durationMs(240, 36, 1.0), NoticeClock.buildMs(240));
+		assertEquals(1.0, NoticeClock.at(MotionMode.FULL, shorter, shorter).built, 1e-9);
+		assertTrue(NoticeClock.at(MotionMode.FULL, shorter, longer).built < 0.6);
+		long last = NoticeClock.totalMs(MotionMode.FULL) - 1;
+		for (long build : new long[] {shorter, longer})
+		{
+			assertTrue(NoticeClock.at(MotionMode.FULL, last, build).visible);
+			assertFalse(NoticeClock.at(MotionMode.FULL, last + 1, build).visible);
+		}
 	}
 
 	@Test

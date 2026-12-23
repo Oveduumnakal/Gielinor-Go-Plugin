@@ -29,7 +29,8 @@ import java.util.function.BiConsumer;
  * theirs, for the Shard looks. The part is painted as usual into a picture off screen, cut into a lattice of
  * triangles of mixed sizes, and each triangle shows once the growth, spreading out from the place the part came from
  * (the jar button, the tab clicked, the pointer), reaches it. A triangle eases in over the last fifth of the growth
- * with a glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source.
+ * with a glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source. A part
+ * can also be held as a picture and cleared away from the source outward, ahead of what takes its place.
  * Triangles come in three sizes, each twice the one below, and each sets off a little early or late
  * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 36 of
  * the smallest across, and smaller parts use smaller triangles in proportion, as do their times: the window takes
@@ -77,6 +78,7 @@ final class UiReveal
 
 	private BufferedImage image;
 	private Lattice lattice;
+	private Rectangle held;
 
 	/**
 	 * Gives the side of the smallest triangles a part is cut into; the others are two and four times as big.
@@ -169,6 +171,57 @@ final class UiReveal
 		if (onDevice.isEmpty())
 			return;
 
+		held = null;
+		BufferedImage picture = render(g, style, onDevice, painter);
+		shatter(g, picture, onDevice, toDevice.transform(source, null), progress, false);
+	}
+
+	/**
+	 * Paints a part into this reveal's picture and keeps it there, without showing it, for {@link #clear} to take away.
+	 *
+	 * @param g the graphics the part would be painted on
+	 * @param style the style the part paints in
+	 * @param area the part's bounds, in the graphics' units
+	 * @param painter paints the part
+	 */
+	void hold(Graphics2D g, WindowStyle style, Rectangle2D area, BiConsumer<Graphics2D, WindowStyle> painter)
+	{
+		AffineTransform toDevice = g.getTransform();
+		held = toDevice.createTransformedShape(area).getBounds();
+		if (!held.isEmpty())
+			render(g, style, held, painter);
+	}
+
+	/**
+	 * Paints what is left of the held part as it clears away, from the source outward: the triangle nearest the source
+	 * goes first, so something else can grow from the same source behind it. Nothing is painted when no part is held or
+	 * its size has changed since.
+	 *
+	 * @param g the graphics
+	 * @param area the part's bounds now, in the graphics' units
+	 * @param source where the clearing starts, in the graphics' units
+	 * @param gone how far the clearing has come, from 0 (all of the part is there) to 1 (nothing is)
+	 */
+	void clear(Graphics2D g, Rectangle2D area, Point2D source, double gone)
+	{
+		AffineTransform toDevice = g.getTransform();
+		Rectangle onDevice = toDevice.createTransformedShape(area).getBounds();
+		if (gone >= 1.0 || held == null || held.isEmpty() || !held.getSize().equals(onDevice.getSize()))
+			return;
+
+		shatter(g, image, onDevice, toDevice.transform(source, null), Math.max(0.0, gone), true);
+	}
+
+	/** Forgets the held part and its picture. */
+	void release()
+	{
+		held = null;
+		image = null;
+	}
+
+	private BufferedImage render(Graphics2D g, WindowStyle style, Rectangle onDevice,
+		BiConsumer<Graphics2D, WindowStyle> painter)
+	{
 		BufferedImage picture = picture(onDevice.width, onDevice.height);
 		Graphics2D off = picture.createGraphics();
 		try
@@ -176,7 +229,7 @@ final class UiReveal
 			off.setRenderingHints(g.getRenderingHints());
 			off.setFont(g.getFont());
 			AffineTransform shifted = AffineTransform.getTranslateInstance(-onDevice.x, -onDevice.y);
-			shifted.concatenate(toDevice);
+			shifted.concatenate(g.getTransform());
 			off.setTransform(shifted);
 			painter.accept(off, style.shifted(onDevice.x, onDevice.y));
 		}
@@ -185,7 +238,12 @@ final class UiReveal
 			off.dispose();
 		}
 
-		Point2D from = toDevice.transform(source, null);
+		return picture;
+	}
+
+	private void shatter(Graphics2D g, BufferedImage picture, Rectangle onDevice, Point2D from, double progress,
+		boolean clearing)
+	{
 		Lattice cut = lattice(onDevice.width, onDevice.height, from.getX() - onDevice.x, from.getY() - onDevice.y);
 		AffineTransform savedTransform = g.getTransform();
 		Composite savedComposite = g.getComposite();
@@ -195,7 +253,7 @@ final class UiReveal
 		{
 			g.setTransform(AffineTransform.getTranslateInstance(onDevice.x, onDevice.y));
 			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			draw(g, picture, cut, progress, savedComposite);
+			draw(g, picture, cut, progress, clearing, savedComposite);
 		}
 		finally
 		{
@@ -230,7 +288,8 @@ final class UiReveal
 		return lattice;
 	}
 
-	private static void draw(Graphics2D g, BufferedImage picture, Lattice cut, double progress, Composite under)
+	private static void draw(Graphics2D g, BufferedImage picture, Lattice cut, double progress, boolean clearing,
+		Composite under)
 	{
 		float own = under instanceof AlphaComposite ? ((AlphaComposite) under).getAlpha() : 1f;
 		Path2D.Float done = new Path2D.Float(Path2D.WIND_NON_ZERO);
@@ -242,7 +301,8 @@ final class UiReveal
 		double[] heat = new double[count];
 		for (int i = 0; i < count; i++)
 		{
-			double q = arrival(progress, cut.key[i]);
+			double arrived = arrival(progress, cut.key[i]);
+			double q = clearing ? 1.0 - arrived : arrived;
 			if (q <= 0)
 				continue;
 
