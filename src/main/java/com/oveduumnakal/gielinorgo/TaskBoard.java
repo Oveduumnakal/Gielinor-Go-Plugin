@@ -19,6 +19,9 @@ final class TaskBoard
 	/** Days played between two eggs: every day this many pays an egg. */
 	static final int STREAK_EGG_EVERY = 7;
 
+	/** How many days the stored day may lie ahead of the clock before the clock that wrote it is taken as wrong. */
+	static final int CLOCK_SLACK_DAYS = 2;
+
 	/** What the first catch of a day did to the days-played count. */
 	static final class Streak
 	{
@@ -73,17 +76,26 @@ final class TaskBoard
 
 	/**
 	 * Starts a new day or week when the clock has moved into a later one. A clock that is set back keeps the day
-	 * and week already stored, so setting it back and forward again does not start the day twice. The check is two
-	 * comparisons when nothing changed, so it can run on every event and every snapshot.
+	 * and week already stored, so setting it back and forward again does not start the day twice. A stored day more
+	 * than {@value #CLOCK_SLACK_DAYS} days ahead means the clock was once wrong: it is moved back to today, so tasks
+	 * do not stand still until that date. The check is a few comparisons when nothing changed, so it can run on every
+	 * event and every snapshot.
 	 *
 	 * @param now wall-clock milliseconds
 	 * @return true when the progress changed and needs saving
 	 */
 	boolean rollover(long now)
 	{
-		long day = Math.max(calendar.dayOf(now), progress.day);
-		long week = Math.max(calendar.weekOfDay(day), progress.week);
+		long today = calendar.dayOf(now);
 		boolean changed = false;
+		if (progress.day - today > CLOCK_SLACK_DAYS)
+		{
+			moveBack(today);
+			changed = true;
+		}
+
+		long day = Math.max(today, progress.day);
+		long week = Math.max(calendar.weekOfDay(day), progress.week);
 		if (progress.day < day)
 		{
 			progress.day = day;
@@ -110,6 +122,36 @@ final class TaskBoard
 		}
 
 		return changed;
+	}
+
+	/**
+	 * Moves progress stored for a day far ahead back to today. Today, and the week when it moves too, count as paid,
+	 * since they may have been paid before the clock went wrong: new rewards start with the next day. The days
+	 * played are kept, and today counts as one of them when the last catch lies ahead of it.
+	 *
+	 * @param today the UTC day of the clock
+	 */
+	private void moveBack(long today)
+	{
+		progress.day = today;
+		progress.lastCatchDay = Math.min(progress.lastCatchDay, today);
+		cachedDay = Long.MIN_VALUE;
+		List<Task> tasks = calendar.dailyFor(today);
+		for (int i = 0; i < progress.daily.length && i < tasks.size(); i++)
+		{
+			progress.daily[i] = tasks.get(i).goal();
+			progress.dailyPaid[i] = true;
+			progress.pinnedDaily[i] = false;
+		}
+
+		long week = calendar.weekOfDay(today);
+		if (progress.week <= week)
+			return;
+
+		progress.week = week;
+		progress.weekly = calendar.weeklyFor(week).goal();
+		progress.weeklyPaid = true;
+		progress.pinnedWeekly = false;
 	}
 
 	/** @return today's three tasks, as of the last {@link #rollover(long)} */

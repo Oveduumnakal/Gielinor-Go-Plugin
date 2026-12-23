@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -243,6 +244,37 @@ public class TaskBoardTest
 		assertEquals(20_001L, progress.day);
 		assertNull(board.recordCatch());
 		assertEquals(2, progress.streak);
+	}
+
+	@Test
+	public void aDayFarAheadOfTheClockMovesBackWithoutPayingAgain()
+	{
+		startOn(20_365L);
+		board.recordCatch();
+
+		assertTrue(board.rollover(20_000L * DAY));
+
+		assertEquals(20_000L, progress.day);
+		assertArrayEquals(new boolean[] {true, true, true}, progress.dailyPaid);
+		assertTrue(progress.weeklyPaid);
+		assertNull("today counts as played already", board.recordCatch());
+		assertTrue(board.caught(CombatType.STAB, true).isEmpty());
+		assertTrue(board.battleWon().isEmpty());
+
+		assertTrue(board.rollover(20_001L * DAY));
+
+		assertArrayEquals(new boolean[] {false, false, false}, progress.dailyPaid);
+		assertEquals(2, board.recordCatch().days());
+	}
+
+	@Test
+	public void aDayOnlyJustAheadOfTheClockIsKept()
+	{
+		startOn(20_000L + TaskBoard.CLOCK_SLACK_DAYS);
+
+		board.rollover(20_000L * DAY);
+
+		assertEquals(20_000L + TaskBoard.CLOCK_SLACK_DAYS, progress.day);
 	}
 
 	@Test

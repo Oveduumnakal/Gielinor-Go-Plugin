@@ -7,11 +7,6 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -354,7 +349,7 @@ public class GielinorGoPlugin extends Plugin
 				.automaticAlso(() -> autoBattleOpen);
 		keyManager.registerKeyListener(hotkeys);
 		detectVersionChange();
-		startWindow();
+		startWindow(animations);
 		startControls();
 		startTracker();
 		startPartyBox();
@@ -800,6 +795,7 @@ public class GielinorGoPlugin extends Plugin
 		introStrips.tick();
 		speakers.tick();
 		biomePlayer.sweep(System.currentTimeMillis());
+		windowPortraits.sweep();
 		countSteps();
 		updateFollower();
 		greetParty();
@@ -1457,290 +1453,93 @@ public class GielinorGoPlugin extends Plugin
 
 	private SpeciesTable loadSpecies()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(SpeciesTable.RESOURCE))
-		{
-			if (in == null)
-			{
-				log.warn("Gielinor Go: the species list is missing, so no creatures can appear");
-				return new SpeciesTable(Collections.emptyList());
-			}
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return SpeciesTable.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the species list", e);
-			return new SpeciesTable(Collections.emptyList());
-		}
+		return DataFiles.read(SpeciesTable.RESOURCE, "the species list",
+			reader -> SpeciesTable.load(gson, reader), () -> new SpeciesTable(Collections.emptyList()));
 	}
 
 	private EvolutionTable loadEvolutions(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(EvolutionTable.RESOURCE))
-		{
-			if (in == null)
-				return EvolutionTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return EvolutionTable.load(gson, reader, species);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the evolution list", e);
-			return EvolutionTable.empty();
-		}
+		return DataFiles.read(EvolutionTable.RESOURCE, "the evolution list",
+			reader -> EvolutionTable.load(gson, reader, species), EvolutionTable::empty);
 	}
 
 	private ExamineTable loadExamine()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(ExamineTable.RESOURCE))
-		{
-			if (in == null)
-				return ExamineTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return ExamineTable.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the examine lines", e);
-			return ExamineTable.empty();
-		}
+		return DataFiles.read(ExamineTable.RESOURCE, "the examine lines",
+			reader -> ExamineTable.load(gson, reader), ExamineTable::empty);
 	}
 
 	private LocationTable loadLocations()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(LocationTable.RESOURCE))
-		{
-			if (in == null)
-				return LocationTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return LocationTable.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the species places", e);
-			return LocationTable.empty();
-		}
+		return DataFiles.read(LocationTable.RESOURCE, "the species places",
+			reader -> LocationTable.load(gson, reader), LocationTable::empty);
 	}
 
 	private Milestones loadMilestones(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(Family.RESOURCE))
-		{
-			if (in == null)
-				return new Milestones(species, Collections.emptyList());
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return new Milestones(species, Family.load(gson, reader));
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the family list", e);
-			return new Milestones(species, Collections.emptyList());
-		}
+		return DataFiles.read(Family.RESOURCE, "the family list",
+			reader -> new Milestones(species, Family.load(gson, reader)),
+			() -> new Milestones(species, Collections.emptyList()));
 	}
 
 	private BossTable loadBosses(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(BossTable.RESOURCE))
-		{
-			if (in == null)
-				return BossTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return BossTable.load(gson, reader, species);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the boss list", e);
-			return BossTable.empty();
-		}
+		return DataFiles.read(BossTable.RESOURCE, "the boss list",
+			reader -> BossTable.load(gson, reader, species), BossTable::empty);
 	}
 
 	private LeagueTable loadLeagues(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(LeagueTable.RESOURCE))
-		{
-			if (in == null)
-				return LeagueTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return LeagueTable.load(gson, reader, species);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the leagues", e);
-			return LeagueTable.empty();
-		}
+		return DataFiles.read(LeagueTable.RESOURCE, "the leagues",
+			reader -> LeagueTable.load(gson, reader, species), LeagueTable::empty);
 	}
 
 	private RivalTable loadRival(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(RivalTable.RESOURCE))
-		{
-			if (in == null)
-				return RivalTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return RivalTable.load(gson, reader, species);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the rival", e);
-			return RivalTable.empty();
-		}
+		return DataFiles.read(RivalTable.RESOURCE, "the rival",
+			reader -> RivalTable.load(gson, reader, species), RivalTable::empty);
 	}
 
 	private ChampionTable loadChampions(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(ChampionTable.RESOURCE))
-		{
-			if (in == null)
-				return ChampionTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return ChampionTable.load(gson, reader, species);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the champion list", e);
-			return ChampionTable.empty();
-		}
+		return DataFiles.read(ChampionTable.RESOURCE, "the champion list",
+			reader -> ChampionTable.load(gson, reader, species), ChampionTable::empty);
 	}
 
 	private AreaNames loadAreaNames()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(AreaNames.RESOURCE))
-		{
-			if (in == null)
-				return AreaNames.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return AreaNames.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the area names", e);
-			return AreaNames.empty();
-		}
+		return DataFiles.read(AreaNames.RESOURCE, "the area names",
+			reader -> AreaNames.load(gson, reader), AreaNames::empty);
 	}
 
 	private TeamTowns loadTeamTowns()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(TeamTowns.RESOURCE))
-		{
-			if (in == null)
-				return TeamTowns.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return TeamTowns.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the team-change towns", e);
-			return TeamTowns.empty();
-		}
+		return DataFiles.read(TeamTowns.RESOURCE, "the team-change towns",
+			reader -> TeamTowns.load(gson, reader), TeamTowns::empty);
 	}
 
 	private RematchTable loadRematches(SpeciesTable species)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(RematchTable.RESOURCE))
-		{
-			if (in == null)
-				return RematchTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return RematchTable.load(gson, reader, species);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the champion rematch teams", e);
-			return RematchTable.empty();
-		}
+		return DataFiles.read(RematchTable.RESOURCE, "the champion rematch teams",
+			reader -> RematchTable.load(gson, reader, species), RematchTable::empty);
 	}
 
 	private MoveTable loadMoves()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(MoveTable.RESOURCE))
-		{
-			if (in == null)
-				return MoveTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return MoveTable.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the move list", e);
-			return MoveTable.empty();
-		}
+		return DataFiles.read(MoveTable.RESOURCE, "the move list",
+			reader -> MoveTable.load(gson, reader), MoveTable::empty);
 	}
 
 	private SkillingTable loadSkilling(SpeciesTable species, AnimationTable animations)
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(SkillingTable.RESOURCE))
-		{
-			if (in == null)
-				return SkillingTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return SkillingTable.load(gson, reader, species, animations);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the skilling list", e);
-			return SkillingTable.empty();
-		}
+		return DataFiles.read(SkillingTable.RESOURCE, "the skilling list",
+			reader -> SkillingTable.load(gson, reader, species, animations), SkillingTable::empty);
 	}
 
 	private AnimationTable loadAnimations()
 	{
-		try (InputStream in = GielinorGoPlugin.class.getResourceAsStream(AnimationTable.RESOURCE))
-		{
-			if (in == null)
-				return AnimationTable.empty();
-
-			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
-			{
-				return AnimationTable.load(gson, reader);
-			}
-		}
-		catch (IOException e)
-		{
-			log.warn("Gielinor Go: could not read the animation list", e);
-			return AnimationTable.empty();
-		}
+		return DataFiles.read(AnimationTable.RESOURCE, "the animation list",
+			reader -> AnimationTable.load(gson, reader), AnimationTable::empty);
 	}
 
 	private void loadSave()
@@ -3495,28 +3294,21 @@ public class GielinorGoPlugin extends Plugin
 
 	/**
 	 * Compares the version in the change log with the one stored the last time the change log was opened. A first
-	 * install records the current version without telling the player what changed.
-	 *
-	 * @return true when the panel should show What's New
+	 * install records the current version without telling the player what changed, and a new version brings a
+	 * dismissed What's New back.
 	 */
-	private boolean detectVersionChange()
+	private void detectVersionChange()
 	{
 		String current = Changelog.load().currentVersion();
 		String lastSeen = config.lastSeenVersion();
 		if (WhatsNew.recordSilently(lastSeen, current))
 		{
 			configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.LAST_SEEN_VERSION, current);
-			return false;
+			return;
 		}
 
-		boolean dismissed = config.whatsNewDismissed();
-		if (dismissed && current != null && !current.equals(lastSeen))
-		{
+		if (config.whatsNewDismissed() && current != null && !current.equals(lastSeen))
 			configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.WHATS_NEW_DISMISSED, false);
-			dismissed = false;
-		}
-
-		return WhatsNew.shouldShow(lastSeen, current, dismissed);
 	}
 
 	/** @return the panel's actions, each carried over to the game thread and followed by a panel refresh */
@@ -3774,7 +3566,7 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
-	private void startWindow()
+	private void startWindow(AnimationTable animations)
 	{
 		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight);
@@ -3790,10 +3582,10 @@ public class GielinorGoPlugin extends Plugin
 		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds));
 		biomeStills = BiomeStills.bundled(biomes, executor, config::animatedBackgrounds);
 		pages.portraitScenery(biomeStills);
-		idleStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
+		idleStrips = new IdleService(client, clientThread, executor, game::speciesFor, animations,
 			config::idleAnimation);
 		pages.idle(idleStrips);
-		introStrips = new IdleService(client, clientThread, executor, game::speciesFor, loadAnimations(),
+		introStrips = new IdleService(client, clientThread, executor, game::speciesFor, animations,
 			config::idleAnimation, INTRO_LOOPS, INTRO_POSES_PER_TICK);
 		speakers = new SpeakerPortraits(client, executor);
 		introScript = IntroScript.load(gson);
