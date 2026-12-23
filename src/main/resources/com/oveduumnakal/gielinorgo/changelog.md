@@ -52,6 +52,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Biomes behind portraits.** Each portrait on the Party page, the pinned party and Storage has a soft, blurred
   view of that creature's home biome behind it. (#535)
 - **Follower bubbles.** Rest your mouse on your lead creature to switch, use an item or run. (#379)
+- **Picture work.** Pictures are now made on the plugin's own low-priority thread, so they no longer hold up
+  other plugins or cost the game a frame. (#620)
 - **Items in battles that play themselves.** In a wild battle that plays itself, an item you pick takes the place
   of your next attack. (#474)
 - **Running can fail.** Against a wild creature the chance depends on both levels, and is better when it has a
