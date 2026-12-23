@@ -54,6 +54,9 @@ final class WindowShell
 	/** How far apart, in window pixels, the two clicks of a double-click may be. */
 	private static final double DOUBLE_CLICK_PX = 8;
 
+	/** How far behind the old page the new one builds after a tab switch, as a share of a page's build time. */
+	static final double PAGE_LAG = 0.3;
+
 	private static final String TAB_BAR = "tabBar";
 	private static final String PREVIEW_NOTE = "This window is a preview: the pages come soon.";
 
@@ -65,6 +68,13 @@ final class WindowShell
 	private final StillLayers layers = new StillLayers();
 	private final UiReveal shellReveal = new UiReveal();
 	private final UiReveal pageReveal = new UiReveal();
+	private final UiReveal leavingReveal = new UiReveal();
+
+	/** The page that is still folding away after a tab switch in a Shard look, or null. */
+	private WindowTab leaving;
+
+	/** Whether the leaving page's picture has been taken. */
+	private boolean leavingHeld;
 	private boolean shellBuilding;
 	private volatile WindowSnapshot snapshot = WindowSnapshot.EMPTY;
 	private PageActions pages = PageActions.NONE;
@@ -581,6 +591,7 @@ final class WindowShell
 		phase = ShellMotion.Phase.OPEN;
 		phaseMs = nowMs;
 		tabMs = nowMs;
+		dropLeaving();
 		focus.focus(true);
 		if (tab.gated() && !snapshot.storageEnabled())
 			tab = WindowTab.PARTY;
@@ -1226,21 +1237,31 @@ final class WindowShell
 		boolean builds = style.theme().shard() && mode.moves();
 		if (builds && !shellBuilding)
 		{
-			long buildMs = UiReveal.durationMs(body.width, body.height, layout.scale);
-			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs) / buildMs));
+			if (introShown || changelog != null)
+				dropLeaving();
+
+			long buildMs = pageBuildMs();
+			long lagMs = leaving != null ? Math.round(PAGE_LAG * buildMs) : 0;
+			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs - lagMs) / buildMs));
 			Rectangle from = introShown || changelog != null ? null : layout.tabs[tab.ordinal()];
 			Point2D source = from == null ? new Point2D.Double(body.getCenterX(), body.y)
 				: new Point2D.Double(from.getCenterX(), from.getMaxY());
+			if (built >= 1.0)
+				dropLeaving();
+			else if (leaving != null)
+				paintLeaving(g, shown, mode, nowMs, source, (double) (nowMs - tabMs) / buildMs);
+
 			WindowStyle plain = style;
 			pageReveal.paint(g, style, rect(body), source, built, (layer, st) ->
 			{
 				style = st;
-				paintPageNow(layer, shown, mode, nowMs, 0);
+				paintPageNow(layer, tab, shown, mode, nowMs, 0);
 			});
 			style = plain;
 			return;
 		}
 
+		dropLeaving();
 		long fadeMs = builds ? 0 : mode.fadeMs(WindowTimes.TAB);
 		double t = fadeMs <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs) / fadeMs));
 		double eased = Easing.OUT_CUBIC.apply(t);
@@ -1249,14 +1270,64 @@ final class WindowShell
 		Composite saved = g.getComposite();
 		float own = ((AlphaComposite) saved).getAlpha();
 		g.setComposite(AlphaComposite.SrcOver.derive((float) (own * eased)));
-		paintPageNow(g, shown, mode, nowMs, lift);
+		paintPageNow(g, tab, shown, mode, nowMs, lift);
 		g.setComposite(saved);
 	}
 
-	private void paintPageNow(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs, int lift)
+	/**
+	 * Paints what is left of the old page after a tab switch, clearing from the clicked tab outward ahead of the new
+	 * page. The old page is painted once, on the first frame after the switch, and only its picture is shown from then
+	 * on.
+	 */
+	private void paintLeaving(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs, Point2D source,
+		double gone)
+	{
+		Rectangle2D body = rect(layout.body);
+		if (!leavingHeld)
+		{
+			WindowTab old = leaving;
+			WindowStyle plain = style;
+			leavingReveal.hold(g, style, body, (layer, st) ->
+			{
+				style = st;
+				paintPageNow(layer, old, shown, mode, nowMs, 0);
+			});
+			style = plain;
+			leavingHeld = true;
+		}
+
+		leavingReveal.clear(g, body, source, gone);
+	}
+
+	private void dropLeaving()
+	{
+		if (leaving == null)
+			return;
+
+		leaving = null;
+		leavingHeld = false;
+		leavingReveal.release();
+	}
+
+	private long pageBuildMs()
+	{
+		return UiReveal.durationMs(layout.body.width, layout.body.height, layout.scale);
+	}
+
+	/**
+	 * Tells whether the page on screen folds away on a tab switch: only in a Shard look that moves, and only once it
+	 * is whole. A page still building goes at once, so quick clicks do not make it flash up whole first.
+	 */
+	private boolean foldsAway(MotionMode mode, long nowMs)
+	{
+		return open && layout != null && host.theme().shard() && mode.moves() && !shellBuilding && leaving == null
+			&& nowMs - tabMs >= pageBuildMs();
+	}
+
+	private void paintPageNow(Graphics2D g, WindowTab page, WindowSnapshot shown, MotionMode mode, long nowMs,
+		int lift)
 	{
 		Rectangle body = layout.body;
-		WindowTab page = tab;
 		WindowStyle st = style;
 		AffineTransform savedTransform = g.getTransform();
 		g.translate(0, lift);
@@ -1378,6 +1449,7 @@ final class WindowShell
 
 	private void selectTab(WindowTab next, long nowMs)
 	{
+		boolean covered = changelog != null || introShown;
 		changelog = null;
 		introShown = false;
 		if (next == tab)
@@ -1392,6 +1464,11 @@ final class WindowShell
 			if (ms > 0)
 				animations.start(TAB_BAR, Tween.of(from, to, nowMs, ms, Easing.OUT_CUBIC), false);
 		}
+
+		boolean folds = !covered && foldsAway(mode, nowMs);
+		dropLeaving();
+		if (folds)
+			leaving = tab;
 
 		tab = next;
 		tabMs = nowMs;
