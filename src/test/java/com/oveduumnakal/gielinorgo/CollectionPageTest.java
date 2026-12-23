@@ -4,12 +4,15 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 
@@ -112,6 +115,56 @@ public class CollectionPageTest
 		assertTrue(words.toString(), words.contains("Uncommon"));
 		assertTrue(words.toString(), words.contains("Dragon weekend: x2 wild, x2 gilded"));
 		assertTrue(words.toString(), words.contains("Night: undead and demons x2 wild"));
+	}
+
+	@Test
+	public void theSelectedRowsTextReadsInEveryLook()
+	{
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			for (int row : new int[] {0, 1, 2})
+			{
+				PartyRig rig = new PartyRig();
+				rig.theme = theme;
+				rig.width = 765;
+				rig.height = 497;
+				rig.publish(state(log(SPECIES), false), true);
+				rig.open();
+				rig.shell.showTab(WindowTab.COLLECTION, rig.now);
+				rig.paint();
+				rig.click(CollectionPage.rowId(row));
+				rig.now += 2_000;
+				rig.drawn.clear();
+				BufferedImage image = rig.paint();
+				Rectangle bounds = rig.hit(CollectionPage.rowId(row))
+					.bounds();
+				int lines = 0;
+				for (PartyRig.Drawn drawn : rig.drawn)
+				{
+					if (!bounds.contains(drawn.box))
+						continue;
+
+					double ratio = inkContrast(image, drawn.box);
+					assertTrue(theme + ", row " + row + ", " + drawn.text + ": " + ratio, ratio >= 4.5);
+					lines++;
+				}
+
+				assertEquals(theme + ", row " + row, 2, lines);
+			}
+		}
+	}
+
+	private static double inkContrast(BufferedImage image, Rectangle box)
+	{
+		List<Color> pixels = new ArrayList<>();
+		for (int y = box.y; y < box.y + box.height; y++)
+		{
+			for (int x = box.x; x < box.x + box.width; x++)
+				pixels.add(new Color(image.getRGB(x, y)));
+		}
+
+		pixels.sort(Comparator.comparingDouble(pixel -> WindowTheme.contrast(pixel, Color.BLACK)));
+		return WindowTheme.contrast(pixels.get(0), pixels.get(pixels.size() / 2));
 	}
 
 	@Test
