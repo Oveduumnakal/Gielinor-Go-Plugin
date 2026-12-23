@@ -208,11 +208,12 @@ public class QuickNavTest
 		nav.tick(QuickNav.OPEN_MS, MotionMode.FULL, JAR, ON_JAR, SCREEN, true, true);
 		long start = QuickNav.OPEN_MS;
 		List<QuickNav.Dot> early = nav.frames(start + 150);
+		assertTrue("the third has set off", early.get(2).alpha() > 0);
 		double first = early.get(0).alpha();
 		double last = early.get(4).alpha();
 		assertTrue(first > last);
 		assertEquals(0.0, last, 0.0);
-		List<QuickNav.Dot> done = nav.frames(start + BubbleMotion.APPEAR_MS + 4 * BubbleMotion.STAGGER_MS + 50);
+		List<QuickNav.Dot> done = nav.frames(start + 700);
 		for (QuickNav.Dot dot : done)
 		{
 			assertEquals(dot.restX(), dot.x(), 0.001);

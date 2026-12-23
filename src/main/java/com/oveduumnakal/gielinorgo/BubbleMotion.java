@@ -21,6 +21,9 @@ final class BubbleMotion
 	/** The gap between one bubble starting to pop out and the next, left to right. */
 	static final long STAGGER_MS = 100;
 
+	/** The gap between one quick-nav bubble starting to pop out and the next; there are more of them. */
+	static final long QUICK_NAV_STAGGER_MS = 50;
+
 	/** How long one bubble takes to go back, in milliseconds. */
 	static final long RETRACT_MS = 300;
 
@@ -187,9 +190,28 @@ final class BubbleMotion
 	 */
 	static Tween appear(double from, long now, int index, MotionMode mode)
 	{
+		return appear(from, now, index * STAGGER_MS, mode);
+	}
+
+	/**
+	 * Starts a quick-nav bubble popping out: it flies as the others do and only sets off sooner after the one before.
+	 *
+	 * @param from the progress to start from, 0 to 1
+	 * @param now the time
+	 * @param index the bubble's place in the order they come out
+	 * @param mode the motion mode
+	 * @return the tween of the progress
+	 */
+	static Tween quickNavAppear(double from, long now, int index, MotionMode mode)
+	{
+		return appear(from, now, index * QUICK_NAV_STAGGER_MS, mode);
+	}
+
+	private static Tween appear(double from, long now, long delayMs, MotionMode mode)
+	{
 		double left = 1.0 - from;
 		if (mode.moves())
-			return new Tween(from, 1, now, index * STAGGER_MS, Math.round(APPEAR_MS * left), Easing.OUT_BACK_SOFT);
+			return new Tween(from, 1, now, delayMs, Math.round(APPEAR_MS * left), Easing.OUT_BACK_SOFT);
 
 		return new Tween(from, 1, now, 0, Math.round(mode.fadeMs(APPEAR_MS) * left), Easing.LINEAR);
 	}
