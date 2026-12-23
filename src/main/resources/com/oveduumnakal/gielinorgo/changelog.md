@@ -316,6 +316,7 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Changing your team.** You can now move creatures between your team and Storage in Varlamore, Zeah and Prifddinas
   towns and other cities, next to any bank (even one that was already in view), and while the bank is open.
   (#202, #203)
+- **Glass background.** It no longer stays frozen if the game never hands over a frame that was asked for. (#607)
 - **Battle scenes.** A map load no longer forfeits a battle, and status tags sit on the right creature and clear
   when the status ends, a reply waits until a melee attacker is back on its spot, defeated creatures lie on top of
   the ground, and a shortened team battle always shows both creatures attacking. (#133, #137, #138, #199, #200,
