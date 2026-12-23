@@ -86,7 +86,7 @@ final class SummaryScene
 
 		follow(ctx, moving);
 		WindowStyle st = ctx.style;
-		double skew = st.metrics().slant / 2.0;
+		double skew = st.pictureSkew();
 		Shape clip = st.slant(box, skew);
 		Shape saved = g.getClip();
 		g.clip(clip);

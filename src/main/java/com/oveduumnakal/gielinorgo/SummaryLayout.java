@@ -89,12 +89,13 @@ final class SummaryLayout
 	private final int smallH;
 	private final int lean;
 
-	private SummaryLayout(Rectangle body, WindowStyle.Metrics m, int lineH, int smallH, String[] labels)
+	private SummaryLayout(Rectangle body, WindowStyle style, int lineH, int smallH, String[] labels)
 	{
+		WindowStyle.Metrics m = style.metrics();
 		this.labels = labels.clone();
 		this.lineH = lineH;
 		this.smallH = smallH;
-		lean = m.slant / 2;
+		lean = style.skew(WindowStyle.Kind.PANEL);
 		gap = Math.max(3, m.pad / 2);
 		pad = Math.max(3, m.pad / 3);
 		headingH = smallH + pad;
@@ -150,29 +151,29 @@ final class SummaryLayout
 	 * Works the layout out.
 	 *
 	 * @param body the page area in window pixels
-	 * @param metrics the sizes at the window scale
+	 * @param style the style at the window scale
 	 * @param lineH the height of one line of body text, in pixels
 	 * @param smallH the height of one line of small text, in pixels
 	 * @return the layout
 	 */
-	static SummaryLayout of(Rectangle body, WindowStyle.Metrics metrics, int lineH, int smallH)
+	static SummaryLayout of(Rectangle body, WindowStyle style, int lineH, int smallH)
 	{
-		return of(body, metrics, lineH, smallH, BUTTONS);
+		return of(body, style, lineH, smallH, BUTTONS);
 	}
 
 	/**
 	 * Works the layout out for a given set of buttons.
 	 *
 	 * @param body the page area in window pixels
-	 * @param metrics the sizes at the window scale
+	 * @param style the style at the window scale
 	 * @param lineH the height of one line of body text, in pixels
 	 * @param smallH the height of one line of small text, in pixels
 	 * @param labels the labels of the action buttons, such as {@link #BUTTONS} or {@link #STORED_BUTTONS}
 	 * @return the layout
 	 */
-	static SummaryLayout of(Rectangle body, WindowStyle.Metrics metrics, int lineH, int smallH, String[] labels)
+	static SummaryLayout of(Rectangle body, WindowStyle style, int lineH, int smallH, String[] labels)
 	{
-		return new SummaryLayout(body, metrics, lineH, smallH, labels);
+		return new SummaryLayout(body, style, lineH, smallH, labels);
 	}
 
 	/** @return the labels of the action buttons, in order, as a copy */
@@ -193,7 +194,7 @@ final class SummaryLayout
 	}
 
 	/**
-	 * Gives the room of a line of text inside a box of the page. Each side stands clear of the box's leaning border
+	 * Gives the room of a line of text inside a box of the page. Each side stands clear of the box's border
 	 * at that height, by the padding and one pixel more.
 	 *
 	 * @param box a box of the page: Stats, Nature, Moves or Description

@@ -302,8 +302,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   adds a venom bite, and about twenty families have a pool of their own, written in the table
   `scripts/move-pools.json`. A new move is learned at once while the creature knows fewer than four ("Bob learned
   Dragonfire!"). With four known it waits ("Bob wants to learn Dragonfire"): a gold **New move** line shows on the
-  creature's card (in a small window it is just the move's name beside a gold star), and clicking it (or **Moves...** in the card's right-click menu) lets you pick a move to forget
-  or skip the new one. Hover a card to see its moves with their power and accuracy. An evolved creature keeps the
+  creature's card (in a small window it is just the move's name beside a gold star), and clicking it (or **Moves...**
+  in the card's right-click menu) lets you pick a move to forget or skip the new one. Hover a card to see its moves with their power and accuracy. An evolved creature keeps the
   moves its new species can still know. A wild creature has the newest four moves its level unlocks, and an
   automatic battle picks a move for your creature by power, accuracy and the style match-up. Friends see the same
   moves, and a friend's creature can only use moves its species could really know.
@@ -939,7 +939,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   There are six looks, offered in the intro and in the settings: RuneLite dark, Bronze glass and Steel glass, each
   either fading or Shard. **Glass look** picks glass or the solid RuneLite dark, **Glass border** picks
   Bronze or Steel blue, and **Shard look** picks Shard or fading. A new player starts with Steel glass shard; a look
-  you chose before stays as it was.
+  you chose before stays as it was. In RuneLite dark every part of a page is slanted. In the glass looks panels, cards,
+  menus, dialogs and creature pictures are straight, and tabs, buttons, chips, bars and rows are slanted.
 
   In a Shard look creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
   dialogs, the Info card, the catch notice and the pinned boxes build themselves up from triangles of mixed sizes,

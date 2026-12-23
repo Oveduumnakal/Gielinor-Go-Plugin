@@ -278,7 +278,7 @@ public class PartyRenderSmokeTest
 				WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, window.scale);
 				int line = WidgetKit.metrics(style, WindowFonts.Face.REGULAR).getHeight();
 				int small = WidgetKit.metrics(style, WindowFonts.Face.SMALL).getHeight();
-				SummaryLayout layout = SummaryLayout.of(window.body, style.metrics(), line, small,
+				SummaryLayout layout = SummaryLayout.of(window.body, style, line, small,
 					SummaryLayout.STORED_BUTTONS);
 				int chip = 2 * style.metrics().chipSlant;
 				for (int i = 0; i < SummaryLayout.STORED_BUTTONS.length; i++)
@@ -397,7 +397,7 @@ public class PartyRenderSmokeTest
 				WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, window.scale);
 				int line = WidgetKit.metrics(style, WindowFonts.Face.REGULAR).getHeight();
 				int small = WidgetKit.metrics(style, WindowFonts.Face.SMALL).getHeight();
-				SummaryLayout layout = SummaryLayout.of(window.body, style.metrics(), line, small);
+				SummaryLayout layout = SummaryLayout.of(window.body, style, line, small);
 				int chip = 2 * style.metrics().chipSlant;
 				for (int i = 0; i < SummaryLayout.BUTTONS.length; i++)
 				{
@@ -443,7 +443,7 @@ public class PartyRenderSmokeTest
 				WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, window.scale);
 				int line = WidgetKit.metrics(style, WindowFonts.Face.REGULAR).getHeight();
 				int small = WidgetKit.metrics(style, WindowFonts.Face.SMALL).getHeight();
-				SummaryLayout layout = SummaryLayout.of(window.body, style.metrics(), line, small);
+				SummaryLayout layout = SummaryLayout.of(window.body, style, line, small);
 				String where = size.width + "x" + size.height;
 				List<Rectangle> parts = new ArrayList<>(Arrays.asList(layout.header,
 					layout.portrait, layout.stats, layout.nature, layout.moves, layout.bond));

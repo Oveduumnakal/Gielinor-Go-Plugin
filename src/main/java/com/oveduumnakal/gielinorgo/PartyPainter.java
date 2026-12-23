@@ -239,7 +239,7 @@ final class PartyPainter
 		Rectangle p = parts.portrait;
 		Composite solid = PageContext.fade(g, model.dim());
 		PortraitFrame.paintOver(g, st, pictures, model,
-			new Rectangle2D.Double(p.x, p.y, p.width, p.height), st.metrics().slant / 2.0, bob, ctx.now, ctx.mode,
+			new Rectangle2D.Double(p.x, p.y, p.width, p.height), st.pictureSkew(), bob, ctx.now, ctx.mode,
 			scenery == null ? null : scenery.of(model.species()));
 		g.setComposite(solid);
 		if (model.newMove())
@@ -494,7 +494,7 @@ final class PartyPainter
 			PartyLayout.Parts parts = layout.parts(card);
 			Rectangle p = parts.portrait;
 			PortraitFrame.paint(g, st, pictures, model, new Rectangle2D.Double(p.x, p.y, p.width, p.height),
-				st.metrics().slant / 2.0, 0, ctx.now, ctx.mode);
+				st.pictureSkew(), 0, ctx.now, ctx.mode);
 			Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 			Rectangle info = new Rectangle(parts.name.x, parts.hp.y - parts.pad, card.x + card.width - parts.name.x
 				- st.metrics().slant - parts.pad, Math.max(0, card.y + card.height - parts.hp.y));

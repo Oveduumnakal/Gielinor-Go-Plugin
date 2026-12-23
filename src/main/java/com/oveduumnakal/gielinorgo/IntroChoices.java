@@ -231,7 +231,7 @@ final class IntroChoices
 		if (pictures != null && side > 0)
 			PortraitFrame.paint(g, st, pictures, model,
 				new Rectangle2D.Double(card.x + (card.width - side) / 2.0, card.y + gap, side, side),
-				slant / 2.0, 0, ctx.now, ctx.mode, moving);
+				st.pictureSkew(), 0, ctx.now, ctx.mode, moving);
 
 		ThemeColor color = WindowStyle.rowText(picked);
 		Rectangle name = new Rectangle(card.x + slant / 2, card.y + card.height - words - gap / 2,

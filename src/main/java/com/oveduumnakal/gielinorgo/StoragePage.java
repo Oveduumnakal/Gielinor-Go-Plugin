@@ -1014,7 +1014,7 @@ final class StoragePage
 
 		Rectangle portrait = new Rectangle(x, inner.y + (inner.height - face) / 2, face, face);
 		Composite solid = PageContext.fade(g, model.dim());
-		PortraitFrame.paintOver(g, st, pictures, model, rect(portrait), m.slant / 2.0, 0, ctx.now, ctx.mode,
+		PortraitFrame.paintOver(g, st, pictures, model, rect(portrait), st.pictureSkew(), 0, ctx.now, ctx.mode,
 			behind(view));
 		g.setComposite(solid);
 		x += face + m.pad;
