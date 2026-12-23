@@ -62,6 +62,23 @@ public class ShardLookTest
 	}
 
 	@Test
+	public void aLongNoticeBuildsUpSlowerThanAShortOneButStaysAsLong()
+	{
+		long shorter = NoticeClock.buildMs(176);
+		long longer = NoticeClock.buildMs(320);
+		assertEquals("the shards spread at one speed", 320.0 / 176.0, (double) longer / shorter, 0.01);
+		assertEquals(UiReveal.durationMs(240, 36, 1.0), NoticeClock.buildMs(240));
+		assertEquals(1.0, NoticeClock.at(MotionMode.FULL, shorter, shorter).built, 1e-9);
+		assertTrue(NoticeClock.at(MotionMode.FULL, shorter, longer).built < 0.6);
+		long last = NoticeClock.totalMs(MotionMode.FULL) - 1;
+		for (long build : new long[] {shorter, longer})
+		{
+			assertTrue(NoticeClock.at(MotionMode.FULL, last, build).visible);
+			assertFalse(NoticeClock.at(MotionMode.FULL, last + 1, build).visible);
+		}
+	}
+
+	@Test
 	public void aPinnedBoxGrowsFromTheSideFacingTheNearestScreenEdge()
 	{
 		assertEquals(new Point2D.Double(0, 50), PinnedBuild.source(new Rectangle(5, 300, 200, 100), 1000, 800));
