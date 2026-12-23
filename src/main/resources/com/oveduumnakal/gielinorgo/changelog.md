@@ -314,6 +314,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Trades.** Accept agrees only to the offer you saw, a busy party no longer drops a confirm, a trade that
   confirms mid-battle waits for the battle to end, and a friend can no longer block a reset. (#122, #128, #146,
   #147)
+- **Pinned party and build-ups.** With the party pinned, portraits in the window build up again after a catch,
+  hatch or evolution. (#589)
 - **Panel and team.** Release and team moves act on the creature you clicked, Storage ticks stay, new creatures go
   to storage during an Elite run, and Battle shows whenever a battle can start. (#125, #129, #130, #139)
 - **Jars and new areas.** A thrown jar no longer jumps many tiles away when a new map area loads; it goes away
@@ -381,5 +383,7 @@ A Creature Log, daily tasks and daily events give you goals.
   (#614)
 - **Tasks after a wrong clock.** When the computer's date was once far ahead, the daily and weekly tasks no longer
   stand still until that date. (#615)
+- **A damaged caught count.** A save with an empty count for a species, a jar or an item no longer breaks the
+  Creature Log; the count reads as zero. (#616)
 - **A smaller save.** Research that has not happened is no longer written out for every species, which keeps a full
   save further under the size limit for one RuneLite setting. (#619)

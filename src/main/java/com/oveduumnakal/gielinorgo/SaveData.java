@@ -160,8 +160,11 @@ final class SaveData
 		team = team == null ? new ArrayList<>() : new ArrayList<>(team);
 		storage = storage == null ? new ArrayList<>() : new ArrayList<>(storage);
 		jars = jars == null ? new HashMap<>() : new HashMap<>(jars);
+		jars.values().removeIf(count -> count == null);
 		items = items == null ? new HashMap<>() : new HashMap<>(items);
+		items.values().removeIf(count -> count == null);
 		caught = caught == null ? new HashMap<>() : new HashMap<>(caught);
+		caught.values().removeIf(count -> count == null);
 		seen = seen == null ? new LinkedHashSet<>() : new LinkedHashSet<>(seen);
 		eggs = eggs == null ? new ArrayList<>() : new ArrayList<>(eggs);
 		gilded = gilded == null ? new LinkedHashSet<>() : new LinkedHashSet<>(gilded);
