@@ -60,10 +60,7 @@ final class BattleControlsPainter
 			style.button(g, rect(button.bounds()), button.label(), false, !button.enabled(), hover, press);
 		}
 
-		if (model.page() == BattleControlsModel.Page.MOVES)
-			text.drawWrapped(g, model.hint(), layout.hint, small, ThemeColor.SUBTEXT);
-		else
-			text.draw(g, model.hint(), layout.hint, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
+		text.drawWrapped(g, model.hint(), layout.hint, small, ThemeColor.SUBTEXT);
 	}
 
 	private void creature(Graphics2D g, WindowStyle style, PageText text, Rectangle name, Rectangle bar, String line,
