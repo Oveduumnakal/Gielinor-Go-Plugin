@@ -30,8 +30,9 @@ import com.oveduumnakal.gielinorgo.GielinorGoPartyMessage.Item;
  * the thing is still owned and that there is room for what comes back; before anyone has swapped, a creature that
  * gained XP or evolved also calls the trade off. A creature or egg promised in one trade cannot be promised in
  * another, cannot be released and does not hatch until the trade ends, and the room an agreed trade needs is held
- * back from catches, egg drops and other trades. Any party member can send any message, so nothing in a message is
- * trusted.
+ * back from catches, egg drops and other trades. A creature the player has locked cannot be offered or given; the
+ * lock is never sent, so a friend who asks for one is turned down. Any party member can send any message, so nothing
+ * in a message is trusted.
  *
  * <p>There is no server to referee, so a trade can complete on one side only: if a player leaves the party or logs
  * out between the two swaps, or the friend's confirmation is lost, one thing ends up with both players and the other
@@ -69,10 +70,10 @@ final class FriendTrades implements GoGame.TradeLocks
 			return creature != null ? creature == other.creature : egg != null && egg == other.egg;
 		}
 
-		/** @return whether it may be traded: an egg, or a creature that has not fainted */
+		/** @return whether it may be traded: an egg, or a creature that has not fainted and is not locked */
 		private boolean tradeable()
 		{
-			return creature == null || !creature.fainted;
+			return creature == null || !creature.fainted && !creature.locked;
 		}
 	}
 
@@ -234,7 +235,7 @@ final class FriendTrades implements GoGame.TradeLocks
 
 		if (offer.asked != null && !offer.asked.tradeable())
 		{
-			tell(reviveFirst(offer.asked), Tone.BAD);
+			tell(refusal(offer.asked), Tone.BAD);
 			return;
 		}
 
@@ -408,6 +409,15 @@ final class FriendTrades implements GoGame.TradeLocks
 	}
 
 	@Override
+	public boolean committed(Creature creature)
+	{
+		Mine mine = new Mine(creature, null);
+		return incoming.values()
+			.stream()
+			.anyMatch(offer -> offer.agreedMs != 0 && offer.asked != null && offer.asked.is(mine));
+	}
+
+	@Override
 	public boolean open()
 	{
 		return waitingOnAnyone() || !incoming.isEmpty();
@@ -560,7 +570,7 @@ final class FriendTrades implements GoGame.TradeLocks
 
 		if (!give.tradeable())
 		{
-			tell(reviveFirst(give), Tone.BAD);
+			tell(refusal(give), Tone.BAD);
 			return;
 		}
 
@@ -892,7 +902,7 @@ final class FriendTrades implements GoGame.TradeLocks
 		for (Creature creature : game.data().team)
 		{
 			boolean same = Species.keyFor(creature.species).equals(Species.keyFor(want.species()));
-			if (same && !creature.fainted && creature.level() == want.level()
+			if (same && !creature.fainted && !creature.locked && creature.level() == want.level()
 				&& sameRolls(want, describe(new Mine(creature, null)))
 				&& sameMoves(want, describe(new Mine(creature, null))))
 				return new Mine(creature, null);
@@ -1042,15 +1052,17 @@ final class FriendTrades implements GoGame.TradeLocks
 	}
 
 	/**
-	 * Words why a fainted creature cannot be traded: a trade would revive it for free.
+	 * Words why a creature cannot be traded: the player locked it, or it has fainted and a trade would revive it for
+	 * free.
 	 *
 	 * @param mine the creature
 	 * @return the line to show
 	 */
-	private String reviveFirst(Mine mine)
+	private String refusal(Mine mine)
 	{
 		Creature creature = mine.creature;
-		return "Revive " + (creature.nickname != null ? creature.nickname : game.speciesNameOf(creature)) + " first";
+		String name = creature.nickname != null ? creature.nickname : game.speciesNameOf(creature);
+		return (creature.locked ? "Unlock " : "Revive ") + name + " first";
 	}
 
 	private boolean owns(Mine mine)

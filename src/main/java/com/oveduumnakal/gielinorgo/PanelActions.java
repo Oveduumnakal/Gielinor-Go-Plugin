@@ -50,6 +50,14 @@ interface PanelActions
 	void arrangeStorage(TradePick from, TradePick onto);
 
 	/**
+	 * Locks or unlocks a creature. A locked creature cannot be released or traded.
+	 *
+	 * @param pick the creature as the panel showed it
+	 * @param locked true to lock it, false to unlock it
+	 */
+	void lock(TradePick pick, boolean locked);
+
+	/**
 	 * Releases a stored creature for good.
 	 *
 	 * @param pick the stored creature as the panel showed it

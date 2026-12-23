@@ -370,6 +370,9 @@ final class RowModel
 				: "\nTo revive it, go to a bank or a city, or use a Revive draught");
 		}
 
+		if (view.locked())
+			text.append("\nLocked: it cannot be released or traded");
+
 		text.append("\nClick for details. Right-click for more.");
 		return text.toString();
 	}
