@@ -175,7 +175,7 @@ final class BattleDemoPainter
 	private static void list(Graphics2D g, WindowStyle st, Rectangle room, boolean turnBased, ThemeColor colour,
 		PageText text)
 	{
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Font small = st.font(WindowFonts.Face.SMALL, IntroChoices.SMALL_UNITS);
 		int row = g.getFontMetrics(small)
 			.getHeight();
 		int steps = BattleDemo.steps(turnBased);
@@ -192,7 +192,7 @@ final class BattleDemoPainter
 		IntroPage.Cast cast, PortraitCache pictures, ThemeColor colour, PageText text)
 	{
 		WindowStyle st = ctx.style;
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Font small = st.font(WindowFonts.Face.SMALL, IntroChoices.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		int gap = Math.max(2, st.metrics().pad / 4);
 		Rectangle caption = new Rectangle(room.x, room.y + room.height - sm.getHeight(), room.width, sm.getHeight());

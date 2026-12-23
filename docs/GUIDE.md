@@ -20,7 +20,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   their Hunter level. At most three wild creatures exist at once.
 
   While you are in combat with a real monster (and for 5 seconds after), wild creatures are hidden: not drawn, not
-  clickable, and none new appear; their time stands still, and they return where they were. Only a monster
+  clickable, and none new appear; their time stands still, and they return where they were. If one is still there
+  after the fight, a line over your head says that it is waiting. Only a monster
   with an Attack option counts, so fishing, banking, shopping, talking to people and your pet are not combat.
 
 - **Bubbles**
