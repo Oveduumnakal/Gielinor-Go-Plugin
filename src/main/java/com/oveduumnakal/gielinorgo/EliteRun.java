@@ -193,10 +193,23 @@ final class EliteRun
 	 */
 	TeamBattleResult fight(List<Combatant> mine, Random random)
 	{
+		return open() ? fight(mine, opponents(), random) : null;
+	}
+
+	/**
+	 * Plays the next battle against opponents the caller keeps, so it can see afterwards what they did.
+	 *
+	 * @param mine the player's creatures, in the order they fight
+	 * @param theirs the opposing creatures, from {@link #opponents()}
+	 * @param random the source of every roll
+	 * @return the battle, or null when the run is already over
+	 */
+	TeamBattleResult fight(List<Combatant> mine, List<Combatant> theirs, Random random)
+	{
 		if (!open())
 			return null;
 
-		TeamBattleResult fought = fighter.play(mine, opponents(), random);
+		TeamBattleResult fought = fighter.play(mine, theirs, random);
 		record(fought.won());
 		return fought;
 	}

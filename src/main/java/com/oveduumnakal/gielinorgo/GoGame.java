@@ -1187,6 +1187,7 @@ final class GoGame
 
 		boolean leadFirst = fighters.get(0) == followerCreature();
 		TeamBattleResult fought = BattleSim.teamFight(mine, theirs, random);
+		noteMoves(mine, theirs);
 		for (int i = 0; i < fighters.size(); i++)
 			writeBack(fighters.get(i), mine.get(i), now);
 
@@ -3644,10 +3645,13 @@ final class GoGame
 	/** Marks every species in a battle whose signature move it has used. */
 	private void noteMoves(BattleState state)
 	{
-		List<Combatant> fighters = new ArrayList<>(state.team());
-		fighters.addAll(state.opponents());
-		for (Combatant fighter : fighters)
-			noteMove(fighter);
+		noteMoves(state.team(), state.opponents());
+	}
+
+	private void noteMoves(List<Combatant> mine, List<Combatant> theirs)
+	{
+		mine.forEach(this::noteMove);
+		theirs.forEach(this::noteMove);
 	}
 
 	private void noteMove(Combatant fighter)
@@ -4044,7 +4048,9 @@ final class GoGame
 		String opponent = run.opponent();
 		Champion foe = run.foe();
 		boolean leadFirst = fighters.get(0) == followerCreature();
-		TeamBattleResult fought = run.fight(mine, random);
+		List<Combatant> theirs = run.opponents();
+		TeamBattleResult fought = run.fight(mine, theirs, random);
+		noteMoves(mine, theirs);
 		for (int i = 0; i < fighters.size(); i++)
 			writeBack(fighters.get(i), mine.get(i), now);
 

@@ -358,3 +358,5 @@ A Creature Log, daily tasks and daily events give you goals.
   train Farming, and another account's level is no longer used. (#590)
 - **Sharks that could not be drawn.** Crandor shark, Famished shark and Karamjan tiger shark existed only in the
   Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)
+- **Research from automatic battles.** Champion, rival and Elite battles that play themselves now count the
+  strongest attack of every creature that used it. (#612)
