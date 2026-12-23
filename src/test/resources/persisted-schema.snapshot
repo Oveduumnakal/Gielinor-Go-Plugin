@@ -42,6 +42,7 @@ class RivalProgress {
   won: int
 }
 class SaveData {
+  autoJar: boolean
   battlesWon: int
   bossKills: Set<String>
   caught: Map<String, Integer>

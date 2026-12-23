@@ -5,6 +5,7 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -113,6 +114,19 @@ public class BagPageTest
 		rig.click(BagPainter.jarId(1));
 
 		assertEquals(Collections.singletonList("selectJar IRON"), rig.calls);
+	}
+
+	@Test
+	public void theButtonSwitchesTheAutomaticChoiceOnAndOff()
+	{
+		PartyRig rig = bag(state(0, false));
+
+		rig.click(BagPainter.ID_AUTO);
+		rig.publish(state(0, false).withAutoJar(true), true);
+		rig.paint();
+		rig.click(BagPainter.ID_AUTO);
+
+		assertEquals(Arrays.asList("autoJar true", "autoJar false"), rig.calls);
 	}
 
 	@Test
@@ -340,5 +354,20 @@ public class BagPageTest
 			BagText.jarTip(JarType.BRONZE, 31));
 		for (JarType type : JarType.values())
 			assertTrue(type.name(), BagText.jarTip(type, 0).startsWith(type.label() + " jar  x0\n"));
+	}
+
+	@Test
+	public void emptyJarsAndItemsFadeWithThePageWhenTheWindowCloses()
+	{
+		PartyRig rig = new PartyRig();
+		rig.width = 765;
+		rig.height = 497;
+		rig.motion = MotionMode.FULL;
+		rig.publish(state(2, false), true);
+		rig.open();
+		rig.shell.showTab(WindowTab.BAG, rig.now);
+		rig.paint();
+
+		CollectionPageTest.assertNothingOutlastsTheFade(rig);
 	}
 }

@@ -310,4 +310,16 @@ public class WildMenuTest
 	{
 		assertEquals("--------", WildMenu.SEPARATOR);
 	}
+
+	@Test
+	public void theChosenJarIsNamedEvenWithBattleOnTop()
+	{
+		List<WildMenu.Top> tops = WildMenu.layout(JarType.BRONZE, jars(2), true, false, true, true);
+
+		assertEquals(WildMenu.TopKind.BATTLE, tops.get(0).kind());
+		assertEquals(WildMenu.TopKind.CATCH_PLAIN, tops.get(1).kind());
+		assertSame(JarType.BRONZE, tops.get(1).jar());
+		assertEquals(WildMenu.TopKind.CATCH_SUBMENU, tops.get(2).kind());
+		assertEquals(3, tops.size());
+	}
 }

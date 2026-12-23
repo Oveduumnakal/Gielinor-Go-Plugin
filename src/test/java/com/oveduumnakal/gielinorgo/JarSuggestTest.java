@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** Checks which owned jars the Catch list suggests. */
@@ -166,5 +167,49 @@ public class JarSuggestTest
 	{
 		assertEquals(95, tier(JarType.BRONZE, 0.949).pct());
 		assertEquals(5, tier(JarType.BRONZE, 0.05).pct());
+	}
+
+	@Test
+	public void theAutomaticChoiceTakesTheLowestTierThatReachesEnough()
+	{
+		assertEquals(JarType.IRON, JarSuggest.auto(Arrays.asList(tier(JarType.BRONZE, 0.56), tier(JarType.IRON, 0.80),
+			tier(JarType.RUNE, 0.95), tier(JarType.DRAGON, 0.95))));
+		assertEquals(JarType.BRONZE, JarSuggest.auto(Arrays.asList(tier(JarType.DRAGON, 0.95),
+			tier(JarType.BRONZE, 0.95))));
+	}
+
+	@Test
+	public void theOddsAreTheOnesTheScreenShows()
+	{
+		assertEquals(JarType.BRONZE, JarSuggest.auto(Arrays.asList(tier(JarType.BRONZE, 0.7951),
+			tier(JarType.DRAGON, 0.95))));
+		assertEquals(JarType.DRAGON, JarSuggest.auto(Arrays.asList(tier(JarType.BRONZE, 0.7949),
+			tier(JarType.DRAGON, 0.95))));
+	}
+
+	@Test
+	public void aSpecialtyJarIsKeptBackWhileAnOrdinaryJarReachesEnough()
+	{
+		assertEquals(JarType.DRAGON, JarSuggest.auto(Arrays.asList(tier(JarType.DRAGON, 0.81),
+			match(JarType.SLASH, 0.95))));
+	}
+
+	@Test
+	public void withNoOrdinaryJarReachingEnoughTheBestOddsWin()
+	{
+		assertEquals(JarType.SLASH, JarSuggest.auto(Arrays.asList(tier(JarType.BRONZE, 0.3), tier(JarType.RUNE, 0.6),
+			match(JarType.SLASH, 0.75))));
+		assertEquals(JarType.DRAGON, JarSuggest.auto(Arrays.asList(tier(JarType.DRAGON, 0.79),
+			match(JarType.SLASH, 0.66))));
+		assertEquals(JarType.RUNE, JarSuggest.auto(Arrays.asList(tier(JarType.BRONZE, 0.3), tier(JarType.RUNE, 0.6),
+			other(JarType.TIDE, 0.3))));
+	}
+
+	@Test
+	public void specialtyJarsThatDoNotMatchAreThrownOnlyWhenThereIsNothingElse()
+	{
+		assertEquals(JarType.CAVE, JarSuggest.auto(Arrays.asList(other(JarType.TIDE, 0.2), other(JarType.CAVE, 0.2))));
+		assertEquals(JarType.TIDE, JarSuggest.auto(Arrays.asList(other(JarType.CAVE, 0.2), match(JarType.TIDE, 0.5))));
+		assertNull(JarSuggest.auto(Collections.emptyList()));
 	}
 }

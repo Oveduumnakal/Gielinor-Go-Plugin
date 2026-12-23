@@ -210,10 +210,8 @@ final class WildMenu
 	}
 
 	/**
-	 * Lays the whole menu out, top of the menu first. With fewer than two owned jars, or with
-	 * {@code submenu} false, it is the flat menu of {@link #topFirst}. Otherwise, with Battle on top
-	 * ({@code withBattle && !catchFirst}) it is Battle and the Catch list; with Catch on top it is a plain Catch
-	 * with the standard jar (the selected jar), the Catch list, and Battle last when it is offered.
+	 * Lays the menu out as {@link #layout(JarType, List, boolean, boolean, boolean, boolean)} does with the player
+	 * choosing the jar.
 	 *
 	 * @param standard the jar the plain Catch entry throws, or null when the player has none
 	 * @param owned every owned jar with its odds
@@ -224,6 +222,27 @@ final class WildMenu
 	 */
 	static List<Top> layout(JarType standard, List<JarSuggest.JarChoice> owned, boolean withBattle,
 		boolean catchFirst, boolean submenu)
+	{
+		return layout(standard, owned, withBattle, catchFirst, submenu, false);
+	}
+
+	/**
+	 * Lays the whole menu out, top of the menu first. With fewer than two owned jars, or with
+	 * {@code submenu} false, it is the flat menu of {@link #topFirst}. Otherwise, with Battle on top
+	 * ({@code withBattle && !catchFirst}) it is Battle and the Catch list; with Catch on top it is a plain Catch
+	 * with the standard jar (the selected jar), the Catch list, and Battle last when it is offered. When the jar is
+	 * chosen for the player the plain Catch is there with Battle on top too, so the menu names the jar.
+	 *
+	 * @param standard the jar the plain Catch entry throws, or null when the player has none
+	 * @param owned every owned jar with its odds
+	 * @param withBattle whether a battle may be started now
+	 * @param catchFirst whether the catch entries come before the battle entry
+	 * @param submenu whether the list may be used, normally {@link #SUBMENU}
+	 * @param auto whether the standard jar is chosen for the player
+	 * @return the entries, top first
+	 */
+	static List<Top> layout(JarType standard, List<JarSuggest.JarChoice> owned, boolean withBattle,
+		boolean catchFirst, boolean submenu, boolean auto)
 	{
 		List<Top> tops = new ArrayList<>();
 		if (!submenu || owned.size() < 2)
@@ -249,7 +268,8 @@ final class WildMenu
 		boolean battleFirst = withBattle && !catchFirst;
 		if (battleFirst)
 			tops.add(new Top(TopKind.BATTLE, null, Collections.emptyList()));
-		else
+
+		if (!battleFirst || auto)
 			tops.add(new Top(TopKind.CATCH_PLAIN, standard, Collections.emptyList()));
 
 		tops.add(list);
