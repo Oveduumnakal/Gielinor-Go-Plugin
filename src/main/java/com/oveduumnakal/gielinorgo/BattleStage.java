@@ -396,27 +396,6 @@ final class BattleStage implements StageAnchors
 	}
 
 	/**
-	 * Gives an automatic battle in which creatures step in all its beats and its end at once, as a battle the player
-	 * steers is fed turn by turn. The beats play in order, a creature that falls lies down and the next one walks in.
-	 *
-	 * @param script what happens after the face-off
-	 * @param leadWon whether the player's side won
-	 * @param opener the creature that opened the battle
-	 * @param leadOpened whether it is the lead, which already stands beside the player
-	 */
-	void playScript(WildScript script, boolean leadWon, Combatant opener, boolean leadOpened)
-	{
-		if (timeline == null)
-			return;
-
-		if (!leadOpened)
-			showLead(opener);
-
-		timeline.append(script.steps());
-		timeline.finishWith(leadWon);
-	}
-
-	/**
 	 * Gives a battle the player steers its end: what is left plays, and then the loser goes down.
 	 *
 	 * @param leadWon whether the player's creature won
@@ -463,13 +442,6 @@ final class BattleStage implements StageAnchors
 	{
 		if (timeline != null)
 			finish();
-	}
-
-	/** @return the id of the wild creature whose battle is on stage, or -1 when no battle is on stage */
-	int stagedId()
-	{
-		WildBody staged = foe;
-		return timeline == null || staged == null ? -1 : staged.entry().wildId();
 	}
 
 	/**

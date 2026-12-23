@@ -48,17 +48,6 @@ final class BondRules
 	}
 
 	/**
-	 * Tells how many points a heart needs.
-	 *
-	 * @param heart the heart, 1 to {@value #MAX_HEARTS}
-	 * @return the bond points that earn it
-	 */
-	static int pointsFor(int heart)
-	{
-		return POINTS_FOR_HEART[Math.max(1, Math.min(MAX_HEARTS, heart)) - 1];
-	}
-
-	/**
 	 * Tells how much more creature XP a creature earns.
 	 *
 	 * @param hearts the creature's hearts
