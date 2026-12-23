@@ -219,15 +219,20 @@ public class PartyMotionTest
 	}
 
 	@Test
-	public void hoverNeverNudgesOrHopsInOffMode()
+	public void hoverNeverNudgesOrHopsUnlessTheModeMovesThings()
 	{
-		motion.sync(team("Goblin", "Cow"), layout, MotionMode.OFF, 0L);
+		for (MotionMode mode : new MotionMode[] {MotionMode.REDUCED, MotionMode.OFF})
+		{
+			motion.reset();
+			motion.sync(team("Goblin", "Cow"), layout, mode, 0L);
 
-		motion.highlight(1, MotionMode.OFF, 1_000L);
+			motion.highlight(1, mode, 1_000L);
 
-		assertEquals(1.0, motion.nudge(1, 1_000L), 0.0);
-		assertEquals(0.0, motion.hop(1, 1_000L), 1e-9);
-		assertEquals(1.0, motion.cursor(1_000L), 0.0);
+			assertEquals(mode.name(), 0.0, motion.nudge(1, 1_000L), 0.0);
+			assertEquals(mode.name(), 0.0, motion.nudge(1, 1_000L + WindowTimes.HOVER_NUDGE), 0.0);
+			assertEquals(mode.name(), 0.0, motion.hop(1, 1_000L), 1e-9);
+			assertEquals(mode.name(), 1.0, motion.cursor(1_000L + WindowTimes.CURSOR_GLIDE), 0.0);
+		}
 	}
 
 	@Test
