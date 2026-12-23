@@ -276,6 +276,7 @@ final class GoWindow extends Overlay
 		catch (RuntimeException | AssertionError e)
 		{
 			log.debug("Gielinor Go: could not draw the window", e);
+			view = WindowView.CLOSED;
 			return null;
 		}
 	}
