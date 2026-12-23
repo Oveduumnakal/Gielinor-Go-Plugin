@@ -255,8 +255,9 @@ public interface GielinorGoConfig extends Config
 	@ConfigItem(
 		keyName = "friendBattles",
 		name = "Accept friend battles",
-		description = "Lets friends in your RuneLite party battle your team. The battle plays itself and nothing is"
-			+ " won or lost.\nTurn this off to turn every challenge down.",
+		description = "Lets friends in your RuneLite party challenge your team. You are asked before each battle."
+			+ "\nA friend battle can faint your team: a creature that reaches 0 health needs reviving."
+			+ "\nTurn this off to turn every challenge down.",
 		section = SECTION_BATTLES,
 		position = 3
 	)

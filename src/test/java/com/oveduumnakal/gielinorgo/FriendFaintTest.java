@@ -13,6 +13,7 @@ import java.util.Random;
 import org.junit.Before;
 import org.junit.Test;
 
+import static com.oveduumnakal.gielinorgo.FriendAnswers.takeUp;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -63,7 +64,7 @@ public class FriendFaintTest
 	private void meet()
 	{
 		ann.hello(annData, false);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		bob.hello(bobData, false);
 		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 		ann.takeHelloWanted();
@@ -118,7 +119,7 @@ public class FriendFaintTest
 		meet();
 		ann.challenge(BOB, "Bob", annData);
 
-		assertNull(bob.receive(last(fromAnn), BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false));
 
 		assertEquals(GielinorGoPartyMessage.DECLINE, last(fromBob).kind());
 	}
@@ -137,7 +138,7 @@ public class FriendFaintTest
 		long stamp = dragon.hpStampMs;
 
 		ann.challenge(BOB, "Bob", annData);
-		TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		assertTrue(annSaw.won());
@@ -164,7 +165,7 @@ public class FriendFaintTest
 		now += 5_000;
 
 		ann.challenge(BOB, "Bob", annData);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		assertTrue(chicken.fainted);
@@ -181,7 +182,7 @@ public class FriendFaintTest
 		meet();
 
 		ann.challenge(BOB, "Bob", annData);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 
 		assertTrue(imp.fainted);
 	}
@@ -203,7 +204,7 @@ public class FriendFaintTest
 		ann.challenge(BOB, "Bob", annData);
 		game.takeDirty();
 
-		bob.receive(last(fromAnn), BOB, "Ann", game.data(), true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", game.data(), false);
 
 		assertTrue(imp.fainted);
 		assertFalse(dragon.fainted);
@@ -304,8 +305,8 @@ public class FriendFaintTest
 		GielinorGoPartyMessage fromAnnFirst = last(fromAnn);
 		GielinorGoPartyMessage fromBobFirst = last(fromBob);
 
-		assertNull(bob.receive(fromAnnFirst, BOB, "Ann", bobData, true));
-		assertNull(ann.receive(fromBobFirst, ANN, "Bob", annData, true));
+		assertNull(takeUp(bob, fromAnnFirst, BOB, "Ann", bobData, false));
+		assertNull(takeUp(ann, fromBobFirst, ANN, "Bob", annData, false));
 
 		assertEquals(GielinorGoPartyMessage.DECLINE, last(fromAnn).kind());
 		assertEquals(GielinorGoPartyMessage.DECLINE, last(fromBob).kind());
@@ -319,9 +320,9 @@ public class FriendFaintTest
 		bobData.team.add(new Creature("king black dragon", 60, now));
 		meet();
 		ann.challenge(BOB, "Bob", annData);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 
-		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, false, false, false));
+		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, false, false));
 
 		assertFalse(imp.fainted);
 		assertEquals(GielinorGoPartyMessage.LEAVE, last(fromAnn).kind());
@@ -341,10 +342,10 @@ public class FriendFaintTest
 		bobData.team.add(new Creature("chicken", 5, now));
 		meet();
 		ann.challenge(BOB, "Bob", game.data(), true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
 		Collections.swap(game.data().team, 0, 1);
 
-		ann.receive(last(fromBob), ANN, "Bob", game.data(), true, true);
+		ann.receive(last(fromBob), ANN, "Bob", game.data(), true);
 		BattleSession session = game.startFriendBattle(ann.takeStarted());
 
 		assertTrue(session.fighters().get(0) == first);

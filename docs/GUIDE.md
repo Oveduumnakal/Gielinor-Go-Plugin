@@ -549,6 +549,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   catching ones of one combat style, catching one underground, winning battles, walking, gaining XP in any skill or
   hatching an egg. The weekly task is bigger: beat a City Champion, catch 25 creatures, win 15 battles or walk
   10,000 tiles (the daily walking task is 1,200 tiles). They show on the Tasks tab (and the top three in the Party tab), with a bar for each and the time left to the reset.
+  Setting the computer's clock back gives no new tasks. When the stored day is more than two days ahead of the
+  clock, the clock is taken to have been wrong: the tasks return to today, marked as done, and new ones can be
+  earned from the next day.
 
 - **Rewards are paid for you**
 
@@ -755,18 +758,22 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Battle a friend's team**
 
   Join a RuneLite party with a friend, using RuneLite's Party plugin, and everyone in it who plays Gielinor Go
-  shows up on your Battle tab. Challenge one and your two teams fight it out at once, with the result floating
-  over both your heads. Friend battles are for fun: both teams fight at full health and nothing is won or lost. A creature that has
-  fainted is not sent into a friend battle, and one that reaches 0 health in it faints and needs reviving like any
-  other; the health of the creatures that win is not changed.
+  shows up on your Battle tab. Challenge one and they are asked first: **Accept** and **Decline** appear on your
+  card on their Battle tab. On Accept your two teams fight it out at once, with the result floating over both your
+  heads. They have 50 seconds to answer; no answer counts as a no, and you are told. Starting another battle,
+  logging out or hopping takes your challenge back. With **Accept friend battles** off, every challenge is turned
+  down without asking.
+  **A friend battle can faint your team.** Nothing is won, and both teams fight at full health, but a creature that
+  reaches 0 health in it faints and needs reviving like any other; the health of the creatures that win is not
+  changed. A creature that has fainted is not sent into a friend battle.
   When you and the friend both have **Choose battle actions** on, the battle is played turn by turn instead: each of
   you picks Attack, Switch or Item, and the turn is played when both choices are in. You have 20 seconds each turn;
   if the time runs out your creature picks for itself, and if your friend has not answered 10 seconds after that, the
   battle ends with no result. That wait starts when both of your choices are open, so a friend with animations off is not cut short by one with them on, and whichever of you ends the battle tells the other. Items are allowed: you may use up to as many of each as you owned when the battle began, and none is used up from your bag. Run, logging out, leaving the party or walking
   away ends it with no result. If either of you has the setting off, the battle plays itself as before. You only see
-  your friend's choice once yours is in, but nothing is at stake, so nothing here is checked against cheating.
+  your friend's choice once yours is in, but nothing here is checked against cheating, so battle people you trust.
   With **Battle animations** on, you each see the battle acted out beside you, the same way as a champion battle,
-  drawn from the teams you both already showed each other: nothing extra is sent. A battle a friend starts with you
+  drawn from the teams you both already showed each other: nothing extra is sent. A friend battle that plays itself
   is only acted out when you are not busy fighting or talking to something, so it never takes over a boss fight; you
   then get the text only. A friend's gilded creature is drawn plain.
   Both players need the same version of the plugin (moves and held items changed the battle rules, so an older build

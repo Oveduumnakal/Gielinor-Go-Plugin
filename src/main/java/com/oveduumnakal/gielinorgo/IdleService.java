@@ -79,6 +79,7 @@ final class IdleService implements IdleStrip.Source
 	private String wantedSpecies;
 	private int wantedNpc;
 	private final Set<String> failed = new HashSet<>();
+	private final ModelPatience patience = new ModelPatience();
 	private Making making;
 	private boolean busy;
 
@@ -168,6 +169,7 @@ final class IdleService implements IdleStrip.Source
 			strips.clear();
 			wanted = null;
 			failed.clear();
+			patience.clear();
 		}
 
 		clientThread.invokeLater(() -> making = null);
@@ -209,13 +211,19 @@ final class IdleService implements IdleStrip.Source
 
 				NpcModels.Parts parts = NpcModels.load(client, npcId);
 				if (parts != null)
+				{
+					patience.found(key);
 					return new Making(key, parts.scaled().light(), animation);
+				}
 			}
 		}
 
-		synchronized (this)
+		if (found == null || patience.over(key, client.getTickCount()))
 		{
-			failed.add(key);
+			synchronized (this)
+			{
+				failed.add(key);
+			}
 		}
 
 		return null;

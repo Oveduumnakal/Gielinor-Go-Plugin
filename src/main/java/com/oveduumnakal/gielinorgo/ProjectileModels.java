@@ -35,6 +35,7 @@ final class ProjectileModels
 	private final Client client;
 	private final Map<String, Model> built = new HashMap<>();
 	private final Set<String> failed = new HashSet<>();
+	private final ModelPatience patience = new ModelPatience();
 
 	/**
 	 * Creates the cache with nothing built.
@@ -72,10 +73,15 @@ final class ProjectileModels
 			return model;
 
 		model = build(look, size);
-		if (model == null)
-			failed.add(key);
-		else
+		if (model != null)
+		{
+			patience.found(key);
 			built.put(key, model);
+		}
+		else if (patience.over(key, client.getTickCount()))
+		{
+			failed.add(key);
+		}
 
 		return model;
 	}

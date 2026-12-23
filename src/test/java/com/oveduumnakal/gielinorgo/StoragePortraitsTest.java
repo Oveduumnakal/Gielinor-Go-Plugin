@@ -11,14 +11,17 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
+import org.junit.Assert;
 import org.junit.Test;
 
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.NPCComposition;
 import net.runelite.client.callback.ClientThread;
 
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -120,5 +123,44 @@ public class StoragePortraitsTest
 		service.tick();
 
 		assertEquals(Arrays.asList("shown", "first", "second"), drawn);
+	}
+
+	@Test
+	public void aPictureWhoseModelIsStillLoadingIsTriedAgainForAWhile()
+	{
+		Client client = mock(Client.class);
+		when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
+		ClientThread thread = mock(ClientThread.class);
+		doAnswer(call ->
+		{
+			call.<BooleanSupplier>getArgument(0).getAsBoolean();
+			return null;
+		})
+			.when(thread)
+			.invokeLater(any(BooleanSupplier.class));
+		int[] asked = {0};
+		int[] ids = {101};
+		Species species = mock(Species.class);
+		when(species.ids()).thenReturn(ids);
+		when(species.npcIdFor(anyInt())).thenReturn(101);
+		NPCComposition npc = mock(NPCComposition.class);
+		when(npc.getModels()).thenReturn(new int[]{1});
+		when(client.getNpcDefinition(101)).thenReturn(npc);
+		doAnswer(call ->
+		{
+			asked[0]++;
+			return null;
+		})
+			.when(client)
+			.loadModelData(anyInt());
+		int[] tick = {0};
+		doAnswer(call -> tick[0]).when(client).getTickCount();
+		PortraitService service = new PortraitService(client, thread, key -> species, null);
+		service.request("Imp", 0, picture -> Assert.fail("there is no model to draw"));
+
+		for (; tick[0] < ModelPatience.TICKS * 3; tick[0]++)
+			service.tick();
+
+		assertEquals(ModelPatience.TICKS + 1, asked[0]);
 	}
 }

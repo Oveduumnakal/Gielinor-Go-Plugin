@@ -766,6 +766,7 @@ public class FriendTradesTest
 
 		now += FriendTrades.CONFIRM_TIMEOUT_MS + 1;
 		assertTrue(bob.expire());
+		assertEquals("The trade with Ann fell through", bobTold.get(bobTold.size() - 1));
 
 		assertFalse(bob.locked(bobCow));
 	}

@@ -108,9 +108,10 @@ final class WildBody
 	}
 
 	/**
-	 * Builds the model of the body, or builds it again after a map load.
+	 * Builds the model of the body, or builds it again after a map load. A model the client cannot give just then,
+	 * as while it downloads it, leaves the one the body already has.
 	 *
-	 * @return false when the monster's model cannot be drawn, so there is no body
+	 * @return false when the monster's model cannot be drawn; {@link #body()} is then null or the one from before
 	 */
 	boolean build()
 	{
