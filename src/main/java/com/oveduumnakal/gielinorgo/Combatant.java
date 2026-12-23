@@ -103,13 +103,15 @@ final class Combatant
 	/**
 	 * How much a species' combat level adds to its stats: one, plus one for each time the combat level doubles. A
 	 * stronger species stays stronger, but by far less than its combat level suggests, so a weak one is still of use.
+	 * Uses {@link StrictMath}, which gives the same digits on every computer: both players of a friend battle work
+	 * the stats out for themselves.
 	 *
 	 * @param combatLevel the species' combat level
 	 * @return the factor the creature level is multiplied by, at least 1
 	 */
 	static double tier(int combatLevel)
 	{
-		return 1 + Math.log(Math.max(1, combatLevel)) / Math.log(2);
+		return 1 + StrictMath.log(Math.max(1, combatLevel)) / StrictMath.log(2);
 	}
 
 	/**
