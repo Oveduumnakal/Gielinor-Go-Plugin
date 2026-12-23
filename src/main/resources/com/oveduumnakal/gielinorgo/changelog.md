@@ -368,3 +368,5 @@ A Creature Log, daily tasks and daily events give you goals.
   its place to the next creature. (#611)
 - **Research from automatic battles.** Champion, rival and Elite battles that play themselves now count the
   strongest attack of every creature that used it. (#612)
+- **A refused battle keeps your challenge.** Your challenge to a friend is taken back only when another battle
+  really starts. (#613)
