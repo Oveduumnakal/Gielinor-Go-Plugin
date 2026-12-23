@@ -97,6 +97,42 @@ public class StoragePageSummaryTest
 		assertEquals(fill(team, picture, 1), fill(team, picture, 0));
 	}
 
+	/** How many pixels of the Stats box of a team Summary are of one colour, for a creature at a given health. */
+	private static int statsPixels(double health, ThemeColor colour)
+	{
+		PartyRig rig = new PartyRig();
+		rig.width = 765;
+		rig.height = 497;
+		CreatureView creature = PartyRig.creature("Goblin", 20, health, null).withStats(60, 30, 20, 25);
+		rig.publish(PartyRig.state(Collections.singletonList(creature)), true);
+		rig.open();
+		rig.click(WindowPages.rowId(0));
+		BufferedImage picture = rig.paint();
+		Rectangle box = rig.hit(SummaryPainter.ID_STATS).bounds();
+		int wanted = WindowTheme.RUNELITE_DARK.color(colour).getRGB();
+		int found = 0;
+		for (int x = box.x; x < box.x + box.width; x++)
+		{
+			for (int y = box.y; y < box.y + box.height; y++)
+			{
+				if (picture.getRGB(x, y) == wanted)
+					found++;
+			}
+		}
+
+		return found;
+	}
+
+	@Test
+	public void theHealthBarOfTheSummaryIsInTheCreaturesHealthColour()
+	{
+		assertTrue(statsPixels(1.0, ThemeColor.HP_FILL) > 0);
+		assertTrue(statsPixels(0.35, ThemeColor.HP_WARNING) > 0);
+		assertEquals(0, statsPixels(0.35, ThemeColor.HP_FILL));
+		assertTrue(statsPixels(0.1, ThemeColor.HP_DANGER) > 0);
+		assertTrue("the other bars keep their colour", statsPixels(0.1, ThemeColor.XP_FILL) > 0);
+	}
+
 	private static void chooseYes(PartyRig rig)
 	{
 		rig.key(KeyEvent.VK_RIGHT);

@@ -23,8 +23,9 @@ import java.util.List;
  * Stats box, the Nature box with the bond hearts under it, and the Moves box; the action buttons run along the foot.
  * The words come from {@link SummaryContent} and the boxes from {@link SummaryLayout}. In full motion the portrait
  * grows out of the row it was opened from, the stat bars fill one after another and the move pills pop in one by
- * one; in the other modes everything is simply there. All text is drawn through {@link PageText}. Holds no RuneLite
- * types.
+ * one; in the other modes everything is simply there. The health bar is as long as the creature's health roll and
+ * takes the health colour of its Party row, so a hurt creature's turns amber, then red. All text is drawn through
+ * {@link PageText}. Holds no RuneLite types.
  */
 final class SummaryPainter
 {
@@ -284,6 +285,9 @@ final class SummaryPainter
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		List<SummaryContent.BarLine> bars = content.bars();
+		double health = content.row()
+			.view()
+			.hpFraction();
 		long fillMs = ctx.mode.moveMs(WindowTimes.SUMMARY_GROW);
 		int labelW = sm.stringWidth("Attack");
 		int valueW = Math.max(sm.stringWidth("100%"), sm.stringWidth("+5"));
@@ -301,9 +305,12 @@ final class SummaryPainter
 			double t = fillMs <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0,
 				(double) (since - (long) i * WindowTimes.SUMMARY_STAGGER) / fillMs));
 			int barH = Math.max(3, Math.min(st.metrics().bar * 3 / 4, row.height - 2));
-			if (barW > 0)
-				st.xpBar(g, new Rectangle2D.Double(barX, row.y + (row.height - barH) / 2.0, barW, barH),
-					line.fraction() * Easing.OUT_CUBIC.apply(t));
+			Rectangle2D bar = new Rectangle2D.Double(barX, row.y + (row.height - barH) / 2.0, barW, barH);
+			double fill = line.fraction() * Easing.OUT_CUBIC.apply(t);
+			if (barW > 0 && i == 0)
+				st.bar(g, bar, fill, WindowStyle.hpColor(health), ThemeColor.HP_TRACK);
+			else if (barW > 0)
+				st.xpBar(g, bar, fill);
 		}
 	}
 
