@@ -11,8 +11,21 @@ import java.util.Locale;
 /** The words of the Bag page: what each jar, item and egg does and where it is found. Holds no RuneLite types. */
 final class BagText
 {
+	/** The tooltip of the button that switches the automatic choice of jar. */
+	static final String AUTO_TIP = "Each throw takes your cheapest jar with at least " + JarSuggest.ENOUGH_PCT
+		+ "% odds, or the best odds you have.\nPick a jar yourself to switch this off.";
+
 	private BagText()
 	{
+	}
+
+	/**
+	 * @param on whether the jar is chosen for the player
+	 * @return the words on the button that switches it
+	 */
+	static String autoLabel(boolean on)
+	{
+		return on ? "Choose for me: On" : "Choose for me: Off";
 	}
 
 	/**

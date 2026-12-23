@@ -116,6 +116,19 @@ public class BagPageTest
 	}
 
 	@Test
+	public void theButtonSwitchesTheAutomaticChoiceOnAndOff()
+	{
+		PartyRig rig = bag(state(0, false));
+
+		rig.click(BagPainter.ID_AUTO);
+		rig.publish(state(0, false).withAutoJar(true), true);
+		rig.paint();
+		rig.click(BagPainter.ID_AUTO);
+
+		assertEquals(Arrays.asList("autoJar true", "autoJar false"), rig.calls);
+	}
+
+	@Test
 	public void theTitleChangesOnlyWhenMoreThanOneIsEarned()
 	{
 		PartyRig rig = bag(state(0, false));

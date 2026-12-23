@@ -171,6 +171,13 @@ interface PanelActions
 	void selectJar(JarType type);
 
 	/**
+	 * Switches the automatic choice of the jar for each throw on or off.
+	 *
+	 * @param on whether the jar is to be chosen for the player
+	 */
+	void autoJar(boolean on);
+
+	/**
 	 * Makes the choice of a battle that waits for one: attack, switch, throw a jar or run. It is checked again on the
 	 * game thread, and a choice made when none is open changes nothing.
 	 *

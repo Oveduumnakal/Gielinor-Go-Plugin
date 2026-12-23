@@ -30,7 +30,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   arc above it. The **Wild creature bubbles** setting (on by default) turns them on or off; off means the
   right-click **Battle** and **Catch** entries are all you get.
 
-  - **Left bubble: the jar.** Its ring is coloured to match your selected jar. A left click throws that jar.
+  - **Left bubble: the jar.** Its ring is coloured to match your selected jar (or the one **Choose for me** picks).
+    A left click throws that jar.
     Hover it for about half a second, or right-click it, and the jars you own pop out to its left in a honeycomb, each
     the same size as the bubble, with how many of each; click one to select it (it does not throw). The selected
     jar stays selected after a throw.
@@ -65,6 +66,13 @@ Every feature and every number, in detail. For the short version, see the [READM
   Throwing a jar has a chance to catch the creature. The menu shows your odds before you click. Stronger monsters
   are harder to catch, and better jars (Bronze, Iron, Rune, Dragon) improve your chance. A creature that breaks
   out of a jar has a 30% chance of running away for good, gilded creatures too.
+
+  Each throw uses the jar you picked. To have it picked for you, press **Choose for me** above the jars on the Bag
+  tab (off until you do). Each throw then takes your lowest ordinary jar (Bronze, Iron, Rune, Dragon) with at least
+  80% odds. If none reaches 80%, it takes the best odds among your ordinary jars and the specialty jars that fit the
+  creature. A specialty jar that does not fit is used only when you have nothing else. The bubble, the right-click
+  menu and the battle controls name the jar before you throw it. Picking a jar yourself, on the Bag tab or beside the
+  jar bubble, switches **Choose for me** off.
 
 - **See the catch happen**
 
@@ -853,7 +861,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Bag, Storage, Collection, Tasks and Battle**
 
-  **Bag** holds your jars, healing items (hover for what each does) and the eggs you carry. **Storage** holds the
+  **Bag** holds your jars (with **Choose for me**, see **Catch them with jars**), healing items (hover for what each does) and the eggs you carry. **Storage** holds the
   creatures you are not carrying. On Storage, **Sort** orders the list by level, species, rarity, date caught or
   nickname, and **Filter** shows only some creatures: pick a level, style, rarity, rating, gender, gilded or
   nicknamed, then click its chip to flip between showing and hiding it. Your choice is kept until you restart

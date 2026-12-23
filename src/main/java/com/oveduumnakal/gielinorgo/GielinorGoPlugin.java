@@ -1149,7 +1149,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		int wildId = entry.wildId();
 		List<JarSuggest.JarChoice> owned = jarChoices(entry);
-		JarType jar = game.jarToThrow();
+		JarType jar = jarFor(entry);
 		JarSuggest.JarChoice shown = null;
 		for (JarSuggest.JarChoice choice : owned)
 		{
@@ -1435,7 +1435,9 @@ public class GielinorGoPlugin extends Plugin
 			BubbleAction action = bubbles.press(generation, kind, jar, button, System.currentTimeMillis());
 			if (action.kind() == BubbleAction.Kind.THROW)
 			{
-				throwJar(action.wildId(), game.jarToThrow());
+				WildEntry aimed = tracker.get(action.wildId());
+				if (aimed != null)
+					throwJar(action.wildId(), jarFor(aimed));
 			}
 			else if (action.kind() == BubbleAction.Kind.BATTLE)
 			{
@@ -2400,8 +2402,8 @@ public class GielinorGoPlugin extends Plugin
 		boolean canBattle = game.canBattle(System.currentTimeMillis(), config.chooseBattleActions());
 		boolean withBattle = !entry.battled() && !battleBusy() && body != null && !body.life().leaving()
 			&& canBattle;
-		return WildMenu.layout(game.jarToThrow(), choices, withBattle,
-			knockedOut(wildId) || !canBattle, WildMenu.SUBMENU);
+		return WildMenu.layout(jarFor(entry), choices, withBattle,
+			knockedOut(wildId) || !canBattle, WildMenu.SUBMENU, game.autoJar());
 	}
 
 	/**
@@ -2412,19 +2414,20 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private List<JarSuggest.JarChoice> jarChoices(WildEntry entry)
 	{
-		boolean knockedOut = knockedOut(entry.wildId());
-		double healthLeft = inBattleWith(entry) ? foeHealthLeft() : CatchOdds.NOT_IN_BATTLE;
-		Status status = inBattleWith(entry) ? foeStatus() : null;
-		List<JarSuggest.JarChoice> choices = new ArrayList<>();
-		for (Map.Entry<JarType, Integer> owned : game.ownedJars().entrySet())
-		{
-			JarType jar = owned.getKey();
-			boolean matching = jar.specialty() && entry.traits().contains(jar.trait());
-			choices.add(new JarSuggest.JarChoice(jar, owned.getValue(),
-				CatchOdds.of(jar, entry, knockedOut, healthLeft, status), matching));
-		}
+		boolean fighting = inBattleWith(entry);
+		return game.jarChoices(entry, knockedOut(entry.wildId()),
+			fighting ? foeHealthLeft() : CatchOdds.NOT_IN_BATTLE, fighting ? foeStatus() : null);
+	}
 
-		return choices;
+	/**
+	 * @param entry the wild creature
+	 * @return the jar a throw at it uses right now, or null when the player has none
+	 */
+	private JarType jarFor(WildEntry entry)
+	{
+		boolean fighting = inBattleWith(entry);
+		return game.jarFor(entry, knockedOut(entry.wildId()),
+			fighting ? foeHealthLeft() : CatchOdds.NOT_IN_BATTLE, fighting ? foeStatus() : null);
 	}
 
 	/**
@@ -3123,7 +3126,8 @@ public class GielinorGoPlugin extends Plugin
 	 */
 	private void askToCatch(JarType jar)
 	{
-		JarType use = jar == null ? game.jarToThrow() : jar;
+		BattleSession battle = director.session();
+		JarType use = jar != null ? jar : battle == null ? game.jarToThrow() : game.jarFor(battle);
 		if (use == null)
 		{
 			announce(Notice.player(GoGame.NO_JARS_TEXT, Tone.BAD));
@@ -3473,6 +3477,12 @@ public class GielinorGoPlugin extends Plugin
 			public void selectJar(JarType type)
 			{
 				onGameThread(() -> game.selectJar(type));
+			}
+
+			@Override
+			public void autoJar(boolean on)
+			{
+				onGameThread(() -> game.autoJar(on));
 			}
 
 			@Override

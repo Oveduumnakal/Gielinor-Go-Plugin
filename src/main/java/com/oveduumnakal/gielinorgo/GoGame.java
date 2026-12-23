@@ -75,6 +75,9 @@ final class GoGame
 	/** What the player reads when something is refused because no starter is picked yet. */
 	static final String STARTER_FIRST_TEXT = "Choose your first creature first.";
 
+	/** What is said when picking a jar by hand ends the automatic choice. */
+	static final String AUTO_JAR_OFF_TEXT = "Choosing jars for you is off.";
+
 	/** What is said when there is no jar to throw, with the ways to get more. */
 	static final String NO_JARS_TEXT = "No jars left. Walk, win battles or do tasks for more.";
 
@@ -1275,6 +1278,60 @@ final class GoGame
 	}
 
 	/**
+	 * Picks the jar a throw at one wild creature uses: with the automatic choice on, {@link JarSuggest#auto} on its
+	 * odds right now; otherwise {@link #jarToThrow()}. Everything that names the jar before a throw asks here, and so
+	 * does the throw, so what is shown is what is thrown.
+	 *
+	 * @param entry the wild creature
+	 * @param knockedOut whether it lies knocked out
+	 * @param healthLeft the share of health it has left in a battle, or {@link CatchOdds#NOT_IN_BATTLE}
+	 * @param status the status it has in that battle, or null for none
+	 * @return the jar type, or null when the player has no jars at all
+	 */
+	JarType jarFor(WildEntry entry, boolean knockedOut, double healthLeft, Status status)
+	{
+		return data.autoJar ? JarSuggest.auto(jarChoices(entry, knockedOut, healthLeft, status)) : jarToThrow();
+	}
+
+	/**
+	 * Picks the jar a throw in a battle uses, as {@link #jarFor(WildEntry, boolean, double, Status)} does.
+	 *
+	 * @param session the battle
+	 * @return the jar type, or null when the player has no jars at all
+	 */
+	JarType jarFor(BattleSession session)
+	{
+		if (!session.wild())
+			return jarToThrow();
+
+		Combatant foe = session.state().foe();
+		return jarFor(session.entry(), false, foe.hpFraction(), foe.status());
+	}
+
+	/**
+	 * Lists every jar the player owns with its odds against one wild creature.
+	 *
+	 * @param entry the wild creature
+	 * @param knockedOut whether it lies knocked out
+	 * @param healthLeft the share of health it has left in a battle, or {@link CatchOdds#NOT_IN_BATTLE}
+	 * @param status the status it has in that battle, or null for none
+	 * @return one choice per owned jar, in enum order
+	 */
+	List<JarSuggest.JarChoice> jarChoices(WildEntry entry, boolean knockedOut, double healthLeft, Status status)
+	{
+		List<JarSuggest.JarChoice> choices = new ArrayList<>();
+		for (Map.Entry<JarType, Integer> owned : ownedJars().entrySet())
+		{
+			JarType jar = owned.getKey();
+			boolean matching = jar.specialty() && entry.traits().contains(jar.trait());
+			choices.add(new JarSuggest.JarChoice(jar, owned.getValue(),
+				CatchOdds.of(jar, entry, knockedOut, healthLeft, status), matching));
+		}
+
+		return choices;
+	}
+
+	/**
 	 * Lists every jar the player has, for the wild creature menu. Read on the client thread, like
 	 * {@link #jarToThrow()}.
 	 *
@@ -1358,14 +1415,14 @@ final class GoGame
 	 * as for any throw.
 	 *
 	 * @param entry the wild creature
-	 * @param jar the jar to throw, or null for the one {@link #jarToThrow()} picks
+	 * @param jar the jar to throw, or null for the one {@link #jarFor} picks
 	 * @param healthLeft the share of full health the creature has left
 	 * @param status the status the creature has, or null for none
 	 * @return what happened, see {@link #tryCatch(WildEntry, JarType)}
 	 */
 	private CatchOutcome tryCatchInBattle(WildEntry entry, JarType jar, double healthLeft, Status status)
 	{
-		JarType use = jar == null ? jarToThrow() : jar;
+		JarType use = jar == null ? jarFor(entry, false, healthLeft, status) : jar;
 		return throwJar(entry, use,
 			() -> CatchRules.inBattle(use, entry.combatLevel(), entry.traits(), healthLeft, status));
 	}
@@ -1980,7 +2037,7 @@ final class GoGame
 			options.add(new BattleView.Option(place, one.name(), one.level(), one.hpFraction()));
 		}
 
-		JarType jar = jarToThrow();
+		JarType jar = jarFor(session);
 		boolean canCatch = session.wild() && jar != null && !state.needsSwitch();
 		BattleView view = new BattleView(state.mine(), state.foe(), state.needsSwitch(), canCatch, jar,
 			jar == null ? 0 : data.jarCount(jar), secondsLeft, timeLeft, options, itemOptions(session));
@@ -2534,16 +2591,42 @@ final class GoGame
 	}
 
 	/**
-	 * Chooses the jar thrown by the Catch option.
+	 * Chooses the jar thrown by the Catch option. Picking by hand ends the automatic choice, and says so.
 	 *
 	 * @param type the jar type
 	 */
 	void selectJar(JarType type)
 	{
+		if (type != null && data.autoJar)
+		{
+			autoJar(false);
+			tell(AUTO_JAR_OFF_TEXT, Tone.INFO);
+		}
+
 		if (type == null || type.name().equals(data.selectedJar))
 			return;
 
 		data.selectedJar = type.name();
+		dirty = true;
+	}
+
+	/** @return whether the jar for each throw is chosen for the player */
+	boolean autoJar()
+	{
+		return data.autoJar;
+	}
+
+	/**
+	 * Switches the automatic choice of jar on or off.
+	 *
+	 * @param on whether the jar is to be chosen for the player
+	 */
+	void autoJar(boolean on)
+	{
+		if (data.autoJar == on)
+			return;
+
+		data.autoJar = on;
 		dirty = true;
 	}
 
@@ -2955,7 +3038,8 @@ final class GoGame
 			.withTitle(shownTitle(), titles())
 			.withTracker(trackerView(tasks, eggs, chainView()))
 			.withChain(chainView())
-			.withHeld(heldCounts());
+			.withHeld(heldCounts())
+			.withAutoJar(data.autoJar);
 	}
 
 	private Map<HeldItem, Integer> heldCounts()

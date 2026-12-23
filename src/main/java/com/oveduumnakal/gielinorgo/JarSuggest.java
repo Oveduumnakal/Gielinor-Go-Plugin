@@ -22,6 +22,9 @@ final class JarSuggest
 	/** The most jars suggested. */
 	static final int MAX_SUGGESTED = 2;
 
+	/** The shown percent an ordinary jar needs for the automatic choice to stop looking for better odds. */
+	static final int ENOUGH_PCT = 80;
+
 	private static final int NON_MATCHING_SPECIALTY_RANK = 100;
 
 	/** One owned jar and how well it does against the creature in question. */
@@ -112,6 +115,36 @@ final class JarSuggest
 
 	private JarSuggest()
 	{
+	}
+
+	/**
+	 * Chooses the jar the automatic choice throws. It is the lowest tier of ordinary jar with at least
+	 * {@link #ENOUGH_PCT} shown odds. When no ordinary jar reaches that, it is the best odds among the ordinary jars
+	 * and the specialty jars that match the creature, ties going as in {@link #split}. Specialty jars that do not
+	 * match are thrown only when the player owns nothing else.
+	 *
+	 * @param owned the jars the player has; not changed
+	 * @return the jar, or null when the player has none
+	 */
+	static JarType auto(List<JarChoice> owned)
+	{
+		JarType enough = null;
+		List<JarChoice> fitting = new ArrayList<>();
+		for (JarChoice choice : owned)
+		{
+			boolean ordinary = !choice.jar.specialty();
+			if (ordinary && choice.pct() >= ENOUGH_PCT && (enough == null || choice.jar.compareTo(enough) < 0))
+				enough = choice.jar;
+
+			if (ordinary || choice.matching)
+				fitting.add(choice);
+		}
+
+		if (enough != null)
+			return enough;
+
+		List<JarChoice> best = split(fitting.isEmpty() ? owned : fitting).suggested();
+		return best.isEmpty() ? null : best.get(0).jar;
 	}
 
 	/**
