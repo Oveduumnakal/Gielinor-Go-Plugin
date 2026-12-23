@@ -82,7 +82,7 @@ final class PageText
 	 */
 	String draw(Graphics2D g, String text, Rectangle box, Font font, ThemeColor colour, Align align)
 	{
-		return draw(g, text, box, font, style.color(colour), align);
+		return draw(g, text, box, font, style.textColor(colour), align);
 	}
 
 	/**

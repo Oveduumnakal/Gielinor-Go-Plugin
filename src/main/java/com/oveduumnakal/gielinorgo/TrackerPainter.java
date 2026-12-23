@@ -78,7 +78,7 @@ final class TrackerPainter
 				g.getFontMetrics(small).stringWidth(line.valueText()) + pad);
 			Rectangle label = new Rectangle(pad, y, inner - valueW, textH);
 			Rectangle value = new Rectangle(pad + inner - valueW, y, valueW, textH);
-			Color tint = line.rarity() == null ? style.color(ThemeColor.TEXT) : line.rarity().color();
+			Color tint = line.rarity() == null ? style.color(ThemeColor.TEXT) : style.textColor(line.rarity().color());
 			text.draw(g, line.label(), label, small, tint, PageText.Align.LEFT);
 			text.draw(g, line.valueText(), value, small, line.done() ? ThemeColor.HP_FILL : ThemeColor.SUBTEXT,
 				PageText.Align.RIGHT);
