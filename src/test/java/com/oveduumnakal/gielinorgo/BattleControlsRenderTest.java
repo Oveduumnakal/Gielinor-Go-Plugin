@@ -277,4 +277,67 @@ public class BattleControlsRenderTest
 		assertFalse(button.enabled());
 		assertEquals("No uses left · " + eat.describe(), button.tip());
 	}
+
+	@Test
+	public void everyHintOfTheMainPageIsShownInFull()
+	{
+		Combatant mine = new Combatant(GOBLIN, "Bob", 42, 0.6);
+		Combatant foe = new Combatant(GOBLIN, "Foe", 17, 0.25);
+		List<BattleView.Option> options = Arrays.asList(new BattleView.Option(1, "Imp", 9, 1.0));
+		List<BattleView.ItemOption> items = Arrays.asList(new BattleView.ItemOption(ItemType.SMALL_SALVE, 3, options));
+		List<BattleView> views = new ArrayList<>();
+		for (JarType jar : JarType.values())
+			views.add(new BattleView(mine, foe, false, true, jar, 1, 10, 0.7, options, items));
+
+		views.add(new BattleView(mine, foe, false, false, null, 0, 10, 0.7, Collections.emptyList()));
+		BattleView running = new BattleView(mine, foe, false, false, null, 0, 10, 0.7, Collections.emptyList());
+		running.fleeChance(0.55);
+		views.add(running);
+		views.add(running.againstFriend("Ann", false));
+
+		StringBuilder problems = new StringBuilder();
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			for (double scale : clientScales())
+			{
+				WindowStyle style = WindowStyle.of(theme, scale);
+				for (BattleView view : views)
+					checkHints(style, view, problems);
+			}
+		}
+
+		assertEquals(problems.toString(), "", problems.toString());
+	}
+
+	/**
+	 * Adds a line to the problems for each button of the view's main page whose hint is not drawn whole. No keys are
+	 * set and jars are few, which leaves the buttons their shortest labels and so the box its narrowest.
+	 */
+	private static void checkHints(WindowStyle style, BattleView view, StringBuilder problems)
+	{
+		BattleControlsModel model = new BattleControlsModel(choice ->
+		{
+		});
+		model.show(view, BattleControlsModel.Keys.NONE);
+		BattleControlsModel.Layout layout = model.layout(style);
+		for (BattleControlsModel.Button button : layout.buttons)
+		{
+			model.onMoved(button.bounds().x + 2, button.bounds().y + 2);
+			BufferedImage image = new BufferedImage(layout.size.width, layout.size.height, BufferedImage.TYPE_INT_ARGB);
+			Graphics2D g = image.createGraphics();
+			WindowStyle.prepare(g);
+			Rectangle hint = layout.hint;
+			List<String> hinted = new ArrayList<>();
+			new BattleControlsPainter((text, width, height, box) ->
+			{
+				if (box.x == hint.x && box.y >= hint.y)
+					hinted.add(text);
+			}).paint(g, style, model, layout);
+			g.dispose();
+			String shown = String.join(" ", hinted);
+			String line = style.theme() + " " + style.scale() + ": '" + shown + "' for '" + button.tip() + "'\n";
+			if (!shown.equals(button.tip()) && problems.indexOf(line) < 0)
+				problems.append(line);
+		}
+	}
 }

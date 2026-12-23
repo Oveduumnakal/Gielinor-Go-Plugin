@@ -60,6 +60,12 @@ final class WindowShell
 	/** How long the old page takes to clear away after a tab switch, as a share of a page's build time. */
 	static final double LEAVE_SHARE = 0.7;
 
+	/**
+	 * How far into its fade a page starts when it takes the place of one that was not whole yet, in milliseconds, so
+	 * that no frame shows an empty page.
+	 */
+	private static final long FADE_HEAD_START = 20;
+
 	private static final String TAB_BAR = "tabBar";
 	private static final String PREVIEW_NOTE = "This window is a preview: the pages come soon.";
 
@@ -78,7 +84,16 @@ final class WindowShell
 
 	/** Whether the leaving page's picture has been taken. */
 	private boolean leavingHeld;
+
+	/** Whether the page on screen fades in instead of building up, because what it replaced was not whole. */
+	private boolean pageFades;
 	private boolean shellBuilding;
+
+	/** How long the window took to build on the last paint, in milliseconds; 0 in a look that does not build up. */
+	private long shellMs;
+
+	/** The most a window closed for combat shows of itself: what was built when it closed. */
+	private double closedBuilt = 1.0;
 	private volatile WindowSnapshot snapshot = WindowSnapshot.EMPTY;
 	private PageActions pages = PageActions.NONE;
 	private boolean open;
@@ -589,11 +604,14 @@ final class WindowShell
 		if (open)
 			return;
 
+		boolean resumes = visible && phase == ShellMotion.Phase.CLOSE && shellMs > 0 && host.motion().moves();
 		open = true;
 		visible = true;
+		phaseMs = resumes ? nowMs - ShellMotion.resumeMs(ShellMotion.Phase.OPEN, builtAt(nowMs), shellMs) : nowMs;
 		phase = ShellMotion.Phase.OPEN;
-		phaseMs = nowMs;
-		tabMs = nowMs;
+		tabMs = resumes ? nowMs - WindowTimes.TAB : nowMs;
+		pageFades = resumes;
+		closedBuilt = 1.0;
 		dropLeaving();
 		focus.focus(true);
 		if (tab.gated() && !snapshot.storageEnabled())
@@ -601,7 +619,8 @@ final class WindowShell
 
 		focus.highlightKey(tab.hitId());
 		seenDoneTasks = snapshot.doneTasks();
-		pages.opened(nowMs);
+		if (!resumes)
+			pages.opened(nowMs);
 	}
 
 	/**
@@ -631,9 +650,12 @@ final class WindowShell
 		if (!open)
 			return;
 
+		double built = shellMs > 0 && host.motion().moves() ? builtAt(nowMs) : 1.0;
 		open = false;
 		phase = how;
-		phaseMs = nowMs;
+		phaseMs = built < 1.0 && how == ShellMotion.Phase.CLOSE
+			? nowMs - ShellMotion.resumeMs(how, built, shellMs) : nowMs;
+		closedBuilt = how == ShellMotion.Phase.COMBAT_CLOSE ? built : 1.0;
 		menu.close();
 		if (modalOpen())
 		{
@@ -1111,7 +1133,9 @@ final class WindowShell
 		long buildMs = host.theme().shard() ? UiReveal.durationMs(width, height, width / (double) WindowFit.DESIGN_W)
 			: 0;
 		ShellMotion.Frame frame = ShellMotion.built(mode, phase, nowMs - phaseMs, buildMs);
-		shellBuilding = frame.built < 1.0;
+		double builtNow = Math.min(frame.built, closedBuilt);
+		shellMs = buildMs;
+		shellBuilding = builtNow < 1.0;
 		if (!open && frame.done)
 		{
 			visible = false;
@@ -1151,7 +1175,7 @@ final class WindowShell
 			int pad = style.bodyPad();
 			Point2D opener = host.opener();
 			shellReveal.paint(g, style, new Rectangle2D.Double(-pad, -pad, width + 2.0 * pad, height + 2.0 * pad),
-				opener != null ? opener : new Point2D.Double(0, 0), frame.built, (layer, st) ->
+				opener != null ? opener : new Point2D.Double(0, 0), builtNow, (layer, st) ->
 				{
 					style = st;
 					paintFrame(layer, shown, mode, nowMs);
@@ -1176,6 +1200,12 @@ final class WindowShell
 
 		animations.prune(nowMs);
 		return true;
+	}
+
+	/** Gives how far the window is built up at a moment, from 0 to 1. */
+	private double builtAt(long nowMs)
+	{
+		return Math.min(ShellMotion.built(host.motion(), phase, nowMs - phaseMs, shellMs).built, closedBuilt);
 	}
 
 	private void paintFrame(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs)
@@ -1238,7 +1268,7 @@ final class WindowShell
 	{
 		Rectangle body = layout.body;
 		boolean builds = style.theme().shard() && mode.moves();
-		if (builds && !shellBuilding)
+		if (builds && !shellBuilding && !pageFades)
 		{
 			if (introShown || changelog != null)
 				dropLeaving();
@@ -1270,8 +1300,9 @@ final class WindowShell
 		}
 
 		dropLeaving();
-		long fadeMs = builds ? 0 : mode.fadeMs(WindowTimes.TAB);
-		double t = fadeMs <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs) / fadeMs));
+		long fadeMs = builds && !pageFades ? 0 : mode.fadeMs(WindowTimes.TAB);
+		long early = pageFades ? FADE_HEAD_START : 0;
+		double t = fadeMs <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (double) (nowMs - tabMs + early) / fadeMs));
 		double eased = Easing.OUT_CUBIC.apply(t);
 		int lift = mode.moves() && !builds ? (int) Math.round(style.px(WindowTimes.PAGE_MOVE_UNITS) * (1.0 - eased))
 			: 0;
@@ -1323,13 +1354,15 @@ final class WindowShell
 	}
 
 	/**
-	 * Tells whether the page on screen folds away on a tab switch: only in a Shard look that moves, and only once it
-	 * is whole. A page still building goes at once, so quick clicks do not make it flash up whole first.
+	 * Tells whether the page on screen is there in full: it is not building up with the window or by itself, no old
+	 * page is still clearing, and its fade is over.
 	 */
-	private boolean foldsAway(MotionMode mode, long nowMs)
+	private boolean pageWhole(long nowMs)
 	{
-		return open && layout != null && host.theme().shard() && mode.moves() && !shellBuilding && leaving == null
-			&& nowMs - tabMs >= pageBuildMs();
+		if (shellBuilding || leaving != null)
+			return false;
+
+		return nowMs - tabMs >= (pageFades ? WindowTimes.TAB - FADE_HEAD_START : pageBuildMs());
 	}
 
 	private void paintPageNow(Graphics2D g, WindowTab page, WindowSnapshot shown, MotionMode mode, long nowMs,
@@ -1473,7 +1506,10 @@ final class WindowShell
 				animations.start(TAB_BAR, Tween.of(from, to, nowMs, ms, Easing.OUT_CUBIC), false);
 		}
 
-		boolean folds = !covered && foldsAway(mode, nowMs);
+		boolean shards = layout != null && host.theme().shard() && mode.moves();
+		boolean whole = shards && pageWhole(nowMs);
+		boolean folds = open && !covered && whole;
+		pageFades = shards && !whole;
 		dropLeaving();
 		if (folds)
 			leaving = tab;

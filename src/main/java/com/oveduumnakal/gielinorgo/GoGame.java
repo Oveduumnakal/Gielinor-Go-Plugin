@@ -75,6 +75,12 @@ final class GoGame
 	/** What the player reads when something is refused because no starter is picked yet. */
 	static final String STARTER_FIRST_TEXT = "Choose your first creature first.";
 
+	/** What is said when there is no jar to throw, with the ways to get more. */
+	static final String NO_JARS_TEXT = "No jars left. Walk, win battles or do tasks for more.";
+
+	/** What is said when the team and storage have no room, with the way to make some. */
+	static final String STORAGE_FULL_TEXT = "Storage is full. Release some in a city or bank.";
+
 	/** Most evolutions one creature can go through in a single burst of XP. */
 	private static final int MAX_EVOLUTIONS_AT_ONCE = 5;
 
@@ -1375,13 +1381,13 @@ final class GoGame
 		String name = entry.species().name();
 		if (jar == null || data.jarCount(jar) <= 0)
 		{
-			tell("No jars left", Tone.BAD);
+			tell(NO_JARS_TEXT, Tone.BAD);
 			return CatchOutcome.NO_JARS;
 		}
 
 		if (!hasRoomForCreature())
 		{
-			tell("Storage is full", Tone.BAD);
+			tell(STORAGE_FULL_TEXT, Tone.BAD);
 			return CatchOutcome.FULL;
 		}
 
@@ -2379,7 +2385,7 @@ final class GoGame
 
 		if (data.storage.size() >= SaveData.STORAGE_SIZE)
 		{
-			tell("Storage is full", Tone.BAD);
+			tell(STORAGE_FULL_TEXT, Tone.BAD);
 			return;
 		}
 

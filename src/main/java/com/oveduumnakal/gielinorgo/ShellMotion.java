@@ -86,6 +86,25 @@ final class ShellMotion
 	}
 
 	/**
+	 * Gives how far into a built-up phase the window shows as much as it does now, so that a build or a fold that is
+	 * interrupted carries on from there instead of starting over.
+	 *
+	 * @param next the phase that takes over, {@link Phase#OPEN} or {@link Phase#CLOSE}
+	 * @param built how far the window is built up now, from 0 to 1
+	 * @param buildMs how long the build takes
+	 * @return the time already spent in the phase, in milliseconds; 0 for a fold from a window built further than a
+	 *     fold starts
+	 */
+	static long resumeMs(Phase next, double built, long buildMs)
+	{
+		if (next == Phase.OPEN)
+			return Math.round(built * buildMs);
+
+		double left = Math.min(1.0, built / (1.0 - UiReveal.HEAD_START));
+		return Math.round((1.0 - left) * Math.round(FOLD_SHARE * buildMs));
+	}
+
+	/**
 	 * Gives how long a phase lasts in a mode.
 	 *
 	 * @param mode the motion mode

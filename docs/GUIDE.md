@@ -916,9 +916,11 @@ Every feature and every number, in detail. For the short version, see the [READM
   its row, the Info card from the Info bubble, a dialog or the notice from its middle and a pinned box from the screen
   edge it sits nearest. The round bubbles over a wild creature and your follower, the jars beside the Catch bubble and
   the bubbles round the jar button fly out as shards, one by one, and fly back when they go. On a tab switch the old
-  page clears away from the clicked tab first and the new one builds close behind it. The window folds back into the
-  jar button when it closes, and the notice folds away the same way. Bigger parts use bigger triangles and take longer:
-  the window takes about two thirds of a second, a small menu about 0.3 seconds, and closing is quicker than opening.
+  page clears away from the clicked tab first and the new one builds close behind it. A tab clicked while a page is
+  still on its way shows the next page with a short fade, and opening the window while it is still closing carries on
+  from where it is. The window folds back into the jar button when it closes, and the notice folds away the same way.
+  Bigger parts use bigger triangles and take longer: the window takes about two thirds of a second, a small menu about
+  0.3 seconds, and closing is quicker than opening.
   A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up needs **Window animations** on Full; on
   Reduced or Off everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
 
