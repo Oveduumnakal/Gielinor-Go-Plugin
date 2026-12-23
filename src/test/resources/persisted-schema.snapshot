@@ -7,6 +7,7 @@ class Creature {
   held: String
   hpFraction: double
   hpStampMs: long
+  locked: boolean
   moves: List<String>
   nickname: String
   npcId: int

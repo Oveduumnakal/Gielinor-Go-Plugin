@@ -48,6 +48,12 @@ final class Creature
 	/** The name the player gave this creature, or null for none. Local only: it is never sent to other players. */
 	String nickname;
 
+	/**
+	 * Whether the player locked the creature, so it cannot be released or traded. False in an older save. Local only:
+	 * it is never sent to other players, so a traded creature arrives unlocked.
+	 */
+	boolean locked;
+
 	/** Health roll, {@value StatRolls#MIN} to {@value StatRolls#MAX}. 0 is average, and what an older save loads as. */
 	int rollHp;
 

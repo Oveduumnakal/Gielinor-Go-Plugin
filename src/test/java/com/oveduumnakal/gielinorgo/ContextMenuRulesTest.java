@@ -82,6 +82,12 @@ public class ContextMenuRulesTest
 		{
 			calls.add("revive");
 		}
+
+		@Override
+		public void lock(boolean locked)
+		{
+			calls.add("lock " + locked);
+		}
 	};
 
 	private static Map<ItemType, Integer> items(ItemType type, int count)
@@ -123,7 +129,8 @@ public class ContextMenuRulesTest
 	{
 		List<ContextMenu.Item> menu = ContextMenuRules.party(facts(2, 1.0, false, true, null), commands);
 
-		assertEquals(Arrays.asList("Summary", "Make lead", "Move to storage", "Rename", "Moves", "Use item"),
+		assertEquals(Arrays.asList("Summary", "Make lead", "Move to storage", "Rename", "Moves", "Use item",
+			"Lock"),
 			labels(menu));
 		assertTrue(menu.get(0).enabled());
 	}
@@ -133,7 +140,8 @@ public class ContextMenuRulesTest
 	{
 		List<ContextMenu.Item> menu = ContextMenuRules.summary(facts(2, 1.0, false, true, null), commands);
 
-		assertEquals(Arrays.asList("Make lead", "Move to storage", "Rename", "Moves", "Use item"), labels(menu));
+		assertEquals(Arrays.asList("Make lead", "Move to storage", "Rename", "Moves", "Use item", "Lock"),
+			labels(menu));
 	}
 
 	@Test
@@ -259,7 +267,8 @@ public class ContextMenuRulesTest
 			assertTrue(context.activate());
 		}
 
-		assertEquals(Arrays.asList("summary", "makeLead", "moveToStorage", "rename", "moves", "useItem"), calls);
+		assertEquals(Arrays.asList("summary", "makeLead", "moveToStorage", "rename", "moves", "useItem",
+			"lock true"), calls);
 	}
 
 	private final ContextMenuRules.StoredCommands stored = new ContextMenuRules.StoredCommands()
@@ -307,6 +316,12 @@ public class ContextMenuRulesTest
 		}
 
 		@Override
+		public void lock(boolean locked)
+		{
+			calls.add("s-lock " + locked);
+		}
+
+		@Override
 		public void useItem()
 		{
 			calls.add("s-useItem");
@@ -330,7 +345,8 @@ public class ContextMenuRulesTest
 	{
 		List<ContextMenu.Item> menu = ContextMenuRules.stored(storedFacts(1.0, 2, null), stored);
 
-		assertEquals(Arrays.asList("Summary", "Move to team", "Rename...", "Moves", "Use item", "Release..."),
+		assertEquals(Arrays.asList("Summary", "Move to team", "Rename...", "Moves", "Use item", "Release...",
+			"Lock"),
 			labels(menu));
 		assertTrue(menu.get(0).enabled());
 	}
@@ -340,7 +356,8 @@ public class ContextMenuRulesTest
 	{
 		List<ContextMenu.Item> menu = ContextMenuRules.storedSummary(storedFacts(1.0, 2, null), stored);
 
-		assertEquals(Arrays.asList("Move to team", "Rename...", "Moves", "Use item", "Release..."), labels(menu));
+		assertEquals(Arrays.asList("Move to team", "Rename...", "Moves", "Use item", "Release...", "Lock"),
+			labels(menu));
 	}
 
 	@Test
@@ -396,7 +413,35 @@ public class ContextMenuRulesTest
 			assertTrue(menu.get(i).label(), context.activate());
 		}
 
-		assertEquals(Arrays.asList("s-summary", "s-moveToTeam", "s-rename", "s-moves", "s-useItem", "s-release"),
-			calls);
+		assertEquals(Arrays.asList("s-summary", "s-moveToTeam", "s-rename", "s-moves", "s-useItem", "s-release",
+			"s-lock true"), calls);
+	}
+
+	@Test
+	public void aLockedStoredCreatureCannotBeReleasedAndOffersUnlock()
+	{
+		ContextMenuRules.Facts kept = new ContextMenuRules.Facts(
+			RowModel.of(PartyRig.creature("Goblin", 9, 1.0, null).withLocked(true), -1), false, true, null, 2);
+
+		List<ContextMenu.Item> menu = ContextMenuRules.stored(kept, stored);
+
+		assertFalse(item(menu, "Release...").enabled());
+		assertEquals("Locked", item(menu, "Release...").reason());
+		assertTrue(item(menu, "Unlock").enabled());
+		assertFalse(labels(menu).contains("Lock"));
+	}
+
+	@Test
+	public void aLockedPartyCreatureStillLeadsAndMovesAndOffersUnlock()
+	{
+		ContextMenuRules.Facts kept = new ContextMenuRules.Facts(
+			RowModel.of(PartyRig.creature("Goblin", 9, 1.0, null).withLocked(true), 2), false, true, null);
+
+		List<ContextMenu.Item> menu = ContextMenuRules.party(kept, commands);
+
+		assertTrue(item(menu, "Make lead").enabled());
+		assertTrue(item(menu, "Move to storage").enabled());
+		assertTrue(item(menu, "Unlock").enabled());
+		assertFalse(labels(menu).contains("Lock"));
 	}
 }

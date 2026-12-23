@@ -33,6 +33,7 @@ final class CreatureView
 	private String growsInto;
 	private String nextForm;
 	private boolean fainted;
+	private boolean locked;
 	private long caughtAtMs;
 	private String origin;
 	private int[] stats;
@@ -299,6 +300,25 @@ final class CreatureView
 		return origin;
 	}
 
+	/**
+	 * Marks the creature as locked, as {@link Creature#locked} says.
+	 *
+	 * @param kept whether the player locked it
+	 * @return a copy of this view with the mark
+	 */
+	CreatureView withLocked(boolean kept)
+	{
+		CreatureView copy = withSpecies(species);
+		copy.locked = kept;
+		return copy;
+	}
+
+	/** @return whether the player locked the creature against release and trade */
+	boolean locked()
+	{
+		return locked;
+	}
+
 	private CreatureView copyExtras(CreatureView copy)
 	{
 		copy.origin = origin;
@@ -310,6 +330,7 @@ final class CreatureView
 		copy.growsInto = growsInto;
 		copy.nextForm = nextForm;
 		copy.fainted = fainted;
+		copy.locked = locked;
 		return copy;
 	}
 
@@ -485,6 +506,7 @@ final class CreatureView
 		return level == that.level
 			&& gilded == that.gilded
 			&& fainted == that.fainted
+			&& locked == that.locked
 			&& Double.compare(xpProgress, that.xpProgress) == 0
 			&& Double.compare(hpFraction, that.hpFraction) == 0
 			&& rarity == that.rarity
@@ -525,6 +547,6 @@ final class CreatureView
 	public int hashCode()
 	{
 		return Objects.hash(name, level, xpProgress, hpFraction, rarity, type, gilded, nickname, rolls, npcId, moves,
-			pending, hearts, fainted);
+			pending, hearts, fainted, locked);
 	}
 }

@@ -274,13 +274,22 @@ final class PartyPainter
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		String tag = tag(model);
-		Rectangle nameBox = new Rectangle(parts.name);
+		Rectangle room = new Rectangle(parts.name);
+		if (model.view().locked())
+		{
+			int side = parts.gender.width;
+			room.width = Math.max(0, room.width - side - parts.pad);
+			g.setColor(st.color(ink));
+			Icons.lock(g, parts.gender.x - parts.pad - side, parts.gender.y, side);
+		}
+
+		Rectangle nameBox = new Rectangle(room);
 		if (!tag.isEmpty())
 		{
 			int w = Math.min(parts.tags.width, sm.stringWidth(tag));
-			Rectangle tagBox = new Rectangle(parts.name.x + parts.name.width - w, parts.name.y, w, parts.name.height);
+			Rectangle tagBox = new Rectangle(room.x + room.width - w, room.y, w, room.height);
 			text.draw(g, tag, tagBox, small, ink, PageText.Align.RIGHT);
-			nameBox.width = Math.max(0, parts.name.width - w - parts.pad);
+			nameBox.width = Math.max(0, room.width - w - parts.pad);
 		}
 
 		text.drawName(g, model.name(), nameBox, ink);
