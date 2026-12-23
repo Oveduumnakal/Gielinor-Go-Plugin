@@ -520,7 +520,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   1,600, a Rare 2,400, an Epic 3,200 and a Legendary 4,000. An egg you already carry keeps its old target.
   The creature that hatches starts above level 1 for the rarer tiers: Common hatches at level 1, Uncommon at
   level 5, Rare at 10, Epic at 20 and Legendary at 30, and a boss egg hatches at the level of its boss's tier
-  (Vorkath, a Legendary, at 30). From there it levels like any other creature.
+  (Vorkath, a Legendary, at 30). From there it levels like any other creature. An egg that is ready while your team
+  and Storage are both full waits: release some creatures in a city or bank, and it hatches as you go on.
 
 - **Gilded creatures**
 
