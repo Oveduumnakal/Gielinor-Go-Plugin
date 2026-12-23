@@ -3432,6 +3432,12 @@ public class GielinorGoPlugin extends Plugin
 			}
 
 			@Override
+			public void lock(TradePick pick, boolean locked)
+			{
+				onGameThread(() -> game.lock(pick, locked));
+			}
+
+			@Override
 			public void release(TradePick pick)
 			{
 				onGameThread(() -> game.release(pick));

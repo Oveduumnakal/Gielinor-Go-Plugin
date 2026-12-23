@@ -500,7 +500,16 @@ Every feature and every number, in detail. For the short version, see the [READM
   XP counts like any other, so it can level the lead, teach it moves and evolve it. A release never pays jars or
   items, so catching and releasing cannot make jars. With no creature on your team the release pays nothing. A
   gilded creature, one rated Strong or Exceptional, and one with a nickname ask a second time. A creature promised
-  in a trade is skipped.
+  in a trade is skipped, and so is a locked one.
+
+- **Locking a creature**
+
+  Right-click a creature on the Party or Storage page and choose **Lock** to keep it safe. A locked creature shows a
+  small padlock and cannot be released or traded: **Release** and its place in the trade list are greyed and say
+  **Locked**, **Tick all shown** skips it, and a friend who asks for it is turned down. It still leads, moves,
+  evolves and battles as before. **Unlock** undoes it. The lock stays on your computer, so a creature you receive in
+  a trade arrives unlocked. A creature that an accepted trade is about to give away cannot be locked. **Start over**
+  removes locked creatures with everything else.
 
 - **Eggs hatch as you walk**
 
@@ -844,10 +853,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   gender and level, chips, picture, description and **Grows into...** with the next form, shown as `???` until you
   have seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or
   press Enter on a highlighted one, for **Summary**, **Make lead**, **Move to storage**, **Rename**, **Moves** and
-  **Use item**, plus **Give item** when you have a held item, **Take item** when the creature holds one and **Revive**
-  for a fainted creature, whose row is grey with a **Fainted** tag. A small column on the right shows your eggs, each
-  with a dot in its rarity colour, and top tasks. Each portrait here, in the pinned party and in Storage has a soft, blurred view of the creature's home
-  biome behind it.
+  **Use item**, plus **Give item** when you have a held item, **Take item** when the creature holds one, **Revive**
+  for a fainted creature, whose row is grey with a **Fainted** tag, and **Lock** or **Unlock**. A small column on the
+  right shows your eggs, each with a dot in its rarity colour, and top tasks. Each portrait here, in the pinned party
+  and in Storage has a soft, blurred view of the creature's home biome behind it.
 
   The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
   `Hatched in Varrock, 3 Dec 2026` or `Gift from the Wise Old Man`. The place is the area the wild creature appeared

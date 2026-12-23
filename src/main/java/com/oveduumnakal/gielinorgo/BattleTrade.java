@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 import java.util.function.LongSupplier;
 
 /**
@@ -50,11 +51,13 @@ final class BattleTrade
 	{
 		private final TradePick pick;
 		private final String label;
+		private final boolean locked;
 
-		private Choice(TradePick pick, String label)
+		private Choice(TradePick pick, String label, boolean locked)
 		{
 			this.pick = pick;
 			this.label = label;
+			this.locked = locked;
 		}
 
 		/** @return what the plugin matches again before it sends */
@@ -67,6 +70,12 @@ final class BattleTrade
 		String label()
 		{
 			return label;
+		}
+
+		/** @return why it cannot be picked, or null when it can */
+		String refusal()
+		{
+			return locked ? ContextMenuRules.LOCKED_REASON : null;
 		}
 	}
 
@@ -117,20 +126,22 @@ final class BattleTrade
 		for (int i = 0; i < state.team().size(); i++)
 		{
 			CreatureView view = state.team().get(i);
-			choices.add(new Choice(TradePick.of(Holding.TEAM, i, view), creatureLabel(view) + "  (team)"));
+			choices.add(new Choice(TradePick.of(Holding.TEAM, i, view), creatureLabel(view) + "  (team)",
+				view.locked()));
 		}
 
 		for (int i = 0; i < state.storage().size(); i++)
 		{
 			CreatureView view = state.storage().get(i);
-			choices.add(new Choice(TradePick.of(Holding.STORAGE, i, view), creatureLabel(view) + "  (storage)"));
+			choices.add(new Choice(TradePick.of(Holding.STORAGE, i, view), creatureLabel(view) + "  (storage)",
+				view.locked()));
 		}
 
 		for (int i = 0; i < state.eggs().size(); i++)
 		{
 			EggView egg = state.eggs().get(i);
 			String unit = egg.tilesLeft() == 1 ? " tile left)" : " tiles left)";
-			choices.add(new Choice(TradePick.of(i, egg), egg.label() + "  (" + egg.tilesLeft() + unit));
+			choices.add(new Choice(TradePick.of(i, egg), egg.label() + "  (" + egg.tilesLeft() + unit, false));
 		}
 
 		return choices;
@@ -160,6 +171,22 @@ final class BattleTrade
 	 */
 	static List<ContextMenu.Item> paged(List<String> labels, int page, IntConsumer pick, IntConsumer turn)
 	{
+		return paged(labels, page, pick, turn, place -> null);
+	}
+
+	/**
+	 * Cuts a long list into menu pages, with some of it greyed.
+	 *
+	 * @param labels every label
+	 * @param page the page to show, from 0
+	 * @param pick called with the place in {@code labels} of the label chosen
+	 * @param turn called with the page to show instead, from the Back and More items
+	 * @param refusal why the label at a place cannot be picked, or null when it can
+	 * @return the items of that page, with Back first when there is a page before and More last when there is one after
+	 */
+	static List<ContextMenu.Item> paged(List<String> labels, int page, IntConsumer pick, IntConsumer turn,
+		IntFunction<String> refusal)
+	{
 		List<ContextMenu.Item> items = new ArrayList<>();
 		int from = page * PAGE;
 		int to = Math.min(labels.size(), from + PAGE);
@@ -169,7 +196,9 @@ final class BattleTrade
 		for (int i = from; i < to; i++)
 		{
 			int place = i;
-			items.add(ContextMenu.Item.of(labels.get(i), () -> pick.accept(place)));
+			String reason = refusal.apply(i);
+			items.add(reason == null ? ContextMenu.Item.of(labels.get(i), () -> pick.accept(place))
+				: ContextMenu.Item.disabled(labels.get(i), reason));
 		}
 
 		if (to < labels.size())
@@ -208,7 +237,10 @@ final class BattleTrade
 		for (Choice choice : mine)
 			labels.add(choice.label());
 
-		shell.openMenu(paged(labels, page, this::gave, this::pickGive), x, y, true, clock.getAsLong());
+		IntFunction<String> refusal = place -> mine.get(place)
+			.refusal();
+		List<ContextMenu.Item> items = paged(labels, page, this::gave, this::pickGive, refusal);
+		shell.openMenu(items, x, y, true, clock.getAsLong());
 	}
 
 	private void gave(int place)

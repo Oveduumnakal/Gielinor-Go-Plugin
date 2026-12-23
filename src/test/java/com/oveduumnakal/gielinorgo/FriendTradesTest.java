@@ -1564,4 +1564,74 @@ public class FriendTradesTest
 		battle[0] = true;
 		bob.receive(last(fromAnn), BOB, "Ann");
 	}
+
+	@Test
+	public void aLockedCreatureCannotBeOffered()
+	{
+		annImp.locked = true;
+
+		ann.offer(BOB, "Bob", annImp, null);
+
+		assertFalse(ann.waitingOn(BOB));
+		assertTrue(fromAnn.isEmpty());
+		assertEquals("Unlock Imp first", last(annTold));
+	}
+
+	@Test
+	public void anOfferForALockedCreatureIsTurnedDownAtOnce()
+	{
+		bobCow.locked = true;
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", 5, 0, false));
+
+		assertFalse(bob.receive(last(fromAnn), BOB, "Ann"));
+
+		assertEquals(GielinorGoPartyMessage.REFUSE, last(fromBob).kind());
+		assertEquals("", bob.offerFrom(ANN));
+	}
+
+	@Test
+	public void aCreatureLockedAfterTheOfferCameInIsNotGiven()
+	{
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", 5, 0, false));
+		bob.receive(last(fromAnn), BOB, "Ann");
+		bobCow.locked = true;
+
+		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
+
+		assertTrue(fromBob.isEmpty());
+		assertEquals("Unlock Cow first", last(bobTold));
+		assertSame(bobCow, only(bobGame.data().team));
+	}
+
+	@Test
+	public void theTradeFallsThroughWhenTheOfferedCreatureIsLockedBeforeTheAnswer()
+	{
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", 5, 0, false));
+		bob.receive(last(fromAnn), BOB, "Ann");
+		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
+		annImp.locked = true;
+
+		ann.receive(last(fromBob), ANN, "Bob");
+
+		assertEquals(GielinorGoPartyMessage.REFUSE, last(fromAnn).kind());
+		assertSame(annImp, only(annGame.data().team));
+		bob.receive(last(fromAnn), BOB, "Ann");
+		assertSame(bobCow, only(bobGame.data().team));
+	}
+
+	@Test
+	public void aCreatureAnAcceptedTradeIsGivingAwayCannotBeLocked()
+	{
+		ann.offer(BOB, "Bob", annImp, Item.creature("cow", 5, 0, false));
+		bob.receive(last(fromAnn), BOB, "Ann");
+		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
+
+		CreatureView cow = bobGame.snapshot()
+			.team()
+			.get(0);
+		bobGame.lock(TradePick.of(Holding.TEAM, 0, cow), true);
+
+		assertFalse(bobCow.locked);
+		assertEquals("Cow is promised in a trade", last(bobTold));
+	}
 }

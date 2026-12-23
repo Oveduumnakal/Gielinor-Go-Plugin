@@ -935,7 +935,9 @@ final class WindowPages implements WindowShell.PageActions
 
 				break;
 			case 4:
-				commands.release();
+				if (enabledOf(items, StoragePageFlow.RELEASE))
+					commands.release();
+
 				break;
 			default:
 				if (enabledOf(items, StoragePageFlow.USE_ITEM))
@@ -1280,6 +1282,7 @@ final class WindowPages implements WindowShell.PageActions
 		{
 			List<ContextMenu.Item> items = storageFlow.summaryItems(held.place, held.row.view());
 			enabled[3] = enabledOf(items, StoragePageFlow.MOVE_TO_TEAM);
+			enabled[4] = enabledOf(items, StoragePageFlow.RELEASE);
 			enabled[5] = enabledOf(items, StoragePageFlow.USE_ITEM);
 			return enabled;
 		}
@@ -1303,6 +1306,9 @@ final class WindowPages implements WindowShell.PageActions
 
 			List<ContextMenu.Item> items = storageFlow.summaryItems(held.place, held.row.view());
 			tips[3] = reasonOr(items, StoragePageFlow.MOVE_TO_TEAM, tips[3]);
+			if (!enabledOf(items, StoragePageFlow.RELEASE))
+				tips[4] = "Release: " + ContextMenuRules.LOCKED_REASON;
+
 			tips[5] = reasonOr(items, StoragePageFlow.USE_ITEM, tips[5]);
 			return tips;
 		}
@@ -1593,6 +1599,12 @@ final class WindowPages implements WindowShell.PageActions
 		public void revive()
 		{
 			actions.reviveAtBank(pick());
+		}
+
+		@Override
+		public void lock(boolean locked)
+		{
+			actions.lock(pick(), locked);
 		}
 	}
 }

@@ -447,6 +447,12 @@ final class StoragePageFlow
 			}
 
 			@Override
+			public void lock(boolean locked)
+			{
+				actions.lock(pick(place, view), locked);
+			}
+
+			@Override
 			public void release()
 			{
 				releaseOne(place, view);
@@ -510,7 +516,7 @@ final class StoragePageFlow
 
 		for (int place : page.ticked())
 		{
-			if (place >= storage.size() || !visible.contains(place))
+			if (place >= storage.size() || !visible.contains(place) || storage.get(place).locked())
 				continue;
 
 			places.add(place);

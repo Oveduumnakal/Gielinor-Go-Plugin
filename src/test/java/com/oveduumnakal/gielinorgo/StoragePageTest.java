@@ -520,4 +520,58 @@ public class StoragePageTest
 
 		assertFalse(rig.calls.contains("reviveAtBank STORAGE#0"));
 	}
+
+	@Test
+	public void tickAllShownSkipsALockedCreatureAndAClickDoesNotTickIt()
+	{
+		List<CreatureView> list = stored(3);
+		list.set(1, list.get(1).withLocked(true));
+		PartyRig rig = page(list);
+		rig.click(StoragePage.ID_SELECT);
+
+		rig.click(StoragePage.rowId(1));
+		assertTrue(rig.pages
+			.storagePage()
+			.ticked()
+			.isEmpty());
+
+		rig.click(StoragePage.ID_TICK_ALL);
+
+		assertEquals(Arrays.asList(0, 2), new ArrayList<>(rig.pages.storagePage().ticked()));
+	}
+
+	@Test
+	public void aCreatureLockedWhileTickedLosesItsTick()
+	{
+		PartyRig rig = page(stored(2));
+		rig.click(StoragePage.ID_SELECT);
+		rig.click(StoragePage.ID_TICK_ALL);
+
+		List<CreatureView> changed = stored(2);
+		changed.set(0, changed.get(0).withLocked(true));
+		rig.publish(state(changed), true);
+		rig.paint();
+
+		assertEquals(Collections.singletonList(1), new ArrayList<>(rig.pages.storagePage().ticked()));
+	}
+
+	@Test
+	public void aLockedRowSaysSoAndItsSummaryGreysRelease()
+	{
+		List<CreatureView> list = stored(2);
+		list.set(0, list.get(0).withLocked(true));
+		PartyRig rig = page(list);
+
+		String tip = rig.hit(StoragePage.rowId(0))
+			.tip();
+		assertTrue(tip, tip.contains("Locked: it cannot be released or traded"));
+		assertFalse(tip, tip.contains("Releasing pays"));
+
+		menuItem(rig, StoragePage.rowId(0), 0);
+
+		assertFalse(rig.hit(WindowPages.summaryButtonId(4))
+			.enabled());
+		assertEquals("Release: Locked", rig.hit(WindowPages.summaryButtonId(4))
+			.tip());
+	}
 }
