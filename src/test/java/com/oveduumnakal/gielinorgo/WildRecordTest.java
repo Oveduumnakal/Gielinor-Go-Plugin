@@ -88,7 +88,8 @@ public class WildRecordTest
 	public void recordsAreEqualWhenKindAndCountMatch()
 	{
 		assertEquals(WildRecord.of(2, true), WildRecord.of(2, false));
-		assertEquals(WildRecord.of(2, true).hashCode(), WildRecord.of(2, false).hashCode());
+		assertEquals(WildRecord.of(2, true).hashCode(), WildRecord.of(2, false)
+			.hashCode());
 		assertNotEquals(WildRecord.of(2, true), WildRecord.of(3, true));
 		assertNotEquals(WildRecord.of(0, true), WildRecord.of(0, false));
 		assertFalse(WildRecord.of(0, true).equals(null));

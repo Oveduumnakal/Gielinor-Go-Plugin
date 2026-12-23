@@ -145,8 +145,10 @@ public class RivalRulesTest
 				lastLevel = team.get(0).level();
 			}
 
-			assertTrue(table.team(key, 1).get(0).level() <= 16);
-			assertTrue(table.team(key, 5).get(0).level() >= 70);
+			assertTrue(table.team(key, 1).get(0)
+				.level() <= 16);
+			assertTrue(table.team(key, 5).get(0)
+				.level() >= 70);
 		}
 	}
 

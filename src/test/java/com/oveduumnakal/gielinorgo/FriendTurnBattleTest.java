@@ -103,15 +103,18 @@ public class FriendTurnBattleTest
 		assertNull(bob.ended());
 		assertEquals(TurnResult.Status.WON, ann.state().ended());
 		assertEquals(TurnResult.Status.LOST, bob.state().ended());
-		assertEquals(ann.state().stateHash(), bob.state().stateHash());
+		assertEquals(ann.state().stateHash(), bob.state()
+			.stateHash());
 		FriendTurnBattle.Played one = ann.poll();
 		FriendTurnBattle.Played other = bob.poll();
 		int turns = 0;
 		while (one != null)
 		{
 			assertNotNull(other);
-			assertEquals(one.result().hits().size(), other.result().hits().size());
-			assertEquals(one.result().status().over(), other.result().status().over());
+			assertEquals(one.result().hits().size(), other.result().hits()
+				.size());
+			assertEquals(one.result().status().over(), other.result().status()
+				.over());
 			turns++;
 			one = ann.poll();
 			other = bob.poll();

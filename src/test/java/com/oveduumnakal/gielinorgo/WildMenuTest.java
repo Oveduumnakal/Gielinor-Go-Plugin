@@ -230,18 +230,24 @@ public class WildMenuTest
 			choice(JarType.RUNE, 1, 0.75, false), choice(JarType.DRAGON, 3, 0.95, false),
 			choice(JarType.SLASH, 4, 0.94, true));
 
-		List<WildMenu.Row> rows = WildMenu.layout(JarType.BRONZE, owned, true, false, true).get(1).rows();
+		List<WildMenu.Row> rows = WildMenu.layout(JarType.BRONZE, owned, true, false, true).get(1)
+			.rows();
 
 		assertEquals(6, rows.size());
-		assertSame(JarType.DRAGON, rows.get(0).choice().jar());
+		assertSame(JarType.DRAGON, rows.get(0).choice()
+			.jar());
 		assertTrue(rows.get(0).suggested());
-		assertSame(JarType.SLASH, rows.get(1).choice().jar());
+		assertSame(JarType.SLASH, rows.get(1).choice()
+			.jar());
 		assertTrue(rows.get(1).suggested());
 		assertEquals(WildMenu.RowKind.SEPARATOR, rows.get(2).kind());
 		assertNull(rows.get(2).choice());
-		assertSame(JarType.RUNE, rows.get(3).choice().jar());
-		assertSame(JarType.IRON, rows.get(4).choice().jar());
-		assertSame(JarType.BRONZE, rows.get(5).choice().jar());
+		assertSame(JarType.RUNE, rows.get(3).choice()
+			.jar());
+		assertSame(JarType.IRON, rows.get(4).choice()
+			.jar());
+		assertSame(JarType.BRONZE, rows.get(5).choice()
+			.jar());
 		assertFalse(rows.get(3).suggested());
 	}
 
@@ -250,7 +256,8 @@ public class WildMenuTest
 	{
 		List<JarSuggest.JarChoice> close = Arrays.asList(
 			choice(JarType.BRONZE, 1, 0.95, false), choice(JarType.IRON, 1, 0.95, false));
-		List<WildMenu.Row> all = WildMenu.layout(JarType.BRONZE, close, true, false, true).get(1).rows();
+		List<WildMenu.Row> all = WildMenu.layout(JarType.BRONZE, close, true, false, true).get(1)
+			.rows();
 
 		assertEquals(2, all.size());
 		assertTrue(all.stream().allMatch(row -> row.kind() == WildMenu.RowKind.JAR && row.suggested()));
@@ -277,7 +284,8 @@ public class WildMenuTest
 				{
 					assertEquals(flat.get(i).isCatch() ? WildMenu.TopKind.CATCH_PLAIN : WildMenu.TopKind.BATTLE,
 						tops.get(i).kind());
-					assertSame(flat.get(i).jar(), tops.get(i).jar());
+					assertSame(flat.get(i).jar(), tops.get(i)
+						.jar());
 				}
 			}
 		}

@@ -72,29 +72,64 @@ def report(path, lineno, rule, text):
     violations.append(f"{path}:{lineno}: [{rule}] {text.strip()[:100]}")
 
 
-def strip_strings(line):
-    """Blank out string/char literal contents so their symbols don't confuse checks."""
-    out = []
-    quote = None
-    i = 0
-    while i < len(line):
-        c = line[i]
-        if quote:
-            if c == '\\':
-                out.append('..')
-                i += 2
-                continue
-            if c == quote:
-                quote = None
-                out.append(c)
-            else:
+class Line(str):
+    """A source line, with `code` as the same line with the insides of comments and of string and char literals
+    blanked, so their symbols don't confuse checks. The quotes and the comment marks stay. `in_comment` says
+    that the line lies inside a /* ... */ block comment that an earlier line opened.
+    """
+
+
+def read_lines(text):
+    """Split a source file into lines, reading comments and literals in one pass from the top."""
+    lines = []
+    in_block = False
+    for raw in text.split('\n'):
+        started_inside = in_block
+        out = []
+        quote = None
+        i = 0
+        while i < len(raw):
+            c = raw[i]
+            pair = raw[i:i + 2]
+            if in_block:
+                if pair == '*/':
+                    in_block = False
+                    out.append(pair)
+                    i += 2
+                    continue
                 out.append('.')
-        else:
-            if c in '"\'':
-                quote = c
-            out.append(c)
-        i += 1
-    return ''.join(out)
+            elif quote:
+                if c == '\\':
+                    out.append('..')
+                    i += 2
+                    continue
+                if c == quote:
+                    quote = None
+                    out.append(c)
+                else:
+                    out.append('.')
+            elif pair == '//':
+                out.append(pair + '.' * (len(raw) - i - 2))
+                break
+            elif pair == '/*':
+                in_block = True
+                javadoc = raw[i:i + 3] == '/**' and raw[i:i + 4] != '/**/'
+                mark = '/**' if javadoc else '/*'
+                out.append(mark)
+                i += len(mark)
+                continue
+            else:
+                if c in '"\'':
+                    quote = c
+                out.append(c)
+            i += 1
+
+        line = Line(raw)
+        line.code = ''.join(out)
+        line.in_comment = started_inside and not re.search(r'\*/\s*\S', line.code)
+        lines.append(line)
+
+    return lines
 
 
 def indent_of(line):
@@ -106,27 +141,12 @@ def width_of(line):
     return tabs * TAB + (len(line) - tabs)
 
 
-def in_block_comment_mask(lines):
-    """Per-line flag for lines lying inside /* ... */ block comments."""
-    mask = []
-    inside = False
-    for line in lines:
-        started_inside = inside
-        stripped = strip_strings(line)
-        if inside and '*/' in stripped:
-            inside = False
-        elif not inside and '/*' in stripped and '*/' not in stripped.split('/*', 1)[1]:
-            inside = True
-        mask.append(started_inside or line.lstrip('\t ').startswith('*'))
-    return mask
-
-
 def header_end(lines, i):
     """Index of the line where the control header starting at i balances its parens."""
     bal = 0
     j = i
     while j < len(lines):
-        s = strip_strings(lines[j])
+        s = lines[j].code
         bal += s.count('(') - s.count(')')
         if bal <= 0:
             return j
@@ -146,7 +166,7 @@ def allowed_empty_catch_note(lines, i):
     bal = 0
     j = i - 1
     while j >= 0:
-        s = strip_strings(lines[j]).split('//')[0]
+        s = lines[j].code.split('//')[0]
         bal += s.count('}') - s.count('{')
         if bal < 0:
             break
@@ -156,16 +176,16 @@ def allowed_empty_catch_note(lines, i):
     if j < 0:
         return False
 
-    header = strip_strings(lines[j]).split('//')[0].strip()
+    header = lines[j].code.split('//')[0].strip()
     if header == '{' and j > 0:
-        header = strip_strings(lines[j - 1]).split('//')[0].strip()
+        header = lines[j - 1].code.split('//')[0].strip()
 
     if not header.startswith('catch'):
         return False
 
     k = j + 1
     while k < len(lines):
-        s = strip_strings(lines[k]).split('//')[0].strip()
+        s = lines[k].code.split('//')[0].strip()
         if s.startswith('}'):
             return True
 
@@ -183,7 +203,7 @@ def javadoc_precedes(lines, i):
     rev_bal = 0
     j = i - 1
     while j >= 0:
-        s = strip_strings(lines[j]).strip()
+        s = lines[j].code.strip()
         if s.endswith('*/'):
             return True
 
@@ -206,7 +226,7 @@ def match_brace(lines, k, comment):
     j = k
     while j < len(lines):
         if not comment[j]:
-            s = strip_strings(lines[j]).split('//')[0]
+            s = lines[j].code.split('//')[0]
             depth += s.count('{') - s.count('}')
             if depth <= 0:
                 return j
@@ -239,7 +259,7 @@ def braceless_end(lines, k, comment):
     statement completes, not merely its first line, so the rule-3 blank-line check looks past the whole
     construct rather than mistaking a mid-statement continuation for a missing blank.
     """
-    s = strip_strings(lines[k]).split('//')[0].strip()
+    s = lines[k].code.split('//')[0].strip()
     if re.match(r'^(if|for|while|switch|synchronized)\b', s) and '(' in s:
         inner = next_code_line(lines, header_end(lines, k))
         if inner >= len(lines):
@@ -252,7 +272,7 @@ def braceless_end(lines, k, comment):
 
     j = k
     while j < len(lines):
-        code = strip_strings(lines[j]).split('//')[0].rstrip()
+        code = lines[j].code.split('//')[0].rstrip()
         if code.endswith('{'):
             return match_brace(lines, j, comment)
 
@@ -325,8 +345,8 @@ def control_branches(lines, comment):
 
 
 def check_file(path):
-    lines = open(path, encoding='utf-8').read().split('\n')
-    comment = in_block_comment_mask(lines)
+    lines = read_lines(open(path, encoding='utf-8').read())
+    comment = [line.in_comment for line in lines]
 
     for i, raw in enumerate(lines, 1):
         if width_of(raw) > MAX_WIDTH:
@@ -346,7 +366,7 @@ def check_file(path):
         if comment[i - 1]:
             continue
 
-        line = strip_strings(raw)
+        line = raw.code
         code = line.split('//')[0]
 
         if re.match(r'^import .*\*;$', code.strip()):

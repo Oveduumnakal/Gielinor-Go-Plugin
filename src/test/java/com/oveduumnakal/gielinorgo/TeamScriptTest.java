@@ -79,10 +79,14 @@ public class TeamScriptTest
 
 		assertKinds(script, TeamScript.Kind.ENTER_FOE, TeamScript.Kind.ENTER_MINE, TeamScript.Kind.HIT,
 			TeamScript.Kind.HIT, TeamScript.Kind.HIT, TeamScript.Kind.DOWN, TeamScript.Kind.EXIT);
-		assertEquals(TeamScript.Side.FOE, script.entries().get(5).side());
-		assertEquals(TeamScript.Side.FOE, script.entries().get(6).side());
-		assertEquals("goblin", script.entries().get(0).species());
-		assertEquals("archer", script.entries().get(1).species());
+		assertEquals(TeamScript.Side.FOE, script.entries().get(5)
+			.side());
+		assertEquals(TeamScript.Side.FOE, script.entries().get(6)
+			.side());
+		assertEquals("goblin", script.entries().get(0)
+			.species());
+		assertEquals("archer", script.entries().get(1)
+			.species());
 	}
 
 	@Test
@@ -105,9 +109,12 @@ public class TeamScriptTest
 			TeamScript.Kind.ENTER_FOE, TeamScript.Kind.HIT, TeamScript.Kind.DOWN, TeamScript.Kind.EXIT,
 			TeamScript.Kind.ENTER_FOE, TeamScript.Kind.HIT, TeamScript.Kind.DOWN, TeamScript.Kind.EXIT,
 			TeamScript.Kind.ENTER_MINE, TeamScript.Kind.HIT, TeamScript.Kind.DOWN, TeamScript.Kind.EXIT);
-		assertEquals(TeamScript.Side.FOE, script.entries().get(2).side());
-		assertEquals(TeamScript.Side.MINE, script.entries().get(6).side());
-		assertEquals(TeamScript.Side.FOE, script.entries().get(10).side());
+		assertEquals(TeamScript.Side.FOE, script.entries().get(2)
+			.side());
+		assertEquals(TeamScript.Side.MINE, script.entries().get(6)
+			.side());
+		assertEquals(TeamScript.Side.FOE, script.entries().get(10)
+			.side());
 	}
 
 	@Test
@@ -117,9 +124,12 @@ public class TeamScriptTest
 
 		assertKinds(script, TeamScript.Kind.ENTER_FOE, TeamScript.Kind.HIT, TeamScript.Kind.DOWN,
 			TeamScript.Kind.EXIT, TeamScript.Kind.EXIT);
-		assertEquals(TeamScript.Side.MINE, script.entries().get(2).side());
-		assertEquals(TeamScript.Side.MINE, script.entries().get(3).side());
-		assertEquals(TeamScript.Side.FOE, script.entries().get(4).side());
+		assertEquals(TeamScript.Side.MINE, script.entries().get(2)
+			.side());
+		assertEquals(TeamScript.Side.MINE, script.entries().get(3)
+			.side());
+		assertEquals(TeamScript.Side.FOE, script.entries().get(4)
+			.side());
 	}
 
 	@Test
@@ -130,7 +140,8 @@ public class TeamScriptTest
 		Duel duel = new Duel(new Combatant(GOBLIN, 5, 1.0), 0, new Combatant(ARCHER, 5, 1.0), 0,
 			Arrays.asList(hit), knockOut(), true);
 
-		TeamScript.Entry entry = TeamScript.of(Arrays.asList(duel), true).entries().get(1);
+		TeamScript.Entry entry = TeamScript.of(Arrays.asList(duel), true).entries()
+			.get(1);
 
 		assertEquals(TeamScript.Kind.HIT, entry.kind());
 		assertSame(hit, entry.line());
@@ -210,7 +221,8 @@ public class TeamScriptTest
 		for (int i = 0; i < BattleTimeline.MAX_HOLD_TICKS; i++)
 			assertEquals("held " + i, null, run.tick(false).started());
 
-		assertEquals(TeamScript.Kind.HIT, run.tick(false).started().kind());
+		assertEquals(TeamScript.Kind.HIT, run.tick(false).started()
+			.kind());
 	}
 
 	@Test
@@ -329,7 +341,8 @@ public class TeamScriptTest
 			{
 				assertTrue(result.lines().contains(duel.knockOut()));
 				assertTrue(duel.hits().size() <= TeamScript.TEAM_HIT_BEATS);
-				assertEquals(duel.mineWon(), duel.knockOut().text().contains(" beat "));
+				assertEquals(duel.mineWon(), duel.knockOut().text()
+					.contains(" beat "));
 				myLosses += duel.mineWon() ? 0 : 1;
 				theirLosses += duel.mineWon() ? 1 : 0;
 			}
@@ -443,7 +456,8 @@ public class TeamScriptTest
 		assertEquals(3, TeamScript.sameSideStreak(foeOnly));
 
 		List<BattleLine> mixed = new ArrayList<>(Arrays.asList(
-			hits(2, true).get(0), hits(2, false).get(0), hits(4, false).get(2), hits(4, false).get(2)));
+			hits(2, true).get(0), hits(2, false).get(0), hits(4, false).get(2),
+			hits(4, false).get(2)));
 		assertEquals(3, TeamScript.sameSideStreak(mixed));
 		mixed.add(3, new BattleLine("stunned", Tone.INFO, false, BattleLine.Kind.SKIPPED, false, CombatType.STAB,
 			false));

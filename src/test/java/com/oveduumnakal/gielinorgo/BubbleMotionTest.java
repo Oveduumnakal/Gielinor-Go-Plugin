@@ -22,9 +22,7 @@ public class BubbleMotionTest
 	{
 		double best = Double.NEGATIVE_INFINITY;
 		for (long t = from; t <= to; t++)
-		{
 			best = Math.max(best, tween.value(t));
-		}
 
 		return best;
 	}
