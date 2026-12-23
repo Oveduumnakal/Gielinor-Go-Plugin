@@ -281,7 +281,7 @@ final class PartyMotion
 		if (hover[row] == null)
 			hover[row] = new Smoothed(0.0, WindowTimes.HOVER_NUDGE);
 
-		hover[row].set(1.0, nowMs, mode);
+		hover[row].set(mode.moves() ? 1.0 : 0.0, nowMs, mode);
 		cursor.set(row, nowMs, mode);
 		animations.start(hopId(row), Tween.of(0.0, 1.0, nowMs, mode.moveMs(WindowTimes.PORTRAIT_HOP), Easing.LINEAR),
 			false);

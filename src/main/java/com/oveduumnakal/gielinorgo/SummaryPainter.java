@@ -338,7 +338,7 @@ final class SummaryPainter
 	}
 
 	/**
-	 * Gives the metal outline of a move's pill by the kind of attack. Melee is a red family, a hue for each style: an
+	 * Gives the outline colours of a move's pill by the kind of attack. Melee is a red family, a hue for each style: an
 	 * orange-red for stab, red for slash, a magenta-crimson for crush. Ranged is green and magic is blue.
 	 *
 	 * @param style the move's combat style
