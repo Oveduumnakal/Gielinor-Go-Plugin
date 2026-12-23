@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.FontMetrics;
 import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -137,6 +138,10 @@ final class BattleLayout
 				one = words(block, new Rectangle(pad / 2, y, width - pad, lines * fonts.small.getHeight()), y, h,
 					width);
 			}
+			else if (block.isInline())
+			{
+				one = inline(block, y, width, style, fonts);
+			}
 			else
 			{
 				one = card(block, y, width, style, fonts);
@@ -204,6 +209,69 @@ final class BattleLayout
 
 		placed.items.addAll(items);
 		placed.buttons.addAll(buttons);
+		return placed;
+	}
+
+	/**
+	 * Places an inline card: its badge, its words and its one button side by side, each centred on the card's height.
+	 */
+	private static Placed inline(BattleBlock block, int y, int width, WindowStyle style, Fonts fonts)
+	{
+		int pad = style.metrics().pad;
+		int stripeW = Math.max(2, style.px(STRIPE_UNITS));
+		int x = stripeW + pad;
+		int inner = Math.max(0, width - x - pad);
+		int titleH = fonts.bold.getHeight();
+		int side = block.sigil() == BattleBlock.Sigil.NONE ? 0 : titleH * CITY_BADGE_LINES;
+		BattleBlock.Btn button = block.items()
+			.stream()
+			.filter(BattleBlock.Item::isButtons)
+			.findFirst()
+			.map(item -> item.buttons().get(0))
+			.orElseThrow(() -> new IllegalStateException("An inline card needs a button: " + block.id()));
+		int buttonH = button.isArrow() ? Math.max(style.px(BUTTON_UNITS) * 3 / 4, titleH + pad / 2)
+			: Math.max(style.px(BUTTON_UNITS), titleH + pad);
+		int buttonW = button.isArrow() ? buttonH
+			: Math.min(inner / 3, fonts.bold.stringWidth(button.label()) + pad * 5);
+		int left = x + (side > 0 ? side + pad : 0);
+		int words = Math.max(0, x + inner - buttonW - pad - left);
+		List<Integer> heights = new ArrayList<>();
+		int textH = titleH;
+		for (BattleBlock.Item item : block.items())
+		{
+			FontMetrics fm = item.small() ? fonts.small : fonts.regular;
+			int lines = item.isButtons() ? 0 : Math.max(1, TextLayout.plain(item.text(), fm, words, 0).lineCount());
+			heights.add(lines * fm.getHeight());
+			textH += lines * fm.getHeight();
+		}
+
+		int tall = Math.max(textH, Math.max(side, buttonH));
+		int top = y + pad;
+		int cursor = top + (tall - textH) / 2;
+		int statusW = block.status().isEmpty() ? 0 : Math.min(words / 2, fonts.small.stringWidth(block.status()) + pad);
+		Rectangle title = new Rectangle(left, cursor, words - statusW, titleH);
+		Rectangle status = new Rectangle(left + words - statusW, cursor, statusW, titleH);
+		Rectangle box = new Rectangle(0, y, width, tall + 2 * pad);
+		Placed placed = new Placed(block, box, title, status, new Rectangle(0, y, stripeW, box.height));
+		if (side > 0)
+			placed.badge = new Rectangle(x, top + (tall - side) / 2, side, side);
+
+		cursor += titleH;
+		for (int i = 0; i < block.items().size(); i++)
+		{
+			if (block.items().get(i).isButtons())
+			{
+				Rectangle at = new Rectangle(x + inner - buttonW, top + (tall - buttonH) / 2, buttonW, buttonH);
+				placed.items.add(at);
+				placed.buttons.add(Collections.singletonList(at));
+				continue;
+			}
+
+			placed.items.add(new Rectangle(left, cursor, words, heights.get(i)));
+			placed.buttons.add(new ArrayList<>());
+			cursor += heights.get(i);
+		}
+
 		return placed;
 	}
 
