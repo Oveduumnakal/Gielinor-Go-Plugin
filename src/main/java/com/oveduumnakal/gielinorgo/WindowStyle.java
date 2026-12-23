@@ -40,6 +40,9 @@ final class WindowStyle
 	/** The share of a health bar under which it turns to the danger colour. */
 	static final double HP_DANGER_BELOW = 0.20;
 
+	/** How much of the row's text colour shows in the empty part of the lead row's experience bar. */
+	static final double LEAD_TRACK = 0.28;
+
 	private static volatile WashSource shared = WashSource.NONE;
 
 	/** How much of the button's height an X takes. */
@@ -1053,6 +1056,26 @@ final class WindowStyle
 	void xpBar(Graphics2D g, Rectangle2D box, double fraction)
 	{
 		bar(g, box, fraction, ThemeColor.XP_FILL, ThemeColor.XP_TRACK);
+	}
+
+	/**
+	 * Paints the experience bar of the lead row. The row has the accent colour, which is also the colour of the usual
+	 * bar, so this one is filled in the row's text colour over a faint track of the same (#722).
+	 *
+	 * @param g the graphics
+	 * @param box the bar's box
+	 * @param fraction the share of the level done, from 0 to 1
+	 */
+	void leadXpBar(Graphics2D g, Rectangle2D box, double fraction)
+	{
+		Color ink = color(ThemeColor.LEAD_TEXT);
+		g.setColor(WindowTheme.fade(ink, LEAD_TRACK));
+		g.fill(filled(box, metrics.barSlant, 1.0));
+		if (fraction > 0)
+		{
+			g.setColor(ink);
+			g.fill(filled(box, metrics.barSlant, fraction));
+		}
 	}
 
 	/**
