@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +17,8 @@ import java.util.function.LongSupplier;
 /**
  * Battles between friends in the same RuneLite party. Both players send their team and half of a random seed, and
  * each computer then plays out the same battle on its own, so the two always agree on who won. Friend battles are
- * for fun: every creature fights at full health and nothing is won or lost.
+ * for fun: every creature fights at full health and nothing is won, but a creature that reaches 0 health faints. A
+ * challenge is only fought once the player it names says yes.
  *
  * <p>Any party member can send any message, so nothing in a message is trusted: teams are checked against the
  * species list, and an answer only counts when it matches a challenge this player really sent. It has no link to
@@ -25,7 +27,13 @@ import java.util.function.LongSupplier;
 final class FriendBattles
 {
 	/** How long a challenge waits for its answer, in milliseconds. */
-	static final long CHALLENGE_TIMEOUT_MS = 30_000L;
+	static final long CHALLENGE_TIMEOUT_MS = 60_000L;
+
+	/**
+	 * How long the challenged player has to answer, in milliseconds. It is shorter than
+	 * {@link #CHALLENGE_TIMEOUT_MS}, so the answer reaches the challenger while they still wait for it.
+	 */
+	static final long ANSWER_TIMEOUT_MS = 50_000L;
 
 	/** Shortest time between two battles a player takes from friends, in milliseconds, so nobody can be flooded. */
 	static final long REST_MS = 10_000L;
@@ -101,6 +109,21 @@ final class FriendBattles
 		}
 	}
 
+	/** A challenge a friend sent that the player has not answered yet. */
+	private static final class Asked
+	{
+		private final GielinorGoPartyMessage challenge;
+		private final String friendName;
+		private final long receivedMs;
+
+		private Asked(GielinorGoPartyMessage challenge, String friendName, long receivedMs)
+		{
+			this.challenge = challenge;
+			this.friendName = friendName;
+			this.receivedMs = receivedMs;
+		}
+	}
+
 	private final SpeciesTable species;
 	private MoveTable moveTable = MoveTable.empty();
 	private final Random random;
@@ -108,6 +131,7 @@ final class FriendBattles
 	private final Consumer<GielinorGoPartyMessage> outbox;
 	private final Consumer<Notice> notices;
 	private final Map<Long, Friend> friends = new LinkedHashMap<>();
+	private final Map<Long, Asked> asked = new LinkedHashMap<>();
 	private Pending pending;
 	private Pending cancelled;
 	private FriendTurnBattle turnBattle;
@@ -204,24 +228,42 @@ final class FriendBattles
 	}
 
 	/**
-	 * Gives up on a challenge nobody answered. Called once per game tick.
+	 * Gives up on a challenge nobody answered, the player's own or one the player was asked about. A friend the player
+	 * did not answer is sent a decline. Called once per game tick.
 	 *
 	 * @return true when a challenge just ran out of time, so the panel needs a refresh
 	 */
 	boolean expire()
 	{
-		if (pending == null || waiting(clock.getAsLong()))
-			return false;
+		long now = clock.getAsLong();
+		boolean expired = false;
+		Iterator<Asked> open = asked.values().iterator();
+		while (open.hasNext())
+		{
+			Asked ask = open.next();
+			if (now - ask.receivedMs <= ANSWER_TIMEOUT_MS)
+				continue;
 
-		pending = null;
-		tell("Your challenge got no answer", Tone.BAD);
-		return true;
+			open.remove();
+			decline(ask.challenge.getMemberId(), ask.challenge.battle());
+			tell("You did not answer " + ask.friendName + "'s challenge", Tone.BAD);
+			expired = true;
+		}
+
+		if (pending != null && !waiting(now))
+		{
+			pending = null;
+			tell("Your challenge got no answer", Tone.BAD);
+			expired = true;
+		}
+
+		return expired;
 	}
 
 	/**
 	 * Cancels the challenge this player sent, because another battle is starting. A battle already on is left
-	 * alone. If the friend accepts the cancelled challenge anyway, they are sent a
-	 * {@link GielinorGoPartyMessage#LEAVE} instead of a battle.
+	 * alone. The friend is sent a {@link GielinorGoPartyMessage#LEAVE}, so they are no longer asked about it; one
+	 * whose yes crosses that message on the way is sent a second one.
 	 */
 	void cancelChallenge()
 	{
@@ -231,6 +273,114 @@ final class FriendBattles
 		cancelled = pending;
 		pending = null;
 		changed = true;
+		outbox.accept(GielinorGoPartyMessage.leave(cancelled.friendId, cancelled.battle));
+	}
+
+	/**
+	 * Takes back the player's own challenge and declines every one they were asked about, for a player who is leaving
+	 * the game.
+	 */
+	void withdraw()
+	{
+		cancelChallenge();
+		for (Asked ask : asked.values())
+			decline(ask.challenge.getMemberId(), ask.challenge.battle());
+
+		changed |= !asked.isEmpty();
+		asked.clear();
+	}
+
+	/**
+	 * Tells which challenge of a friend waits for the player's answer.
+	 *
+	 * @param friendId the friend's party member id
+	 * @return the battle number to pass to {@link #answer}, or 0 when the friend asks for nothing
+	 */
+	long challengeFrom(long friendId)
+	{
+		Asked ask = asked.get(friendId);
+		return ask == null ? 0 : ask.challenge.battle();
+	}
+
+	/**
+	 * Takes up or turns down a challenge the player was asked about. A challenge taken up is fought here at once, or,
+	 * when both players choose their turns, handed over by {@link #takeStarted()}; the challenger fights the same
+	 * battle when the answer reaches them. A yes that cannot start a battle now leaves the challenge open.
+	 *
+	 * @param friendId the challenger's party member id
+	 * @param battle the battle number the player was shown; an answer to any other challenge is refused
+	 * @param data the player's save
+	 * @param accept true to fight, false to turn it down
+	 * @param steering whether the player has Choose battle actions on
+	 * @param free whether the player can start a battle now; false while another battle is on
+	 * @return the battle seen from this player's side, or null when none was fought at once
+	 */
+	TeamBattleResult answer(long friendId, long battle, SaveData data, boolean accept, boolean steering,
+		boolean free)
+	{
+		long now = clock.getAsLong();
+		Asked ask = asked.get(friendId);
+		if (ask == null || ask.challenge.battle() != battle || now - ask.receivedMs > ANSWER_TIMEOUT_MS)
+		{
+			changed = true;
+			tell("That challenge is no longer open", Tone.BAD);
+			return null;
+		}
+
+		if (!accept)
+		{
+			asked.remove(friendId);
+			changed = true;
+			decline(friendId, battle);
+			return null;
+		}
+
+		if (!free || busy())
+		{
+			tell("Finish your battle first", Tone.BAD);
+			return null;
+		}
+
+		List<Creature> team = fit(data, species);
+		if (team.isEmpty())
+		{
+			tell(GoGame.FAINTED_TEAM_TEXT, Tone.BAD);
+			return null;
+		}
+
+		GielinorGoPartyMessage reply = message(GielinorGoPartyMessage.ACCEPT, friendId, battle, random.nextLong(),
+			data, team).steering(steering);
+		List<Combatant> mine = fighters(reply);
+		List<Combatant> theirs = fighters(ask.challenge);
+		asked.remove(friendId);
+		changed = true;
+		if (mine == null || mine.isEmpty() || theirs == null)
+		{
+			decline(friendId, battle);
+			return null;
+		}
+
+		cancelChallenge();
+		lastBattleMs = now;
+		outbox.accept(reply);
+		long seed = ask.challenge.seed() ^ reply.seed();
+		if (steering && ask.challenge.steered())
+		{
+			begin(new FriendTurnBattle(battle, friendId, ask.friendName, false, mine, theirs, seed, outbox)
+				.sent(team));
+			return null;
+		}
+
+		boolean leadFirst = leadIsFirst(mine, data);
+		TeamBattleResult fought = fight(theirs, mine, seed, false, ask.friendName).withLeadFirst(leadFirst);
+		faintAfter(team, mine);
+		return fought;
+	}
+
+	private void decline(long friendId, long battle)
+	{
+		outbox.accept(new GielinorGoPartyMessage(GielinorGoPartyMessage.DECLINE, friendId, battle, 0, 0,
+			new String[0], new int[0]));
 	}
 
 	/**
@@ -272,6 +422,12 @@ final class FriendBattles
 		if (busy())
 		{
 			tell("Finish your battle first", Tone.BAD);
+			return;
+		}
+
+		if (asked.containsKey(friendId))
+		{
+			tell("Answer " + friendName + "'s challenge first", Tone.BAD);
 			return;
 		}
 
@@ -322,47 +478,28 @@ final class FriendBattles
 	TeamBattleResult receive(GielinorGoPartyMessage message, long myId, String senderName, SaveData data,
 		boolean accepting)
 	{
-		return receive(message, myId, senderName, data, accepting, false);
+		return receive(message, myId, senderName, data, accepting, true);
 	}
 
 	/**
-	 * Handles a message from another party member, for a player who may want to choose the turns of a battle. A
-	 * battle that both players want to choose is not played here: it is handed over by {@link #takeStarted()}, and
-	 * this returns null for it.
+	 * Handles a message from another party member, for a player who may be busy with a battle of their own. A
+	 * challenge is not fought: it is kept for {@link #answer}. A friend who accepts a challenge while the player is
+	 * busy starts no battle: the player is told and the friend is sent a {@link GielinorGoPartyMessage#LEAVE} so a
+	 * side played turn by turn ends too. A challenge that arrives while the player's own is unanswered is declined.
+	 * A battle that both players want to choose the turns of is not played here: it is handed over by
+	 * {@link #takeStarted()}, and this returns null for it.
 	 *
 	 * @param message the message; nothing in it is trusted
 	 * @param myId this player's party member id
 	 * @param senderName the sender's name, as the party service knows it
 	 * @param data the player's save
 	 * @param accepting whether the player takes battles from friends
-	 * @param steering whether the player has Choose battle actions on
-	 * @return the battle the message led to, seen from this player's side, or null when it led to none or to a battle
-	 *     that is played turn by turn
-	 */
-	TeamBattleResult receive(GielinorGoPartyMessage message, long myId, String senderName, SaveData data,
-		boolean accepting, boolean steering)
-	{
-		return receive(message, myId, senderName, data, accepting, steering, true);
-	}
-
-	/**
-	 * Handles a message from another party member, for a player who may be busy with a battle of their own. A friend
-	 * who accepts a challenge while the player is busy starts no battle: the player is told and the friend is sent a
-	 * {@link GielinorGoPartyMessage#LEAVE} so a side played turn by turn ends too. A challenge that arrives while the
-	 * player's own is unanswered is declined.
-	 *
-	 * @param message the message; nothing in it is trusted
-	 * @param myId this player's party member id
-	 * @param senderName the sender's name, as the party service knows it
-	 * @param data the player's save
-	 * @param accepting whether the player takes battles from friends
-	 * @param steering whether the player has Choose battle actions on
 	 * @param free whether the player can start a battle now; false while another battle is on
 	 * @return the battle the message led to, seen from this player's side, or null when it led to none or to a battle
 	 *     that is played turn by turn
 	 */
 	TeamBattleResult receive(GielinorGoPartyMessage message, long myId, String senderName, SaveData data,
-		boolean accepting, boolean steering, boolean free)
+		boolean accepting, boolean free)
 	{
 		long sender = message.getMemberId();
 		String kind = message.kind();
@@ -381,6 +518,14 @@ final class FriendBattles
 		if (kind.equals(GielinorGoPartyMessage.TURN) || kind.equals(GielinorGoPartyMessage.LEAVE)
 			|| kind.equals(GielinorGoPartyMessage.READY))
 		{
+			if (kind.equals(GielinorGoPartyMessage.LEAVE) && challengeFrom(sender) == message.battle())
+			{
+				asked.remove(sender);
+				changed = true;
+				tell(senderName + " took the challenge back", Tone.INFO);
+				return null;
+			}
+
 			steer(message);
 			return null;
 		}
@@ -393,7 +538,10 @@ final class FriendBattles
 		}
 
 		if (kind.equals(GielinorGoPartyMessage.CHALLENGE))
-			return challenged(message, senderName, data, accepting, steering);
+		{
+			challenged(message, senderName, data, accepting);
+			return null;
+		}
 
 		if (kind.equals(GielinorGoPartyMessage.ACCEPT) && cancelledBy(sender, message.battle()))
 		{
@@ -452,6 +600,7 @@ final class FriendBattles
 	void forget(long memberId)
 	{
 		friends.remove(memberId);
+		asked.remove(memberId);
 		if (pending != null && pending.friendId == memberId)
 			pending = null;
 
@@ -463,6 +612,7 @@ final class FriendBattles
 	void clear()
 	{
 		friends.clear();
+		asked.clear();
 		pending = null;
 		if (turnBattle != null)
 			turnBattle.end(FriendTurnBattle.End.LEFT);
@@ -572,7 +722,8 @@ final class FriendBattles
 				tradeable.add(FriendTrades.label(item, species));
 
 			views.add(new FriendView(entry.getKey(), name, friend.trainerLevel, String.join(", ", team),
-				friend.species.length > 0, waiting && pending.friendId == entry.getKey(), tradeable));
+				friend.species.length > 0, waiting && pending.friendId == entry.getKey(), tradeable)
+				.withChallenge(challengeFrom(entry.getKey())));
 		}
 
 		return views;
@@ -606,49 +757,31 @@ final class FriendBattles
 	}
 
 	/**
-	 * Takes up or turns down a challenge. A challenge taken up is fought here at once; the challenger fights the
-	 * same battle when the answer reaches them.
+	 * Keeps a challenge until the player answers it, or declines it at once when the player takes no battles now.
 	 *
 	 * @param message the challenge
 	 * @param senderName the challenger's name
 	 * @param data the player's save
 	 * @param accepting whether the player takes battles from friends
-	 * @return the battle seen from this player's side, or null when the challenge was turned down or made no sense
 	 */
-	private TeamBattleResult challenged(GielinorGoPartyMessage message, String senderName, SaveData data,
-		boolean accepting, boolean steering)
+	private void challenged(GielinorGoPartyMessage message, String senderName, SaveData data, boolean accepting)
 	{
 		List<Combatant> theirs = fighters(message);
 		if (theirs == null || theirs.isEmpty())
-			return null;
+			return;
 
 		long now = clock.getAsLong();
-		List<Creature> team = fit(data, species);
-		GielinorGoPartyMessage answer = message(GielinorGoPartyMessage.ACCEPT, message.getMemberId(),
-			message.battle(), random.nextLong(), data, team).steering(steering);
-		List<Combatant> mine = fighters(answer);
-		if (!accepting || busy() || waiting(now) || mine == null || mine.isEmpty() || now - lastBattleMs < REST_MS)
+		long sender = message.getMemberId();
+		if (!accepting || busy() || waiting(now) || fit(data, species).isEmpty() || now - lastBattleMs < REST_MS
+			|| !remember(message))
 		{
-			outbox.accept(new GielinorGoPartyMessage(GielinorGoPartyMessage.DECLINE, message.getMemberId(),
-				message.battle(), 0, 0, new String[0], new int[0]));
-			return null;
+			decline(sender, message.battle());
+			return;
 		}
 
-		remember(message);
-		lastBattleMs = now;
-		outbox.accept(answer);
-		long seed = message.seed() ^ answer.seed();
-		if (steering && message.steered())
-		{
-			begin(new FriendTurnBattle(message.battle(), message.getMemberId(), senderName, false, mine, theirs, seed,
-				outbox).sent(team));
-			return null;
-		}
-
-		boolean leadFirst = leadIsFirst(mine, data);
-		TeamBattleResult fought = fight(theirs, mine, seed, false, senderName).withLeadFirst(leadFirst);
-		faintAfter(team, mine);
-		return fought;
+		changed = true;
+		if (asked.put(sender, new Asked(message, senderName, now)) == null)
+			tell(senderName + " challenges you. Answer on the Battle tab", Tone.INFO);
 	}
 
 	/**
