@@ -853,7 +853,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Bag, Storage, Collection, Tasks and Battle**
 
-  **Bag** holds your jars, healing items (hover for what each does) and the eggs you carry. **Storage** holds the
+  **Bag** holds your jars, healing items and the eggs you carry; hover over a jar or an item for its name, how many
+  you have and what it does. **Storage** holds the
   creatures you are not carrying. On Storage, **Sort** orders the list by level, species, rarity, date caught or
   nickname, and **Filter** shows only some creatures: pick a level, style, rarity, rating, gender, gilded or
   nicknamed, then click its chip to flip between showing and hiding it. Your choice is kept until you restart
