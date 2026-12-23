@@ -386,3 +386,5 @@ A Creature Log, daily tasks and daily events give you goals.
   stand still until that date. (#615)
 - **A damaged caught count.** A save with an empty count for a species, a jar or an item no longer breaks the
   Creature Log; the count reads as zero. (#616)
+- **A smaller save.** Research that has not happened is no longer written out for every species, which keeps a full
+  save further under the size limit for one RuneLite setting. (#619)
