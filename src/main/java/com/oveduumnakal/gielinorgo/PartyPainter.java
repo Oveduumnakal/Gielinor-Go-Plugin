@@ -329,8 +329,11 @@ final class PartyPainter
 			g.fill(st.filled(hpBox, st.metrics().barSlant, hp));
 		}
 
-		st.xpBar(g, new Rectangle2D.Double(parts.xp.x, parts.xp.y, parts.xp.width, parts.xp.height),
-			motion.xp(i, ctx.now));
+		Rectangle2D xpBox = new Rectangle2D.Double(parts.xp.x, parts.xp.y, parts.xp.width, parts.xp.height);
+		if (model.lead())
+			st.leadXpBar(g, xpBox, motion.xp(i, ctx.now));
+		else
+			st.xpBar(g, xpBox, motion.xp(i, ctx.now));
 	}
 
 	private void empty(Graphics2D g, PageContext ctx, PartyLayout layout)
