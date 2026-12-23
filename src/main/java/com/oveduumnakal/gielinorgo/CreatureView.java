@@ -364,24 +364,6 @@ final class CreatureView
 		return species == null ? Collections.emptyList() : new ArrayList<>(species.traits());
 	}
 
-	/** @return up to two words for what the species is good or bad at, such as {@code Tough, Fast}; may be empty */
-	String speciesWords()
-	{
-		return species == null ? "" : String.join(", ", species.words(2));
-	}
-
-	/** @return the species' first word, for the cramped card line; empty when it has none */
-	String speciesWord()
-	{
-		return species == null || species.words(1).isEmpty() ? "" : species.words(1).get(0);
-	}
-
-	/** @return what the species does to each stat, such as {@code Health +12% · Attack -5%}; empty without data */
-	String speciesFactors()
-	{
-		return species == null ? "" : species.describeFactors();
-	}
-
 	/** @return the species name, which stays the species name even when there is a nickname */
 	String name()
 	{

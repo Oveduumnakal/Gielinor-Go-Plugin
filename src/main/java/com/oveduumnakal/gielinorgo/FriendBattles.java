@@ -631,20 +631,6 @@ final class FriendBattles
 	}
 
 	/**
-	 * Moves the clocks of the battle played turn by turn on. Called once per game tick.
-	 *
-	 * @return the battle that is on, or null when none is
-	 */
-	FriendTurnBattle tickTurnBattle()
-	{
-		if (turnBattle == null || turnBattle.over())
-			return null;
-
-		turnBattle.timeout(clock.getAsLong());
-		return turnBattle;
-	}
-
-	/**
 	 * Tells whether a battle played turn by turn is on against the given player, so its messages are not held to the
 	 * rate limit of ordinary ones. The battle itself refuses a turn that is not due.
 	 *
