@@ -327,7 +327,7 @@ public interface GielinorGoConfig extends Config
 	 */
 	@ConfigItem(
 		keyName = CHOOSE_BATTLE_ACTIONS,
-		name = "Choose battle actions",
+		name = "Turn-based battles",
 		description = "A battle with a wild creature or a City Champion waits for you each turn: Attack, Switch,"
 			+ " Catch or Run.\nChoose with the buttons on the game screen, or with the hotkeys below.\nWith no choice"
 			+ " in time, your creature attacks by itself.\nOff means a battle is one click and plays itself, with your"
@@ -350,8 +350,8 @@ public interface GielinorGoConfig extends Config
 	@ConfigItem(
 		keyName = "turnSeconds",
 		name = "Seconds per turn",
-		description = "How long you have to choose before your creature attacks by itself.\nOnly used when Choose"
-			+ " battle actions is on.",
+		description = "How long you have to choose before your creature attacks by itself.\nOnly used when"
+			+ " Turn-based battles is on.",
 		section = SECTION_BATTLES,
 		position = 1
 	)
@@ -583,7 +583,7 @@ public interface GielinorGoConfig extends Config
 	@ConfigItem(
 		keyName = GielinorGoConfig.WINDOW_SIZE,
 		name = "Window size",
-		description = "Sets the painted window to a size and centres it.\nYou can also drag the window's edge or"
+		description = "Sets the window to a size and centres it.\nYou can also drag the window's edge or"
 			+ " its bottom-right corner,\nor Alt + right-click the window to reset it.",
 		section = SECTION_WINDOW,
 		position = 0
@@ -601,7 +601,7 @@ public interface GielinorGoConfig extends Config
 	@ConfigItem(
 		keyName = "windowKeyboard",
 		name = "Window keyboard",
-		description = "Lets you use the painted window from the keyboard\n(or a controller mapped to keys)."
+		description = "Lets you use the Gielinor Go window from the keyboard\n(or a controller mapped to keys)."
 			+ "\nLeft and Right change tab, Up and Down move the highlight, Enter or Space select, Esc goes back."
 			+ "\nKeys go to the window only while it has focus; click the window to give it focus."
 			+ "\nChat typing is never touched.",
@@ -621,7 +621,7 @@ public interface GielinorGoConfig extends Config
 	@ConfigItem(
 		keyName = "windowKey",
 		name = "Open window key",
-		description = "Opens and closes the painted window. Unset by default, so no key is taken from the game.",
+		description = "Opens and closes the Gielinor Go window. Unset by default, so no key is taken from the game.",
 		section = SECTION_HOTKEYS,
 		position = 0
 	)
@@ -863,7 +863,7 @@ public interface GielinorGoConfig extends Config
 	@ConfigItem(
 		keyName = GielinorGoConfig.WINDOW_FRACTION,
 		name = "Window width share",
-		description = "Share of the game screen's width the painted window takes.",
+		description = "Share of the game screen's width the window takes.",
 		hidden = true
 	)
 	default double windowFraction()

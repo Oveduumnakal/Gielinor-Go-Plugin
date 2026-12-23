@@ -60,7 +60,6 @@ final class BattleControlsModel
 	private static final double NAME_UNITS = 28;
 	private static final double BUTTON_UNITS = 40;
 	private static final double GAP_UNITS = 8;
-	private static final double HINT_UNITS = 24;
 	private static final int HINT_LINES = 2;
 	private static final int MIN_BAR = 3;
 
@@ -460,7 +459,7 @@ final class BattleControlsModel
 		}
 
 		y += 3 * buttonH + 2 * gap + gap;
-		parts[6] = new Rectangle(pad, y, inner, style.px(HINT_UNITS));
+		parts[6] = new Rectangle(pad, y, inner, HINT_LINES * smallLine(style));
 		y += parts[6].height + pad;
 		return new Layout(new Dimension(width, y), parts, buttons);
 	}
@@ -570,8 +569,8 @@ final class BattleControlsModel
 			case ID_CATCH:
 				enabled = view.canCatch();
 				text = view.jarLabel() == null ? "Catch" : "Catch x" + view.jarCount();
-				tip = view.jarLabel() == null ? "No jars left" : "Throw a " + view.jarLabel()
-					+ " jar. The more health it has lost, the better the chance. It costs your turn.";
+				tip = view.jarLabel() == null ? GoGame.NO_JARS_TEXT : "Throw a " + view.jarLabel()
+					+ " jar. Better odds the more health it has lost. It costs your turn.";
 				break;
 			case ID_ITEM:
 				enabled = view.canUseItem() && !waiting;
