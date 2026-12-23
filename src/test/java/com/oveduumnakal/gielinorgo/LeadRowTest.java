@@ -8,13 +8,17 @@ import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
-/** The lead row of the Party tab, which has the accent colour, is readable in every look (#722). */
+/** The lead row of the Party tab, which has the accent colour, is readable in every look (#722, #726). */
 public class LeadRowTest
 {
 	private static final int[][] SIZES = {{535, 348}, {1344, 874}};
@@ -41,6 +45,66 @@ public class LeadRowTest
 			double scale = WindowFit.scale(width, height);
 			parts = PartyLayout.of(row, WindowStyle.of(theme, scale).metrics(), scale)
 				.parts(row);
+		}
+	}
+
+	/**
+	 * The lowest contrast between a mark and the row behind it, over the lines of a box that hold some of the mark.
+	 * The row is shaded from top to foot, so each line's own commonest colour is what lies behind it.
+	 */
+	private static double weakest(BufferedImage image, Rectangle box, Color mark)
+	{
+		double weakest = Double.MAX_VALUE;
+		for (int y = box.y; y < box.y + box.height; y++)
+		{
+			Map<Integer, Integer> seen = new HashMap<>();
+			boolean marked = false;
+			for (int x = box.x; x < box.x + box.width; x++)
+			{
+				seen.merge(image.getRGB(x, y), 1, Integer::sum);
+				marked |= image.getRGB(x, y) == mark.getRGB();
+			}
+
+			if (marked)
+			{
+				int behind = Collections.max(seen.entrySet(), Map.Entry.comparingByValue())
+					.getKey();
+				weakest = Math.min(weakest, WindowTheme.contrast(mark, new Color(behind)));
+			}
+		}
+
+		assertNotEquals("nothing drawn in " + box, Double.MAX_VALUE, weakest, 0.0);
+		return weakest;
+	}
+
+	@Test
+	public void theHealthNumberAndTheGenderSignReadDownToTheFootOfTheRow()
+	{
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			for (int[] size : SIZES)
+			{
+				Painted party = new Painted(theme, size[0], size[1]);
+				double number = weakest(party.image, party.parts.hpText, theme.color(ThemeColor.LEAD_TEXT));
+				double sign = weakest(party.image, party.parts.gender, GenderColors.of(Gender.FEMALE, true));
+
+				assertTrue(theme + " " + size[0] + " number: " + number, number >= 4.5);
+				assertTrue(theme + " " + size[0] + " sign: " + sign, sign >= 3.0);
+			}
+		}
+	}
+
+	@Test
+	public void bothSignsReadOnEveryMetalAndOnTheOrange()
+	{
+		for (Gender gender : new Gender[] {Gender.MALE, Gender.FEMALE})
+		{
+			Color sign = GenderColors.of(gender, true);
+			for (GlassBorder metal : GlassBorder.values())
+				assertTrue(gender + " on " + metal, WindowTheme.contrast(sign, metal.accentMid()) >= 3.0);
+
+			Color orange = WindowTheme.RUNELITE_DARK.color(ThemeColor.LEAD_ROW);
+			assertTrue(gender + " on the orange", WindowTheme.contrast(sign, orange) >= 3.0);
 		}
 	}
 

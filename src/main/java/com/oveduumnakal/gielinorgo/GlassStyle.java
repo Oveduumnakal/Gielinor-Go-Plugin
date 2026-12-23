@@ -38,6 +38,7 @@ final class GlassStyle
 	private static final int KIND_METAL_PRESSED = 5;
 	private static final int KIND_HEART = 6;
 	private static final int KIND_HEART_EMPTY = 7;
+	private static final int KIND_LIT_ROW = 8;
 
 	private static final PictureCache<SpriteKey> SPRITES = new PictureCache<>(256, 32L * 1024 * 1024);
 
@@ -442,12 +443,18 @@ final class GlassStyle
 	static void raisedMetal(Graphics2D g, Shape shape, WindowStyle style, double lift)
 	{
 		GlassBorder metal = style.theme().border();
+		raisedMetal(g, shape, style, lift, KIND_METAL, metal.accentLow());
+	}
+
+	private static void raisedMetal(Graphics2D g, Shape shape, WindowStyle style, double lift, int kind, Color low)
+	{
+		GlassBorder metal = style.theme().border();
 		int pad = px(style, 3 * GlassTokens.SMALL_DARK_BLUR * lift + GlassTokens.SMALL_DARK_DY * lift + 2);
-		sprite(g, shape, style, KIND_METAL, metal.accentMid().getRGB(), (int) Math.round(lift * 100), pad,
+		sprite(g, shape, style, kind, metal.accentMid().getRGB(), (int) Math.round(lift * 100), pad,
 			(sg, local) ->
 			{
 				shadowsSmall(sg, local, style, lift);
-				metalFill(sg, local, metal, GlassTokens.METAL_ALPHA);
+				metalFill(sg, local, metal.accentHigh(), metal.accentMid(), low, GlassTokens.METAL_ALPHA);
 				bevel(sg, local, style, GlassTokens.SMALL_BEVEL, GlassTokens.SMALL_BEVEL_LIGHT,
 					GlassTokens.SMALL_BEVEL_DARK);
 			});
@@ -607,7 +614,8 @@ final class GlassStyle
 	{
 		if (lead)
 		{
-			raisedMetal(g, shape, style, lift(hover));
+			GlassBorder metal = style.theme().border();
+			raisedMetal(g, shape, style, lift(hover), KIND_LIT_ROW, metal.litLow());
 		}
 		else
 		{

@@ -20,10 +20,10 @@ final class GenderColors
 	static final Color FEMALE = new Color(0xFF7EB6);
 
 	/** The blue of the male sign on a light background. */
-	static final Color MALE_ON_LIGHT = new Color(0x1F66C2);
+	static final Color MALE_ON_LIGHT = new Color(0x0B3C80);
 
 	/** The pink of the female sign on a light background. */
-	static final Color FEMALE_ON_LIGHT = new Color(0xC2306F);
+	static final Color FEMALE_ON_LIGHT = new Color(0x7A1240);
 
 	private GenderColors()
 	{
