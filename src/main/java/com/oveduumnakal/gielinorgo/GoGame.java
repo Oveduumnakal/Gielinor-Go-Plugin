@@ -112,6 +112,18 @@ final class GoGame
 			return false;
 		}
 
+		/**
+		 * Reports whether the player has accepted a trade that gives a creature away and waits for the friend to
+		 * confirm it. The friend may have made their half already, so it can no longer be held back.
+		 *
+		 * @param creature the creature
+		 * @return true while it cannot be locked
+		 */
+		default boolean committed(Creature creature)
+		{
+			return false;
+		}
+
 		/** @return whether any trade is open, offered or waiting to be confirmed */
 		default boolean open()
 		{
@@ -2368,6 +2380,30 @@ final class GoGame
 	}
 
 	/**
+	 * Locks or unlocks the creature a panel picked, if it is still where the panel listed it. A locked creature cannot
+	 * be released or traded. A creature that an accepted trade is about to give away cannot be locked.
+	 *
+	 * @param pick the creature as the panel showed it
+	 * @param locked true to lock it, false to unlock it
+	 */
+	void lock(TradePick pick, boolean locked)
+	{
+		if (!stillThere(pick))
+			return;
+
+		List<Creature> kept = pick.from() == Holding.TEAM ? data.team : data.storage;
+		Creature creature = kept.get(pick.index());
+		if (locked && tradeLocks.committed(creature))
+		{
+			tell(nameOf(creature) + " is promised in a trade", Tone.BAD);
+			return;
+		}
+
+		creature.locked = locked;
+		dirty = true;
+	}
+
+	/**
 	 * Moves a team member into storage.
 	 *
 	 * @param teamIndex position in the team
@@ -2435,8 +2471,9 @@ final class GoGame
 	}
 
 	/**
-	 * Releases several stored creatures for good, in any order. A creature promised in a trade and a place that does
-	 * not exist are skipped. The lead gains the creature XP of every creature that went, with one line to say so.
+	 * Releases several stored creatures for good, in any order. A locked creature, one promised in a trade and a place
+	 * that does not exist are skipped. The lead gains the creature XP of every creature that went, with one line to
+	 * say so.
 	 *
 	 * @param storageIndexes positions in storage
 	 */
@@ -2453,6 +2490,12 @@ final class GoGame
 				continue;
 
 			Creature kept = data.storage.get(index);
+			if (kept.locked)
+			{
+				tell(nameOf(kept) + " is locked", Tone.BAD);
+				continue;
+			}
+
 			if (tradeLocks.locked(kept))
 			{
 				tell(nameOf(kept) + " is promised in a trade", Tone.BAD);
@@ -4875,6 +4918,7 @@ final class GoGame
 				.withOrigin(creature.origin)
 				.withHeld(HeldItem.named(creature.held))
 				.withFainted(creature.fainted)
+				.withLocked(creature.locked)
 				.withDetails(examine.textFor(creature.species), found == null ? null : growsInto(found.key()))
 				.withNextForm(found == null ? null : nextFormOf(found.key()));
 			views.add(found == null ? view : withStats(view, found, creature));
