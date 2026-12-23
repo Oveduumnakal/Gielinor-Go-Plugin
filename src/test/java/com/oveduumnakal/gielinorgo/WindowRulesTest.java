@@ -33,40 +33,35 @@ public class WindowRulesTest
 	}
 
 	@Test
-	public void opensOnlyWhenLoadedAndNothingIsFighting()
+	public void opensOnlyWhenLoadedAndNoBattleIsOn()
 	{
-		assertTrue(WindowRules.mayOpen(false, false, true));
-		assertFalse(WindowRules.mayOpen(true, false, true));
-		assertFalse(WindowRules.mayOpen(false, true, true));
-		assertFalse(WindowRules.mayOpen(true, true, true));
-		assertFalse(WindowRules.mayOpen(false, false, false));
+		assertTrue(WindowRules.mayOpen(false, true));
+		assertFalse(WindowRules.mayOpen(true, true));
+		assertFalse(WindowRules.mayOpen(false, false));
+		assertFalse(WindowRules.mayOpen(true, false));
 	}
 
 	@Test
 	public void everyClosedCombinationIsRefused()
 	{
-		for (int bits = 0; bits < 8; bits++)
+		for (int bits = 0; bits < 4; bits++)
 		{
-			boolean combat = (bits & 1) != 0;
-			boolean battle = (bits & 2) != 0;
-			boolean loaded = (bits & 4) != 0;
-			boolean fine = loaded && !combat && !battle;
+			boolean battle = (bits & 1) != 0;
+			boolean loaded = (bits & 2) != 0;
+			boolean fine = loaded && !battle;
 
-			assertEquals("combat " + combat + " battle " + battle + " loaded " + loaded, fine,
-				WindowRules.mayOpen(combat, battle, loaded));
-			assertEquals(fine, WindowRules.blockedNotice(combat, battle, loaded) == null);
+			assertEquals("battle " + battle + " loaded " + loaded, fine, WindowRules.mayOpen(battle, loaded));
+			assertEquals(fine, WindowRules.blockedNotice(battle, loaded) == null);
 		}
 	}
 
 	@Test
 	public void theBlockedNoticeNamesTheReason()
 	{
-		assertEquals(NoticeMessage.LOADING, WindowRules.blockedNotice(false, false, false));
-		assertEquals(NoticeMessage.LOADING, WindowRules.blockedNotice(true, true, false));
-		assertEquals(NoticeMessage.BLOCKED_COMBAT, WindowRules.blockedNotice(true, false, true));
-		assertEquals(NoticeMessage.BLOCKED_BATTLE, WindowRules.blockedNotice(false, true, true));
-		assertEquals(NoticeMessage.BLOCKED_BATTLE, WindowRules.blockedNotice(true, true, true));
-		assertNull(WindowRules.blockedNotice(false, false, true));
+		assertEquals(NoticeMessage.LOADING, WindowRules.blockedNotice(false, false));
+		assertEquals(NoticeMessage.LOADING, WindowRules.blockedNotice(true, false));
+		assertEquals(NoticeMessage.BLOCKED_BATTLE, WindowRules.blockedNotice(true, true));
+		assertNull(WindowRules.blockedNotice(false, true));
 	}
 
 	@Test

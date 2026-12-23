@@ -33,9 +33,9 @@ import net.runelite.client.util.ImageUtil;
 /**
  * The jar icon on the game screen that opens and closes the painted window. It is an overlay RuneLite can move (hold
  * the drag key and drag it), top left by default. RuneLite gives an overlay no left click, so {@link WindowInput} reads
- * {@link #bounds()} and reports the click. While the window cannot open (combat, a battle) the icon is grey and shakes
- * when clicked; a pulsing dot shows when something is waiting, and the jar rings ({@link RingMotion}) until a new
- * player first opens the window. It is drawn in the window's style.
+ * {@link #bounds()} and reports the click. While the window cannot open (a battle, the save not read) the icon is grey
+ * and shakes when clicked; a pulsing dot shows when something is waiting, and the jar rings ({@link RingMotion}) until
+ * a new player first opens the window. It is drawn in the window's style.
  */
 final class WindowToggle extends Overlay
 {

@@ -18,6 +18,7 @@ final class CombatWatch
 
 	private boolean seen;
 	private long lastFightMs;
+	private boolean reported;
 
 	/**
 	 * Tells whether interacting with an NPC, or being interacted with by it, is a fight. Fishing spots, bankers,
@@ -63,9 +64,24 @@ final class CombatWatch
 		return seen && nowMs - lastFightMs <= LINGER_MS;
 	}
 
+	/**
+	 * Tells whether a fight has started since this was last asked, so something can be done once for each fight.
+	 *
+	 * @param nowMs the time in milliseconds
+	 * @return true the first time it is asked during a fight; false for the rest of that fight and out of combat
+	 */
+	boolean started(long nowMs)
+	{
+		boolean fighting = inCombat(nowMs);
+		boolean fresh = fighting && !reported;
+		reported = fighting;
+		return fresh;
+	}
+
 	/** Forgets any fight, for when the player logs out. */
 	void reset()
 	{
 		seen = false;
+		reported = false;
 	}
 }
