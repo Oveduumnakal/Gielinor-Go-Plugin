@@ -34,8 +34,9 @@ import java.util.function.BiConsumer;
  * Triangles come in three sizes, each twice the one below, and each sets off a little early or late
  * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 36 of
  * the smallest across, and smaller parts use smaller triangles in proportion, as do their times: the window takes
- * {@link #SLOWEST_MS} and a small menu little more than {@link #FASTEST_MS}. One reveal is kept per place that uses
- * it, holding its picture and lattice between frames. Holds no RuneLite types.
+ * {@link #SLOWEST_MS} and a small menu little more than {@link #FASTEST_MS}. What folds away starts
+ * {@link #HEAD_START} of the way in, so it shows at once. One reveal is kept per place that uses it, holding its
+ * picture and lattice between frames. Holds no RuneLite types.
  */
 final class UiReveal
 {
@@ -43,10 +44,16 @@ final class UiReveal
 	static final double FRONT = 0.2;
 
 	/** How long the quickest part takes to build, in milliseconds. */
-	static final long FASTEST_MS = 300;
+	static final long FASTEST_MS = 200;
 
 	/** How long the main window takes to build, in milliseconds; nothing takes longer. */
-	static final long SLOWEST_MS = 975;
+	static final long SLOWEST_MS = 650;
+
+	/**
+	 * How far into its movement a closing window or a leaving page starts, so triangles go on the first frame after
+	 * the click and not only once the growth has reached the first of them.
+	 */
+	static final double HEAD_START = 0.12;
 
 	/** The smallest triangle side, in pixels. */
 	static final double MIN_CELL = 3;
