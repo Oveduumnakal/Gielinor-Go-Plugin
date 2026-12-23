@@ -27,8 +27,8 @@ final class StorageControls
 	/** The width of the Sort button, in layout units. */
 	static final double SORT_UNITS = 168;
 
-	/** The width of the View button the Storage views add, in layout units. */
-	static final double VIEW_UNITS = 104;
+	/** The width of the View button the Storage views add, in layout units: wide enough for its longest name. */
+	static final double VIEW_UNITS = 126;
 
 	/** The width of the Tick all shown button, in layout units. */
 	static final double TICK_ALL_UNITS = 150;

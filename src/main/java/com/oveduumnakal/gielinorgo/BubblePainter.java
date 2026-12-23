@@ -13,6 +13,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Paint;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
@@ -25,6 +26,7 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -39,11 +41,14 @@ import java.util.function.Supplier;
  */
 final class BubblePainter
 {
-	/** The width of the card at scale 1 in layout units; it grows only to fit its chips. */
+	/** The width of the card at scale 1 in layout units; it grows only to fit what it holds. */
 	static final int CARD_UNITS = 190;
 
-	/** The widest the card grows to fit its chips, in layout units. */
+	/** The widest the card grows to fit its chips, in layout units; chips that still do not fit take another row. */
 	static final int CARD_MAX_UNITS = 250;
+
+	/** The widest the card grows to fit its warnings and the chain's line, in layout units. */
+	static final int CARD_LINES_UNITS = 270;
 
 	/** The factor applied to the opacity of a greyed bubble. */
 	static final double DISABLED_ALPHA = 0.8;
@@ -132,9 +137,10 @@ final class BubblePainter
 	}
 
 	/**
-	 * Measures the card at scale 1: about {@value #CARD_UNITS} layout units wide, and as tall as its lines need: the
-	 * name and level, the chips, the record when there is one, the four stats, the words when there are any, the odds,
-	 * the flee warning and the knocked-out line when there is one.
+	 * Measures the card at scale 1: about {@value #CARD_UNITS} layout units wide, wider when its chips, its warnings
+	 * or the chain's line need it, and as tall as its lines need: the name and level, the chips on as many rows as
+	 * they take, the record when there is one, the four stats, the words when there are any, the odds, the flee
+	 * warning, the knocked-out line and the chain's line when there is one.
 	 *
 	 * @param g the graphics, for the fonts' measures
 	 * @param content the words, or null
@@ -152,10 +158,18 @@ final class BubblePainter
 		for (SummaryContent.Chip chip : content.chips())
 			chips += style.chipWidth(g, chip.label()) + gap;
 
+		FontMetrics sm = g.getFontMetrics(style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS));
+		int longest = 0;
+		for (String whole : new String[] {WildCardContent.FLEE_LINE, content.knockedOutLine(), content.chainLine()})
+			longest = whole == null ? longest : Math.max(longest, sm.stringWidth(whole));
+
 		int width = Math.max(style.px(CARD_UNITS), Math.min(style.px(CARD_MAX_UNITS), chips - gap + 2 * pad));
+		width = Math.max(width, Math.min(style.px(CARD_LINES_UNITS), longest + 2 * pad));
 		int line = lineHeight(g, style);
 		int lines = content.stats().size();
-		int height = pad + style.px(24) + gap + style.metrics().chipHeight + gap;
+		List<Point> places = chipPlaces(g, content.chips(), width - 2 * pad, style);
+		int chipRows = places.isEmpty() ? 0 : places.get(places.size() - 1).y;
+		int height = pad + style.px(24) + gap + chipRows + style.metrics().chipHeight + gap;
 		if (content.recordLabel() != null)
 			height += line;
 
@@ -171,6 +185,37 @@ final class BubblePainter
 			height += line;
 
 		return new Dimension(width, height + pad);
+	}
+
+	/**
+	 * Places the card's chips side by side, on a new row when the next one would not fit, so none is left out.
+	 *
+	 * @param g the graphics, for the fonts' measures
+	 * @param chips the chips, in order
+	 * @param inner the width of a row in pixels
+	 * @param style the style
+	 * @return each chip's top left corner, from the top left of the first row
+	 */
+	static List<Point> chipPlaces(Graphics2D g, List<SummaryContent.Chip> chips, int inner, WindowStyle style)
+	{
+		int gap = style.px(4);
+		List<Point> places = new ArrayList<>();
+		int x = 0;
+		int y = 0;
+		for (SummaryContent.Chip chip : chips)
+		{
+			int w = style.chipWidth(g, chip.label());
+			if (x > 0 && x + w > inner)
+			{
+				x = 0;
+				y += style.metrics().chipHeight + gap;
+			}
+
+			places.add(new Point(x, y));
+			x += w + gap;
+		}
+
+		return places;
 	}
 
 	/**
@@ -666,18 +711,14 @@ final class BubblePainter
 		text.draw(g, content.name(), name, text.nameFont(g, content.name(), name.width, WindowFonts.BODY_UNITS),
 			nameColor, PageText.Align.LEFT);
 		y += nameH + gap;
-		int cx = left;
-		for (SummaryContent.Chip chip : content.chips())
+		List<Point> places = chipPlaces(g, content.chips(), inner, style);
+		for (int i = 0; i < places.size(); i++)
 		{
-			int w = style.chipWidth(g, chip.label());
-			if (cx + w <= left + inner)
-			{
-				style.chip(g, cx, y, chip.label(), chip.style());
-				cx += w + gap;
-			}
+			SummaryContent.Chip chip = content.chips().get(i);
+			style.chip(g, left + places.get(i).x, y + places.get(i).y, chip.label(), chip.style());
 		}
 
-		y += style.metrics().chipHeight + gap;
+		y += (places.isEmpty() ? 0 : places.get(places.size() - 1).y) + style.metrics().chipHeight + gap;
 		if (content.recordLabel() != null)
 		{
 			int icon = Math.max(8, line - style.px(6));

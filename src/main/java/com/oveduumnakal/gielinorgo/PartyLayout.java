@@ -186,7 +186,7 @@ final class PartyLayout
 			style = new Rectangle(level.x - pad - icon, iconY, icon, icon);
 			gender = new Rectangle(style.x - pad - icon, iconY, icon, icon);
 			name = new Rectangle(left, row.y + pad / 2, Math.max(0, gender.x - pad - left), topH);
-			int tagW = Math.max(0, Math.min(name.width * 2 / 5, m.slant * 6));
+			int tagW = Math.max(0, Math.min(name.width * 2 / 5, m.slant * 7));
 			tags = new Rectangle(name.x + name.width - tagW, name.y, tagW, topH);
 			int pctW = Math.max(m.slant * 4, 1);
 			int half = Math.max(1, (right - left - pad) / 2);

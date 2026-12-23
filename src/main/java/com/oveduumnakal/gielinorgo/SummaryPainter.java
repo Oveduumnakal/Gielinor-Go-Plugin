@@ -452,18 +452,23 @@ final class SummaryPainter
 			double iconY = pill.y + (pill.height - icon) / 2.0;
 			Rectangle name = new Rectangle(pill.x + inset + icon + inset, pill.y,
 				Math.max(0, pill.width - 2 * inset - icon - inset), pill.height);
+			Rectangle close = tight(pill, inset, icon);
 			if (pendingPill)
 			{
 				g.setColor(st.color(ThemeColor.GOLD));
 				g.fill(Icons.star(pill.x + inset + icon / 2.0, iconY + icon / 2.0, icon / 2.0 + 1));
-				text.draw(g, content.pendingMove(), name, regular, ThemeColor.TEXT, PageText.Align.LEFT);
+				String words = content.pendingMove();
+				if (!fitsPill(g, st, words, close.width))
+					words = words.substring(SummaryContent.NEW_MOVE_PREFIX.length());
+
+				moveName(g, st, text, words, name, close, ThemeColor.TEXT);
 			}
 			else
 			{
 				SummaryContent.MoveLine move = moves.get(i);
 				g.setColor(st.color(ThemeColor.CHIP_TEXT));
 				Icons.style(g, move.style(), pill.x + inset, iconY, icon);
-				text.draw(g, move.name(), name, regular, ThemeColor.CHIP_TEXT, PageText.Align.LEFT);
+				moveName(g, st, text, move.name(), name, close, ThemeColor.CHIP_TEXT);
 			}
 
 			g.setComposite(saved);
@@ -477,6 +482,41 @@ final class SummaryPainter
 			Rectangle top = layout.inside(box, box.y + 1, (int) Math.ceil(2 * r));
 			g.fill(Icons.star(top.x + top.width - r, box.y + r + 1, r));
 		}
+	}
+
+	/**
+	 * Gives a pill's room for words when they do not fit the usual room: closer to the icon and the pill's end.
+	 *
+	 * @param pill the pill
+	 * @param inset the pill's usual inset
+	 * @param icon the side of its icon
+	 * @return the wider room
+	 */
+	private static Rectangle tight(Rectangle pill, int inset, int icon)
+	{
+		int x = pill.x + inset + icon + inset / 2;
+		return new Rectangle(x, pill.y, Math.max(0, pill.x + pill.width - inset / 2 - x), pill.height);
+	}
+
+	private static boolean fitsPill(Graphics2D g, WindowStyle st, String words, int room)
+	{
+		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.BODY_UNITS);
+		return g.getFontMetrics(small).stringWidth(words) <= room;
+	}
+
+	/**
+	 * Draws the words of a move pill: in the regular font while they fit, else in the small one, which also takes
+	 * the pill's wider room when it needs it (#772).
+	 */
+	private static void moveName(Graphics2D g, WindowStyle st, PageText text, String words, Rectangle usual,
+		Rectangle tight, ThemeColor colour)
+	{
+		Font font = st.font(WindowFonts.Face.REGULAR, WindowFonts.BODY_UNITS);
+		if (g.getFontMetrics(font).stringWidth(words) > usual.width)
+			font = st.font(WindowFonts.Face.SMALL, WindowFonts.BODY_UNITS);
+
+		Rectangle room = g.getFontMetrics(font).stringWidth(words) <= usual.width ? usual : tight;
+		text.draw(g, words, room, font, colour, PageText.Align.LEFT);
 	}
 
 	private void buttons(Graphics2D g, PageContext ctx, SummaryLayout layout, boolean[] enabled)
