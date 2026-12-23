@@ -383,3 +383,5 @@ A Creature Log, daily tasks and daily events give you goals.
   (#614)
 - **Tasks after a wrong clock.** When the computer's date was once far ahead, the daily and weekly tasks no longer
   stand still until that date. (#615)
+- **A damaged caught count.** A save with an empty count for a species, a jar or an item no longer breaks the
+  Creature Log; the count reads as zero. (#616)
