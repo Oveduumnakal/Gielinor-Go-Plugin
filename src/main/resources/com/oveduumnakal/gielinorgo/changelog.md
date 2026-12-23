@@ -290,6 +290,7 @@ A Creature Log, daily tasks and daily events give you goals.
   it arrives, instead of staying missing. (#601)
 - **Party refresh.** Gaining XP no longer replays the Party window's enter animation or closes the Summary, and
   renaming a creature keeps its Summary open. (#318)
+- **Build-up memory.** A Shard portrait build-up cut short by closing the window is now let go. (#606)
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
 - **Build-up at login.** In a Shard look your lead builds itself up when you log in instead of appearing at once.

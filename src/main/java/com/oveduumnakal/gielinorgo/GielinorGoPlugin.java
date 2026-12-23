@@ -795,6 +795,7 @@ public class GielinorGoPlugin extends Plugin
 		introStrips.tick();
 		speakers.tick();
 		biomePlayer.sweep(System.currentTimeMillis());
+		windowPortraits.sweep();
 		countSteps();
 		updateFollower();
 		greetParty();
