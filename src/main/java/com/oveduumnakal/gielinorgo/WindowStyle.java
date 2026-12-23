@@ -43,6 +43,9 @@ final class WindowStyle
 	/** How much of the row's text colour shows in the empty part of the lead row's experience bar. */
 	static final double LEAD_TRACK = 0.28;
 
+	/** How far the solid look lifts a move's outline from its body colour to its light one, so it reads on grey. */
+	private static final double FLAT_OUTLINE_LIGHT = 0.25;
+
 	private static volatile WashSource shared = WashSource.NONE;
 
 	/** How much of the button's height an X takes. */
@@ -738,6 +741,12 @@ final class WindowStyle
 
 	private void chipBody(Graphics2D g, Shape shape, boolean accent, WindowDepth.Pane pane)
 	{
+		chipBody(g, shape, accent, color(ThemeColor.PANEL_BORDER), pane);
+	}
+
+	/** Paints a chip; the edge is the colour of the solid look's thin border, which the glass look does not draw. */
+	private void chipBody(Graphics2D g, Shape shape, boolean accent, Color edge, WindowDepth.Pane pane)
+	{
 		depth.under(g, WindowDepth.Element.CHIP, shape, pane);
 		if (theme.glass())
 		{
@@ -748,7 +757,7 @@ final class WindowStyle
 			g.setColor(color(accent ? ThemeColor.CHIP_ACCENT : ThemeColor.CHIP));
 			g.fill(shape);
 			Stroke saved = g.getStroke();
-			g.setColor(color(ThemeColor.PANEL_BORDER));
+			g.setColor(edge);
 			g.setStroke(new BasicStroke(Math.max(1f, metrics.border)));
 			g.draw(shape);
 			g.setStroke(saved);
@@ -759,7 +768,7 @@ final class WindowStyle
 
 	/**
 	 * Paints a move's pill: a raised chip whose metal outline has the colours of the kind of attack. The solid look
-	 * paints a plain chip.
+	 * paints a flat chip with a thin border in that colour.
 	 *
 	 * @param g the graphics
 	 * @param shape the pill's outline
@@ -782,13 +791,25 @@ final class WindowStyle
 	{
 		if (!theme.glass())
 		{
-			chipBody(g, shape, false, pane);
+			chipBody(g, shape, false, flatOutline(outline), pane);
 			return;
 		}
 
 		depth.under(g, WindowDepth.Element.CHIP, shape, pane);
 		GlassStyle.chip(g, shape, this, false, outline);
 		depth.over(g, WindowDepth.Element.CHIP, shape, pane);
+	}
+
+	/**
+	 * Gives the one colour a move's outline has in the solid look, which has no metal: its body colour, lifted a
+	 * little towards its light one.
+	 *
+	 * @param outline the three colours (light, middle, dark) of the outline, from {@link GlassTokens}
+	 * @return the colour of the thin border
+	 */
+	static Color flatOutline(Color[] outline)
+	{
+		return WindowTheme.mix(outline[1], outline[0], FLAT_OUTLINE_LIGHT);
 	}
 
 	/**
