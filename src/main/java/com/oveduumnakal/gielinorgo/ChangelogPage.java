@@ -125,7 +125,7 @@ final class ChangelogPage
 		st.panel(g, new Rectangle2D.Double(body.x, body.y, body.width, body.height));
 		Rectangle back = backBox(st, body);
 		Rectangle2D shape = new Rectangle2D.Double(back.x, back.y, back.width, back.height);
-		st.closeButton(g, shape, ctx.hoverOf(ID_BACK), ctx.pressOf(ID_BACK));
+		st.closeButton(g, shape, ctx.buttonHover(ID_BACK), ctx.buttonPress(ID_BACK));
 		if (ctx.focused && ID_BACK.equals(ctx.highlight))
 			st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, shape));
 
