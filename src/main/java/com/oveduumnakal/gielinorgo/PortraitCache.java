@@ -260,13 +260,13 @@ final class PortraitCache
 	 *
 	 * @param key the picture's key
 	 * @param nowMs the time in milliseconds
-	 * @param mode the motion mode
+	 * @param mode the motion mode; a reader without fades is given none, and it is left for the readers that have them
 	 * @return the build-up, or null for none
 	 */
 	private Build building(String key, long nowMs, MotionMode mode)
 	{
 		Build build = builds.get(key);
-		if (build == null)
+		if (build == null || !mode.fades())
 			return null;
 
 		boolean done;
@@ -279,10 +279,10 @@ final class PortraitCache
 				done = strip == null ? nowMs - build.asked >= BUILD_WAIT : nowMs - build.asked >= BUILD_KEPT;
 		}
 
-		if (done || !mode.fades() || !buildUp.getAsBoolean())
+		if (done || !buildUp.getAsBoolean())
 		{
 			builds.remove(key, build);
-			arrived.put(key, build.start >= 0 || !mode.fades() ? -1L : nowMs);
+			arrived.put(key, build.start >= 0 ? -1L : nowMs);
 			return null;
 		}
 
