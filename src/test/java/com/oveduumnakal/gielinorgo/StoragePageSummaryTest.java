@@ -124,13 +124,15 @@ public class StoragePageSummaryTest
 	}
 
 	@Test
-	public void theHealthBarOfTheSummaryIsInTheCreaturesHealthColour()
+	public void theHealthBarOfTheSummaryIsHealthGreenHoweverHurtTheCreatureIs()
 	{
-		assertTrue(statsPixels(1.0, ThemeColor.HP_FILL) > 0);
-		assertTrue(statsPixels(0.35, ThemeColor.HP_WARNING) > 0);
-		assertEquals(0, statsPixels(0.35, ThemeColor.HP_FILL));
-		assertTrue(statsPixels(0.1, ThemeColor.HP_DANGER) > 0);
-		assertTrue("the other bars keep their colour", statsPixels(0.1, ThemeColor.XP_FILL) > 0);
+		for (double health : new double[] {1.0, 0.35, 0.1, 0.0})
+		{
+			assertTrue(statsPixels(health, ThemeColor.HP_FILL) > 0);
+			assertEquals(0, statsPixels(health, ThemeColor.HP_WARNING));
+			assertEquals(0, statsPixels(health, ThemeColor.HP_DANGER));
+			assertTrue("the other bars keep their colour", statsPixels(health, ThemeColor.XP_FILL) > 0);
+		}
 	}
 
 	private static void chooseYes(PartyRig rig)

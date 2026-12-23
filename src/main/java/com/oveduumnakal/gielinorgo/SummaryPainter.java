@@ -23,9 +23,9 @@ import java.util.List;
  * Stats box, the Nature box with the bond hearts under it, and the Moves box; the action buttons run along the foot.
  * The words come from {@link SummaryContent} and the boxes from {@link SummaryLayout}. In full motion the portrait
  * grows out of the row it was opened from, the stat bars fill one after another and the move pills pop in one by
- * one; in the other modes everything is simply there. The health bar is as long as the creature's health roll and
- * takes the health colour of its Party row, so a hurt creature's turns amber, then red. All text is drawn through
- * {@link PageText}. Holds no RuneLite types.
+ * one; in the other modes everything is simply there. The health bar is as long as the creature's health roll, like
+ * the other stat bars, and always in the health green, since it says nothing about the health it has now. All text is
+ * drawn through {@link PageText}. Holds no RuneLite types.
  */
 final class SummaryPainter
 {
@@ -285,9 +285,6 @@ final class SummaryPainter
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		List<SummaryContent.BarLine> bars = content.bars();
-		double health = content.row()
-			.view()
-			.hpFraction();
 		long fillMs = ctx.mode.moveMs(WindowTimes.SUMMARY_GROW);
 		int labelW = sm.stringWidth("Attack");
 		int valueW = Math.max(sm.stringWidth("100%"), sm.stringWidth("+5"));
@@ -308,7 +305,7 @@ final class SummaryPainter
 			Rectangle2D bar = new Rectangle2D.Double(barX, row.y + (row.height - barH) / 2.0, barW, barH);
 			double fill = line.fraction() * Easing.OUT_CUBIC.apply(t);
 			if (barW > 0 && i == 0)
-				st.bar(g, bar, fill, WindowStyle.hpColor(health), ThemeColor.HP_TRACK);
+				st.bar(g, bar, fill, ThemeColor.HP_FILL, ThemeColor.HP_TRACK);
 			else if (barW > 0)
 				st.xpBar(g, bar, fill);
 		}
