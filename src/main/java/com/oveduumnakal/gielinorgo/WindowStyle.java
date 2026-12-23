@@ -16,6 +16,7 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -1024,24 +1025,51 @@ final class WindowStyle
 	}
 
 	/**
-	 * Draws the ring around what has keyboard focus.
+	 * Draws the ring around what has keyboard focus or is highlighted: white on the outline with a thin dark line
+	 * outside it, the same in every look (#729).
 	 *
 	 * @param g the graphics
 	 * @param shape the outline to ring
 	 */
 	void focusRing(Graphics2D g, Shape shape)
 	{
-		focusRing(g, shape, ThemeColor.FOCUS_RING);
+		float white = ringWhite();
+		float dark = ringDark();
+		Area edge = new Area(new BasicStroke(white + 2 * dark).createStrokedShape(shape));
+		edge.subtract(new Area(shape));
+		Stroke stroke = g.getStroke();
+		g.setColor(color(ThemeColor.FOCUS_RING_EDGE));
+		g.fill(edge);
+		g.setColor(color(ThemeColor.FOCUS_RING));
+		g.setStroke(new BasicStroke(white));
+		g.draw(shape);
+		g.setStroke(stroke);
+	}
+
+	/** @return how far {@link #focusRing} reaches outside the outline it rings, in pixels, rounded up */
+	int ringReach()
+	{
+		return (int) Math.ceil(ringWhite() / 2f + ringDark());
+	}
+
+	private float ringWhite()
+	{
+		return Math.max(2f, metrics.border);
+	}
+
+	private float ringDark()
+	{
+		return Math.max(1f, Math.round(ringWhite() / 2f));
 	}
 
 	/**
-	 * Draws a ring around what has keyboard focus, in a colour of the caller's choice.
+	 * Draws a coloured ring around one of several things that is picked out.
 	 *
 	 * @param g the graphics
 	 * @param shape the outline to ring
 	 * @param ring the colour name of the ring
 	 */
-	void focusRing(Graphics2D g, Shape shape, ThemeColor ring)
+	void pickedRing(Graphics2D g, Shape shape, ThemeColor ring)
 	{
 		if (theme.glass())
 		{

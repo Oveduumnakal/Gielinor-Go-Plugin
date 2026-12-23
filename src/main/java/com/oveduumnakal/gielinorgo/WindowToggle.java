@@ -261,7 +261,7 @@ final class WindowToggle extends Overlay
 		double strength = 0.55 + 0.45 * pulse;
 		g.setColor(WindowTheme.fade(look.color(ThemeColor.ACCENT), strength));
 		g.fill(new Ellipse2D.Double(SIZE - DOT_PX - 1, 1, DOT_PX, DOT_PX));
-		g.setColor(look.color(ThemeColor.FOCUS_RING));
+		g.setColor(look.color(ThemeColor.MARKER));
 		g.setStroke(new BasicStroke(1.5f));
 		g.draw(new Ellipse2D.Double(SIZE - DOT_PX - 1, 1, DOT_PX, DOT_PX));
 	}

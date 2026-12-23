@@ -122,7 +122,7 @@ final class StyleChart
 				Point2D from = corners[before];
 				double x = from.getX() + (at.getX() - from.getX()) * blend;
 				double y = from.getY() + (at.getY() - from.getY()) * blend;
-				style.focusRing(g, new Ellipse2D.Double(x - icon * 0.62, y - icon * 0.62, icon * 1.24, icon * 1.24),
+				style.pickedRing(g, new Ellipse2D.Double(x - icon * 0.62, y - icon * 0.62, icon * 1.24, icon * 1.24),
 					ThemeColor.ACCENT);
 			}
 

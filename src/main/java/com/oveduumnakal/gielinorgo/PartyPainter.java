@@ -103,7 +103,8 @@ final class PartyPainter
 	void paint(Graphics2D g, PageContext ctx, PartyLayout layout, boolean invited)
 	{
 		Shape savedClip = g.getClip();
-		g.clipRect(ctx.body.x, ctx.body.y, ctx.body.width, ctx.body.height);
+		int reach = ctx.style.ringReach();
+		g.clipRect(ctx.body.x - reach, ctx.body.y - reach, ctx.body.width + 2 * reach, ctx.body.height + 2 * reach);
 		PanelState state = ctx.snapshot.state();
 		List<CreatureView> team = state == null ? Collections.emptyList() : state.team();
 		if (!team.isEmpty())
@@ -153,8 +154,7 @@ final class PartyPainter
 			Rectangle row = layout.rows[Math.max(0, Math.min(PartyLayout.SLOTS - 1, whole))];
 			int near = Math.max(0, Math.min(PartyLayout.SLOTS - 1, (int) Math.round(at)));
 			double x = row.x + motion.nudge(near, ctx.now) * st.metrics().nudge;
-			st.focusRing(g, st.outline(WindowStyle.Kind.ROW, new Rectangle2D.Double(x, y, row.width, row.height)),
-				ThemeColor.PARTY_HIGHLIGHT);
+			st.focusRing(g, st.outline(WindowStyle.Kind.ROW, new Rectangle2D.Double(x, y, row.width, row.height)));
 		}
 
 		lead(g, ctx, layout);
@@ -177,7 +177,7 @@ final class PartyPainter
 		Rectangle row = layout.rows[0];
 		double bob = Loop.wave(ctx.mode, ctx.now, WindowTimes.LEAD_BOB, 0) * 2.0 * st.scale();
 		double size = Math.max(6, layout.arrow.width - 2);
-		g.setColor(st.color(ThemeColor.FOCUS_RING));
+		g.setColor(st.color(ThemeColor.MARKER));
 		g.fill(Icons.arrow(layout.arrow.x + 1 + bob + 1, row.y + row.height / 2.0, size));
 	}
 

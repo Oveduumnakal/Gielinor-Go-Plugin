@@ -56,15 +56,12 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void thePartyHighlightDiffersFromTheSelectionAndTheLeadColours()
+	public void everyLookHasTheSameWhiteRingWithADarkEdge()
 	{
 		for (WindowTheme theme : WindowTheme.values())
 		{
-			int ring = theme.color(ThemeColor.PARTY_HIGHLIGHT).getRGB() & 0xFFFFFF;
-			assertNotEquals(theme.toString(), theme.color(ThemeColor.SELECTION).getRGB() & 0xFFFFFF, ring);
-			assertNotEquals(theme.toString(), theme.color(ThemeColor.FOCUS_RING).getRGB() & 0xFFFFFF, ring);
-			assertNotEquals(theme.toString(), theme.color(ThemeColor.LEAD_ROW).getRGB() & 0xFFFFFF, ring);
-			assertNotEquals(theme.toString(), theme.color(ThemeColor.LEAD_BORDER).getRGB() & 0xFFFFFF, ring);
+			assertEquals(theme.toString(), 0xFFFFFFFF, theme.color(ThemeColor.FOCUS_RING).getRGB());
+			assertEquals(theme.toString(), 0xFF101010, theme.color(ThemeColor.FOCUS_RING_EDGE).getRGB());
 		}
 	}
 
