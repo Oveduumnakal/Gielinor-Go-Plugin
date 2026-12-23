@@ -78,9 +78,15 @@ final class BagText
 
 	/**
 	 * @param type the jar
-	 * @return the jar's tooltip: its catch chance and where it is found
+	 * @param count how many the player owns
+	 * @return the jar's tooltip: its name and count, its catch chance and where it is found
 	 */
-	static String jarTip(JarType type)
+	static String jarTip(JarType type, int count)
+	{
+		return type.label() + " jar  x" + count + "\n" + odds(type);
+	}
+
+	private static String odds(JarType type)
 	{
 		if (!type.specialty())
 			return "x" + String.format(Locale.ROOT, "%.1f", type.bonus()) + " catch chance\n"

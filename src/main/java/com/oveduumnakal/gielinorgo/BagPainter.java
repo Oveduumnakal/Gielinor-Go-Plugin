@@ -137,7 +137,7 @@ final class BagPainter
 		List<JarType> shown = BagText.jarsShown(state);
 		for (int i = 0; i < shown.size() && i < layout.jarCells.length; i++)
 			hits.add(new Hit(jarId(i), Hit.Kind.BUTTON, layout.jarCells[i], order++, true,
-				BagText.jarTip(shown.get(i))));
+				BagText.jarTip(shown.get(i), count(state.jars(), shown.get(i)))));
 
 		int used = state.tracker().count(TrackerView.Kind.EGG);
 		for (int i = 0; i < layout.eggRows.length; i++)
@@ -249,9 +249,9 @@ final class BagPainter
 	/** Draws the switch of the automatic choice, lit while it is on. */
 	private void autoButton(Graphics2D g, PageContext ctx, BagLayout layout, PanelState state)
 	{
-		Shape shape = ctx.style.outline(WindowStyle.Kind.CHIP, rect(layout.autoButton));
+		Shape shape = ctx.style.outline(WindowStyle.Kind.BUTTON, rect(layout.autoButton));
 		ctx.style.button(g, rect(layout.autoButton), BagText.autoLabel(state.autoJar()), state.autoJar(), false,
-			ctx.hoverOf(ID_AUTO), ctx.pressOf(ID_AUTO));
+			ctx.buttonHover(ID_AUTO), ctx.buttonPress(ID_AUTO));
 		if (ctx.focused && ID_AUTO.equals(ctx.highlight))
 			ctx.style.focusRing(g, shape);
 	}
