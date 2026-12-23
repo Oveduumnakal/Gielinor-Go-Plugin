@@ -303,7 +303,7 @@ final class BattleDemoPainter
 				turned.rotate(Math.PI / 2, left + COPY_SIDE / 2, top + COPY_SIDE * 0.65);
 
 			if (frame.caught > 0)
-				turned.setComposite(AlphaComposite.SrcOver.derive((float) (1.0 - frame.caught)));
+				PageContext.fade(turned, 1.0 - frame.caught);
 
 			if (image != null && size > 0)
 			{
@@ -567,7 +567,7 @@ final class BattleDemoPainter
 			long left = BattleDemo.LINE_MS - line.age;
 			float alpha = left >= LINE_FADE_MS ? 1f : Math.max(0f, left / (float) LINE_FADE_MS);
 			Graphics2D t = (Graphics2D) g.create();
-			t.setComposite(AlphaComposite.SrcOver.derive(alpha));
+			PageContext.fade(t, alpha);
 			t.setFont(font);
 			t.setColor(Color.BLACK);
 			t.drawString(line.text, (float) x + 1, (float) y + 1);
@@ -771,7 +771,7 @@ final class BattleDemoPainter
 			Graphics2D b = (Graphics2D) g.create();
 			b.translate(x, y);
 			b.scale(scale, scale);
-			b.setComposite(AlphaComposite.SrcOver.derive((float) frame.box));
+			PageContext.fade(b, frame.box);
 			new BattleControlsPainter((words, width, height, room) ->
 			{
 			}).paint(b, style, model, layout);

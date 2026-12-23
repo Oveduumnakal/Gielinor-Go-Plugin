@@ -4,6 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.image.BufferedImage;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -340,5 +341,20 @@ public class BagPageTest
 			BagText.jarTip(JarType.BRONZE, 31));
 		for (JarType type : JarType.values())
 			assertTrue(type.name(), BagText.jarTip(type, 0).startsWith(type.label() + " jar  x0\n"));
+	}
+
+	@Test
+	public void emptyJarsAndItemsFadeWithThePageWhenTheWindowCloses()
+	{
+		PartyRig rig = new PartyRig();
+		rig.width = 765;
+		rig.height = 497;
+		rig.motion = MotionMode.FULL;
+		rig.publish(state(2, false), true);
+		rig.open();
+		rig.shell.showTab(WindowTab.BAG, rig.now);
+		rig.paint();
+
+		CollectionPageTest.assertNothingOutlastsTheFade(rig);
 	}
 }

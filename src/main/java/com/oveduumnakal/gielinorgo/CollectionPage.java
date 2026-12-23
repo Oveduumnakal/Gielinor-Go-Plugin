@@ -4,7 +4,6 @@
  */
 package com.oveduumnakal.gielinorgo;
 
-import java.awt.AlphaComposite;
 import java.awt.Composite;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -712,9 +711,7 @@ final class CollectionPage
 		boolean star = featured.contains(Species.keyFor(entry.name()));
 		String name = (star ? "* " : "") + (known ? entry.name() : "???");
 		ThemeColor ink = WindowStyle.rowText(chosen);
-		Composite saved = g.getComposite();
-		if (!known && !chosen)
-			g.setComposite(AlphaComposite.SrcOver.derive((float) UNSEEN_ALPHA));
+		Composite saved = PageContext.fade(g, !known && !chosen ? UNSEEN_ALPHA : 1.0);
 
 		text.draw(g, name, new Rectangle(line.x + swatchW, line.y, line.width - swatchW - rightW, line.height),
 			small, ink, PageText.Align.LEFT);
