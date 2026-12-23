@@ -283,6 +283,8 @@ A Creature Log, daily tasks and daily events give you goals.
   of its build into 0.4 seconds, glow and all. (#571)
 - **Notice build time.** In a Shard look a long notice now takes longer to build up than a short one, so the shards
   spread at the same speed over both. (#570)
+- **Pages fold away.** In a Shard look, switching tabs clears the old page from the tab you clicked, with the new page
+  building close behind it. (#568)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

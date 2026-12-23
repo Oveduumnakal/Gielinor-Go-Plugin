@@ -144,6 +144,46 @@ public class UiRevealTest
 	}
 
 	@Test
+	public void aHeldPartClearsFromTheSourceOutward()
+	{
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
+		Rectangle2D area = new Rectangle2D.Double(0, 0, 200, 140);
+		Point2D source = new Point2D.Double(0, 0);
+		UiReveal reveal = new UiReveal();
+		BufferedImage untouched = canvas();
+		Graphics2D first = untouched.createGraphics();
+		reveal.clear(first, area, source, 0.5);
+		reveal.hold(first, style, area, (layer, st) ->
+		{
+			layer.setColor(FILL);
+			layer.fillRect(0, 0, 200, 140);
+		});
+		first.dispose();
+		assertEquals("holding shows nothing", 0, untouched.getRGB(100, 70) >>> 24);
+
+		BufferedImage whole = cleared(reveal, area, source, 0.0);
+		BufferedImage half = cleared(reveal, area, source, 0.5);
+		BufferedImage none = cleared(reveal, area, source, 1.0);
+		assertEquals(FILL.getRGB(), whole.getRGB(5, 5));
+		assertEquals("the corner at the source goes first", 0, half.getRGB(5, 5) >>> 24);
+		assertEquals("the far corner is still there", FILL.getRGB(), half.getRGB(195, 135));
+		assertEquals(0, none.getRGB(195, 135) >>> 24);
+		BufferedImage resized = cleared(reveal, new Rectangle2D.Double(0, 0, 150, 100), source, 0.0);
+		assertEquals("a part of another size is not shown", 0, resized.getRGB(50, 50) >>> 24);
+		reveal.release();
+		assertEquals(0, cleared(reveal, area, source, 0.0).getRGB(5, 5) >>> 24);
+	}
+
+	private static BufferedImage cleared(UiReveal reveal, Rectangle2D area, Point2D source, double gone)
+	{
+		BufferedImage image = canvas();
+		Graphics2D g = image.createGraphics();
+		reveal.clear(g, area, source, gone);
+		g.dispose();
+		return image;
+	}
+
+	@Test
 	public void theGlowIsTheTrianglesOwnColourLighter()
 	{
 		Color glow = UiReveal.glow(FILL.getRGB() & 0xFFFFFF);
