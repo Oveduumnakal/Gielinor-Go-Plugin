@@ -76,7 +76,7 @@ final class PortraitFrame
 		g.setColor(style.color(ThemeColor.PORTRAIT_BACKDROP));
 		g.fill(clip);
 		creature(g, pictures, row, box, clip, bob, now, mode, idle);
-		border(g, style, row, box, clip, now, mode);
+		border(g, style, row, box, clip, skew, now, mode);
 	}
 
 	/**
@@ -110,7 +110,7 @@ final class PortraitFrame
 		}
 
 		creature(g, pictures, row, box, clip, bob, now, mode, null);
-		border(g, style, row, box, clip, now, mode);
+		border(g, style, row, box, clip, skew, now, mode);
 	}
 
 	private static void creature(Graphics2D g, PortraitCache pictures, RowModel row, Rectangle2D box, Shape clip,
@@ -168,13 +168,13 @@ final class PortraitFrame
 	 * @param row the creature's row
 	 * @param box the portrait box
 	 * @param clip its slanted shape
+	 * @param skew how far the clip's sides lean, in pixels, which the gold frame leans too
 	 * @param now the time in milliseconds
 	 * @param mode the motion mode
 	 */
-	static void border(Graphics2D g, WindowStyle style, RowModel row, Rectangle2D box, Shape clip, long now,
-		MotionMode mode)
+	static void border(Graphics2D g, WindowStyle style, RowModel row, Rectangle2D box, Shape clip, double skew,
+		long now, MotionMode mode)
 	{
-		double skew = style.metrics().slant / 2.0;
 		if (row.gilded() && mode.loops())
 		{
 			Shape saved = g.getClip();
