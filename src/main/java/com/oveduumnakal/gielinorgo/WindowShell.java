@@ -55,7 +55,10 @@ final class WindowShell
 	private static final double DOUBLE_CLICK_PX = 8;
 
 	/** How far behind the old page the new one builds after a tab switch, as a share of a page's build time. */
-	static final double PAGE_LAG = 0.3;
+	static final double PAGE_LAG = 0.1;
+
+	/** How long the old page takes to clear away after a tab switch, as a share of a page's build time. */
+	static final double LEAVE_SHARE = 0.7;
 
 	private static final String TAB_BAR = "tabBar";
 	private static final String PREVIEW_NOTE = "This window is a preview: the pages come soon.";
@@ -1247,9 +1250,14 @@ final class WindowShell
 			Point2D source = from == null ? new Point2D.Double(body.getCenterX(), body.y)
 				: new Point2D.Double(from.getCenterX(), from.getMaxY());
 			if (built >= 1.0)
+			{
 				dropLeaving();
+			}
 			else if (leaving != null)
-				paintLeaving(g, shown, mode, nowMs, source, (double) (nowMs - tabMs) / buildMs);
+			{
+				double gone = (nowMs - tabMs) / (LEAVE_SHARE * buildMs);
+				paintLeaving(g, shown, mode, nowMs, source, UiReveal.HEAD_START + (1.0 - UiReveal.HEAD_START) * gone);
+			}
 
 			WindowStyle plain = style;
 			pageReveal.paint(g, style, rect(body), source, built, (layer, st) ->

@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -71,6 +72,29 @@ public class StoragePageSummaryTest
 		rig.click(StoragePage.rowId(place), MouseEvent.BUTTON3);
 		rig.key(KeyEvent.VK_DOWN);
 		rig.key(KeyEvent.VK_ENTER);
+	}
+
+	/** The colour a button is filled with, read left of its label, where no text is drawn. */
+	private static int fill(PartyRig rig, BufferedImage picture, int place)
+	{
+		Rectangle button = rig.hit(WindowPages.summaryButtonId(place)).bounds();
+		return picture.getRGB(button.x + button.width / 8, button.y + button.height / 2);
+	}
+
+	@Test
+	public void backLooksLikeTheOtherButtonsOnBothSummaries()
+	{
+		PartyRig stored = page(stored(3));
+		openSummary(stored, 1);
+		BufferedImage picture = stored.paint();
+		assertEquals(fill(stored, picture, 1), fill(stored, picture, 0));
+
+		PartyRig team = page(stored(3));
+		team.shell.showTab(WindowTab.PARTY, team.now);
+		team.paint();
+		team.click(WindowPages.rowId(0));
+		picture = team.paint();
+		assertEquals(fill(team, picture, 1), fill(team, picture, 0));
 	}
 
 	private static void chooseYes(PartyRig rig)
