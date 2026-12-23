@@ -122,7 +122,7 @@ public class BattlePageTest
 		assertEquals("Lumbridge", here.text());
 		assertEquals("Here", here.status());
 		assertEquals("", here.tip());
-		assertEquals("Challenge", label(here, 2, 0));
+		assertEquals("its button is in the row at the top", 2, here.items().size());
 		assertEquals("First win: 3 Iron jars", line(here, 1));
 
 		BattleBlock away = BattleModel.champion(champion("c1", "Falador", false, false));
@@ -132,7 +132,6 @@ public class BattlePageTest
 
 		BattleBlock beaten = BattleModel.champion(champion("c2", "Varrock", true, true));
 		assertEquals("Sigil", beaten.status());
-		assertEquals("Rematch", label(beaten, 2, 0));
 
 		ChampionView gold = champion("c3", "Draynor", true, false).withRematch("Goblin 40, Cow 41", true,
 			"Reward ready");
@@ -152,6 +151,119 @@ public class BattlePageTest
 		assertEquals("Go to City 0 to challenge its champion", rig.hit(BattleModel.CARD_PREFIX + "champion:c0")
 			.tip());
 		assertTrue(words(rig).contains("CITY CHAMPIONS  1 / 3 sigils"));
+	}
+
+	@Test
+	public void inACityItsChampionHasARowAtTheTopWithTheOnlyButton()
+	{
+		PartyRig rig = page(state(PartyRig.team(2), champions(8, 5), EliteView.NONE, RivalView.NONE),
+			FriendsState.none(), 535, 348);
+		List<BattleBlock> blocks = rig.pages.battlePage().blocks();
+
+		assertEquals("YOU ARE IN CITY 5", blocks.get(0).text());
+		assertEquals("Champion of City 5", blocks.get(1).text());
+		assertTrue("in view without scrolling", rig.ids().contains(BattleModel.CHAMPION_PREFIX + "c5"));
+		long buttons = blocks.stream()
+			.flatMap(block -> block.items().stream())
+			.flatMap(item -> item.buttons().stream())
+			.filter(button -> button.id().startsWith(BattleModel.CHAMPION_PREFIX))
+			.count();
+		assertEquals(1, buttons);
+		assertTrue(words(rig).contains("Lv 4 to 7 · Not beaten"));
+	}
+
+	@Test
+	public void outsideAChampionsCityThereIsNoRow()
+	{
+		PartyRig rig = page(state(PartyRig.team(2), champions(8, -1), EliteView.NONE, RivalView.NONE),
+			FriendsState.none(), 765, 497);
+
+		String first = rig.pages.battlePage()
+			.blocks()
+			.get(0)
+			.text();
+		assertTrue(first.startsWith("CITY CHAMPIONS"));
+		assertTrue(rig.ids().stream().noneMatch(id -> id.startsWith(BattleModel.CHAMPION_PREFIX)));
+	}
+
+	@Test
+	public void theRowSaysHowFarTheChampionIsBeatenAndWhichTeamWaits()
+	{
+		BattleBlock fresh = BattleModel.localChampion(champion("c0", "Lumbridge", false, true));
+		assertEquals("Lv 4 to 7 · Not beaten", line(fresh, 0));
+		assertEquals("Challenge", label(fresh, 1, 0));
+		assertEquals(BattleBlock.Sigil.LOCKED, fresh.sigil());
+
+		BattleBlock beaten = BattleModel.localChampion(champion("c0", "Lumbridge", true, true));
+		assertEquals("Lv 4 to 7 · Sigil won", line(beaten, 0));
+		assertEquals("Rematch", label(beaten, 1, 0));
+
+		ChampionView rematch = champion("c0", "Lumbridge", true, true).withRematch("Goblin 54, Cow 54", true,
+			"Reward ready");
+		BattleBlock gold = BattleModel.localChampion(rematch);
+		assertEquals("Lv 54 · Gold sigil", line(gold, 0));
+		assertEquals("Rematch", label(gold, 1, 0));
+	}
+
+	@Test
+	public void theRowsButtonStaysPressableSoTheGameCanSayWhyItRefuses()
+	{
+		PartyRig rig = page(state(Collections.emptyList(), champions(3, 2), EliteView.NONE, RivalView.NONE),
+			FriendsState.none(), 765, 497);
+
+		assertTrue(rig.hit(BattleModel.CHAMPION_PREFIX + "c2").enabled());
+		rig.click(BattleModel.CHAMPION_PREFIX + "c2");
+
+		assertEquals(Collections.singletonList("challenge c2"), rig.calls);
+	}
+
+	@Test
+	public void theKeysReachTheRowsButton()
+	{
+		PartyRig rig = simple(champions(3, 2), EliteView.NONE);
+
+		for (int i = 0; i < 12 && !(BattleModel.CHAMPION_PREFIX + "c2").equals(rig.shell.focus().highlight()); i++)
+			rig.key(KeyEvent.VK_DOWN);
+
+		rig.key(KeyEvent.VK_ENTER);
+
+		assertEquals(Collections.singletonList("challenge c2"), rig.calls);
+	}
+
+	@Test
+	public void theFriendsComeLastWhenAloneAndFirstWithAFriend()
+	{
+		PanelState state = state(PartyRig.team(1), champions(3, 2), EliteView.NONE, RivalView.NONE);
+
+		List<BattleBlock> alone = BattleModel.build(state, new FriendsState(true, Collections.emptyList()));
+		assertEquals(BattleModel.NOBODY_TEXT, alone.get(alone.size() - 1).text());
+		assertEquals("FRIENDS", alone.get(alone.size() - 2).text());
+
+		List<BattleBlock> together = BattleModel.build(state, friendsWithOffer());
+		assertEquals("YOU ARE IN CITY 2", together.get(0).text());
+		assertEquals("FRIENDS  2", together.get(2).text());
+		assertEquals(BattleModel.HINT_TEXT, together.get(3).text());
+	}
+
+	@Test
+	public void aLeaguesArrowKeepsItsTooltipAndWorksFromTheKeys()
+	{
+		PanelState panel = state(PartyRig.team(1), champions(2, -1), EliteView.NONE, RivalView.NONE)
+			.withLeagues(Arrays.asList(
+				new LeagueView("east", "East", champions(2, -1), EliteView.NONE, true),
+				new LeagueView("west", "West", champions(2, -1), EliteView.NONE, false)));
+		PartyRig rig = page(panel, FriendsState.none(), 765, 497);
+		String west = BattleModel.LEAGUE_PREFIX + "west";
+		assertEquals("Show the West league", rig.hit(west).tip());
+
+		for (int i = 0; i < 20 && !west.equals(rig.shell.focus().highlight()); i++)
+			rig.key(KeyEvent.VK_DOWN);
+
+		rig.key(KeyEvent.VK_ENTER);
+
+		assertEquals("Hide the West league", rig.hit(west).tip());
+		assertFalse(words(rig).contains("Hide"));
+		assertTrue(rig.calls.isEmpty());
 	}
 
 	@Test

@@ -11,9 +11,9 @@ import java.util.List;
 
 /**
  * One piece of the Battle page's scrolling column: a section heading, a note under it, or a card. A card has a title
- * with a short status beside it, a stripe down its left edge, lines of text and rows of buttons. The blocks hold only
- * words, colours and hit ids; {@link BattleLayout} places them and {@link BattlePage} paints them. Immutable. Holds no
- * RuneLite types.
+ * with a short status beside it, a stripe down its left edge, lines of text and rows of buttons; an inline card has
+ * its one button at the right of its words instead. The blocks hold only words, colours and hit ids;
+ * {@link BattleLayout} places them and {@link BattlePage} paints them. Immutable. Holds no RuneLite types.
  */
 final class BattleBlock
 {
@@ -53,6 +53,8 @@ final class BattleBlock
 		private final String label;
 		private final boolean enabled;
 		private final String tip;
+		private final boolean arrow;
+		private final boolean open;
 
 		/**
 		 * Makes a button.
@@ -64,10 +66,42 @@ final class BattleBlock
 		 */
 		Btn(String id, String label, boolean enabled, String tip)
 		{
+			this(id, label, enabled, tip, false, false);
+		}
+
+		private Btn(String id, String label, boolean enabled, String tip, boolean arrow, boolean open)
+		{
 			this.id = id;
 			this.label = label;
 			this.enabled = enabled;
 			this.tip = tip;
+			this.arrow = arrow;
+			this.open = open;
+		}
+
+		/**
+		 * Makes a small button that shows an arrow and no words, for opening and closing a list.
+		 *
+		 * @param id the hit id
+		 * @param open whether the list is open, so the arrow points down and not right
+		 * @param tip the tooltip, which says what a press does
+		 * @return the button
+		 */
+		static Btn arrow(String id, boolean open, String tip)
+		{
+			return new Btn(id, "", true, tip, true, open);
+		}
+
+		/** @return whether the button shows an arrow and no words */
+		boolean isArrow()
+		{
+			return arrow;
+		}
+
+		/** @return whether an arrow button's list is open */
+		boolean open()
+		{
+			return open;
 		}
 
 		/** @return the hit id */
@@ -172,15 +206,16 @@ final class BattleBlock
 	private final List<Item> items;
 	private final Sigil sigil;
 	private final String city;
+	private final boolean inline;
 
 	private BattleBlock(Kind kind, String text, String status, ThemeColor statusColor, ThemeColor stripe, String tip,
 		String id, List<Item> items)
 	{
-		this(kind, text, status, statusColor, stripe, tip, id, items, Sigil.NONE, "");
+		this(kind, text, status, statusColor, stripe, tip, id, items, Sigil.NONE, "", false);
 	}
 
 	private BattleBlock(Kind kind, String text, String status, ThemeColor statusColor, ThemeColor stripe, String tip,
-		String id, List<Item> items, Sigil sigil, String city)
+		String id, List<Item> items, Sigil sigil, String city, boolean inline)
 	{
 		this.kind = kind;
 		this.text = text;
@@ -192,6 +227,7 @@ final class BattleBlock
 		this.items = Collections.unmodifiableList(new ArrayList<>(items));
 		this.sigil = sigil;
 		this.city = city;
+		this.inline = inline;
 	}
 
 	/**
@@ -200,7 +236,7 @@ final class BattleBlock
 	 */
 	BattleBlock withSigil(Sigil badge)
 	{
-		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, badge, city);
+		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, badge, city, inline);
 	}
 
 	/**
@@ -210,7 +246,19 @@ final class BattleBlock
 	 */
 	BattleBlock withBadge(String champion, Sigil look)
 	{
-		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, look, champion);
+		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, look, champion, inline);
+	}
+
+	/** @return a copy of this card with its one button at the right of its words, so it is a low row */
+	BattleBlock inline()
+	{
+		return new BattleBlock(kind, text, status, statusColor, stripe, tip, id, items, sigil, city, true);
+	}
+
+	/** @return whether the card's button sits at the right of its words */
+	boolean isInline()
+	{
+		return inline;
 	}
 
 	/** @return the id of the champion whose city's badge the block shows, or an empty text */
