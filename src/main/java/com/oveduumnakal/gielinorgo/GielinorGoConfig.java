@@ -529,7 +529,7 @@ public interface GielinorGoConfig extends Config
 		keyName = "windowAnimations",
 		name = "Window animations",
 		description = "Full: the window eases open, tabs slide and icons pulse.\nReduced: only fades.\nOff: nothing"
-			+ " moves.",
+			+ " in the window moves.",
 		section = SECTION_WINDOW,
 		position = 1
 	)

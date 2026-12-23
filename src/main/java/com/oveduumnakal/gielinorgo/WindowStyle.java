@@ -163,15 +163,15 @@ final class WindowStyle
 
 	/**
 	 * Gives the colour that text of a plain colour, such as a rarity's, is written in: lightened in the glass looks
-	 * when it is too weak over a bright scene. Rare's blue is kept as it is: made lighter it looks like Epic's purple
-	 * to a player who cannot see green.
+	 * when it is too weak over a bright scene. Where a rarity is written in its colour, the word says which it is, so
+	 * Rare and Epic may come out alike once lightened (#725).
 	 *
 	 * @param color the colour, one that is meant for a dark surface
 	 * @return the colour for text
 	 */
 	Color textColor(Color color)
 	{
-		if (!theme.glass() || color.equals(Rarity.RARE.color()))
+		if (!theme.glass())
 			return color;
 
 		return GlassStyle.readable(color, color(ThemeColor.WINDOW));

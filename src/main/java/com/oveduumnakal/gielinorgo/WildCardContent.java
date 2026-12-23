@@ -18,6 +18,9 @@ final class WildCardContent
 	/** The line a knocked-out creature adds. */
 	static final String KNOCKED_OUT_LINE = "Knocked out: 1.5x as easy to catch";
 
+	/** The line under the odds that warns that a creature can flee, with {@link CatchRules#FLEE_CHANCE} in it. */
+	static final String FLEE_LINE = "Failed throw: " + Math.round(CatchRules.FLEE_CHANCE * 100) + "% it flees";
+
 	/** The odds line when the player has no jar. */
 	static final String NO_JARS = "No jars";
 
