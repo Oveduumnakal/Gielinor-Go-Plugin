@@ -184,7 +184,7 @@ final class PortraitFrame
 		}
 
 		if (style.theme().glass() && !row.gilded())
-			GlassStyle.borderInset(g, clip, style, 1.0);
+			GlassStyle.borderInset(g, clip, style, GlassTokens.QUIET_BORDER);
 
 		if (row.gilded())
 		{

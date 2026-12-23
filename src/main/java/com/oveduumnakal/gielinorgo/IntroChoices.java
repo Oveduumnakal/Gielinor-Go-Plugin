@@ -218,7 +218,7 @@ final class IntroChoices
 		boolean picked, IntroPage.Cast cast, PortraitCache pictures, PageText text)
 	{
 		WindowStyle st = ctx.style;
-		Shape shape = st.row(g, rect(card), picked, ctx.hoverOf(id), ctx.pressOf(id));
+		Shape shape = st.plate(g, rect(card), picked, ctx.hoverOf(id), ctx.pressOf(id));
 		Font small = st.font(WindowFonts.Face.SMALL, SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		int gap = Math.max(2, st.metrics().pad / 3);

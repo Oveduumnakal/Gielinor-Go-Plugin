@@ -708,7 +708,7 @@ final class IntroPage
 		WindowStyle st = ctx.style;
 		int pad = st.metrics().pad;
 		Rectangle box = parts.dialog;
-		st.row(g, rect(box), false, 0, 0);
+		st.plate(g, rect(box), false, 0, 0);
 		Font bold = st.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS);
 		Font regular = st.font(WindowFonts.Face.REGULAR, WindowFonts.BODY_UNITS);
 		FontMetrics bm = g.getFontMetrics(bold);

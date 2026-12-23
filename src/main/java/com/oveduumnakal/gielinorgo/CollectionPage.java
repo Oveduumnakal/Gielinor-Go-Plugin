@@ -667,7 +667,7 @@ final class CollectionPage
 	private void paintFilter(Graphics2D g, PageContext ctx, PageText text, Font small)
 	{
 		WindowStyle st = ctx.style;
-		Shape shape = st.row(g, rect(filterButton), false, ctx.hoverOf(ID_FILTER), ctx.pressOf(ID_FILTER));
+		Shape shape = st.plate(g, rect(filterButton), false, ctx.hoverOf(ID_FILTER), ctx.pressOf(ID_FILTER));
 		if (ctx.focused && ID_FILTER.equals(ctx.highlight))
 			st.focusRing(g, shape);
 
