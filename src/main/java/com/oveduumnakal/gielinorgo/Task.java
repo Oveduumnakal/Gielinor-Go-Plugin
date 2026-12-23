@@ -83,7 +83,10 @@ final class Task
 		return egg;
 	}
 
-	/** @return the words the player reads, such as {@code Catch 3 Ranged creatures} */
+	/**
+	 * @return the words the player reads, such as {@code Catch 3 Ranged}: short, because the Party tab and the pinned
+	 *         box cut a long one off
+	 */
 	String label()
 	{
 		switch (kind)
@@ -91,15 +94,15 @@ final class Task
 			case CATCH:
 				return goal == 1 ? "Catch a creature" : "Catch " + number(goal) + " creatures";
 			case CATCH_STYLE:
-				return "Catch " + number(goal) + " " + style.label() + " creatures";
+				return "Catch " + number(goal) + " " + style.label();
 			case CATCH_UNDERGROUND:
-				return "Catch a creature underground";
+				return "Catch underground";
 			case WIN_BATTLES:
 				return goal == 1 ? "Win a battle" : "Win " + number(goal) + " battles";
 			case WALK:
 				return "Walk " + number(goal) + " tiles";
 			case GAIN_XP:
-				return "Gain " + number(goal) + " XP in any skill";
+				return "Gain " + number(goal) + " XP";
 			case HATCH:
 				return "Hatch an egg";
 			default:

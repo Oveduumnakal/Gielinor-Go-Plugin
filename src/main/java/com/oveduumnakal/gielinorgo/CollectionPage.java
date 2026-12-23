@@ -450,7 +450,7 @@ final class CollectionPage
 		for (MilestoneView.Row row : view.rows())
 		{
 			if (!row.paid() && !row.family() && row.target() == view.nextTarget())
-				return "Next reward: " + row.reward() + " at " + row.label();
+				return "At " + Milestones.count(row.target()) + ": " + row.reward();
 		}
 
 		return view.nextLabel();

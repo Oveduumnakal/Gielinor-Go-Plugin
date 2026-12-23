@@ -7,6 +7,9 @@ package com.oveduumnakal.gielinorgo;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -126,10 +129,12 @@ public class TaskCalendarTest
 	public void labelsReadTheWayThePlanWritesThem()
 	{
 		assertEquals("Walk 5,000 tiles", new Task(TaskKind.WALK, 5000, null, true, 5, 0L, null).label());
-		assertEquals("Catch 3 Ranged creatures",
+		assertEquals("Catch 3 Ranged",
 			new Task(TaskKind.CATCH_STYLE, 3, CombatType.RANGED, false, 2, 0L, null).label());
+		assertEquals("Catch underground",
+			new Task(TaskKind.CATCH_UNDERGROUND, 1, null, false, 2, 0L, null).label());
 		assertEquals("Beat a City Champion", new Task(TaskKind.CHAMPION, 1, null, true, 5, 0L, null).label());
-		assertEquals("Gain 5,000 XP in any skill", new Task(TaskKind.GAIN_XP, 5000, null, false, 2, 0L, null).label());
+		assertEquals("Gain 5,000 XP", new Task(TaskKind.GAIN_XP, 5000, null, false, 2, 0L, null).label());
 	}
 
 	@Test
@@ -166,5 +171,47 @@ public class TaskCalendarTest
 		assertEquals(0L, calendar.weekOf(millis(1969, 12, 29, 0, 0, 0)));
 		assertEquals(1L, calendar.weekOf(millis(1970, 1, 5, 0, 0, 0)));
 		assertEquals(0L, calendar.weekOf(millis(1970, 1, 4, 23, 59, 59)));
+	}
+
+	@Test
+	public void noTaskNameIsCutInThePartyTabOfASmallWindow()
+	{
+		List<Task> tasks = new ArrayList<>();
+		for (TaskKind kind : TaskKind.values())
+		{
+			if (kind.weeklyGoal() > 0)
+				tasks.add(new Task(kind, kind.weeklyGoal(), null, true, 5, 0L, null));
+
+			for (CombatType style : CombatType.values())
+			{
+				if (kind.dailyGoal() > 0)
+					tasks.add(new Task(kind, kind.dailyGoal(), style, false, 2, 0L, null));
+			}
+		}
+
+		for (int[] canvas : new int[][] {{533, 347}, {640, 416}})
+		{
+			for (Task task : tasks)
+				assertWrittenWhole(task, canvas);
+		}
+	}
+
+	private static void assertWrittenWhole(Task task, int[] canvas)
+	{
+		PartyRig rig = new PartyRig();
+		rig.width = canvas[0];
+		rig.height = canvas[1];
+		TaskView.Row row = new TaskView.Row(task.label(), task.goal() - 1, task.goal(), false, "2 Iron jars",
+			task.weekly());
+		TaskView view = new TaskView(Collections.singletonList(row), 1, 7, 0L, 0L);
+		rig.publish(new PanelState(1, 0.0, 0, new EnumMap<>(JarType.class), JarType.BRONZE, 0, PartyRig.team(2),
+			Collections.emptyList(), Collections.emptyList(), 0, 0, Collections.emptyList(), Collections.emptyList(),
+			TodayView.NONE, view), true);
+		rig.open();
+		rig.drawn.clear();
+		rig.paint();
+
+		assertTrue(canvas[0] + " wide: " + task.label(),
+			rig.drawn.stream().anyMatch(drawn -> drawn.text.equals(task.label())));
 	}
 }
