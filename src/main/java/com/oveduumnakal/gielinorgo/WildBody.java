@@ -347,6 +347,7 @@ final class WildBody
 			return;
 
 		hidden = hide;
+		life.hide(hide);
 		if (hide && scene == null)
 		{
 			removeFromScene();
