@@ -290,6 +290,8 @@ A Creature Log, daily tasks and daily events give you goals.
   renaming a creature keeps its Summary open. (#318)
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
+- **Build-up at login.** In a Shard look your lead builds itself up when you log in instead of appearing at once.
+  (#602)
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
 - **Lines on the blow.** A battle line no longer floats early when the attacker is still turning before its blow.
   (#626)
