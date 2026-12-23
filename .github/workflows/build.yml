@@ -25,7 +25,7 @@ jobs:
 
       - name: Deprecation report
         run: |
-          ./gradlew compileJava --rerun-tasks > compile.log 2>&1 || true
+          ./gradlew compileJava compileTestJava --rerun-tasks > compile.log 2>&1 || true
           {
             echo "### Deprecation warnings"
             if grep -qi 'deprecat' compile.log; then
