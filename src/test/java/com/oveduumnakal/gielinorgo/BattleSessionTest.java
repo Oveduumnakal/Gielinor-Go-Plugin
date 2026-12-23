@@ -422,6 +422,24 @@ public class BattleSessionTest
 	}
 
 	@Test
+	public void theAutomaticChoiceNamesAndThrowsTheSameJarInABattle()
+	{
+		game.data().team.add(new Creature("goblin", 20, now));
+		game.data().addJars(JarType.DRAGON, 2);
+		game.selectJar(JarType.DRAGON);
+		BattleSession session = game.startBattle(wild(CHICKEN, 4, 1));
+		assertEquals("Dragon", game.battleView(session, 7, 0.5).jarLabel());
+
+		game.autoJar(true);
+		BattleView view = game.battleView(session, 7, 0.5);
+		TurnResult turn = game.act(session, BattleChoice.catching(null));
+
+		assertEquals("Bronze", view.jarLabel());
+		assertTrue(turn.turnUsed());
+		assertEquals(2, game.data().jarCount(JarType.DRAGON));
+	}
+
+	@Test
 	public void theBattleViewListsWhoCanStepInAndWhatAJarCosts()
 	{
 		game.data().team.add(new Creature("goblin", 20, now));

@@ -413,7 +413,7 @@ final class BattleDirector
 	private boolean play(BattleChoice choice)
 	{
 		BattleSession played = session;
-		JarType jar = choice.kind() == BattleChoice.Kind.CATCH && choice.jar() == null ? game.jarToThrow()
+		JarType jar = choice.kind() == BattleChoice.Kind.CATCH && choice.jar() == null ? game.jarFor(played)
 			: choice.jar();
 		TurnResult turn = game.act(played, choice);
 		lastUsed = turn != null && turn.turnUsed();

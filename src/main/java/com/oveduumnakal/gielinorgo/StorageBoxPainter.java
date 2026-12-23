@@ -89,11 +89,13 @@ final class StorageBoxPainter
 		WindowStyle st = ctx.style;
 		RowModel model = RowModel.of(view, -1);
 		double wash = look.source ? SOURCE_OPACITY : 1.0;
-		Composite saved = PageContext.fade(g, model.dim() * wash);
+		Composite saved = PageContext.fade(g, wash);
 		Rectangle2D cellBox = rect(box);
 		Shape cell = st.outline(WindowStyle.Kind.PANEL, cellBox);
+		Composite solid = PageContext.fade(g, model.dim());
 		PortraitFrame.paintOver(g, st, pictures, model, cellBox, st.skew(WindowStyle.Kind.PANEL), 0, ctx.now,
 			ctx.mode, behind);
+		g.setComposite(solid);
 		Shape savedClip = g.getClip();
 		g.clip(cell);
 		int strip = Math.max(2, st.px(STRIP_UNITS));
