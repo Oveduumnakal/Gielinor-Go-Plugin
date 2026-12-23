@@ -5,8 +5,11 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -58,6 +61,7 @@ final class BattleControlsModel
 	private static final double BUTTON_UNITS = 40;
 	private static final double GAP_UNITS = 8;
 	private static final double HINT_UNITS = 24;
+	private static final int HINT_LINES = 2;
 	private static final int MIN_BAR = 3;
 
 	/** The pages of buttons. */
@@ -202,7 +206,7 @@ final class BattleControlsModel
 		/** The time bar. */
 		final Rectangle timeBar;
 
-		/** The line of words about the button under the pointer, empty on a list page. */
+		/** The words about the button under the pointer, empty on a list page other than the moves. */
 		final Rectangle hint;
 
 		/** The buttons in paint order. */
@@ -420,12 +424,18 @@ final class BattleControlsModel
 	private Layout mainLayout(WindowStyle style)
 	{
 		int pad = style.metrics().pad;
-		int width = style.px(WIDTH_UNITS);
-		int inner = width - 2 * pad;
 		int bar = Math.max(MIN_BAR, style.metrics().bar);
 		int line = style.px(LINE_UNITS);
 		int name = style.px(NAME_UNITS);
 		int gap = style.px(GAP_UNITS);
+		String[] ids = {ID_ATTACK, ID_SWITCH, ID_CATCH, ID_ITEM, ID_RUN};
+		List<String> labels = new ArrayList<>();
+		for (String id : ids)
+			labels.add(mainButton(id, new Rectangle()).label);
+
+		int buttonW = buttonWidth(style, labels, (style.px(WIDTH_UNITS) - 2 * pad - gap) / 2);
+		int width = Math.max(style.px(WIDTH_UNITS), 2 * buttonW + gap + 2 * pad);
+		int inner = width - 2 * pad;
 		int y = pad;
 		Rectangle[] parts = empty(7);
 		parts[0] = new Rectangle(pad, y, inner, line);
@@ -440,10 +450,8 @@ final class BattleControlsModel
 		y += bar + gap;
 		parts[5] = new Rectangle(pad, y, inner, Math.max(MIN_BAR, bar / 2));
 		y += parts[5].height + gap + gap / 2;
-		int buttonW = (inner - gap) / 2;
 		int buttonH = style.px(BUTTON_UNITS);
 		List<Button> buttons = new ArrayList<>();
-		String[] ids = {ID_ATTACK, ID_SWITCH, ID_CATCH, ID_ITEM, ID_RUN};
 		for (int i = 0; i < ids.length; i++)
 		{
 			Rectangle box = new Rectangle(pad + (i % 2) * (buttonW + gap), y + (i / 2) * (buttonH + gap), buttonW,
@@ -460,8 +468,13 @@ final class BattleControlsModel
 	private Layout listLayout(WindowStyle style)
 	{
 		int pad = style.metrics().pad;
-		int width = style.px(WIDTH_UNITS);
-		int inner = width - 2 * pad;
+		List<String[]> rows = rows();
+		List<String> labels = new ArrayList<>();
+		for (String[] row : rows)
+			labels.add(row[1]);
+
+		int inner = buttonWidth(style, labels, style.px(WIDTH_UNITS) - 2 * pad);
+		int width = inner + 2 * pad;
 		int line = style.px(LINE_UNITS);
 		int gap = style.px(GAP_UNITS);
 		int buttonH = style.px(BUTTON_UNITS);
@@ -472,16 +485,66 @@ final class BattleControlsModel
 		parts[5] = new Rectangle(pad, y, inner, Math.max(MIN_BAR, style.metrics().bar / 2));
 		y += parts[5].height + gap;
 		List<Button> buttons = new ArrayList<>();
-		List<String[]> rows = rows();
-		for (String[] row : rows)
+		for (int i = 0; i < rows.size(); i++)
 		{
-			buttons.add(new Button(row[0], row[1], row[2], true, new Rectangle(pad, y, inner, buttonH)));
+			String[] row = rows.get(i);
+			boolean usedUp = page == Page.MOVES && view.usesLeft(i) <= 0;
+			buttons.add(new Button(row[0], row[1], row[2], !usedUp, new Rectangle(pad, y, inner, buttonH)));
 			y += buttonH + gap;
 		}
 
 		buttons.add(new Button(ID_BACK, "Back", "", true, new Rectangle(pad, y, inner, buttonH)));
-		y += buttonH + pad;
-		return new Layout(new Dimension(width, y), parts, buttons);
+		y += buttonH;
+		if (page == Page.MOVES)
+		{
+			parts[6] = new Rectangle(pad, y + gap, inner, HINT_LINES * smallLine(style));
+			y += gap + parts[6].height;
+		}
+
+		return new Layout(new Dimension(width, y + pad), parts, buttons);
+	}
+
+	/** @return the width a column of buttons needs, never under the given one, so that no label is cut or spills */
+	private static int buttonWidth(WindowStyle style, List<String> labels, int least)
+	{
+		int slants = 2 * style.metrics().chipSlant;
+		int wide = least;
+		Graphics2D g = scratch();
+		try
+		{
+			for (String label : labels)
+			{
+				Font font = style.fitted(g, WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS, label, least - slants);
+				wide = Math.max(wide, g.getFontMetrics(font).stringWidth(label) + slants);
+			}
+		}
+		finally
+		{
+			g.dispose();
+		}
+
+		return wide;
+	}
+
+	private static int smallLine(WindowStyle style)
+	{
+		Graphics2D g = scratch();
+		try
+		{
+			return g.getFontMetrics(style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS)).getHeight();
+		}
+		finally
+		{
+			g.dispose();
+		}
+	}
+
+	/** @return a graphics to measure text with, set up as the one that paints */
+	private static Graphics2D scratch()
+	{
+		Graphics2D g = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
+		WindowStyle.prepare(g);
+		return g;
 	}
 
 	private Button mainButton(String id, Rectangle box)
@@ -535,12 +598,8 @@ final class BattleControlsModel
 			for (int i = 0; i < view.moves().size(); i++)
 			{
 				Move move = view.moves().get(i);
-				String text = move.plain() ? "Attack" : move.name() + " · " + move.describe();
-				int left = view.usesLeft(i);
-				if (left != Integer.MAX_VALUE)
-					text += " (" + left + " left)";
-
-				rows.add(new String[] {MOVE_PREFIX + i, text, ""});
+				String text = move.plain() ? "Attack" : move.name();
+				rows.add(new String[] {MOVE_PREFIX + i, text, moveTip(move, view.usesLeft(i))});
 			}
 		}
 		else if (page == Page.SWITCH)
@@ -563,6 +622,18 @@ final class BattleControlsModel
 		}
 
 		return rows;
+	}
+
+	/** @return what the hint says of a move: what it does, and its uses left when it has a limit */
+	private static String moveTip(Move move, int usesLeft)
+	{
+		if (move.plain())
+			return "";
+
+		if (usesLeft == Integer.MAX_VALUE)
+			return move.describe();
+
+		return usesLeft <= 0 ? "No uses left · " + move.describe() : move.describe() + " · " + usesLeft + " left";
 	}
 
 	private static String optionText(BattleView.Option option)

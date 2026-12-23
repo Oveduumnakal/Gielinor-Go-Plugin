@@ -4006,8 +4006,8 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Opens the painted window, or closes it when it is open. It does not open during combat, a battle or before the
-	 * save is read: the toggle shakes and a notice says why.
+	 * Opens the painted window, or closes it when it is open. It does not open during a battle or before the save is
+	 * read: the toggle shakes and a notice says why.
 	 */
 	private void toggleWindow()
 	{
@@ -4037,18 +4037,18 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Opens the painted window unless combat, a battle or an unread save forbids it, in which case the toggle shakes
-	 * and a notice says why.
+	 * Opens the painted window unless a battle or an unread save forbids it, in which case the toggle shakes and a
+	 * notice says why. A window opened during real combat stays open for the rest of that fight.
 	 *
 	 * @param now the time in milliseconds
 	 * @return whether the window opened
 	 */
 	private boolean openWindow(long now)
 	{
-		NoticeMessage blocked = WindowRules.blockedNotice(combatWatch.inCombat(now), battleOn(),
-			loaded && saveLive());
+		NoticeMessage blocked = WindowRules.blockedNotice(battleOn(), loaded && saveLive());
 		if (blocked == null)
 		{
+			combatWatch.started(now);
 			window.shell().open(now);
 			windowOpened = true;
 			return true;
@@ -4072,9 +4072,9 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Watches what closes the window on every client tick: real combat, a Gielinor Go battle, logout and the login
-	 * screen. It greys the toggle, shows the pulsing dot, notes whether the player is typing in chat and clears the
-	 * game's menu entries under the window.
+	 * Watches what closes the window on every client tick: real combat starting, a Gielinor Go battle, logout and the
+	 * login screen. It greys the toggle, shows the pulsing dot, notes whether the player is typing in chat and clears
+	 * the game's menu entries under the window.
 	 */
 	private void watchWindow()
 	{
@@ -4083,13 +4083,14 @@ public class GielinorGoPlugin extends Plugin
 
 		long now = System.currentTimeMillis();
 		boolean fighting = combatWatch.inCombat(now);
+		boolean started = combatWatch.started(now);
 		boolean battle = director != null && battleOn();
-		boolean locked = !WindowRules.mayOpen(fighting, battle, loaded && saveLive());
+		boolean locked = !WindowRules.mayOpen(battle, loaded && saveLive());
 		windowToggle.locked(locked);
 		WindowShell shell = window.shell();
-		if (shell.isOpen() && locked)
+		if (shell.isOpen() && (locked || started))
 		{
-			NoticeMessage why = WindowRules.closedNotice(fighting, battle);
+			NoticeMessage why = WindowRules.closedNotice(started, battle);
 			boolean quick = why != null;
 			shell.close(now, quick ? ShellMotion.Phase.COMBAT_CLOSE : ShellMotion.Phase.CLOSE);
 			if (quick)
@@ -4100,7 +4101,7 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		windowToggle.waiting(shell.waiting());
-		windowToggle.ringing(WindowRules.rings(shell.snapshot().firstRun(), windowOpened, locked));
+		windowToggle.ringing(WindowRules.rings(shell.snapshot().firstRun(), windowOpened, locked || fighting));
 		tellNewPlayer(now);
 		boolean typing = chatboxFocused();
 		if (typing && !chatTyping && shell.isOpen())

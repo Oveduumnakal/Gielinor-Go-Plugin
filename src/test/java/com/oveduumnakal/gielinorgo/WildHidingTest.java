@@ -49,17 +49,27 @@ public class WildHidingTest
 	}
 
 	@Test
-	public void theStayTimerKeepsRunningWhileHidden()
+	public void theStayTimerStandsStillWhileHidden()
 	{
 		WildLife life = new WildLife(0, new Random(1));
 		life.update(WildLife.APPEAR_MS, 0, true);
 		long before = life.stayLeftMs();
-		life.update(WildLife.APPEAR_MS + 60_000L, 0, true);
-		assertEquals(before - 60_000L, life.stayLeftMs());
+		life.hide(true);
+		life.update(WildLife.APPEAR_MS + WildLife.STAY_MS * 2, 0, true);
+		assertEquals(before, life.stayLeftMs());
+		assertFalse(life.leaving());
 
-		life.update(WildLife.STAY_MS + 10_000L, 0, true);
+		life.hide(false);
+		life.update(WildLife.APPEAR_MS + WildLife.STAY_MS * 2 + 60_000L, 0, true);
+		assertEquals(before - 60_000L, life.stayLeftMs());
+	}
+
+	@Test
+	public void aHiddenCreatureStillLeavesWhenThePlayerGoesAway()
+	{
+		WildLife life = new WildLife(0, new Random(1));
+		life.hide(true);
+		life.update(WildLife.APPEAR_MS, WildLife.LEAVE_TILES + 1, true);
 		assertTrue(life.leaving());
-		life.update(WildLife.STAY_MS + 20_000L, 0, true);
-		assertTrue(life.gone());
 	}
 }
