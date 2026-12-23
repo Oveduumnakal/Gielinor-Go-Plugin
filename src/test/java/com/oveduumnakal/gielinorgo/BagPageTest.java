@@ -310,12 +310,38 @@ public class BagPageTest
 		{
 			for (int wide : new int[] {7, 13, 19})
 			{
-				BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 7, 6);
+				BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 6);
 
 				assertTrue(spot.countX > spot.left + span[1] * spot.size);
 				assertTrue(spot.left + span[0] * spot.size >= cell.x);
 				assertTrue(spot.countX + wide <= cell.x + cell.width - 4);
 			}
+		}
+	}
+
+	@Test
+	public void aPictureAndItsCountStandTogetherInTheMiddleOfTheirCell()
+	{
+		double[] span = {0.2, 0.8};
+		Rectangle cell = new Rectangle(10, 0, 60, 34);
+		for (int wide : new int[] {0, 7, 13, 19})
+		{
+			BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 5);
+
+			double left = spot.left + span[0] * spot.size;
+			double right = wide == 0 ? spot.left + span[1] * spot.size : spot.countX + wide;
+			assertEquals("count " + wide, cell.getCenterX(), (left + right) / 2, 1.0);
+		}
+	}
+
+	@Test
+	public void theJarPlateLeansAThirdAsMuchAsARow()
+	{
+		for (double scale : new double[] {0.66, 0.8, 1.2, 1.6})
+		{
+			WindowStyle style = WidgetKit.style(scale);
+
+			assertEquals(style.skew(WindowStyle.Kind.ROW) / 3, style.skew(WindowStyle.Kind.CELL));
 		}
 	}
 }

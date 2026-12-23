@@ -314,27 +314,28 @@ final class BagPainter
 	}
 
 	/**
-	 * Places a picture and its count side by side, so the count never covers the picture. The picture keeps its full
-	 * size unless the count leaves too little room.
+	 * Places a picture and its count side by side in the middle of the cell, so the count never covers the picture and
+	 * both stand on the plate behind them. The picture keeps its full size unless the count leaves too little room.
 	 *
 	 * @param cell the cell
 	 * @param span where the picture starts and stops drawing, each as a share of its width
-	 * @param wide the width of the count
-	 * @param usual the width of a one-digit count, which every picture is centred for, so a column stays straight
-	 * @param margin the room to keep clear at the cell's right side
+	 * @param wide the width of the count, or 0 when none is written
+	 * @param margin the room to keep clear at the cell's right side, where a count is
 	 * @return where they go
 	 */
-	static Spot spot(Rectangle cell, double[] span, int wide, int usual, int margin)
+	static Spot spot(Rectangle cell, double[] span, int wide, int margin)
 	{
 		double drawn = Math.max(0.01, span[1] - span[0]);
 		int size = side(cell);
-		int room = cell.width - margin - COUNT_GAP - wide - 1;
+		int gap = wide > 0 ? COUNT_GAP : 0;
+		int clear = wide > 0 ? margin : 0;
+		int room = cell.width - clear - gap - wide - 1;
 		if (drawn * size > room)
 			size = Math.max(MIN_ICON, (int) Math.floor(room / drawn));
 
 		double picture = drawn * size;
-		double centred = cell.x + (cell.width - picture - COUNT_GAP - usual) / 2.0;
-		double furthest = cell.x + cell.width - margin - wide - COUNT_GAP - picture - 1;
+		double centred = cell.x + (cell.width - picture - gap - wide) / 2.0;
+		double furthest = cell.x + cell.width - clear - wide - gap - picture - 1;
 		double start = Math.max(cell.x, Math.min(centred, furthest));
 		int countX = (int) Math.ceil(start + picture) + COUNT_GAP;
 		return new Spot(size, start - span[0] * size, countX);
@@ -393,7 +394,7 @@ final class BagPainter
 		boolean focused = ctx.focused && id.equals(ctx.highlight);
 		if (selected || focused || hover > 0 || press > 0)
 		{
-			Shape shape = st.row(g, rect(box), selected, hover, press);
+			Shape shape = st.cell(g, rect(box), selected, hover, press);
 			if (focused)
 				st.focusRing(g, shape);
 		}
@@ -401,10 +402,9 @@ final class BagPainter
 		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		FontMetrics metrics = g.getFontMetrics(small);
 		String label = countLabel(count);
-		int usual = metrics.stringWidth("0") + 1;
-		int wide = label.isEmpty() ? usual : metrics.stringWidth(label) + 1;
-		int margin = Math.max(MIN_COUNT_MARGIN, selected ? st.metrics().slant * 3 / 4 + 1 : st.metrics().slant / 2 + 1);
-		Spot spot = spot(box, spans.computeIfAbsent(icon, BagPainter::drawnSpan), wide, usual, margin);
+		int wide = label.isEmpty() ? 0 : metrics.stringWidth(label) + 1;
+		int margin = Math.max(MIN_COUNT_MARGIN, st.skew(WindowStyle.Kind.CELL) + st.metrics().border);
+		Spot spot = spot(box, spans.computeIfAbsent(icon, BagPainter::drawnSpan), wide, margin);
 		Composite saved = g.getComposite();
 		if (!bright)
 			g.setComposite(AlphaComposite.SrcOver.derive((float) DIM));
