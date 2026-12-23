@@ -17,6 +17,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** The Battle page: champions, the Elite challenge, the Rival, friends and the trade offer, on the painted window. */
@@ -549,5 +550,27 @@ public class BattlePageTest
 			friend(ANN, "Ann With A Really Long Display Name", false, false,
 				"gilded Imp (Lv 20) for your Bruise Blamish Snail (Lv 20) and a long tail of words"),
 			friend(33L, "Cat", true, true, "")));
+	}
+
+	@Test
+	public void aLockedCreatureIsGreyInTheGiveListAndSaysWhy()
+	{
+		List<CreatureView> team = new ArrayList<>(PartyRig.team(2));
+		team.set(1, team.get(1).withLocked(true));
+
+		List<BattleTrade.Choice> choices = BattleTrade.choices(state(team, champions(0, 0), EliteView.NONE,
+			RivalView.NONE));
+
+		assertNull(choices.get(0).refusal());
+		assertEquals("Locked", choices.get(1).refusal());
+		List<String> labels = Arrays.asList(labelOf(choices, 0), labelOf(choices, 1));
+		List<ContextMenu.Item> menu = BattleTrade.paged(labels, 0, place ->
+		{
+		}, page ->
+		{
+		}, place -> choices.get(place).refusal());
+		assertTrue(menu.get(0).enabled());
+		assertFalse(menu.get(1).enabled());
+		assertEquals("Locked", menu.get(1).reason());
 	}
 }
