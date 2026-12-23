@@ -16,6 +16,7 @@ import com.google.gson.Gson;
 import org.junit.Before;
 import org.junit.Test;
 
+import static com.oveduumnakal.gielinorgo.FriendAnswers.takeUp;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -62,7 +63,7 @@ public class FriendBattlesTest
 	public void aHelloIntroducesAPlayerAndIsOwedOneBack()
 	{
 		ann.hello(annData, false);
-		assertNull(bob.receive(last(fromAnn), BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false));
 
 		List<FriendView> friends = bob.views(names());
 		assertEquals(1, friends.size());
@@ -81,11 +82,11 @@ public class FriendBattlesTest
 		meet();
 
 		ann.hello(annData, false);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		assertFalse(bob.takeHelloWanted());
 
 		ann.hello(annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		assertTrue(bob.takeHelloWanted());
 	}
 
@@ -107,7 +108,7 @@ public class FriendBattlesTest
 		assertEquals("Challenged Bob!", last(annTold));
 		assertTrue(annWaitsForBob());
 
-		TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		assertNotNull(bobSaw);
 		assertEquals(GielinorGoPartyMessage.ACCEPT, last(fromBob).kind());
 		TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
@@ -132,7 +133,7 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData);
-		TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		List<Duel> annDuels = annSaw.duels();
@@ -179,7 +180,7 @@ public class FriendBattlesTest
 		annData.team.add(0, new Creature("kraken", 5, now));
 		meet();
 		ann.challenge(BOB, "Bob", annData);
-		TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		assertFalse("a creature this version does not know is left out, so the lead does not fight",
@@ -210,7 +211,7 @@ public class FriendBattlesTest
 			meet();
 
 			ann.challenge(BOB, "Bob", annData);
-			TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			assertNotNull(bobSaw);
@@ -250,7 +251,7 @@ public class FriendBattlesTest
 			reviveAll();
 			now += FriendBattles.REST_MS;
 			ann.challenge(BOB, "Bob", annData);
-			TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			assertNotEquals("round " + round, annSaw.won(), bobSaw.won());
@@ -263,7 +264,7 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		assertEquals(0, annData.battlesWon);
@@ -292,12 +293,12 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		now += FriendBattles.REST_MS - 1;
 		ann.challenge(BOB, "Bob", annData);
-		assertNull(bob.receive(last(fromAnn), BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false));
 		assertEquals(GielinorGoPartyMessage.DECLINE, last(fromBob).kind());
 	}
 
@@ -308,7 +309,7 @@ public class FriendBattlesTest
 		ann.challenge(BOB, "Bob", annData);
 		int sentBefore = fromBob.size();
 
-		assertNull(bob.receive(last(fromAnn), CAT, "Ann", bobData, true));
+		assertNull(takeUp(bob, last(fromAnn), CAT, "Ann", bobData, false));
 		assertEquals(sentBefore, fromBob.size());
 	}
 
@@ -317,7 +318,7 @@ public class FriendBattlesTest
 	{
 		ann.hello(annData, true);
 
-		assertNull(ann.receive(last(fromAnn), ANN, "Ann", annData, true));
+		assertNull(takeUp(ann, last(fromAnn), ANN, "Ann", annData, false));
 		assertTrue(ann.views(names()).isEmpty());
 		assertFalse(ann.takeHelloWanted());
 	}
@@ -329,7 +330,7 @@ public class FriendBattlesTest
 		GielinorGoPartyMessage forged = sentBy(new GielinorGoPartyMessage(GielinorGoPartyMessage.ACCEPT, ANN, 5, 5, 1,
 			new String[]{"imp"}, new int[]{99}), BOB);
 
-		assertNull(ann.receive(forged, ANN, "Bob", annData, true));
+		assertNull(takeUp(ann, forged, ANN, "Bob", annData, false));
 	}
 
 	@Test
@@ -341,7 +342,7 @@ public class FriendBattlesTest
 		GielinorGoPartyMessage forged = sentBy(new GielinorGoPartyMessage(GielinorGoPartyMessage.ACCEPT, ANN,
 			challenge.battle(), 5, 1, new String[]{"imp"}, new int[]{99}), CAT);
 
-		assertNull(ann.receive(forged, ANN, "Cat", annData, true));
+		assertNull(takeUp(ann, forged, ANN, "Cat", annData, false));
 		assertTrue("the real answer must still count", annWaitsForBob());
 	}
 
@@ -364,13 +365,120 @@ public class FriendBattlesTest
 	}
 
 	@Test
+	public void aChallengeIsNotFoughtUntilThePlayerSaysYes()
+	{
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		fromBob.clear();
+
+		assertNull(bob.receive(last(fromAnn), BOB, "Ann", bobData, true));
+
+		assertTrue("nothing is answered yet", fromBob.isEmpty());
+		assertFalse(bobData.team.get(0).fainted);
+		assertEquals("Ann challenges you. Answer on the Battle tab", last(bobTold));
+		long battle = bob.challengeFrom(ANN);
+		FriendView card = bob.views(names()).get(0);
+		assertEquals(battle, card.challengeId());
+
+		assertNotNull(bob.answer(ANN, battle, bobData, true, false, true));
+
+		assertEquals(GielinorGoPartyMessage.ACCEPT, last(fromBob).kind());
+		assertTrue(bobData.team.get(0).fainted);
+		assertEquals(0, bob.challengeFrom(ANN));
+	}
+
+	@Test
+	public void aDeclinedChallengeTellsTheChallengerAndFaintsNobody()
+	{
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+
+		assertNull(bob.answer(ANN, bob.challengeFrom(ANN), bobData, false, false, true));
+		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true));
+
+		assertEquals("Bob is not battling right now", last(annTold));
+		assertFalse(bobData.team.get(0).fainted);
+		assertEquals(0, bob.challengeFrom(ANN));
+		assertFalse(annWaitsForBob());
+	}
+
+	@Test
+	public void aChallengeThePlayerDoesNotAnswerIsDeclinedWhileTheChallengerStillWaits()
+	{
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		long battle = bob.challengeFrom(ANN);
+
+		now += FriendBattles.ANSWER_TIMEOUT_MS;
+		assertFalse(bob.expire());
+		now += 1;
+		assertTrue(bob.expire());
+
+		assertEquals(GielinorGoPartyMessage.DECLINE, last(fromBob).kind());
+		assertEquals("You did not answer Ann's challenge", last(bobTold));
+		ann.receive(last(fromBob), ANN, "Bob", annData, true);
+		assertEquals("Bob is not battling right now", last(annTold));
+		assertNull(bob.answer(ANN, battle, bobData, true, false, true));
+		assertEquals("That challenge is no longer open", last(bobTold));
+		assertFalse(bobData.team.get(0).fainted);
+	}
+
+	@Test
+	public void aChallengeTakenBackIsNoLongerAsked()
+	{
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+
+		ann.cancelChallenge();
+		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+
+		assertEquals(0, bob.challengeFrom(ANN));
+		assertEquals("Ann took the challenge back", last(bobTold));
+	}
+
+	@Test
+	public void leavingTheGameTakesBackAndTurnsDownWhatIsOpen()
+	{
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+
+		bob.withdraw();
+
+		assertEquals(GielinorGoPartyMessage.DECLINE, last(fromBob).kind());
+		assertEquals(0, bob.challengeFrom(ANN));
+		ann.withdraw();
+		assertEquals(GielinorGoPartyMessage.LEAVE, last(fromAnn).kind());
+		assertFalse(annWaitsForBob());
+	}
+
+	@Test
+	public void aYesDuringAnotherBattleKeepsTheChallengeOpen()
+	{
+		meet();
+		ann.challenge(BOB, "Bob", annData);
+		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		long battle = bob.challengeFrom(ANN);
+		fromBob.clear();
+
+		assertNull(bob.answer(ANN, battle, bobData, true, false, false));
+
+		assertEquals("Finish your battle first", last(bobTold));
+		assertEquals(battle, bob.challengeFrom(ANN));
+		assertTrue(fromBob.isEmpty());
+	}
+
+	@Test
 	public void aMessageWithNoKindIsIgnored()
 	{
 		GielinorGoPartyMessage empty = sentBy(new GielinorGoPartyMessage(), ANN);
 
 		assertNull(bob.receive(empty, BOB, "Ann", bobData, true));
-		assertNull(bob.receive(sentBy(new GielinorGoPartyMessage("DANCE", BOB, 0, 0, 1, null, null), ANN), BOB, "Ann",
-			bobData, true));
+		GielinorGoPartyMessage dance = sentBy(new GielinorGoPartyMessage("DANCE", BOB, 0, 0, 1, null, null), ANN);
+		assertNull(bob.receive(dance, BOB, "Ann", bobData, true));
 	}
 
 	@Test
@@ -414,9 +522,9 @@ public class FriendBattlesTest
 		assertEquals("Your challenge got no answer", last(annTold));
 		assertFalse(ann.expire());
 
-		bob.receive(challenge, BOB, "Ann", bobData, true);
-		assertNull("an answer that comes too late starts no battle", ann.receive(last(fromBob), ANN, "Bob", annData,
-			true));
+		takeUp(bob, challenge, BOB, "Ann", bobData, false);
+		TeamBattleResult late = ann.receive(last(fromBob), ANN, "Bob", annData, true);
+		assertNull("an answer that comes too late starts no battle", late);
 	}
 
 	@Test
@@ -478,7 +586,7 @@ public class FriendBattlesTest
 			reviveAll();
 			now += FriendBattles.REST_MS;
 			ann.challenge(BOB, "Bob", annData);
-			TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			assertNotNull("round " + round, bobSaw);
@@ -509,7 +617,7 @@ public class FriendBattlesTest
 			reviveAll();
 			now += FriendBattles.REST_MS;
 			ann.challenge(BOB, "Bob", annData);
-			TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			assertTrue("round " + round, annSaw.won());
@@ -537,7 +645,7 @@ public class FriendBattlesTest
 		assertNull(arrived.temperaments()[0]);
 
 		arrived.setMemberId(ANN);
-		bob.receive(arrived, BOB, "Ann", bobData, true);
+		takeUp(bob, arrived, BOB, "Ann", bobData, false);
 		FriendView seen = bob.views(names()).get(0);
 		assertEquals("King Black Dragon 60, Imp 10 (Exceptional)", seen.team());
 	}
@@ -551,7 +659,7 @@ public class FriendBattlesTest
 		assertNull(plain.rolls());
 		assertNull(plain.temperaments());
 
-		TeamBattleResult bobSaw = bob.receive(plain, BOB, "Ann", bobData, true);
+		TeamBattleResult bobSaw = takeUp(bob, plain, BOB, "Ann", bobData, false);
 
 		assertNotNull(bobSaw);
 		assertEquals(GielinorGoPartyMessage.ACCEPT, last(fromBob).kind());
@@ -572,7 +680,7 @@ public class FriendBattlesTest
 		assertTrue(bob.views(names()).isEmpty());
 		GielinorGoPartyMessage good = withRolls(new String[] {"imp"}, new int[] {20}, new int[][] {{5, -5, 0, 1}},
 			new String[] {"BRAVE"});
-		assertNotNull(bob.receive(good, BOB, "Ann", bobData, true));
+		assertNotNull(takeUp(bob, good, BOB, "Ann", bobData, false));
 	}
 
 	@Test
@@ -582,12 +690,12 @@ public class FriendBattlesTest
 		ann.challenge(BOB, "Bob", annData);
 		GielinorGoPartyMessage old = otherVersion(last(fromAnn), 1);
 
-		assertNull(bob.receive(old, BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, old, BOB, "Ann", bobData, false));
 
 		assertEquals("Ann runs a different version of Gielinor Go", last(bobTold));
 		assertTrue("nothing is sent back to a different version", fromBob.size() == 1);
-		assertNull(bob.receive(otherVersion(last(fromAnn), 0), BOB, "Ann", bobData, true));
-		assertNull(bob.receive(otherVersion(last(fromAnn), 5), BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, otherVersion(last(fromAnn), 0), BOB, "Ann", bobData, false));
+		assertNull(takeUp(bob, otherVersion(last(fromAnn), 5), BOB, "Ann", bobData, false));
 	}
 
 	@Test
@@ -595,9 +703,9 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 
-		assertNull(ann.receive(otherVersion(last(fromBob), 2), ANN, "Bob", annData, true));
+		assertNull(takeUp(ann, otherVersion(last(fromBob), 2), ANN, "Bob", annData, false));
 
 		assertEquals("Bob runs a different version of Gielinor Go", last(annTold));
 	}
@@ -607,7 +715,7 @@ public class FriendBattlesTest
 	{
 		ann.hello(annData, false);
 
-		assertNull(bob.receive(otherVersion(last(fromAnn), 1), BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, otherVersion(last(fromAnn), 1), BOB, "Ann", bobData, false));
 
 		assertEquals(1, bob.views(names()).size());
 		assertTrue(bobTold.isEmpty());
@@ -620,9 +728,9 @@ public class FriendBattlesTest
 		ann.challenge(BOB, "Bob", annData, true);
 		assertTrue(last(fromAnn).steered());
 
-		assertNull(bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true));
+		assertNull(takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true));
 		assertTrue(last(fromBob).steered());
-		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true, true));
+		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true));
 
 		FriendTurnBattle annBattle = ann.takeStarted();
 		FriendTurnBattle bobBattle = bob.takeStarted();
@@ -642,8 +750,8 @@ public class FriendBattlesTest
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
 
-		TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true, false);
-		TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true, true);
+		TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
+		TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 		assertNotNull(bobSaw);
 		assertNotNull(annSaw);
@@ -658,7 +766,7 @@ public class FriendBattlesTest
 		ann.challenge(BOB, "Bob", annData);
 
 		assertFalse(last(fromAnn).steered());
-		assertNotNull(bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true));
+		assertNotNull(takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true));
 		assertNull(bob.takeStarted());
 	}
 
@@ -667,8 +775,8 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
-		ann.receive(last(fromBob), ANN, "Bob", annData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
+		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 		FriendTurnBattle battle = ann.takeStarted();
 
 		assertTrue(ann.inTurnBattleWith(BOB));
@@ -683,11 +791,11 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
 		long battle = last(fromAnn).battle();
 		fromAnn.clear();
 
-		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true, true, false));
+		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true, false));
 
 		assertNull(ann.takeStarted());
 		assertFalse(ann.inTurnBattleWith(BOB));
@@ -702,12 +810,12 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
 		long battle = last(fromAnn).battle();
 		fromAnn.clear();
 
 		ann.cancelChallenge();
-		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true, true));
+		assertNull(ann.receive(last(fromBob), ANN, "Bob", annData, true));
 
 		assertNull(ann.takeStarted());
 		assertEquals(GielinorGoPartyMessage.LEAVE, last(fromAnn).kind());
@@ -720,8 +828,8 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
-		ann.receive(last(fromBob), ANN, "Bob", annData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
+		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 		FriendTurnBattle battle = ann.takeStarted();
 
 		ann.cancelChallenge();
@@ -735,13 +843,13 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
-		ann.receive(last(fromBob), ANN, "Bob", annData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
+		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 		FriendTurnBattle battle = ann.takeStarted();
 		GielinorGoPartyMessage old = otherVersion(sentBy(GielinorGoPartyMessage.leave(ANN, battle.battle()), BOB),
 			GielinorGoPartyMessage.PROTOCOL - 1);
 
-		ann.receive(old, ANN, "Bob", annData, true, true);
+		takeUp(ann, old, ANN, "Bob", annData, true);
 
 		assertEquals(FriendTurnBattle.End.OUT_OF_STEP, battle.ended());
 	}
@@ -751,8 +859,8 @@ public class FriendBattlesTest
 	{
 		meet();
 		ann.challenge(BOB, "Bob", annData, true);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true, true);
-		ann.receive(last(fromBob), ANN, "Bob", annData, true, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, true);
+		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 		fromAnn.clear();
 		now += FriendBattles.REST_MS;
 
@@ -765,7 +873,7 @@ public class FriendBattlesTest
 	private void rejects(int[][] rolls, String[] temperaments)
 	{
 		GielinorGoPartyMessage bad = withRolls(new String[] {"imp"}, new int[] {20}, rolls, temperaments);
-		assertNull(bob.receive(bad, BOB, "Ann", bobData, true));
+		assertNull(takeUp(bob, bad, BOB, "Ann", bobData, false));
 	}
 
 	private GielinorGoPartyMessage withRolls(String[] species, int[] levels, int[][] rolls, String[] temperaments)
@@ -796,7 +904,7 @@ public class FriendBattlesTest
 	private void meet()
 	{
 		ann.hello(annData, false);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		bob.hello(bobData, false);
 		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 		ann.takeHelloWanted();

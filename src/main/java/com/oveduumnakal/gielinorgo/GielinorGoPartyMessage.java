@@ -67,9 +67,11 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	 * run the same simulation of a friend battle, so a build from before it would roll another winner. Version 11
 	 * added moves that deal no damage (issue 520), which a build from before it cannot play. Version 12 added the
 	 * item each creature holds (issue 524), which changes how a battle goes. Version 13 flattened how much a species'
-	 * combat level adds to its stats (issue 522), so the same creature has other health, attack and defence.
+	 * combat level adds to its stats (issue 522), so the same creature has other health, attack and defence. Version 14
+	 * made a challenge wait for the friend's yes (issue 583): the challenger waits longer, and takes a challenge back
+	 * with {@link #LEAVE}. A build from before it would give up before a late yes, and only one side would fight.
 	 */
-	static final int PROTOCOL = 13;
+	static final int PROTOCOL = 14;
 
 	/** One creature or one egg named in a trade. Exactly one of the species and the egg rarity is set. */
 	static final class Item

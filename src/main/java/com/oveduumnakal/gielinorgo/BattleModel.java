@@ -43,6 +43,12 @@ final class BattleModel
 	/** The start of the id of a Decline button; the member id, a colon and the offer id follow. */
 	static final String DECLINE_PREFIX = "battle:friend:decline:";
 
+	/** Starts the id of the button that accepts a friend's challenge, followed by the member id and the battle. */
+	static final String FIGHT_PREFIX = "battle:friend:fight:";
+
+	/** Starts the id of the button that declines a friend's challenge, followed by the member id and the battle. */
+	static final String REFUSE_PREFIX = "battle:friend:refuse:";
+
 	/** The start of the id of a league's Show or Hide button; the league's id follows. */
 	static final String LEAGUE_PREFIX = "battle:league:";
 
@@ -59,7 +65,7 @@ final class BattleModel
 	static final String NOBODY_TEXT = "Nobody else in your party is playing Gielinor Go yet.";
 
 	/** What shows in a party with friends. */
-	static final String HINT_TEXT = "Battles are for fun: nothing is won or lost. Trades are for keeps.";
+	static final String HINT_TEXT = "A friend battle can faint your team. Trades are for keeps.";
 
 	private BattleModel()
 	{
@@ -373,9 +379,20 @@ final class BattleModel
 		String who = String.valueOf(view.memberId());
 		items.add(BattleBlock.Item.buttons(
 			new BattleBlock.Btn(FRIEND_CHALLENGE_PREFIX + who, view.waiting() ? "Waiting..." : "Challenge",
-				view.challengeable() && !view.waiting(), "Battle " + view.name() + "'s team for fun"),
+				view.challengeable() && !view.waiting() && view.challengeId() == 0,
+				"Challenge " + view.name() + ". A creature that reaches 0 health faints"),
 			new BattleBlock.Btn(FRIEND_TRADE_PREFIX + who, view.offered() ? "Offered..." : "Trade", !view.offered(),
 				"Offer " + view.name() + " a trade")));
+		if (view.challengeId() != 0)
+		{
+			items.add(BattleBlock.Item.text("Challenges you to a battle", ThemeColor.ACCENT, false));
+			items.add(BattleBlock.Item.buttons(
+				new BattleBlock.Btn(FIGHT_PREFIX + who + ":" + view.challengeId(), "Accept", true,
+					"Fight now. A creature of yours that reaches 0 health faints."),
+				new BattleBlock.Btn(REFUSE_PREFIX + who + ":" + view.challengeId(), "Decline", true,
+					"Turn this battle down")));
+		}
+
 		if (!view.offer().isEmpty())
 		{
 			items.add(BattleBlock.Item.text("Offers " + view.offer(), ThemeColor.ACCENT, false));

@@ -435,6 +435,7 @@ public class GielinorGoPlugin extends Plugin
 	private void endBattleThenLeaveParty()
 	{
 		director.end();
+		friends.withdraw();
 		wsClient.unregisterMessage(GielinorGoPartyMessage.class);
 	}
 
@@ -562,6 +563,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 
 		director.end();
+		friends.withdraw();
 		closeWindow();
 		if (window != null)
 			window.shell().forgetIntro();
@@ -2032,7 +2034,7 @@ public class GielinorGoPlugin extends Plugin
 		try
 		{
 			TeamBattleResult result = friends.receive(message, me.getMemberId(), sender, game.data(),
-				config.friendBattles() && !battleBusy(), config.chooseBattleActions(), !battleBusy());
+				config.friendBattles() && !battleBusy(), !battleBusy());
 			FriendTurnBattle started = friends.takeStarted();
 			if (started != null)
 				beginFriendBattle(started);
@@ -2041,7 +2043,7 @@ public class GielinorGoPlugin extends Plugin
 			changed |= trades.receive(message, me.getMemberId(), sender);
 			saveNow();
 			if (started == null)
-				playTeamBattle(result, !GielinorGoPartyMessage.CHALLENGE.equals(message.kind()) || !interacting());
+				playTeamBattle(result, !interacting());
 
 			if (changed)
 				refreshPanel();
@@ -2095,6 +2097,39 @@ public class GielinorGoPlugin extends Plugin
 		effects.clear();
 		jarFlight.clear();
 		helloDue = true;
+	}
+
+	/**
+	 * Takes up or turns down a friend's challenge, from the buttons on their card.
+	 *
+	 * @param memberId the friend's party member id
+	 * @param battle the battle number the card showed
+	 * @param accept true to fight
+	 */
+	private void answerChallenge(long memberId, long battle, boolean accept)
+	{
+		if (!saveLive())
+			return;
+
+		heldNotices = new ArrayList<>();
+		try
+		{
+			TeamBattleResult result = friends.answer(memberId, battle, game.data(), accept,
+				config.chooseBattleActions(), !battleBusy());
+			FriendTurnBattle started = friends.takeStarted();
+			if (started != null)
+				beginFriendBattle(started);
+
+			saveNow();
+			if (started == null)
+				playTeamBattle(result, !interacting());
+
+			refreshPanel();
+		}
+		finally
+		{
+			heldNotices = null;
+		}
 	}
 
 	private void challengeFriend(long memberId)
@@ -3672,6 +3707,12 @@ public class GielinorGoPlugin extends Plugin
 			public void offerTrade(long memberId, TradePick give, int wantIndex, String wantLabel)
 			{
 				onGameThread(() -> GielinorGoPlugin.this.offerTrade(memberId, give, wantIndex, wantLabel));
+			}
+
+			@Override
+			public void answerChallenge(long memberId, long battle, boolean accept)
+			{
+				onGameThread(() -> GielinorGoPlugin.this.answerChallenge(memberId, battle, accept));
 			}
 
 			@Override

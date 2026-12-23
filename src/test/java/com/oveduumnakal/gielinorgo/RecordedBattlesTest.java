@@ -11,6 +11,7 @@ import java.util.Random;
 
 import org.junit.Test;
 
+import static com.oveduumnakal.gielinorgo.FriendAnswers.takeUp;
 import static org.junit.Assert.assertEquals;
 
 /**
@@ -156,11 +157,11 @@ public class RecordedBattlesTest
 		bobData.team.add(new Creature("king black dragon", 35, now));
 		bobData.team.add(new Creature("imp", 15, now));
 		ann.hello(annData, false);
-		bob.receive(fromAnn.get(fromAnn.size() - 1), BOB, "Ann", bobData, true);
+		takeUp(bob, fromAnn.get(fromAnn.size() - 1), BOB, "Ann", bobData, false);
 		bob.hello(bobData, false);
 		ann.receive(fromBob.get(fromBob.size() - 1), ANN, "Bob", annData, true);
 		ann.challenge(BOB, "Bob", annData);
-		TeamBattleResult bobSaw = bob.receive(fromAnn.get(fromAnn.size() - 1), BOB, "Ann", bobData, true);
+		TeamBattleResult bobSaw = takeUp(bob, fromAnn.get(fromAnn.size() - 1), BOB, "Ann", bobData, false);
 		TeamBattleResult annSaw = ann.receive(fromBob.get(fromBob.size() - 1), ANN, "Bob", annData, true);
 		return "ANN " + lines(annSaw) + " BOB " + lines(bobSaw);
 	}
