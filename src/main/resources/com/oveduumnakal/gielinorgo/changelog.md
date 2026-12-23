@@ -376,3 +376,5 @@ A Creature Log, daily tasks and daily events give you goals.
   that a friend battle can faint your team. Both players need this version. (#583)
 - **A refused battle keeps your challenge.** Your challenge to a friend is taken back only when another battle
   really starts. (#613)
+- **Tasks after a wrong clock.** When the computer's date was once far ahead, the daily and weekly tasks no longer
+  stand still until that date. (#615)
