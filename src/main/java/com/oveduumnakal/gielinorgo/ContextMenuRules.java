@@ -11,13 +11,14 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * What a creature's menu offers, and when each item is dim: one rule set for the menu a click or Enter opens on a Party
- * row and for the Summary page's actions. The items come in a fixed order with Summary first, a dim item says why it
- * is dim beside it, and an item the creature cannot use at all is not offered. Make lead is dim for the lead and during
- * an Elite run; Move to storage is dim during an Elite run and unless {@link TeamSwapRule} allows it here; Use
- * item is dim when no owned item would help; Revive only exists for a fainted creature, is free, and is dim during an
- * Elite run and unless {@link TeamSwapRule} allows it here, while the Revive draught is offered by Use item
- * anywhere. Pure rules over plain values, tested without a window. Holds no RuneLite types.
+ * What a creature's menu offers, and when each item is dim: one rule set for the menu a click or Enter opens on a
+ * Party row and for the Summary page's actions. The items come in a fixed order with Summary first, a dim item says
+ * why it is dim beside it, and an item the creature cannot use at all is not offered. Make lead is dim for the lead
+ * and during an Elite run; Move to storage is dim during an Elite run and unless {@link TeamSwapRule} allows it here;
+ * Use item is dim when no owned item would help; Revive only exists for a fainted creature, is free, and is dim during
+ * an Elite run and unless {@link TeamSwapRule} allows it here, while the Revive draught is offered by Use item
+ * anywhere. Every creature can be locked or unlocked, and Release is dim for a locked one. Pure rules over plain
+ * values, tested without a window. Holds no RuneLite types.
  */
 final class ContextMenuRules
 {
@@ -41,6 +42,15 @@ final class ContextMenuRules
 
 	/** The label of the item that brings a fainted creature back for free. */
 	static final String REVIVE = "Revive";
+
+	/** The label of the item that locks a creature against release and trade. */
+	static final String LOCK = "Lock";
+
+	/** The label of the item that unlocks a locked creature. */
+	static final String UNLOCK = "Unlock";
+
+	/** Why Release is dim for a locked creature, here and in the trade list. */
+	static final String LOCKED_REASON = "Locked";
 
 	/** Why Make lead and Move to storage are dim during an Elite run. */
 	static final String ELITE_REASON = "Finish the Elite run";
@@ -152,6 +162,13 @@ final class ContextMenuRules
 
 		/** Brings the fainted creature back for free; the game checks the place. */
 		void revive();
+
+		/**
+		 * Locks or unlocks the creature.
+		 *
+		 * @param locked true to lock it
+		 */
+		void lock(boolean locked);
 	}
 
 	/** What the items of a stored creature's menu do; the window runs each on the game thread. */
@@ -180,6 +197,13 @@ final class ContextMenuRules
 
 		/** Puts what the creature holds back in the Bag. */
 		void takeItem();
+
+		/**
+		 * Locks or unlocks the creature.
+		 *
+		 * @param locked true to lock it
+		 */
+		void lock(boolean locked);
 
 		/** Starts a release, which asks first. */
 		void release();
@@ -262,7 +286,10 @@ final class ContextMenuRules
 		list.add(usableItems(facts) ? ContextMenu.Item.of(StoragePageFlow.USE_ITEM, commands::useItem)
 			: ContextMenu.Item.disabled(StoragePageFlow.USE_ITEM, NO_ITEM_REASON));
 		addHeld(list, facts, commands::giveItem, commands::takeItem);
-		list.add(ContextMenu.Item.of(StoragePageFlow.RELEASE, commands::release));
+		boolean locked = facts.row.view().locked();
+		list.add(locked ? ContextMenu.Item.disabled(StoragePageFlow.RELEASE, LOCKED_REASON)
+			: ContextMenu.Item.of(StoragePageFlow.RELEASE, commands::release));
+		list.add(ContextMenu.Item.of(locked ? UNLOCK : LOCK, () -> commands.lock(!locked)));
 		return list;
 	}
 
@@ -283,6 +310,8 @@ final class ContextMenuRules
 		if (facts.row.state() == RowModel.State.FAINTED)
 			list.add(revive(facts, commands));
 
+		boolean locked = facts.row.view().locked();
+		list.add(ContextMenu.Item.of(locked ? UNLOCK : LOCK, () -> commands.lock(!locked)));
 		return list;
 	}
 

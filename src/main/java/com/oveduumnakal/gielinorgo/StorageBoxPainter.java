@@ -116,7 +116,15 @@ final class StorageBoxPainter
 		int inset = Math.max(1, st.metrics().pad / 4);
 		g.setClip(savedClip);
 		Icons.style(g, model.style(), box.x + box.width - icon - inset, box.y + inset, icon);
-		if (look.selecting)
+		if (view.locked())
+		{
+			Rectangle badge = new Rectangle(box.x + inset, box.y + inset, icon, icon);
+			g.setColor(st.color(ThemeColor.SCRIM));
+			g.fill(badge);
+			g.setColor(st.color(ThemeColor.TEXT));
+			Icons.lock(g, badge.x, badge.y, badge.width);
+		}
+		else if (look.selecting)
 		{
 			int side = Math.max(8, box.width / 4);
 			StoragePage.tickBox(g, st, new Rectangle(box.x + inset, box.y + inset, side, side), look.ticked);
