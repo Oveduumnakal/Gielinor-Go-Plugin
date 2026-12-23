@@ -261,6 +261,8 @@ final class WindowStyle
 		PANEL,
 		/** A party row, a portrait frame or a pin button. */
 		ROW,
+		/** The plate behind a jar in the Bag: a row too narrow for a row's lean. */
+		CELL,
 		/** A tab. */
 		TAB,
 		/** A button. */
@@ -291,6 +293,8 @@ final class WindowStyle
 				return metrics.slant / 2;
 			case ROW:
 				return metrics.slant;
+			case CELL:
+				return metrics.slant / 3;
 			case TAB:
 				return metrics.tabSlant;
 			case BUTTON:
@@ -915,7 +919,28 @@ final class WindowStyle
 	 */
 	Shape row(Graphics2D g, Rectangle2D box, boolean lead, double hover, double press)
 	{
-		Shape shape = outline(Kind.ROW, box);
+		return row(g, Kind.ROW, box, lead, hover, press);
+	}
+
+	/**
+	 * Paints the plate behind a jar in the Bag, a narrow cell. It is painted as a row is, the chosen jar's in the lead
+	 * row's colours, with less lean.
+	 *
+	 * @param g the graphics
+	 * @param box the cell
+	 * @param chosen whether this is the jar thrown next
+	 * @param hover how much the pointer is on the cell, from 0 to 1
+	 * @param press how much the cell is pressed, from 0 to 1
+	 * @return the slanted shape of the plate
+	 */
+	Shape cell(Graphics2D g, Rectangle2D box, boolean chosen, double hover, double press)
+	{
+		return row(g, Kind.CELL, box, chosen, hover, press);
+	}
+
+	private Shape row(Graphics2D g, Kind kind, Rectangle2D box, boolean lead, double hover, double press)
+	{
+		Shape shape = outline(kind, box);
 		depth.under(g, WindowDepth.Element.ROW, shape, WindowDepth.Pane.NONE);
 		if (theme.glass())
 		{
@@ -928,7 +953,7 @@ final class WindowStyle
 			shade(g, shape, hover, press);
 			g.setColor(color(lead ? ThemeColor.LEAD_BORDER : ThemeColor.ROW_BORDER));
 			g.setStroke(new BasicStroke(metrics.border));
-			g.draw(outline(Kind.ROW, inset(box, metrics.border / 2.0)));
+			g.draw(outline(kind, inset(box, metrics.border / 2.0)));
 		}
 
 		depth.over(g, WindowDepth.Element.ROW, shape, WindowDepth.Pane.NONE);
