@@ -76,7 +76,7 @@ public class SaveFlushTest
 		assertTrue(SaveFlush.write(game, persistence, "old", false));
 
 		assertNull(store.values.get("new/" + GoPersistence.KEY_SAVE));
-		assertTrue(store.values.get("old/" + GoPersistence.KEY_SAVE).contains("777"));
+		assertTrue(SaveCodec.unpack(store.values.get("old/" + GoPersistence.KEY_SAVE)).contains("777"));
 	}
 
 	@Test
@@ -103,7 +103,8 @@ public class SaveFlushTest
 
 		assertTrue(SaveFlush.write(running, persistence, "old", true));
 
-		assertEquals(777, gson.fromJson(store.values.get("old/" + GoPersistence.KEY_SAVE), SaveData.class).trainerXp);
+		String written = SaveCodec.unpack(store.values.get("old/" + GoPersistence.KEY_SAVE));
+		assertEquals(777, gson.fromJson(written, SaveData.class).trainerXp);
 		assertEquals(0, replacement.data().trainerXp);
 	}
 

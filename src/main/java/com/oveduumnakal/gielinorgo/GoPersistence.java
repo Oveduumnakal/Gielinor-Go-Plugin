@@ -10,8 +10,8 @@ import com.google.gson.JsonParseException;
 import net.runelite.client.config.ConfigManager;
 
 /**
- * Loads and saves one account's progress as a JSON value in the RuneLite profile, so it follows the account across
- * computers the same way other per-account plugin data does.
+ * Loads and saves one account's progress as a value in the RuneLite profile, so it follows the account across
+ * computers the same way other per-account plugin data does. The value is JSON, compressed by {@link SaveCodec}.
  */
 final class GoPersistence
 {
@@ -24,7 +24,7 @@ final class GoPersistence
 	/** Config key the save is copied to just before a reset, as a safety net. There is no way to restore it. */
 	static final String KEY_BEFORE_RESET = "saveBeforeReset";
 
-	/** Where the JSON is kept. A seam, so tests can use a plain map instead of a live {@link ConfigManager}. */
+	/** Where the save is kept. A seam, so tests can use a plain map instead of a live {@link ConfigManager}. */
 	interface Store
 	{
 		/**
@@ -108,13 +108,13 @@ final class GoPersistence
 	 */
 	SaveData load()
 	{
-		String json = store.get(KEY_SAVE);
-		if (json == null || json.trim().isEmpty())
+		String stored = store.get(KEY_SAVE);
+		if (stored == null || stored.trim().isEmpty())
 			return SaveData.fresh();
 
 		try
 		{
-			SaveData data = gson.fromJson(json, SaveData.class);
+			SaveData data = gson.fromJson(SaveCodec.unpack(stored), SaveData.class);
 			if (data != null)
 				return data.sanitized();
 		}
@@ -123,7 +123,7 @@ final class GoPersistence
 			// Handled below: the unreadable save is set aside and a fresh one starts.
 		}
 
-		store.set(KEY_UNREADABLE, json);
+		store.set(KEY_UNREADABLE, stored);
 		return SaveData.fresh();
 	}
 
@@ -147,7 +147,7 @@ final class GoPersistence
 	 */
 	void save(SaveData data)
 	{
-		store.set(KEY_SAVE, gson.toJson(data));
+		store.set(KEY_SAVE, SaveCodec.pack(gson.toJson(data)));
 	}
 
 	/**
@@ -162,6 +162,6 @@ final class GoPersistence
 		if (profileKey == null)
 			save(data);
 		else
-			store.setIn(profileKey, KEY_SAVE, gson.toJson(data));
+			store.setIn(profileKey, KEY_SAVE, SaveCodec.pack(gson.toJson(data)));
 	}
 }

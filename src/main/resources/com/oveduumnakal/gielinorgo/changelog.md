@@ -393,3 +393,6 @@ A Creature Log, daily tasks and daily events give you goals.
   save further under the size limit for one RuneLite setting. (#619)
 - **Frogs are fights.** Fighting a Frog now counts as combat, so the window closes and wild creatures are hidden.
   (#625)
+- **A compressed save.** Progress is now stored compressed, so even a completed Creature Log with full Storage fits
+  RuneLite's limit for one setting. Older saves still load; a development build from before this cannot read the new
+  form. (#696)
