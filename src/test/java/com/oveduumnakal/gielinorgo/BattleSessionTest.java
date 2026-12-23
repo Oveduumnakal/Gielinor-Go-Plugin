@@ -418,7 +418,7 @@ public class BattleSessionTest
 
 		assertFalse(empty.turnUsed());
 		assertEquals(0, session.state().totalAttacks());
-		assertTrue(notices.stream().anyMatch(notice -> notice.text().equals("No jars left")));
+		assertTrue(notices.stream().anyMatch(notice -> notice.text().equals(GoGame.NO_JARS_TEXT)));
 	}
 
 	@Test

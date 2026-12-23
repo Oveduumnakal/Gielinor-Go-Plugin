@@ -1217,7 +1217,7 @@ public class FriendTradesTest
 		ann.offer(BOB, "Bob", annGame.data().team.get(0), Item.creature("cow", 5, 0, false));
 
 		assertTrue(fromAnn.isEmpty());
-		assertEquals("Storage is full", last(annTold));
+		assertEquals(GoGame.STORAGE_FULL_TEXT, last(annTold));
 	}
 
 	@Test
@@ -1230,7 +1230,7 @@ public class FriendTradesTest
 		bob.answer(ANN, "Ann", bob.offerId(ANN), true);
 
 		assertTrue("nothing was agreed", fromBob.isEmpty());
-		assertEquals("Storage is full", last(bobTold));
+		assertEquals(GoGame.STORAGE_FULL_TEXT, last(bobTold));
 		assertSame(bobCow, only(bobGame.data().team));
 	}
 

@@ -3126,7 +3126,7 @@ public class GielinorGoPlugin extends Plugin
 		JarType use = jar == null ? game.jarToThrow() : jar;
 		if (use == null)
 		{
-			announce(Notice.player("No jars left", Tone.BAD));
+			announce(Notice.player(GoGame.NO_JARS_TEXT, Tone.BAD));
 			return;
 		}
 
