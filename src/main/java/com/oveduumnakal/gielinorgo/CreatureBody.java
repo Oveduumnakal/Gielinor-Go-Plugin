@@ -12,7 +12,6 @@ import net.runelite.api.AnimationController;
 import net.runelite.api.Client;
 import net.runelite.api.Model;
 import net.runelite.api.ModelData;
-import net.runelite.api.NPC;
 import net.runelite.api.RuneLiteObject;
 
 /**
@@ -261,26 +260,7 @@ final class CreatureBody extends RuneLiteObject
 
 	/**
 	 * Remembers the stand and walk animations of the live NPC this body is a copy of, for an NPC id the animation
-	 * table has no row for. A failed read leaves them as they were.
-	 *
-	 * @param live the live NPC
-	 */
-	void useLive(NPC live)
-	{
-		try
-		{
-			liveIdle = live.getIdlePoseAnimation();
-			liveWalk = live.getWalkAnimation();
-		}
-		catch (RuntimeException | AssertionError e)
-		{
-			log.debug("Gielinor Go: could not read the animations of NPC {}", npcId, e);
-		}
-	}
-
-	/**
-	 * Remembers stand and walk animations that were read from a live NPC earlier, for a body that is built again
-	 * after the NPC is gone.
+	 * table has no row for. They are kept for a body that is built again after the NPC is gone.
 	 *
 	 * @param idle the stand animation id, or {@link AnimationTable#NONE}
 	 * @param walk the walk animation id, or {@link AnimationTable#NONE}
@@ -291,13 +271,13 @@ final class CreatureBody extends RuneLiteObject
 		liveWalk = walk;
 	}
 
-	/** @return the stand animation the live NPC had, as {@link #useLive} read it, or {@link AnimationTable#NONE} */
+	/** @return the stand animation of the live NPC, from {@link #useAnimations}, or {@link AnimationTable#NONE} */
 	int liveIdle()
 	{
 		return liveIdle;
 	}
 
-	/** @return the walk animation the live NPC had, as {@link #useLive} read it, or {@link AnimationTable#NONE} */
+	/** @return the walk animation of the live NPC, from {@link #useAnimations}, or {@link AnimationTable#NONE} */
 	int liveWalk()
 	{
 		return liveWalk;

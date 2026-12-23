@@ -83,12 +83,6 @@ final class BattlePage
 		return blocks;
 	}
 
-	/** @return the column's layout, for tests */
-	BattleLayout layoutNow()
-	{
-		return laid;
-	}
-
 	/**
 	 * Works out where everything sits. Call it each frame before painting and before the hits are asked for.
 	 *

@@ -129,12 +129,6 @@ final class WindowToggle extends Overlay
 		ringing = value;
 	}
 
-	/** @return whether the jar is ringing */
-	boolean isRinging()
-	{
-		return ringing;
-	}
-
 	/** Starts the short shake a click on the greyed icon makes. */
 	void shake()
 	{
