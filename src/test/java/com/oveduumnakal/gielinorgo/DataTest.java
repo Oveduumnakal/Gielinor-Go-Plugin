@@ -12,6 +12,7 @@ import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -315,6 +316,20 @@ public class DataTest
 
 		assertEquals(1, loaded.osrsXp.size());
 		assertEquals(Integer.valueOf(77), loaded.osrsXp.get("ATTACK"));
+	}
+
+	@Test
+	public void emptyCountsAreDroppedSoTheyReadAsZero()
+	{
+		String json = "{\"caught\":{\"chicken\":null,\"imp\":2},\"jars\":{\"BRONZE\":null},"
+			+ "\"items\":{\"potion\":null}}";
+
+		SaveData data = new Gson().fromJson(json, SaveData.class)
+			.sanitized();
+
+		assertEquals(Collections.singletonMap("imp", 2), data.caught);
+		assertFalse(data.jars.containsValue(null));
+		assertTrue(data.items.isEmpty());
 	}
 
 	@Test

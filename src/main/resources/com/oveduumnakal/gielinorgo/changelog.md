@@ -378,3 +378,5 @@ A Creature Log, daily tasks and daily events give you goals.
   really starts. (#613)
 - **A trade that falls through says so.** When a friend never confirms a trade you agreed to, you are now told.
   (#614)
+- **A damaged caught count.** A save with an empty count for a species, a jar or an item no longer breaks the
+  Creature Log; the count reads as zero. (#616)
