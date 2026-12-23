@@ -42,6 +42,19 @@ final class GlassStyle
 
 	private static final PictureCache<SpriteKey> SPRITES = new PictureCache<>(256, 32L * 1024 * 1024);
 
+	/** The most lightened text colours that are kept; the looks write far fewer. */
+	static final int READABLE_KEPT = 64;
+
+	/** The lightened text colours by colour and window colour, the least lately used first. */
+	private static final Map<Long, Color> READABLE = new LinkedHashMap<Long, Color>(16, 0.75f, true)
+	{
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<Long, Color> eldest)
+		{
+			return size() > READABLE_KEPT;
+		}
+	};
+
 	private GlassStyle()
 	{
 	}
@@ -642,9 +655,27 @@ final class GlassStyle
 	 *
 	 * @param color the text colour
 	 * @param window the theme's window colour
-	 * @return the colour, mixed with as little white as needed
+	 * @return the colour, mixed with as little white as needed; kept, as every text asks for it on every frame
 	 */
 	static Color readable(Color color, Color window)
+	{
+		Long key = (long) color.getRGB() << 32 | window.getRGB() & 0xFFFFFFFFL;
+		synchronized (READABLE)
+		{
+			return READABLE.computeIfAbsent(key, unused -> lighten(color, window));
+		}
+	}
+
+	/** @return how many lightened text colours are kept */
+	static int readableKept()
+	{
+		synchronized (READABLE)
+		{
+			return READABLE.size();
+		}
+	}
+
+	private static Color lighten(Color color, Color window)
 	{
 		Color glass = WindowTheme.over(GlassTokens.white(GlassTokens.SHEEN_TOP),
 			WindowTheme.mix(Color.WHITE, window, GlassTokens.TINT_SOLID));

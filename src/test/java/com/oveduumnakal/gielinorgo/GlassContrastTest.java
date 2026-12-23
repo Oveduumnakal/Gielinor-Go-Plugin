@@ -15,6 +15,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -123,16 +124,24 @@ public class GlassContrastTest
 	}
 
 	@Test
-	public void theRarityTextReadsOverSnowExceptRares()
+	public void theRarityTextReadsOverSnow()
 	{
 		for (Rarity rarity : Rarity.values())
-		{
-			if (rarity != Rarity.RARE)
-				checkSmall(rarity.label(), st -> st.textColor(rarity.color()), 4.5);
-		}
+			checkSmall(rarity.label(), st -> st.textColor(rarity.color()), 4.5);
+	}
 
-		WindowStyle glass = WindowStyle.of(WindowTheme.RUNELITE_GLASS, 1.0);
-		assertEquals(Rarity.RARE.color(), glass.textColor(Rarity.RARE.color()));
+	@Test
+	public void aLightenedColourIsWorkedOutOnceAndOnlySoManyAreKept()
+	{
+		Color window = WindowTheme.RUNELITE_GLASS.color(ThemeColor.WINDOW);
+		Color first = GlassStyle.readable(Rarity.RARE.color(), window);
+
+		assertSame(first, GlassStyle.readable(Rarity.RARE.color(), window));
+		for (int i = 0; i < 2 * GlassStyle.READABLE_KEPT; i++)
+			GlassStyle.readable(new Color(i), window);
+
+		assertEquals(GlassStyle.READABLE_KEPT, GlassStyle.readableKept());
+		assertEquals(first, GlassStyle.readable(Rarity.RARE.color(), window));
 	}
 
 	@Test
