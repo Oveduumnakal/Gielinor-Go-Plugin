@@ -326,7 +326,7 @@ final class IntroStage
 		double lift = ctx.mode.loops() ? Math.abs(Math.sin(ctx.now / 300.0)) * st.px(SHAKE_UNITS) : 0.0;
 		platform(g, st, jar.getCenterX(), floor(stage), jar.width);
 		JarIcons.draw(g, JarType.BRONZE, jar.x, jar.y - lift, jar.width);
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Font small = st.font(WindowFonts.Face.SMALL, IntroChoices.SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		Rectangle room = right(stage);
 		Rectangle words = new Rectangle(room.x, Math.max(stage.y, jar.y - sm.getHeight() - st.px(SHAKE_UNITS)),

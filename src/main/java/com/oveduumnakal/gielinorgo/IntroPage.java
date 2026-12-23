@@ -757,7 +757,11 @@ final class IntroPage
 		return new Rectangle2D.Double(r.x, r.y, r.width, r.height);
 	}
 
-	private static FontMetrics metrics(Font font)
+	/**
+	 * @param font a font
+	 * @return its measures
+	 */
+	static FontMetrics metrics(Font font)
 	{
 		Graphics2D g = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
 		try

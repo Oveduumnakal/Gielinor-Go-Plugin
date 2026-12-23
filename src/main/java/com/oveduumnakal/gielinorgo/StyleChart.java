@@ -61,7 +61,7 @@ final class StyleChart
 		int picked = picked(nowMs, mode);
 		int before = picked < 0 ? -1 : Math.floorMod(picked - 1, CLOCKWISE.length);
 		double blend = blend(nowMs, mode);
-		Font small = style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Font small = style.font(WindowFonts.Face.SMALL, IntroChoices.SMALL_UNITS);
 		FontMetrics fm = g.getFontMetrics(small);
 		int row = fm.getHeight();
 		int name = 0;
