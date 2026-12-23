@@ -58,6 +58,33 @@ public class HiddenClickAreasTest
 	}
 
 	@Test
+	public void aWindowThatCannotBeDrawnPublishesAClosedView()
+	{
+		GielinorGoConfig config = mock(GielinorGoConfig.class);
+		when(config.windowAnimations()).thenReturn(MotionMode.OFF);
+		when(config.windowFraction()).thenReturn(WindowFit.DEFAULT_FRACTION);
+		boolean[] broken = {false};
+		GoWindow window = new GoWindow(config, mock(ConfigManager.class), mock(OverlayManager.class), () -> 1_000L,
+			() ->
+			{
+				if (broken[0])
+					throw new IllegalStateException("no canvas");
+
+				return 800;
+			}, () -> 600, (message, x, y) ->
+			{
+			});
+		window.shell().open(1_000L);
+		draw(window::render);
+		assertTrue(window.view().open());
+		broken[0] = true;
+
+		draw(window::render);
+
+		assertSame(WindowView.CLOSED, window.view());
+	}
+
+	@Test
 	public void hiddenBattleControlsCoverNothing()
 	{
 		BattleControlsModel model = new BattleControlsModel(choice ->

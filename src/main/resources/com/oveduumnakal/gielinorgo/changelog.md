@@ -355,6 +355,7 @@ A Creature Log, daily tasks and daily events give you goals.
   of finishing as text only. (#574)
 - **Memory when resizing.** Dragging the window larger and smaller in a glass look no longer keeps hundreds of MB
   of pictures, and turning the plugin off frees them. (#579)
+- **Failed window.** A window that cannot be drawn no longer goes on taking clicks and keys. (#617)
 - **The right creature on stage.** When your lead is too tired to fight, the battle scene now shows the creature
   that fights in its place. (#575)
 - **Memory after the intro.** The intro's moving pictures are let go when it closes, instead of holding up to
