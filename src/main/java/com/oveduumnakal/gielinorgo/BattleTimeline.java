@@ -532,6 +532,12 @@ final class BattleTimeline
 			wait += extraTicks;
 	}
 
+	/** @return whether the battle's result is in, so no turn can be added and only what is left plays */
+	boolean over()
+	{
+		return sealed;
+	}
+
 	/** @return how many game ticks the loser stays down: {@link #KNOCKED_OUT_TICKS} for a wild loser */
 	int holdTicks()
 	{

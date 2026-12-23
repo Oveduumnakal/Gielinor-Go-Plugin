@@ -153,6 +153,7 @@ final class BattleStage implements StageAnchors
 
 	private boolean start(WildBody wild, List<BattleLine> lines, boolean leadWon, boolean open)
 	{
+		endIfOver();
 		WorldView view = client.getTopLevelWorldView();
 		unreachable = false;
 		if (timeline != null || wild == null || view == null || client.getGameState() != GameState.LOGGED_IN
@@ -192,6 +193,20 @@ final class BattleStage implements StageAnchors
 			errandOpen = false;
 			return false;
 		}
+	}
+
+	/**
+	 * Ends the scene of a battle that is over, such as one whose beaten creature still lies on stage, so a new battle
+	 * can be acted out. The follower is put back on screen at once, as it must be seen to take part. A battle still
+	 * being fought is left alone.
+	 */
+	void endIfOver()
+	{
+		if (timeline == null || !timeline.over())
+			return;
+
+		finish();
+		follower.clientTick();
 	}
 
 	/**
@@ -606,7 +621,7 @@ final class BattleStage implements StageAnchors
 		timeline = null;
 		frozen = false;
 		acting.release();
-		boolean giveBack = switched;
+		boolean giveBack = switched || sendBack;
 		switched = false;
 		foe = null;
 		errandOpen = false;
