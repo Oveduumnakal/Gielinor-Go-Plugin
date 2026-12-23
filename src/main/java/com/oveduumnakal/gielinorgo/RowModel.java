@@ -350,6 +350,9 @@ final class RowModel
 		if (state == State.RESTING)
 			text.append("\nResting: it is too tired to be at its best");
 
+		if (view.locked())
+			text.append("\nLocked: it cannot be released or traded");
+
 		text.append("\nClick for details. Right-click for more.");
 		return text.toString();
 	}

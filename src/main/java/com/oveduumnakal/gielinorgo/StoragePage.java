@@ -244,23 +244,38 @@ final class StoragePage
 	}
 
 	/**
-	 * Ticks or unticks a place.
+	 * Ticks or unticks a place. A locked creature cannot be ticked.
 	 *
 	 * @param place the place in storage
 	 */
 	void toggle(int place)
 	{
-		if (!ticked.remove(place))
+		if (!ticked.remove(place) && !locked(place))
 			ticked.add(place);
 	}
 
 	/**
-	 * Ticks every creature that is shown now, which a filter may have cut down.
+	 * Ticks every creature that is shown now, which a filter may have cut down. Locked creatures are skipped.
 	 */
 	void tickAllShown()
 	{
 		for (StorageView.Entry entry : entries)
-			ticked.add(entry.place());
+		{
+			if (!entry.view().locked())
+				ticked.add(entry.place());
+		}
+	}
+
+	private boolean locked(int place)
+	{
+		return source != null && place >= 0 && place < source.size() && source.get(place).locked();
+	}
+
+	private List<Integer> tickable(StorageGroups.Item heading)
+	{
+		List<Integer> places = new ArrayList<>(heading.places());
+		places.removeIf(this::locked);
+		return places;
 	}
 
 	/**
@@ -419,7 +434,7 @@ final class StoragePage
 		if (index < 0 || index >= items.size() || !items.get(index).heading())
 			return;
 
-		List<Integer> places = items.get(index).places();
+		List<Integer> places = tickable(items.get(index));
 		if (ticked.containsAll(places))
 			ticked.removeAll(places);
 		else
@@ -705,6 +720,16 @@ final class StoragePage
 	}
 
 	/**
+	 * @param selecting whether Select mode is on
+	 * @param view the creature, or null for none
+	 * @return the click line for that creature: a locked one cannot be ticked
+	 */
+	static String clickLine(boolean selecting, CreatureView view)
+	{
+		return selecting && view != null && view.locked() ? "Locked: cannot be ticked" : clickLine(selecting);
+	}
+
+	/**
 	 * Words a stored creature's tooltip.
 	 *
 	 * @param view the creature
@@ -730,7 +755,13 @@ final class StoragePage
 		text.append('\n').append(view.rating().label()).append(" · ").append(view.temperamentLabel())
 			.append(": ").append(view.temperamentEffect());
 		text.append('\n').append(view.rollsLine());
-		text.append('\n').append(clickLine(selecting));
+		text.append('\n').append(clickLine(selecting, view));
+		if (view.locked())
+		{
+			text.append("\nLocked: it cannot be released or traded");
+			return text.append("\nRight-click for Summary, rename or unlock").toString();
+		}
+
 		text.append("\nReleasing pays ")
 			.append(ReleaseRules.xp(view))
 			.append(" XP to your lead");
@@ -827,7 +858,8 @@ final class StoragePage
 		if (selecting)
 		{
 			int side = Math.max(8, inner.height / 2);
-			boolean all = ticked.containsAll(item.places());
+			List<Integer> open = tickable(item);
+			boolean all = !open.isEmpty() && ticked.containsAll(open);
 			tickBox(g, st, new Rectangle(x, inner.y + (inner.height - side) / 2, side, side), all);
 			x += side + m.pad;
 		}
@@ -875,7 +907,8 @@ final class StoragePage
 			}
 		});
 		if (!card.isEmpty())
-			StorageBoxPainter.card(g, ctx, text, card, highlighted(ctx), clickLine(selecting), dragHint());
+			StorageBoxPainter.card(g, ctx, text, card, highlighted(ctx), clickLine(selecting, highlighted(ctx)),
+				dragHint());
 
 		if (dragging && drag.from() < entries.size())
 			StorageBoxPainter.ghost(g, ctx, pictures, behind(entries.get(drag.from()).view()),
@@ -945,7 +978,10 @@ final class StoragePage
 		if (selecting)
 		{
 			int side = Math.max(8, face / 2);
-			tickBox(g, st, new Rectangle(x, inner.y + (inner.height - side) / 2, side, side), ticked.contains(place));
+			if (!view.locked())
+				tickBox(g, st, new Rectangle(x, inner.y + (inner.height - side) / 2, side, side),
+					ticked.contains(place));
+
 			x += side + m.pad;
 		}
 
@@ -960,7 +996,9 @@ final class StoragePage
 		int top = inner.y + Math.max(0, (inner.height - nameH - infoH - barH - m.pad / 4) / 2);
 		String level = model.levelText();
 		int levelW = Math.min((right - x) / 3, g.getFontMetrics(small).stringWidth(level) + m.pad);
-		Rectangle nameBox = new Rectangle(x, top, Math.max(0, right - x - levelW - m.pad / 2), nameH);
+		int lockSide = view.locked() ? Math.max(8, g.getFontMetrics(small).getAscent()) : 0;
+		int lockRoom = view.locked() ? lockSide + m.pad / 2 : 0;
+		Rectangle nameBox = new Rectangle(x, top, Math.max(0, right - x - levelW - m.pad / 2 - lockRoom), nameH);
 		Rectangle levelBox = new Rectangle(right - levelW, top, levelW, nameH);
 		Rectangle info = new Rectangle(x, top + nameH, Math.max(0, right - x), infoH);
 		ThemeColor ink = WindowStyle.rowText(false);
@@ -970,6 +1008,11 @@ final class StoragePage
 		{
 			text.drawName(g, name, nameBox, ink);
 			text.draw(g, level, levelBox, small, ink, PageText.Align.RIGHT);
+			if (view.locked())
+			{
+				g.setColor(st.color(ink));
+				Icons.lock(g, levelBox.x - lockRoom, top + (nameH - lockSide) / 2.0, lockSide);
+			}
 		}
 
 		if (list.viewport().contains(info))

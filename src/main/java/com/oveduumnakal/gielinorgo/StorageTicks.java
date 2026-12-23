@@ -24,7 +24,7 @@ final class StorageTicks
 	 * @param before the list the ticks were made on, or null when none was shown
 	 * @param now the list about to be shown
 	 * @param ticked the ticked places
-	 * @return the ticked places whose creature is unchanged
+	 * @return the ticked places whose creature is unchanged and not locked
 	 */
 	static Set<Integer> kept(List<CreatureView> before, List<CreatureView> now, Set<Integer> ticked)
 	{
@@ -34,7 +34,8 @@ final class StorageTicks
 
 		for (int index : ticked)
 		{
-			if (index < before.size() && index < now.size() && before.get(index).sameCreature(now.get(index)))
+			if (index < before.size() && index < now.size() && before.get(index).sameCreature(now.get(index))
+				&& !now.get(index).locked())
 				kept.add(index);
 		}
 

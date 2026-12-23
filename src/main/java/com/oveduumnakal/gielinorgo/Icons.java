@@ -341,6 +341,30 @@ final class Icons
 	}
 
 	/**
+	 * Draws a padlock: a shackle over a solid body. It marks a creature locked against release and trade.
+	 *
+	 * @param g the graphics, with the colour set
+	 * @param x the left edge of the square
+	 * @param y the top edge
+	 * @param size the side of the square
+	 */
+	static void lock(Graphics2D g, double x, double y, double size)
+	{
+		Stroke saved = g.getStroke();
+		g.setStroke(new BasicStroke((float) Math.max(1.5, size / 8.0), BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
+		Path2D.Double shackle = new Path2D.Double();
+		shackle.moveTo(x + size * 0.3, y + size * 0.5);
+		shackle.lineTo(x + size * 0.3, y + size * 0.3);
+		shackle.curveTo(x + size * 0.3, y + size * 0.02, x + size * 0.7, y + size * 0.02, x + size * 0.7,
+			y + size * 0.3);
+		shackle.lineTo(x + size * 0.7, y + size * 0.5);
+		g.draw(shackle);
+		g.fill(new RoundRectangle2D.Double(x + size * 0.16, y + size * 0.45, size * 0.68, size * 0.48, size * 0.14,
+			size * 0.14));
+		g.setStroke(saved);
+	}
+
+	/**
 	 * Draws a sigil badge, a shield. The plain sigil is the shield's outline with a small ring in it; the gold sigil is
 	 * the whole shield filled with a star cut out of it, so the two differ by shape and not by colour alone.
 	 *
