@@ -344,6 +344,131 @@ public class CollectionPageTest
 	}
 
 	@Test
+	public void theClickedRowStaysInViewAboveTheDetailsStrip()
+	{
+		List<LogEntry> found = log(SPECIES);
+		found.replaceAll(entry -> entry.withFound("Found near: Lumbridge"));
+		for (int[] canvas : new int[][] {{535, 348}, {765, 497}})
+		{
+			for (int kind : new int[] {0, 1, 2})
+			{
+				PartyRig rig = page(state(found, false), canvas[0], canvas[1]);
+				ScrollList list = rig.pages.collectionPage().list();
+				list.setOffset(100 * list.rowHeight());
+				rig.paint();
+				int index = list.lastVisible();
+				while (index % 5 != kind)
+					index--;
+
+				rig.click(CollectionPage.rowId(index));
+				rig.paint();
+
+				assertWholeRow(canvas[0] + ", row " + index, list, index);
+				assertTrue(rig.ids().contains(CollectionPage.ID_DETAIL));
+			}
+		}
+	}
+
+	@Test
+	public void theRowTheKeysChooseStaysInViewWhenTheDetailsStripGrows()
+	{
+		for (int[] canvas : new int[][] {{535, 348}, {765, 497}})
+		{
+			PartyRig rig = page(state(log(SPECIES), false), canvas[0], canvas[1]);
+			CollectionPage collection = rig.pages.collectionPage();
+			ScrollList list = collection.list();
+			for (int i = 0; i < 30; i++)
+			{
+				rig.key(KeyEvent.VK_DOWN);
+				rig.paint();
+				assertWholeRow(canvas[0] + ", down " + i, list, i);
+			}
+
+			for (int i = 28; i >= 20; i--)
+			{
+				rig.key(KeyEvent.VK_UP);
+				rig.paint();
+				assertWholeRow(canvas[0] + ", up to " + i, list, i);
+			}
+
+			rig.key(KeyEvent.VK_END);
+			rig.paint();
+			assertWholeRow(canvas[0] + ", end", list, SPECIES - 1);
+		}
+	}
+
+	@Test
+	public void theListStaysWhereThePlayerScrollsItAfterAClick()
+	{
+		PartyRig rig = page(state(log(SPECIES), false), 535, 348);
+		ScrollList list = rig.pages.collectionPage().list();
+		rig.click(CollectionPage.rowId(list.lastVisible() - 1));
+		rig.paint();
+		Rectangle view = list.viewport();
+
+		rig.shell.onWheel(view.x + 5, view.y + 5, 4);
+		rig.paint();
+		int wheeled = list.offset();
+		rig.paint();
+		assertEquals("the wheel", wheeled, list.offset());
+
+		Rectangle thumb = list.thumbBounds();
+		rig.shell.onPressed(thumb.x + 1, thumb.y + 1, MouseEvent.BUTTON1, 0, rig.now);
+		rig.shell.onDragged(thumb.x + 1, thumb.y + 21);
+		rig.shell.onReleased(thumb.x + 1, thumb.y + 21, MouseEvent.BUTTON1, rig.now);
+		rig.paint();
+		int barred = list.offset();
+		assertTrue("the bar scrolls", barred > wheeled);
+		rig.paint();
+		assertEquals("the bar", barred, list.offset());
+
+		rig.shell.onPressed(view.x + 5, view.y + 5, MouseEvent.BUTTON1, 0, rig.now);
+		rig.shell.onDragged(view.x + 5, view.y + 35);
+		rig.shell.onReleased(view.x + 5, view.y + 35, MouseEvent.BUTTON1, rig.now);
+		rig.paint();
+		int dragged = list.offset();
+		assertTrue("a drag on the rows scrolls", dragged < barred);
+		rig.paint();
+		assertEquals("the drag", dragged, list.offset());
+	}
+
+	@Test
+	public void aStripThatGrowsLaterFollowsTheRowOnlyWhileItIsInView()
+	{
+		List<LogEntry> unmet = log(SPECIES);
+		unmet.set(100, new LogEntry("Cow", 2, Rarity.COMMON, CombatType.CRUSH, 0, false, false));
+		List<LogEntry> met = new ArrayList<>(unmet);
+		met.set(100, new LogEntry("Cow", 2, Rarity.COMMON, CombatType.CRUSH, 1, true, false, false,
+			"Converts grass to beef.", Collections.emptyList()));
+		for (boolean away : new boolean[] {false, true})
+		{
+			PartyRig rig = page(state(unmet, false), 765, 497);
+			ScrollList list = rig.pages.collectionPage().list();
+			list.setOffset(100 * list.rowHeight() - list.viewport().height + list.rowHeight());
+			rig.paint();
+			rig.click(CollectionPage.rowId(100));
+			rig.paint();
+			if (away)
+				list.setOffset(0);
+
+			rig.publish(state(met, false), true);
+			rig.paint();
+
+			if (away)
+				assertEquals(0, list.offset());
+			else
+				assertWholeRow("met", list, 100);
+		}
+	}
+
+	private static void assertWholeRow(String when, ScrollList list, int index)
+	{
+		Rectangle row = list.rowBounds(index);
+		assertNotNull(when + ": the chosen row is out of view", row);
+		assertEquals(when + ": the chosen row is cut", list.rowHeight(), row.height);
+	}
+
+	@Test
 	public void rightClickOnAKnownRowOpensOpenWikiAndAnUnseenRowHasNoMenu()
 	{
 		PartyRig rig = page(state(log(SPECIES), false), 765, 497);
