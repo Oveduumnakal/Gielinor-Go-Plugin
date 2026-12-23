@@ -50,10 +50,9 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.StatChanged;
-import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarbitID;
-import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.callback.RenderCallbackManager;
 import net.runelite.client.config.ConfigManager;
@@ -4146,7 +4145,7 @@ public class GielinorGoPlugin extends Plugin
 		windowToggle.waiting(shell.waiting());
 		windowToggle.ringing(WindowRules.rings(shell.snapshot().firstRun(), windowOpened, locked || fighting));
 		tellNewPlayer(now);
-		boolean typing = chatboxFocused();
+		boolean typing = typingElsewhere();
 		if (typing && !chatTyping && shell.isOpen())
 			shell.focusLost(now);
 
@@ -4205,17 +4204,16 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Tells whether the chat box is taking keys, so the window's keys stand aside. It is the check the Key Remapping
-	 * plugin makes.
+	 * Tells whether the player is typing in chat or in a prompt of the game, so the window's keys stand aside.
 	 *
-	 * @return true while the chat box has a key listener
+	 * @return as {@link WindowKeyRules#typingElsewhere} says
 	 */
-	private boolean chatboxFocused()
+	private boolean typingElsewhere()
 	{
 		try
 		{
-			Widget chatbox = client.getWidget(InterfaceID.Chatbox.UNIVERSE);
-			return chatbox != null && chatbox.getOnKeyListener() != null;
+			return WindowKeyRules.typingElsewhere(client.getVarcIntValue(VarClientID.MESLAYERMODE),
+				client.getVarcStrValue(VarClientID.CHATINPUT));
 		}
 		catch (RuntimeException e)
 		{

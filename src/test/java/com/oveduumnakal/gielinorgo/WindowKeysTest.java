@@ -240,6 +240,28 @@ public class WindowKeysTest
 	}
 
 	@Test
+	public void aTextBoxTakesItsKeysWhateverStandsOnTheChatLine()
+	{
+		chat = true;
+		mode = WindowKeyRules.KeyMode.FIELD;
+
+		assertTrue(strike(KeyEvent.VK_R, 'r'));
+		assertTrue(strike(KeyEvent.VK_BACK_SPACE, '\b'));
+		assertTrue(strike(KeyEvent.VK_ENTER, '\n'));
+		assertEquals(List.of("typed r", "pressed 8", "pressed 10"), calls);
+	}
+
+	@Test
+	public void onlyWordsOnTheChatLineOrAPromptCountAsTyping()
+	{
+		assertFalse(WindowKeyRules.typingElsewhere(0, ""));
+		assertFalse(WindowKeyRules.typingElsewhere(0, null));
+		assertTrue(WindowKeyRules.typingElsewhere(0, "gz"));
+		assertTrue(WindowKeyRules.typingElsewhere(7, ""));
+		assertTrue(WindowKeyRules.typingElsewhere(-2, ""));
+	}
+
+	@Test
 	public void theOpenKeyWorksWhileClosedAndActsOncePerPress()
 	{
 		open = false;
