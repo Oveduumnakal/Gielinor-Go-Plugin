@@ -12,6 +12,12 @@ package com.oveduumnakal.gielinorgo;
  */
 final class NoticeClock
 {
+	/** The width of a typical notice, in pixels. */
+	private static final double TYPICAL_WIDTH = 240;
+
+	/** How long a typical notice takes to build up. */
+	private static final long TYPICAL_BUILD_MS = UiReveal.durationMs(TYPICAL_WIDTH, 36, 1.0);
+
 	private NoticeClock()
 	{
 	}
@@ -51,7 +57,7 @@ final class NoticeClock
 	 *
 	 * @param mode the motion mode; the notice only builds up in {@link MotionMode#FULL}
 	 * @param elapsedMs the time since the notice appeared
-	 * @param buildMs how long it takes to build up, from {@link UiReveal#durationMs}
+	 * @param buildMs how long it takes to build up, from {@link #buildMs}
 	 * @return the frame; the same as {@link #at(MotionMode, long)} when it does not build up
 	 */
 	static Frame at(MotionMode mode, long elapsedMs, long buildMs)
@@ -68,6 +74,19 @@ final class NoticeClock
 			return new Frame(1.0, 1.0, true, 1.0 - (double) (elapsedMs - foldStart) / WindowTimes.NOTICE_FADE);
 
 		return new Frame(1.0, 1.0, true, Math.min(1.0, (double) elapsedMs / buildMs));
+	}
+
+	/**
+	 * Gives how long a notice takes to build up in the Shard looks. The time follows its width, so the shards spread
+	 * at the same speed over every notice and a long one takes clearly longer than a short one (#570). Timed by
+	 * {@link UiReveal#durationMs} as other parts are, all notices would take nearly the same time.
+	 *
+	 * @param width the notice's width in pixels, without its shadow
+	 * @return the time in milliseconds
+	 */
+	static long buildMs(double width)
+	{
+		return Math.round(TYPICAL_BUILD_MS * Math.max(0.0, width) / TYPICAL_WIDTH);
 	}
 
 	/**
