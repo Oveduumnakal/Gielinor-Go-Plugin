@@ -882,13 +882,14 @@ Every feature and every number, in detail. For the short version, see the [READM
   **View** switches Storage between **List**, **Box** and **By species** (it starts on List each time RuneLite
   starts). In **Box**, creatures sit in a grid of eight columns with a card beside it for the one you point at: drag
   one onto another to swap them, or onto an empty cell to put it last, and the order is saved. A plain click still
-  moves the creature to your team. Dragging works with Sort on Box order, no filter and Select off. With the keys, the
-  arrows move between cells, and **Move within box** in a creature's menu carries it: pick a place with the arrows,
-  press Enter to put it there and Esc to cancel. **By species** puts a heading over each species with how many you
+  opens the creature's Summary. Dragging works with Sort on Box order, no filter and Select off. With the keys, the
+  arrows move between cells, and **Move within box** carries one: press Enter for its Summary, Enter again for the
+  menu and choose it, then pick a place with the arrows, press Enter to put it there and Esc to cancel. **By species** puts a heading over each species with how many you
   have and the best level. **Select** works in every view, and in By species a click on a heading ticks the group.
-  In Storage, right-click a creature and choose **Summary** (or press Enter on it) for the same screen as your team's:
-  Up and Down move through the creatures you see, and the buttons along the foot rename it, show its moves, move it
-  to your team, release it (with the usual confirmation) or use an item.
+  In Storage, click a creature (or press Enter on it) for its **Summary**, the same screen as your team's: Up and
+  Down move through the creatures you see, and the buttons along the foot rename it, show its moves, move it to your
+  team (**To team**, greyed out while the team is full), release it (with the usual confirmation) or use an item.
+  Right-click a creature in the list for the same actions without opening it.
   **Collection** is the Creature Log of every species you can meet in the game
   (1,052): what you have caught, what you have only seen, how rare the missing ones are and what is featured today.
   Click a species you have seen or caught for its rarity, examine text, evolution line (stages you have not met show

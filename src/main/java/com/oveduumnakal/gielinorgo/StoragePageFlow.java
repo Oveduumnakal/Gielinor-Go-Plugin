@@ -14,13 +14,12 @@ import java.util.Map;
 import java.util.TreeSet;
 
 /**
- * What a press on the Storage page does: move a creature to the team, open its Summary, tick it, rename it, use an
- * item on it, release it after a painted confirmation, or change the sort and filters through their menus and
- * chips. A release, from the list or from a creature's Summary, only reaches {@link PanelActions} from the Yes button
- * of a confirmation whose default button is No; a gilded, strong, exceptional or nicknamed creature asks a second
- * time. Before a confirmed release is sent each creature is checked
- * against the storage list as it is now, so a list that changed while the box was open releases nothing it should
- * not. Holds no RuneLite types.
+ * What a press on the Storage page does: open a creature's Summary, move it to the team from a menu, tick it, rename
+ * it, use an item on it, release it after a painted confirmation, or change the sort and filters through their menus
+ * and chips. A release, from the list or from a creature's Summary, only reaches {@link PanelActions} from the Yes
+ * button of a confirmation whose default button is No; a gilded, strong, exceptional or nicknamed creature asks a
+ * second time. Before a confirmed release is sent each creature is checked against the storage list as it is now, so
+ * a list that changed while the box was open releases nothing it should not. Holds no RuneLite types.
  */
 final class StoragePageFlow
 {
@@ -112,6 +111,13 @@ final class StoragePageFlow
 		}
 
 		/**
+		 * Goes from a stored creature's Summary back to the list, with the keys on that creature.
+		 *
+		 * @param place the creature's place in storage
+		 */
+		void backToList(int place);
+
+		/**
 		 * Opens the Summary page of a stored creature.
 		 *
 		 * @param place the creature's place in storage
@@ -171,7 +177,7 @@ final class StoragePageFlow
 		else if (page.selecting())
 			page.toggle(place);
 		else
-			actions.moveToTeam(pick(place, storage.get(place)));
+			host.summary(place);
 	}
 
 	/**
@@ -323,7 +329,9 @@ final class StoragePageFlow
 	}
 
 	/**
-	 * The menu of a stored creature's Summary page was asked for: the creature's menu without Summary in it.
+	 * The menu of a stored creature's Summary page was asked for: the creature's menu without Summary in it. Where
+	 * the Box can be rearranged it also offers the two moves in the Box, which go back to the list, because Enter on a
+	 * cell opens this page and not the cell's menu.
 	 *
 	 * @param place the creature's place in storage
 	 * @param x where to open it
@@ -337,7 +345,23 @@ final class StoragePageFlow
 			return;
 
 		anchor(x, y);
-		host.menu(summaryItems(place, storage.get(place)), x, y, keyboard);
+		CreatureView view = storage.get(place);
+		List<ContextMenu.Item> items = new ArrayList<>(summaryItems(place, view));
+		if (page.arrangeAllowed())
+		{
+			items.add(ContextMenu.Item.of(MOVE_WITHIN, () ->
+			{
+				host.backToList(place);
+				page.carry(place, view);
+			}));
+			items.add(ContextMenu.Item.of(MOVE_TO_END, () ->
+			{
+				host.backToList(place);
+				arrange(place, -1, view);
+			}));
+		}
+
+		host.menu(items, x, y, keyboard);
 	}
 
 	/**

@@ -614,7 +614,7 @@ public class StoragePageSummaryTest
 
 		String tip = rig.hit(StoragePage.rowId(0)).tip();
 
-		assertTrue(tip, tip.endsWith("Right-click for Summary, rename or release"));
+		assertTrue(tip, tip.endsWith("Right-click to rename or release"));
 	}
 
 	@Test

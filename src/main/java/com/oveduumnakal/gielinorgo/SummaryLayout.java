@@ -38,6 +38,9 @@ final class SummaryLayout
 	/** The labels of the action buttons along the foot of a stored creature's Summary, in order; the first is Back. */
 	static final String[] STORED_BUTTONS = {"Back", "Rename", "Moves", "To team", "Release", "Use item"};
 
+	/** Where To team stands among {@link #STORED_BUTTONS}. */
+	static final int TO_TEAM_BUTTON = 3;
+
 	/** The left column: header, image (with the chips in it) and description. It is the creature's menu hit. */
 	final Rectangle left;
 

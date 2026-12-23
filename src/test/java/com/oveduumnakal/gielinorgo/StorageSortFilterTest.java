@@ -171,6 +171,7 @@ public class StorageSortFilterTest
 
 		assertEquals(Arrays.asList(4, 1, 5, 2, 0, 3), shownPlaces(rig));
 		rig.click(StoragePage.rowId(4));
+		rig.click(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
 		assertEquals(Collections.singletonList("moveToTeam STORAGE#4"), rig.calls);
 	}
 
@@ -220,6 +221,7 @@ public class StorageSortFilterTest
 
 		assertEquals(Arrays.asList(4, 2, 0), shownPlaces(rig));
 		rig.click(StoragePage.rowId(2));
+		rig.click(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
 		assertEquals(Collections.singletonList("moveToTeam STORAGE#2"), rig.calls);
 	}
 

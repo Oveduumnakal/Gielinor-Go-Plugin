@@ -23,7 +23,7 @@ import java.util.TreeSet;
  * The Storage page: the stored creatures that pass the filters, in the chosen order, shown in the view the View
  * button picks: a list with a row for every creature, a Box grid of portraits, or a list grouped under species
  * headings. A Select button turns the rows or cells into tick boxes, with a Tick all shown button and a Release
- * selected button for the ticked ones. A click on a creature moves it to the team; a right click or Enter opens its
+ * selected button for the ticked ones. A click on a creature, or Enter, opens its Summary; a right click opens its
  * menu. The Sort, Filter and View buttons and the filter chips come from {@link StorageControls}; the arranged list
  * comes from {@link StorageView}; the grid from {@link StorageGrid}; the groups from {@link StorageGroups}. A row
  * keeps its real place in storage whatever its position on screen, so ids, ticks and picks never change. The page
@@ -75,7 +75,7 @@ final class StoragePage
 	static final String NO_MATCH_TEXT = "No stored creature matches. Clear the filters to see them all.";
 
 	/** The hint over the list while rows are clicked to move. */
-	static final String HINT = "Click a creature to move it to your team. Right-click for more.";
+	static final String HINT = "Click a creature to see its Summary. Right-click for more.";
 
 	/** The hint over the list while rows are ticked. */
 	static final String SELECT_HINT = "Tick the creatures to release, then press Release selected.";
@@ -716,7 +716,7 @@ final class StoragePage
 	 */
 	static String clickLine(boolean selecting)
 	{
-		return selecting ? "Click to tick" : "Click to move to your team";
+		return selecting ? "Click to tick" : "Click to see its Summary";
 	}
 
 	/**
@@ -762,13 +762,13 @@ final class StoragePage
 		if (view.locked())
 		{
 			text.append("\nLocked: it cannot be released or traded");
-			return text.append("\nRight-click for Summary, rename or unlock").toString();
+			return text.append("\nRight-click to rename or unlock").toString();
 		}
 
 		text.append("\nReleasing pays ")
 			.append(ReleaseRules.xp(view))
 			.append(" XP to your lead");
-		return text.append("\nRight-click for Summary, rename or release").toString();
+		return text.append("\nRight-click to rename or release").toString();
 	}
 
 	/**
