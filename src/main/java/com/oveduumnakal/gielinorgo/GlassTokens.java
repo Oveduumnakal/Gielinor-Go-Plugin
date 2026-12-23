@@ -21,7 +21,7 @@ final class GlassTokens
 	static final double TINT_OVER_WASH = 0.29;
 
 	/** The opacity of the window colour when there is no wash yet; high enough that text reads over white. */
-	static final double TINT_SOLID = 0.78;
+	static final double TINT_SOLID = 0.85;
 
 	/**
 	 * The opacity of the window colour on tooltips and popup menus when there is no wash: nearly solid, so their text

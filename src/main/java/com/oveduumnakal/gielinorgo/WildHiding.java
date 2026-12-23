@@ -6,9 +6,8 @@ package com.oveduumnakal.gielinorgo;
 
 /**
  * The rule for hiding wild creatures while the player is in real combat. A hidden creature is not drawn, cannot be
- * clicked and gets no menu entries; it keeps its tile and its stay timer, which goes on running, so it returns as it
- * was, or not at all when its time ran out. A creature in a Gielinor Go battle is never hidden. Holds no RuneLite
- * types.
+ * clicked and gets no menu entries; it keeps its tile and its stay timer, which stands still ({@link WildLife#hide}),
+ * so it returns as it was. A creature in a Gielinor Go battle is never hidden. Holds no RuneLite types.
  */
 final class WildHiding
 {
