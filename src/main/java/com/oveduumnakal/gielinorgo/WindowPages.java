@@ -1196,7 +1196,7 @@ final class WindowPages implements WindowShell.PageActions
 	{
 		boolean activate = keyCode == KeyEvent.VK_ENTER || keyCode == KeyEvent.VK_SPACE;
 		if (!activate)
-			return collection.key(keyCode);
+			return collectionMove(keyCode);
 
 		Hit highlighted = shell.focus().highlighted();
 		if (highlighted != null && highlighted.kind() == Hit.Kind.BUTTON)
@@ -1209,6 +1209,26 @@ final class WindowPages implements WindowShell.PageActions
 
 		List<ContextMenu.Item> items = CollectionPage.menuItems(entry, actions::openWiki);
 		shell.openMenu(items, row.x + row.width / 2, row.y + row.height / 2, true, clock.getAsLong());
+		return true;
+	}
+
+	/**
+	 * Moves through the Collection with the keys. While the keys are on one of the buttons, Up and Down walk the
+	 * buttons as on any page, and Down from the last one goes back into the list.
+	 */
+	private boolean collectionMove(int keyCode)
+	{
+		WindowFocus focus = shell.focus();
+		Hit at = focus.keyboardLed() ? focus.highlighted() : null;
+		boolean vertical = keyCode == KeyEvent.VK_UP || keyCode == KeyEvent.VK_DOWN;
+		if (!vertical || at == null || at.kind() != Hit.Kind.BUTTON)
+			return collection.key(keyCode);
+
+		if (keyCode == KeyEvent.VK_UP || !focus.atLastStop() || collection.selectedEntry() == null)
+			return false;
+
+		focus.highlightKey(null);
+		collection.showChosen();
 		return true;
 	}
 
