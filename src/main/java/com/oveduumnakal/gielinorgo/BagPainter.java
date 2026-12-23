@@ -133,7 +133,7 @@ final class BagPainter
 		List<JarType> shown = BagText.jarsShown(state);
 		for (int i = 0; i < shown.size() && i < layout.jarCells.length; i++)
 			hits.add(new Hit(jarId(i), Hit.Kind.BUTTON, layout.jarCells[i], order++, true,
-				BagText.jarTip(shown.get(i))));
+				BagText.jarTip(shown.get(i), count(state.jars(), shown.get(i)))));
 
 		int used = state.tracker().count(TrackerView.Kind.EGG);
 		for (int i = 0; i < layout.eggRows.length; i++)
