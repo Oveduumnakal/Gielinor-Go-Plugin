@@ -427,7 +427,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   - **Attack**: your creature attacks, then the other one does (or the other way round: the faster creature is
     first, and a level tie is a coin toss). A creature that knows more than one move opens the list of its moves
-    under the button; pick one. The Attack hotkey and the 10-second timeout let the creature pick for itself.
+    under the button; pick one. Each button shows the move's name: rest the mouse on it to read its style, power,
+    accuracy, effect and uses left under the list. A move with no uses left is greyed. The Attack hotkey and the
+    10-second timeout let the creature pick for itself.
   - **Switch**: pick any other creature of your team that can still fight. It costs your turn, so the other creature
     attacks the one that steps in. When your creature faints you must pick the next one, and that switch is free.
     The battle is lost when your whole team is down. Only creatures rested to a quarter of their health or more
