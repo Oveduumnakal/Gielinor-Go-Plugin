@@ -22,9 +22,11 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 /**
  * The state, input handling and painting of the painted window's shell, with no RuneLite types so it paints into a
@@ -65,6 +67,24 @@ final class WindowShell
 	 * that no frame shows an empty page.
 	 */
 	private static final long FADE_HEAD_START = 20;
+
+	/**
+	 * How long the small movements on a page that has just opened take at most, such as the highlight easing in, in
+	 * milliseconds. The picture of a part that builds up is taken again after this, so it shows them at rest.
+	 */
+	private static final long SETTLE_MS = 200;
+
+	/** How long a window that is at rest shows one picture of itself, in milliseconds, when it keeps pictures. */
+	static final long KEEP_MS = 50;
+
+	/**
+	 * How long the window is painted on every frame after the player did something in it, in milliseconds: long
+	 * enough for a menu or a dialog to build up and for whatever a press set moving to come to rest.
+	 */
+	static final long LIVE_MS = 700;
+
+	/** The same after the highlight moved, whose easing is shorter. */
+	private static final long LIT_LIVE_MS = 300;
 
 	private static final String TAB_BAR = "tabBar";
 	private static final String PREVIEW_NOTE = "This window is a preview: the pages come soon.";
@@ -127,6 +147,15 @@ final class WindowShell
 	private String draft = "";
 	private String draftSubject = "";
 	private int seenDoneTasks;
+
+	/** How many times the player pressed, dragged, typed or turned the wheel, which may change what a page shows. */
+	private int inputs;
+
+	/** Whether the window at rest is shown from a picture that is painted again every {@link #KEEP_MS}. */
+	private boolean keeps;
+	private int liveInputs;
+	private String liveHighlight;
+	private long liveUntilMs;
 
 	/** What the shell asks of the plugin: the settings it reads and the things its footer buttons do. */
 	interface Host
@@ -768,6 +797,7 @@ final class WindowShell
 	 */
 	void onKey(int keyCode, int modifiers, long nowMs)
 	{
+		inputs++;
 		if (!open)
 			return;
 
@@ -871,6 +901,7 @@ final class WindowShell
 	 */
 	void onTyped(char c, int modifiers, long nowMs)
 	{
+		inputs++;
 		if (open && modalOpen())
 			modal.onKeyTyped(c, modifiers, nowMs);
 		else if (open && !menu.isOpen() && !covered())
@@ -941,6 +972,7 @@ final class WindowShell
 	 */
 	void onPressed(int x, int y, int button, int modifiers, long nowMs)
 	{
+		inputs++;
 		if (!open)
 			return;
 
@@ -1000,6 +1032,7 @@ final class WindowShell
 	 */
 	void onReleased(int x, int y, int button, long nowMs)
 	{
+		inputs++;
 		String down = pressedId;
 		String locked = lockedId;
 		pressedId = null;
@@ -1052,6 +1085,7 @@ final class WindowShell
 	 */
 	void onDragged(int x, int y)
 	{
+		inputs++;
 		if (!open)
 			return;
 
@@ -1095,6 +1129,7 @@ final class WindowShell
 	 */
 	void onWheel(int x, int y, int rotation)
 	{
+		inputs++;
 		if (open && !modalOpen() && !menu.isOpen() && changelog != null)
 			changelog.wheel(x, y, rotation);
 		else if (open && !modalOpen() && !menu.isOpen() && !introShown)
@@ -1175,18 +1210,24 @@ final class WindowShell
 		{
 			int pad = style.bodyPad();
 			Point2D opener = host.opener();
-			shellReveal.paint(g, style, new Rectangle2D.Double(-pad, -pad, width + 2.0 * pad, height + 2.0 * pad),
-				opener != null ? opener : new Point2D.Double(0, 0), builtNow, (layer, st) ->
-				{
-					style = st;
-					paintFrame(layer, shown, mode, nowMs);
-					Rectangle canvas = layout.window;
-					menu.paint(layer, style, canvas, mode, nowMs);
-					if (modal != null)
-						modal.paint(layer, style, canvas, mode, nowMs);
+			boolean washed = style.washFor(g, "window", rect(layout.window)) != null;
+			Rectangle2D area = new Rectangle2D.Double(-pad, -pad, width + 2.0 * pad, height + 2.0 * pad);
+			BiConsumer<Graphics2D, WindowStyle> painter = (layer, st) ->
+			{
+				style = st;
+				paintFrame(layer, shown, mode, nowMs);
+				Rectangle canvas = layout.window;
+				menu.paint(layer, style, canvas, mode, nowMs);
+				if (modal != null)
+					modal.paint(layer, style, canvas, mode, nowMs);
 
-					tooltip.paint(layer, style, canvas, nowMs);
-				});
+				tooltip.paint(layer, style, canvas, nowMs);
+			};
+			if (shellBuilding)
+				shellReveal.paint(g, style, area, opener != null ? opener : new Point2D.Double(0, 0), builtNow,
+					content(shown, phaseMs, washed, nowMs), painter);
+			else
+				shellReveal.whole(g, style, area, resting(frame, shown, washed, nowMs), painter);
 		}
 		finally
 		{
@@ -1201,6 +1242,104 @@ final class WindowShell
 
 		animations.prune(nowMs);
 		return true;
+	}
+
+	/**
+	 * Opens, paints and closes the window once where nobody sees it. The first paint of a session loads the window's
+	 * classes and draws its shadows, which takes long enough to freeze the game for a moment; doing it before the
+	 * player opens the window leaves that click smooth. The Bag, the slowest page to paint the first time, is painted
+	 * too. Nothing happens while the window is on screen.
+	 *
+	 * @param width the window width in pixels
+	 * @param height the window height in pixels
+	 * @param nowMs the time in milliseconds
+	 */
+	void rehearse(int width, int height, long nowMs)
+	{
+		if (visible || width <= 0 || height <= 0)
+			return;
+
+		int seen = seenDoneTasks;
+		WindowTab before = tab;
+		BufferedImage unseen = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB_PRE);
+		Graphics2D g = unseen.createGraphics();
+		try
+		{
+			open(nowMs - UiReveal.SLOWEST_MS / 2);
+			paint(g, width, height, nowMs);
+			phaseMs = nowMs - UiReveal.SLOWEST_MS;
+			tabMs = phaseMs;
+			paint(g, width, height, nowMs);
+			tab = WindowTab.BAG;
+			paint(g, width, height, nowMs);
+		}
+		finally
+		{
+			g.dispose();
+			tab = before;
+			close(nowMs, ShellMotion.Phase.CLOSE);
+			visible = false;
+			layers.clear();
+			seenDoneTasks = seen;
+		}
+	}
+
+	/**
+	 * Tells what a part that builds up shows now from what it showed on the frame before, so that its picture is
+	 * painted again only when that changed.
+	 *
+	 * @param shown the snapshot being painted
+	 * @param sinceMs when the part started to build
+	 * @param washed whether the scene behind the glass has arrived
+	 * @param nowMs the time in milliseconds
+	 * @return what is shown, or null while something on it moves all the time: the intro, a menu or a dialog
+	 */
+	private Object content(WindowSnapshot shown, long sinceMs, boolean washed, long nowMs)
+	{
+		if (introShown || menu.isOpen() || modal != null)
+			return null;
+
+		return Arrays.asList(shown, style.theme(), tab, changelog, phase, sinceMs, nowMs - sinceMs >= SETTLE_MS,
+			washed, focus.highlight(), focus.focused(), pressedId, inputs);
+	}
+
+	/**
+	 * Has the window at rest shown from a picture of itself, which is painted again when something in it changes and
+	 * otherwise every {@link #KEEP_MS}, so moving creatures and clocks go on. Painting all of it on every frame took
+	 * a good part of the time the game has for one.
+	 */
+	void keepPictures()
+	{
+		keeps = true;
+	}
+
+	/**
+	 * Tells what the window at rest shows, so that its picture serves until that changes.
+	 *
+	 * @param frame how the shell looks now
+	 * @param shown the snapshot being painted
+	 * @param washed whether the scene behind the glass has arrived
+	 * @param nowMs the time in milliseconds
+	 * @return what is shown, or null while the window moves: it or its page is coming or going, the intro is on, or
+	 *     the player has just done something in it
+	 */
+	private Object resting(ShellMotion.Frame frame, WindowSnapshot shown, boolean washed, long nowMs)
+	{
+		String lit = focus.highlight();
+		if (inputs != liveInputs)
+			liveUntilMs = nowMs + LIVE_MS;
+		else if (!Objects.equals(lit, liveHighlight))
+			liveUntilMs = Math.max(liveUntilMs, nowMs + LIT_LIVE_MS);
+
+		liveInputs = inputs;
+		liveHighlight = lit;
+		boolean moves = !open || !frame.done || introShown || leaving != null || !pageWhole(nowMs)
+			|| resizing != WindowLayout.ResizeZone.NONE || nowMs < liveUntilMs;
+		if (!keeps || moves)
+			return null;
+
+		return Arrays.asList(shown, style.theme(), tab, changelog, modal, menu.isOpen(), washed, lit,
+			focus.focused(), phaseMs, nowMs / KEEP_MS);
 	}
 
 	/** Gives how far the window is built up at a moment, from 0 to 1. */
@@ -1291,7 +1430,8 @@ final class WindowShell
 			}
 
 			WindowStyle plain = style;
-			pageReveal.paint(g, style, rect(body), source, built, (layer, st) ->
+			Object content = content(shown, tabMs, false, nowMs);
+			pageReveal.paint(g, style, rect(body), source, built, content, (layer, st) ->
 			{
 				style = st;
 				paintPageNow(layer, tab, shown, mode, nowMs, 0);

@@ -219,6 +219,28 @@ public class UiRevealTest
 		assertEquals(asked.get(0), asked.get(1));
 	}
 
+	@Test
+	public void aGrowingPartIsPaintedAgainOnlyWhenWhatItShowsChanges()
+	{
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
+		UiReveal reveal = new UiReveal();
+		int[] paints = {0};
+		Graphics2D g = canvas().createGraphics();
+		Object[] contents = {"a", "a", "a", "b", "b", null, null, "b"};
+		int[] expected = {1, 1, 1, 2, 2, 3, 4, 5};
+		for (int i = 0; i < contents.length; i++)
+		{
+			reveal.paint(g, style, new Rectangle2D.Double(0, 0, 200, 140), new Point2D.Double(0, 0), 0.1 + 0.1 * i,
+				contents[i], (layer, st) -> paints[0]++);
+			assertEquals("after frame " + i, expected[i], paints[0]);
+		}
+
+		reveal.paint(g, style, new Rectangle2D.Double(0, 0, 150, 100), new Point2D.Double(0, 0), 0.9, "b",
+			(layer, st) -> paints[0]++);
+		assertEquals("another size", 6, paints[0]);
+		g.dispose();
+	}
+
 	private static BufferedImage canvas()
 	{
 		return new BufferedImage(220, 160, BufferedImage.TYPE_INT_ARGB);

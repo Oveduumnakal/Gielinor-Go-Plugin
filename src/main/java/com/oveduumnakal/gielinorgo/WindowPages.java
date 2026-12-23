@@ -400,7 +400,9 @@ final class WindowPages implements WindowShell.PageActions
 		PartyLayout layout = PartyLayout.of(body, style.metrics(), style.scale());
 		if (enter)
 		{
-			motion.enter(layout.rows[0].width, mode, now);
+			if (!style.theme().shard() || !mode.moves())
+				motion.enter(layout.rows[0].width, mode, now);
+
 			enter = false;
 		}
 

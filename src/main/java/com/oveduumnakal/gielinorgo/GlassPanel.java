@@ -14,6 +14,7 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,6 +52,17 @@ final class GlassPanel
 	};
 
 	private static final PictureCache<BakedKey> BAKED = new PictureCache<>(12, MAX_BYTES);
+
+	private static final Map<BakedKey, byte[]> CUTS = new LinkedHashMap<BakedKey, byte[]>(17, 0.75f, true)
+	{
+		private static final long serialVersionUID = 1L;
+
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<BakedKey, byte[]> eldest)
+		{
+			return size() > 12;
+		}
+	};
 
 	private static int paints;
 
@@ -244,24 +256,41 @@ final class GlassPanel
 		sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 		sg.drawImage(tamed, -pad, -pad, w + 2 * pad, h + 2 * pad, null);
 		sg.dispose();
-		BufferedImage mask = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D mg = mask.createGraphics();
-		WindowStyle.prepare(mg);
-		mg.translate(-body.getX(), -body.getY());
-		mg.setColor(Color.WHITE);
-		mg.fill(outline);
-		mg.dispose();
-		int[] color = stretched.getRGB(0, 0, w, h, null, 0, w);
-		int[] cut = mask.getRGB(0, 0, w, h, null, 0, w);
+		byte[] cut = cut(outline, body, pad, w, h);
+		DataBufferInt pixels = (DataBufferInt) stretched.getRaster().getDataBuffer();
+		int[] color = pixels.getData();
 		for (int i = 0; i < color.length; i++)
-		{
-			int alpha = (int) Math.round((cut[i] >>> 24) * GlassTokens.WASH_ALPHA);
-			color[i] = alpha << 24 | color[i] & 0xFFFFFF;
-		}
+			color[i] = (cut[i] & 0xFF) << 24 | color[i] & 0xFFFFFF;
 
-		BufferedImage baked = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-		baked.setRGB(0, 0, w, h, color, 0, w);
-		return baked;
+		return stretched;
+	}
+
+	/**
+	 * Gives how solid a baked wash is at each pixel: {@link GlassTokens#WASH_ALPHA} inside the outline, softer on its
+	 * edge and nothing outside. It is the same for every wash of a surface, and cutting it takes far longer than
+	 * using it, so the last few are kept.
+	 */
+	private static byte[] cut(Shape outline, Rectangle2D body, int pad, int w, int h)
+	{
+		BakedKey key = new BakedKey(null, Shapes.formKey(outline), pad);
+		byte[] known = CUTS.get(key);
+		if (known != null && known.length == w * h)
+			return known;
+
+		BufferedImage mask = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = mask.createGraphics();
+		WindowStyle.prepare(g);
+		g.translate(-body.getX(), -body.getY());
+		g.setColor(Color.WHITE);
+		g.fill(outline);
+		g.dispose();
+		int[] covered = mask.getRGB(0, 0, w, h, null, 0, w);
+		byte[] alphas = new byte[covered.length];
+		for (int i = 0; i < alphas.length; i++)
+			alphas[i] = (byte) Math.round((covered[i] >>> 24) * GlassTokens.WASH_ALPHA);
+
+		CUTS.put(key, alphas);
+		return alphas;
 	}
 
 	private static BufferedImage tamed(BufferedImage wash, WindowStyle style, List<Readability.Need> needs)
@@ -283,6 +312,7 @@ final class GlassPanel
 		STILLS.clear();
 		TAMED.clear();
 		BAKED.clear();
+		CUTS.clear();
 	}
 
 	/** @return how many bytes of still layers and baked washes are kept; for tests */

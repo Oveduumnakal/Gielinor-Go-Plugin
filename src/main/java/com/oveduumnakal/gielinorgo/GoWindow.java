@@ -54,6 +54,7 @@ final class GoWindow extends Overlay
 	private volatile int dragWidth = -1;
 	private volatile boolean recenter;
 	private boolean placed;
+	private boolean rehearsed;
 	private boolean unsaved;
 	private long resizedMs;
 	private boolean introBig;
@@ -170,6 +171,7 @@ final class GoWindow extends Overlay
 				return new Point2D.Double(button.getCenterX() - at.x, button.getCenterY() - at.y);
 			}
 		});
+		shell.keepPictures();
 		setPosition(OverlayPosition.DETACHED);
 		setLayer(OverlayLayer.ABOVE_WIDGETS);
 		setMovable(true);
@@ -258,6 +260,7 @@ final class GoWindow extends Overlay
 			if (!shell.isVisible())
 			{
 				view = WindowView.CLOSED;
+				rehearse();
 				return null;
 			}
 
@@ -279,6 +282,19 @@ final class GoWindow extends Overlay
 			view = WindowView.CLOSED;
 			return null;
 		}
+	}
+
+	/** Paints the window once out of sight as soon as there is a save to show, so the first real opening is smooth. */
+	private void rehearse()
+	{
+		WindowSnapshot snapshot = shell.snapshot();
+		if (rehearsed || !snapshot.loaded() || snapshot.firstRun())
+			return;
+
+		rehearsed = true;
+		double share = fraction < 0 ? config.windowFraction() : fraction;
+		Dimension size = WindowFit.sizeFor(share, canvasWidth.getAsInt(), canvasHeight.getAsInt());
+		shell.rehearse(size.width, size.height, clock.getAsLong());
 	}
 
 	private Dimension followSize(int cw, int ch)
