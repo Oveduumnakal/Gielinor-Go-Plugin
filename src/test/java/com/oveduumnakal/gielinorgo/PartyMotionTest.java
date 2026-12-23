@@ -236,6 +236,23 @@ public class PartyMotionTest
 	}
 
 	@Test
+	public void theCursorIsOnTheNextRowAtOnceUnlessTheModeMovesThings()
+	{
+		for (MotionMode mode : new MotionMode[] {MotionMode.REDUCED, MotionMode.OFF})
+		{
+			motion.reset();
+			motion.sync(team("Goblin", "Cow", "Imp"), layout, mode, 0L);
+
+			motion.highlight(2, mode, 1_000L);
+			assertEquals(mode.name(), 2.0, motion.cursor(1_000L), 0.0);
+
+			motion.highlight(1, mode, 2_000L);
+			assertEquals(mode.name(), 1.0, motion.cursor(2_000L), 0.0);
+			assertEquals(mode.name(), 1.0, motion.cursor(2_000L + WindowTimes.CURSOR_GLIDE / 2), 0.0);
+		}
+	}
+
+	@Test
 	public void resetForgetsEverythingSoNothingReplaysOnTheNextOpen()
 	{
 		motion.sync(team("Goblin", "Cow"), layout, MotionMode.FULL, 0L);
