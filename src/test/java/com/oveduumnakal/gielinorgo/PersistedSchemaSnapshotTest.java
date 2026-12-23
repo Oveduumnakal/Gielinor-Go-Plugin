@@ -20,10 +20,13 @@ import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -52,6 +55,32 @@ public class PersistedSchemaSnapshotTest
 	private static final Class<?>[] ROOTS = {
 			SaveData.class,
 	};
+
+	/** The research record writes its own JSON, so a new field would be lost unless its serializer names it. */
+	@Test
+	public void everyResearchFieldIsWritten()
+	{
+		ResearchRecord record = new ResearchRecord();
+		record.wins = 1;
+		record.move = true;
+		record.night = true;
+		record.cave = true;
+		record.evolved = true;
+		record.paid = true;
+		JsonObject written = new Gson().toJsonTree(record)
+			.getAsJsonObject();
+
+		Set<String> fields = Arrays.stream(ResearchRecord.class.getDeclaredFields())
+			.filter(field -> !Modifier.isStatic(field.getModifiers()))
+			.map(Field::getName)
+			.collect(Collectors.toSet());
+		Set<String> names = written.entrySet()
+			.stream()
+			.map(Map.Entry::getKey)
+			.collect(Collectors.toSet());
+
+		assertEquals(fields, names);
+	}
 
 	@Test
 	public void persistedSchemaMatchesSnapshot() throws IOException
