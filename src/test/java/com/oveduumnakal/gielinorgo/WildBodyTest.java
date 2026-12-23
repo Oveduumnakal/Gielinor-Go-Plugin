@@ -61,6 +61,26 @@ public class WildBodyTest
 	}
 
 	@Test
+	public void aBodyHiddenForCombatPausesItsStay()
+	{
+		Client client = mock(Client.class);
+		ModelData data = modelData();
+		NPCComposition npc = npc();
+		when(client.loadModelData(anyInt())).thenReturn(data);
+		when(client.getNpcDefinition(anyInt())).thenReturn(npc);
+		WildLife life = new WildLife(START_MS, new Random(1));
+		WildBody wild = new WildBody(client, AnimationTable.empty(),
+			new WildEntry(1, new Species("Goblin", 13, CombatType.STAB), 3, 3), life, 3200, 3200, 0, -1, -1, 0);
+		assertTrue(wild.build());
+
+		wild.clientTick(mock(WorldView.class), START_MS, true);
+		life.update(START_MS + 60_000L, 0, true);
+
+		assertTrue(wild.hidden());
+		assertEquals(WildLife.STAY_MS, life.stayLeftMs());
+	}
+
+	@Test
 	public void aModelThatCannotBeHadOnARebuildLeavesTheOldOne()
 	{
 		Client client = mock(Client.class);

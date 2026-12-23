@@ -126,8 +126,10 @@ public class BattleControlsModelTest
 		assertTrue("Attack does not choose by itself when there is a choice", chosen.isEmpty());
 		assertEquals(BattleControlsModel.Page.MOVES, model.page());
 		assertEquals(Arrays.asList("move:0", "move:1", "back"), ids());
-		assertEquals("Bite · Stab, power 1, accuracy 100%", label("move:0"));
-		assertEquals("Dragonfire · Magic, power 1.6, accuracy 90%", label("move:1"));
+		assertEquals("Bite", label("move:0"));
+		assertEquals("Stab, power 1, accuracy 100%", hit("move:0").tip());
+		assertEquals("Dragonfire", label("move:1"));
+		assertEquals("Magic, power 1.6, accuracy 90%", hit("move:1").tip());
 
 		click("move:1");
 

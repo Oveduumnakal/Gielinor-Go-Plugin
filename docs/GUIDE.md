@@ -20,7 +20,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   their Hunter level. At most three wild creatures exist at once.
 
   While you are in combat with a real monster (and for 5 seconds after), wild creatures are hidden: not drawn, not
-  clickable, and none new appear; they return where they were, unless their time ran out meanwhile.
+  clickable, and none new appear; their time stands still, and they return where they were. Only a monster
+  with an Attack option counts, so fishing, banking, shopping, talking to people and your pet are not combat.
 
 - **Bubbles**
 
@@ -426,7 +427,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   - **Attack**: your creature attacks, then the other one does (or the other way round: the faster creature is
     first, and a level tie is a coin toss). A creature that knows more than one move opens the list of its moves
-    under the button; pick one. The Attack hotkey and the 10-second timeout let the creature pick for itself.
+    under the button; pick one. Each button shows the move's name: rest the mouse on it to read its style, power,
+    accuracy, effect and uses left under the list. A move with no uses left is greyed. The Attack hotkey and the
+    10-second timeout let the creature pick for itself.
   - **Switch**: pick any other creature of your team that can still fight. It costs your turn, so the other creature
     attacks the one that steps in. When your creature faints you must pick the next one, and that switch is free.
     The battle is lost when your whole team is down. Only creatures rested to a quarter of their health or more
@@ -878,12 +881,14 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Closing and the jar button**
 
-  Real combat (and the five seconds after it) and any Gielinor Go battle close the window with a short pop-up
-  message, and the jar button turns grey until they end. Click it again after that to reopen. A click on the grey
-  jar shows why it cannot open, and so does the **Open window key**. A pulsing dot on the jar
+  Real combat closes the window when it starts, with a short pop-up message. Click the jar button or press the
+  **Open window key** to open it anyway: a window you open during a fight stays open until you close it or the next
+  fight starts. A Gielinor Go battle closes the window too, and the jar button turns grey until the battle ends; a
+  click on the grey jar shows why it cannot open, and so does the **Open window key**. A pulsing dot on the jar
   means something waits for you: a creature has a move to decide on, a task was completed, an egg is ready, or you
   have a creature to choose. Rest the mouse on the jar to see what, and click it to open the window on the page of the
-  first one listed (Party, Tasks or Bag); the **Open window key** still opens the window as it was. While you fight, every tab stays shut until the fighting stops.
+  first one listed (Party, Tasks or Bag); the **Open window key** still opens the window as it was. During a Gielinor Go
+  battle every tab stays shut until it ends.
 
   Until a new player has chosen a first creature, the jar rings like an incoming call each time they log in, until
   they open the window: in short bursts it rocks side to side with ring arcs on both sides. With **Window
@@ -912,9 +917,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   the bubbles round the jar button fly out as shards, one by one, and fly back when they go. On a tab switch the old
   page clears away from the clicked tab first and the new one builds close behind it. The window folds back into the
   jar button when it closes, and the notice folds away the same way. Bigger parts use bigger triangles and take longer:
-  the window takes about a second, a small menu about 0.4 seconds. A notice takes 0.3 to 0.5 seconds, by its width. The
-  window's build-up needs **Window animations** on Full; on Reduced or Off everything fades or is instant, as in the
-  other looks, and closing for combat is always a quick fade.
+  the window takes about two thirds of a second, a small menu about 0.3 seconds, and closing is quicker than opening.
+  A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up needs **Window animations** on Full; on
+  Reduced or Off everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set
   another key in RuneLite's own settings (Configuration, RuneLite, **Drag hotkey**; Shift or Ctrl work), or change

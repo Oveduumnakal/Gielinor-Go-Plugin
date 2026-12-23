@@ -143,6 +143,35 @@ final class WindowStyle
 	}
 
 	/**
+	 * Gives the colour that text of a theme colour is written in. The glass looks write the faint, accent and green
+	 * text lighter than the colour that fills bars and marks, so small text reads over a bright scene (#721).
+	 *
+	 * @param name which colour
+	 * @return the colour for text
+	 */
+	Color textColor(ThemeColor name)
+	{
+		boolean weak = name == ThemeColor.SUBTEXT || name == ThemeColor.ACCENT || name == ThemeColor.HP_FILL;
+		return weak ? textColor(color(name)) : color(name);
+	}
+
+	/**
+	 * Gives the colour that text of a plain colour, such as a rarity's, is written in: lightened in the glass looks
+	 * when it is too weak over a bright scene. Rare's blue is kept as it is: made lighter it looks like Epic's purple
+	 * to a player who cannot see green.
+	 *
+	 * @param color the colour, one that is meant for a dark surface
+	 * @return the colour for text
+	 */
+	Color textColor(Color color)
+	{
+		if (!theme.glass() || color.equals(Rarity.RARE.color()))
+			return color;
+
+		return GlassStyle.readable(color, color(ThemeColor.WINDOW));
+	}
+
+	/**
 	 * @param units a length in layout units
 	 * @return the length in pixels, rounded
 	 */
@@ -1309,7 +1338,7 @@ final class WindowStyle
 	 */
 	void text(Graphics2D g, String s, int x, int baselineY, Font font, ThemeColor colour)
 	{
-		text(g, s, x, baselineY, font, color(colour));
+		text(g, s, x, baselineY, font, textColor(colour));
 	}
 
 	/**

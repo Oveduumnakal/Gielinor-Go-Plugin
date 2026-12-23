@@ -629,6 +629,25 @@ final class GlassStyle
 	}
 
 	/**
+	 * Lightens a text colour just enough that it reads on the brightest glass the game paints: the window colour and
+	 * the strongest sheen over a white scene (#721). A colour that already reads there is kept.
+	 *
+	 * @param color the text colour
+	 * @param window the theme's window colour
+	 * @return the colour, mixed with as little white as needed
+	 */
+	static Color readable(Color color, Color window)
+	{
+		Color glass = WindowTheme.over(GlassTokens.white(GlassTokens.SHEEN_TOP),
+			WindowTheme.mix(Color.WHITE, window, GlassTokens.TINT_SOLID));
+		Color lifted = color;
+		for (int step = 1; step <= 100 && WindowTheme.contrast(lifted, glass) < GlassTokens.TEXT_CONTRAST; step++)
+			lifted = WindowTheme.mix(color, Color.WHITE, step / 100.0);
+
+		return lifted;
+	}
+
+	/**
 	 * Paints a bar: a groove with a vertical-gradient fill one pixel inside it.
 	 *
 	 * @param g the graphics

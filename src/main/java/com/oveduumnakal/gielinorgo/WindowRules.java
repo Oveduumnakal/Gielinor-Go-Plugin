@@ -5,9 +5,9 @@
 package com.oveduumnakal.gielinorgo;
 
 /**
- * When the painted window may open and when it must close. Real combat, a Gielinor Go battle and an unread save all
- * keep it shut; the Storage tab follows the team-swap rule. Pure rules over plain values, so they are tested like
- * {@link WildHiding}. Holds no RuneLite types.
+ * When the painted window may open and when it must close. A Gielinor Go battle and an unread save keep it shut, and
+ * real combat closes it once as it starts; the Storage tab follows the team-swap rule. Pure rules over plain values, so
+ * they are tested like {@link WildHiding}. Holds no RuneLite types.
  */
 final class WindowRules
 {
@@ -50,7 +50,7 @@ final class WindowRules
 	 *
 	 * @param firstRun whether the player has no creature yet and is offered starters
 	 * @param opened whether the window has opened since the last login
-	 * @param locked whether the window cannot open now (combat, a battle, the save not read)
+	 * @param locked whether now is no time for it: a battle, combat or the save not read
 	 * @return true while the jar should ring
 	 */
 	static boolean rings(boolean firstRun, boolean opened, boolean locked)
@@ -59,51 +59,46 @@ final class WindowRules
 	}
 
 	/**
-	 * Decides whether the window may be open.
+	 * Decides whether the window may be open. Real combat does not stop it: the player may open it on purpose.
 	 *
-	 * @param realCombat whether the player is fighting a real monster, or did within the last few seconds
 	 * @param goBattle whether a Gielinor Go battle is on
 	 * @param loaded whether the save has been read
 	 * @return true when the window may open
 	 */
-	static boolean mayOpen(boolean realCombat, boolean goBattle, boolean loaded)
+	static boolean mayOpen(boolean goBattle, boolean loaded)
 	{
-		return loaded && !realCombat && !goBattle;
+		return loaded && !goBattle;
 	}
 
 	/**
 	 * Gives the words for why the window cannot open now.
 	 *
-	 * @param realCombat whether the player is in combat
 	 * @param goBattle whether a Gielinor Go battle is on
 	 * @param loaded whether the save has been read
 	 * @return the notice to show when the player tries to open it, or null when it may open; loading is named before
-	 *         a battle and a battle before combat
+	 *         a battle
 	 */
-	static NoticeMessage blockedNotice(boolean realCombat, boolean goBattle, boolean loaded)
+	static NoticeMessage blockedNotice(boolean goBattle, boolean loaded)
 	{
 		if (!loaded)
 			return NoticeMessage.LOADING;
 
-		if (goBattle)
-			return NoticeMessage.BLOCKED_BATTLE;
-
-		return realCombat ? NoticeMessage.BLOCKED_COMBAT : null;
+		return goBattle ? NoticeMessage.BLOCKED_BATTLE : null;
 	}
 
 	/**
 	 * Gives the words for why an open window has to close.
 	 *
-	 * @param realCombat whether the player is in combat
+	 * @param combatStarted whether real combat has just started; a fight already under way closes nothing
 	 * @param goBattle whether a Gielinor Go battle is on
 	 * @return the notice to show, or null when the window may stay; a battle is named before combat
 	 */
-	static NoticeMessage closedNotice(boolean realCombat, boolean goBattle)
+	static NoticeMessage closedNotice(boolean combatStarted, boolean goBattle)
 	{
 		if (goBattle)
 			return NoticeMessage.CLOSED_BATTLE;
 
-		return realCombat ? NoticeMessage.CLOSED_COMBAT : null;
+		return combatStarted ? NoticeMessage.CLOSED_COMBAT : null;
 	}
 
 	/**

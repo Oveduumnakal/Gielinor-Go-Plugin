@@ -662,7 +662,7 @@ final class BubblePainter
 		Rectangle level = new Rectangle(left + inner - levelW, y, levelW, nameH);
 		text.draw(g, content.level(), level, small, ThemeColor.SUBTEXT, PageText.Align.RIGHT);
 		Rectangle name = new Rectangle(left, y, Math.max(0, inner - levelW - gap), nameH);
-		Color nameColor = new Color(content.nameRgb());
+		Color nameColor = style.textColor(new Color(content.nameRgb()));
 		text.draw(g, content.name(), name, text.nameFont(g, content.name(), name.width, WindowFonts.BODY_UNITS),
 			nameColor, PageText.Align.LEFT);
 		y += nameH + gap;
