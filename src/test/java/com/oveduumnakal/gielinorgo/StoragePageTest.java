@@ -225,6 +225,19 @@ public class StoragePageTest
 	}
 
 	@Test
+	public void inSelectModeTheTooltipSaysAClickTicks()
+	{
+		PartyRig rig = page(stored(2));
+		rig.click(StoragePage.ID_SELECT);
+
+		String tip = rig.hit(StoragePage.rowId(0))
+			.tip();
+
+		assertTrue(tip, tip.contains("Click to tick"));
+		assertFalse(tip, tip.contains("Click to move to your team"));
+	}
+
+	@Test
 	public void theSecondClickOfADoubleClickMovesNothing()
 	{
 		PartyRig rig = page(stored(4));

@@ -9,6 +9,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Covers a wild battle on stage while a jar plays on the wild creature.
+ * Covers a wild battle on stage: a jar playing on the wild creature, and a new battle while an old scene is up.
  */
 public class BattleStageTest
 {
@@ -50,6 +51,7 @@ public class BattleStageTest
 	private final WorldView view = mock(WorldView.class);
 	private long now = 1_000_000L;
 	private FollowerService follower;
+	private SpeciesTable species;
 	private WildBody wild;
 	private BattleStage stage;
 
@@ -83,7 +85,6 @@ public class BattleStageTest
 		doAnswer(call -> inScene.contains(call.getArgument(0))).when(client)
 			.isRuneLiteObjectRegistered(any(RuneLiteObjectController.class));
 
-		SpeciesTable species;
 		try (Reader reader = new InputStreamReader(SpeciesTable.class.getResourceAsStream(SpeciesTable.RESOURCE),
 			StandardCharsets.UTF_8))
 		{
@@ -99,17 +100,9 @@ public class BattleStageTest
 				follower.clientTick();
 		}
 
-		Species goblin = species.find("Goblin");
-		WildEntry entry = new WildEntry(1, goblin, 3, 3, false, false, false).withNpcId(goblin.npcIdFor(0));
-		wild = new WildBody(client, AnimationTable.empty(), entry, new WildLife(now, new Random(1)), BASE + 54,
-			BASE + 50, 0, -1, -1, 0);
-		assertTrue(wild.build());
-		wild.clientTick(view, now, false);
-		now += 2_000;
-		wild.life().update(now, 4, true);
-		wild.clientTick(view, now, false);
+		wild = wildGoblin(1, BASE + 54);
 		stage = new BattleStage(client, follower, () -> now);
-		assertTrue(stage.startOpen(wild, Collections.singletonList(new BattleLine("Go!", Tone.INFO, true))));
+		assertTrue(stage.startOpen(wild, opening()));
 		for (int tick = 0; tick < 40 && !stage.waiting(); tick++)
 			play();
 
@@ -139,6 +132,50 @@ public class BattleStageTest
 			play();
 
 		assertFalse(stage.active());
+	}
+
+	@Test
+	public void aNewBattleTakesTheStageFromOneThatIsOver()
+	{
+		stage.showLead(new Combatant(species.find("Goblin"), "Bob", 3, 1.0));
+		wild.entry().markBattled(true);
+		stage.finishWith(true);
+		for (int tick = 0; tick < 10 && !stage.wildDown(); tick++)
+			play();
+
+		assertTrue("the beaten creature still lies on stage", stage.active());
+
+		assertTrue(stage.startOpen(wildGoblin(2, BASE + 46), opening()));
+
+		assertEquals(2, stage.stagedId());
+		assertEquals(WildLife.State.KNOCKED_OUT, wild.life().state());
+	}
+
+	@Test
+	public void aBattleStillBeingFoughtKeepsTheStage()
+	{
+		assertFalse(stage.startOpen(wildGoblin(2, BASE + 46), opening()));
+
+		assertEquals(1, stage.stagedId());
+	}
+
+	private static List<BattleLine> opening()
+	{
+		return Collections.singletonList(new BattleLine("Go!", Tone.INFO, true));
+	}
+
+	private WildBody wildGoblin(int id, int tileX)
+	{
+		Species goblin = species.find("Goblin");
+		WildEntry entry = new WildEntry(id, goblin, 3, 3, false, false, false).withNpcId(goblin.npcIdFor(0));
+		WildBody body = new WildBody(client, AnimationTable.empty(), entry, new WildLife(now, new Random(1)), tileX,
+			BASE + 50, 0, -1, -1, 0);
+		assertTrue(body.build());
+		body.clientTick(view, now, false);
+		now += 2_000;
+		body.life().update(now, 4, true);
+		body.clientTick(view, now, false);
+		return body;
 	}
 
 	private void play()
