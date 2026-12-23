@@ -260,7 +260,8 @@ final class PartyMotion
 	}
 
 	/**
-	 * Tells the motion which row the highlight is on, so that row nudges, hops and the cursor glides to it.
+	 * Tells the motion which row the highlight is on, so that row nudges and hops and the cursor glides to it. Unless
+	 * the mode moves things, the cursor is on the row at once.
 	 *
 	 * @param row the row, or -1 for none
 	 * @param mode the motion mode
@@ -282,7 +283,11 @@ final class PartyMotion
 			hover[row] = new Smoothed(0.0, WindowTimes.HOVER_NUDGE);
 
 		hover[row].set(mode.moves() ? 1.0 : 0.0, nowMs, mode);
-		cursor.set(row, nowMs, mode);
+		if (mode.moves())
+			cursor.set(row, nowMs, mode);
+		else
+			cursor.snap(row);
+
 		animations.start(hopId(row), Tween.of(0.0, 1.0, nowMs, mode.moveMs(WindowTimes.PORTRAIT_HOP), Easing.LINEAR),
 			false);
 	}
