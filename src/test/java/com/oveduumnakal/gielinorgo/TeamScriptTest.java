@@ -287,6 +287,32 @@ public class TeamScriptTest
 	}
 
 	@Test
+	public void aCreatureTheFriendBringsBackArrivesWithTheHealthItHas()
+	{
+		Combatant back = new Combatant(GOBLIN, "Gob", 20, 0.4);
+		BattleLine blow = new BattleLine("-9", Tone.GOOD, false, BattleLine.Kind.LEAD_HIT)
+			.withHealth(new BattleHealth(0, 1.0, 0.6, 1.0, 0.4));
+		TurnResult turn = new TurnResult(TurnResult.Status.ONGOING, Collections.singletonList(blow),
+			Collections.singletonList(blow), null, true, null, back, false, false, false, null, true);
+		TurnResult afterFaint = new TurnResult(TurnResult.Status.ONGOING, Collections.emptyList(),
+			Collections.emptyList(), null, true, null, back, false, false, false, null, false);
+
+		assertEquals(0.6, arrivingHealth(TeamScript.entriesOf(turn)), 0.0);
+		assertEquals(0.4, arrivingHealth(TeamScript.entriesOf(afterFaint)), 0.0);
+	}
+
+	private static double arrivingHealth(List<TeamScript.Entry> entries)
+	{
+		for (TeamScript.Entry entry : entries)
+		{
+			if (entry.kind() == TeamScript.Kind.ENTER_FOE)
+				return entry.health();
+		}
+
+		throw new AssertionError("no creature steps in");
+	}
+
+	@Test
 	public void aRealBattleHasADuelPerKnockOutAndTheRightLoser()
 	{
 		for (int seed = 0; seed < 60; seed++)

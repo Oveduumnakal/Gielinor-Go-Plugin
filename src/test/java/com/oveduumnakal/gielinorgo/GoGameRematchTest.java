@@ -32,6 +32,12 @@ public class GoGameRematchTest
 	private static final long DAY = 86_400_000L;
 
 	private final List<String> messages = new ArrayList<>();
+	private static final String PECK = "{\"moves\":["
+		+ "{\"id\":\"peck\",\"name\":\"Peck\",\"style\":\"STAB\",\"power\":1.2,\"accuracy\":1.0}],"
+		+ "\"defaults\":{\"STAB\":\"all\"},"
+		+ "\"pools\":{\"all\":{\"styles\":[\"STAB\"],\"learns\":[[\"peck\",1]]}},"
+		+ "\"species\":{}}";
+
 	private SpeciesTable species;
 	private GoGame game;
 	private long now = 40_000_000L;
@@ -95,6 +101,21 @@ public class GoGameRematchTest
 		assertNotNull(result);
 		assertTrue(result.won());
 		return result;
+	}
+
+	@Test
+	public void anAutomaticBattleCountsTheStrongestAttackForResearch()
+	{
+		game.moves(MoveTable.load(new Gson(), new StringReader(PECK)));
+		game.data().team.clear();
+		game.data().team.add(new Creature("titan", 10, now));
+
+		assertNotNull(game.challenge("lumbridge"));
+
+		ResearchRecord mine = game.data().research.get("titan");
+		ResearchRecord theirs = game.data().research.get("mite");
+		assertTrue("the fighter of the player", mine.move);
+		assertTrue("the fighter of the champion", theirs.move);
 	}
 
 	@Test

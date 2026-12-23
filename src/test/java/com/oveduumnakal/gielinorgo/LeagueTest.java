@@ -158,6 +158,23 @@ public class LeagueTest
 	}
 
 	@Test
+	public void anAutomaticEliteBattleCountsTheStrongestAttackForResearch()
+	{
+		game.moves(MoveTable.load(new Gson(), new StringReader("{\"moves\":["
+			+ "{\"id\":\"peck\",\"name\":\"Peck\",\"style\":\"STAB\",\"power\":1.2,\"accuracy\":1.0}],"
+			+ "\"defaults\":{\"STAB\":\"all\"},"
+			+ "\"pools\":{\"all\":{\"styles\":[\"STAB\"],\"learns\":[[\"peck\",1]]}},"
+			+ "\"species\":{}}")));
+		game.data().sigils.add("east");
+		game.moveTo(12, 12, 0);
+
+		assertNotNull(game.eliteChallenge());
+
+		ResearchRecord record = game.data().research.get("titan");
+		assertTrue(record.move);
+	}
+
+	@Test
 	public void eachEliteNeedsOnlyItsOwnLeaguesSigils()
 	{
 		game.data().sigils.add("west");

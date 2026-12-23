@@ -41,6 +41,25 @@ public class PortraitFrameTest
 		return image;
 	}
 
+	/** A gilded creature drawn in a square box, as it is while it is dragged, has a square gold frame (#624). */
+	@Test
+	public void theGoldFrameLeansAsFarAsThePortraitDoes()
+	{
+		CreatureView view = new CreatureView("Goblin", 12, 0.5, 1.0, Rarity.COMMON, CombatType.SLASH, true, null,
+			StatRolls.AVERAGE, 0, Collections.emptyList(), Collections.emptyList(), 2, null);
+		WindowStyle style = WidgetKit.style(1.0);
+		Rectangle2D box = new Rectangle2D.Double(10, 10, 40, 40);
+		BufferedImage image = WidgetKit.canvas(60, 60);
+		Graphics2D g = WidgetKit.graphics(image);
+
+		PortraitFrame.border(g, style, RowModel.of(view, 0), box, style.slant(box, 0), 0, 0, MotionMode.OFF);
+		g.dispose();
+
+		assertEquals(image.getRGB(11, 14), image.getRGB(11, 46));
+		assertTrue("the left edge is painted near the top", image.getRGB(11, 14) >>> 24 > 0);
+		assertTrue("the left edge is painted near the bottom", image.getRGB(11, 46) >>> 24 > 0);
+	}
+
 	@Test
 	public void theEdgeLooksTheSameWhateverTheRarity()
 	{

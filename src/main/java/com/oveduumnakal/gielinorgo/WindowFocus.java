@@ -152,6 +152,18 @@ final class WindowFocus
 		return hit;
 	}
 
+	/** @return whether the highlight is on the last hit Down moves along */
+	boolean atLastStop()
+	{
+		List<Hit> stops = stops();
+		if (stops.isEmpty())
+			return false;
+
+		Hit last = stops.get(stops.size() - 1);
+		return last.id()
+			.equals(highlight);
+	}
+
 	/**
 	 * Finds the tab Left or Right goes to: it wraps and skips a tab that cannot be chosen.
 	 *

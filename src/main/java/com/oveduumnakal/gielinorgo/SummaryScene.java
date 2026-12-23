@@ -86,7 +86,8 @@ final class SummaryScene
 
 		follow(ctx, moving);
 		WindowStyle st = ctx.style;
-		Shape clip = st.slant(box, st.metrics().slant / 2.0);
+		double skew = st.metrics().slant / 2.0;
+		Shape clip = st.slant(box, skew);
 		Shape saved = g.getClip();
 		g.clip(clip);
 		Object hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
@@ -99,7 +100,7 @@ final class SummaryScene
 
 		creature(g, ctx, pictures, row, box, new double[] {top, bob}, idle);
 		g.setClip(saved);
-		PortraitFrame.border(g, st, row, box, clip, ctx.now, ctx.mode);
+		PortraitFrame.border(g, st, row, box, clip, skew, ctx.now, ctx.mode);
 		return true;
 	}
 
