@@ -364,3 +364,5 @@ A Creature Log, daily tasks and daily events give you goals.
   Sailing beta and are removed; the Port Sarim rematch fields a Zombie pirate instead. (#595)
 - **Faints from friend battles.** They are saved even when you log out straight away, and a fainted lead now gives
   its place to the next creature. (#611)
+- **Research from automatic battles.** Champion, rival and Elite battles that play themselves now count the
+  strongest attack of every creature that used it. (#612)
