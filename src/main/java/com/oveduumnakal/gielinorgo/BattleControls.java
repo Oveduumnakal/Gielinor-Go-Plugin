@@ -51,6 +51,7 @@ final class BattleControls extends Overlay
 	private volatile WindowView view = WindowView.CLOSED;
 	private Supplier<List<Rectangle>> pinned = Collections::emptyList;
 	private Point chosen;
+	private Supplier<MotionMode> motion = () -> MotionMode.OFF;
 
 	/**
 	 * Creates the controls, showing nothing.
@@ -85,6 +86,16 @@ final class BattleControls extends Overlay
 	void avoid(Supplier<List<Rectangle>> boxes)
 	{
 		this.pinned = boxes;
+	}
+
+	/**
+	 * Says how much the buttons may move.
+	 *
+	 * @param mode asked on the game thread for the motion mode
+	 */
+	void motion(Supplier<MotionMode> mode)
+	{
+		this.motion = mode;
 	}
 
 	/** @return the model, which takes the input on the game thread */
@@ -164,7 +175,7 @@ final class BattleControls extends Overlay
 		g.setComposite(AlphaComposite.SrcOver);
 		try
 		{
-			painter.paint(g, style, model, layout);
+			painter.paint(g, style, model, layout, motion.get(), System.currentTimeMillis());
 		}
 		finally
 		{

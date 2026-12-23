@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.Composite;
 import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.LinearGradientPaint;
@@ -320,7 +321,7 @@ final class GlassStyle
 
 	/**
 	 * Paints a button: the main one raised in the accent colour, a plain one raised, a disabled one flat; a hovered one
-	 * lifts and a pressed one is pressed in.
+	 * lifts and a pressed one is pressed in. Between up and down, the two looks cross-fade by the press.
 	 *
 	 * @param g the graphics
 	 * @param shape the button's outline
@@ -338,33 +339,52 @@ final class GlassStyle
 			g.setColor(GlassTokens.white(GlassTokens.FLAT_FILL));
 			g.fill(shape);
 			border(g, shape, style, GlassTokens.BORDER_DISABLED);
+			return;
 		}
-		else if (press >= 0.5)
+
+		double down = clamp(press);
+		if (down < 1.0)
 		{
-			if (primary)
-			{
-				pressedMetal(g, shape, style);
-			}
-			else
-			{
-				pressed(g, shape, style, GlassTokens.white(GlassTokens.PRESSED_BUTTON_FILL));
-				borderInset(g, shape, style, 1.0);
-			}
+			Composite saved = PageContext.fade(g, 1.0 - down);
+			raisedButton(g, shape, style, primary, hover);
+			g.setComposite(saved);
 		}
-		else if (primary)
+
+		if (down > 0.0)
 		{
-			raisedMetal(g, shape, style, lift(hover));
-			if (hover > 0)
-			{
-				g.setColor(GlassTokens.white(0.10 * clamp(hover)));
-				g.fill(shape);
-			}
+			Composite saved = PageContext.fade(g, down);
+			pressedButton(g, shape, style, primary);
+			g.setComposite(saved);
 		}
-		else
+	}
+
+	private static void raisedButton(Graphics2D g, Shape shape, WindowStyle style, boolean primary, double hover)
+	{
+		if (!primary)
 		{
 			raisedSmall(g, shape, style, raisedFill(hover), lift(hover));
 			border(g, shape, style, 1.0);
+			return;
 		}
+
+		raisedMetal(g, shape, style, lift(hover));
+		if (hover > 0)
+		{
+			g.setColor(GlassTokens.white(0.10 * clamp(hover)));
+			g.fill(shape);
+		}
+	}
+
+	private static void pressedButton(Graphics2D g, Shape shape, WindowStyle style, boolean primary)
+	{
+		if (primary)
+		{
+			pressedMetal(g, shape, style);
+			return;
+		}
+
+		pressed(g, shape, style, GlassTokens.white(GlassTokens.PRESSED_BUTTON_FILL));
+		borderInset(g, shape, style, 1.0);
 	}
 
 	/**
