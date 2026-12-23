@@ -145,18 +145,21 @@ public class BattleStageTest
 
 		assertTrue("the beaten creature still lies on stage", stage.active());
 
-		assertTrue(stage.startOpen(wildGoblin(2, BASE + 46), opening()));
+		WildBody next = wildGoblin(2, BASE + 46);
+		assertTrue(stage.startOpen(next, opening()));
 
-		assertEquals(2, stage.stagedId());
+		assertEquals(WildLife.State.IN_BATTLE, next.life().state());
 		assertEquals(WildLife.State.KNOCKED_OUT, wild.life().state());
 	}
 
 	@Test
 	public void aBattleStillBeingFoughtKeepsTheStage()
 	{
-		assertFalse(stage.startOpen(wildGoblin(2, BASE + 46), opening()));
+		WildBody next = wildGoblin(2, BASE + 46);
+		assertFalse(stage.startOpen(next, opening()));
 
-		assertEquals(1, stage.stagedId());
+		assertFalse(next.life().state() == WildLife.State.IN_BATTLE);
+		assertEquals("the first creature keeps the stage", WildLife.State.IN_BATTLE, wild.life().state());
 	}
 
 	private static List<BattleLine> opening()

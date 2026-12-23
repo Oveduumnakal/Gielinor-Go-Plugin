@@ -90,7 +90,8 @@ final class Backdrops implements WashSource
 		Surface s = surfaces.computeIfAbsent(surface, name -> new Surface());
 		s.box = new Rectangle(screenBox);
 		s.askedAt = now;
-		if (!waiting && now - requestedAt >= GlassTokens.WASH_REFRESH_MS)
+		long since = now - requestedAt;
+		if (since >= (waiting ? GlassTokens.WASH_WAIT_MS : GlassTokens.WASH_REFRESH_MS))
 		{
 			waiting = true;
 			requestedAt = now;

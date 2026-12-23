@@ -14,6 +14,7 @@ import com.google.gson.Gson;
 import org.junit.Before;
 import org.junit.Test;
 
+import static com.oveduumnakal.gielinorgo.FriendAnswers.takeUp;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -89,7 +90,7 @@ public class FriendMovesTest
 	private void meet()
 	{
 		ann.hello(annData, false);
-		bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+		takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 		bob.hello(bobData, false);
 		ann.receive(last(fromBob), ANN, "Bob", annData, true);
 	}
@@ -111,7 +112,7 @@ public class FriendMovesTest
 		assertEquals(1, hello.moves().length);
 		assertArrayEquals(new String[] {"bite", "fire", "claw"}, hello.moves()[0]);
 		assertEquals(GielinorGoPartyMessage.PROTOCOL, hello.version());
-		assertEquals(13, GielinorGoPartyMessage.PROTOCOL);
+		assertEquals(14, GielinorGoPartyMessage.PROTOCOL);
 	}
 
 	@Test
@@ -162,7 +163,7 @@ public class FriendMovesTest
 			meet();
 
 			ann.challenge(BOB, "Bob", annData);
-			TeamBattleResult bobSaw = bob.receive(last(fromAnn), BOB, "Ann", bobData, true);
+			TeamBattleResult bobSaw = takeUp(bob, last(fromAnn), BOB, "Ann", bobData, false);
 			TeamBattleResult annSaw = ann.receive(last(fromBob), ANN, "Bob", annData, true);
 
 			assertNotNull(bobSaw);
@@ -223,7 +224,7 @@ public class FriendMovesTest
 	{
 		GielinorGoPartyMessage message = new GielinorGoPartyMessage(GielinorGoPartyMessage.CHALLENGE, BOB, 1, 2, 3,
 			new String[] {"imp"}, new int[] {level});
-		return bob.receive(sentBy(message.moved(sentMoves), ANN), BOB, "Ann", bobData, true);
+		return takeUp(bob, sentBy(message.moved(sentMoves), ANN), BOB, "Ann", bobData, false);
 	}
 
 	@Test
@@ -231,7 +232,7 @@ public class FriendMovesTest
 	{
 		meet();
 
-		TeamBattleResult plain = bob.receive(challengeWith(null), BOB, "Ann", bobData, true);
+		TeamBattleResult plain = takeUp(bob, challengeWith(null), BOB, "Ann", bobData, false);
 		assertNotNull("no moves sent means the level decides", plain);
 		assertFalse(plain.lines().isEmpty());
 	}
@@ -247,6 +248,6 @@ public class FriendMovesTest
 
 		GielinorGoPartyMessage message = challengeWith(new String[][] {{"bite"}});
 
-		assertNull(bare.receive(message, BOB, "Ann", bobData, true));
+		assertNull(takeUp(bare, message, BOB, "Ann", bobData, false));
 	}
 }

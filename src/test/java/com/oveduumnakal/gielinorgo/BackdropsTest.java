@@ -131,4 +131,21 @@ public class BackdropsTest
 		listener(1).accept(frame(0xC04020));
 		assertNotNull(backdrops.wash("window", new Rectangle(50, 40, 60, 40)));
 	}
+
+	@Test
+	public void aFrameThatNeverComesIsAskedForAgain()
+	{
+		Rectangle box = new Rectangle(100, 100, 120, 80);
+		backdrops.wash("window", box);
+
+		now.addAndGet(GlassTokens.WASH_WAIT_MS - 1);
+		backdrops.wash("window", box);
+		listener(1);
+
+		now.addAndGet(1);
+		backdrops.wash("window", box);
+		listener(2).accept(frame(0x2040C0));
+
+		assertNotNull(backdrops.wash("window", box));
+	}
 }

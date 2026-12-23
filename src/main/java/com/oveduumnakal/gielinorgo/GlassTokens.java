@@ -266,6 +266,9 @@ final class GlassTokens
 	/** How often the backdrops ask for a new frame while a surface is shown, in milliseconds. */
 	static final long WASH_REFRESH_MS = 100;
 
+	/** After this long a frame that was asked for and never came is asked for again, in milliseconds. */
+	static final long WASH_WAIT_MS = 1000;
+
 	/** After this long without a surface asking, its wash is forgotten, in milliseconds. */
 	static final long WASH_FORGET_MS = 250;
 

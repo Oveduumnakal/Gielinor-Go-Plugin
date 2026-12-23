@@ -212,12 +212,6 @@ final class StoragePage
 		return shownList;
 	}
 
-	/** @return the View button's box */
-	Rectangle viewBounds()
-	{
-		return controls == null ? new Rectangle() : controls.view();
-	}
-
 	/** @return the Sort button's box, for opening its menu below it */
 	Rectangle sortBounds()
 	{
