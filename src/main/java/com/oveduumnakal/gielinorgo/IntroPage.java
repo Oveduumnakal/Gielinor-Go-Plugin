@@ -581,7 +581,7 @@ final class IntroPage
 		st.panel(g, new Rectangle2D.Double(body.x, body.y, body.width, body.height));
 
 		Rectangle2D leave = rect(parts.leave);
-		chrome.closeButton(g, leave, ctx.hoverOf(ID_LEAVE), ctx.pressOf(ID_LEAVE));
+		chrome.closeButton(g, leave, ctx.buttonHover(ID_LEAVE), ctx.buttonPress(ID_LEAVE));
 		ring(g, ctx, chrome, ID_LEAVE, leave);
 		Font small = chrome.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
 		Rectangle counter = new Rectangle(body.x + chrome.metrics().pad, parts.leave.y,
@@ -597,15 +597,15 @@ final class IntroPage
 		{
 			boolean ready = flow.line().kind() != IntroScript.Kind.STARTER || flow.starter() >= 0;
 			Rectangle2D confirm = rect(parts.skip);
-			chrome.button(g, confirm, CONFIRM, CONFIRM, true, !ready, ctx.hoverOf(ID_CONFIRM),
-				ctx.pressOf(ID_CONFIRM), WindowDepth.Pane.NONE);
+			chrome.button(g, confirm, CONFIRM, CONFIRM, true, !ready, ctx.buttonHover(ID_CONFIRM),
+				ctx.buttonPress(ID_CONFIRM), WindowDepth.Pane.NONE);
 			ring(g, ctx, chrome, ID_CONFIRM, confirm);
 		}
 
 		if (flow.canSkip())
 		{
 			Rectangle2D skip = rect(choosing() ? parts.beside : parts.skip);
-			chrome.button(g, skip, "Skip", CONFIRM, false, false, ctx.hoverOf(ID_SKIP), ctx.pressOf(ID_SKIP),
+			chrome.button(g, skip, "Skip", CONFIRM, false, false, ctx.buttonHover(ID_SKIP), ctx.buttonPress(ID_SKIP),
 				WindowDepth.Pane.NONE);
 			ring(g, ctx, chrome, ID_SKIP, skip);
 		}

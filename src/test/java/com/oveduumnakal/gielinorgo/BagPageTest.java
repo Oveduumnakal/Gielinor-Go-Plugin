@@ -138,6 +138,7 @@ public class BagPageTest
 		rig.paint();
 
 		assertTrue(tip(rig, BagPainter.jarId(0)).contains("x1.0 catch chance"));
+		assertTrue(tip(rig, BagPainter.jarId(0)), tip(rig, BagPainter.jarId(0)).startsWith("Bronze jar  x"));
 		assertTrue(tip(rig, BagPainter.jarId(4)).contains("catch chance on"));
 		assertTrue(tip(rig, "bag:item:0").contains("Restores 25% health"));
 		assertTrue(tip(rig, "bag:egg:1").contains("steps to go"));
@@ -297,12 +298,47 @@ public class BagPageTest
 		{
 			for (int wide : new int[] {7, 13, 19})
 			{
-				BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 7, 6);
+				BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 6);
 
 				assertTrue(spot.countX > spot.left + span[1] * spot.size);
 				assertTrue(spot.left + span[0] * spot.size >= cell.x);
 				assertTrue(spot.countX + wide <= cell.x + cell.width - 4);
 			}
 		}
+	}
+
+	@Test
+	public void aPictureAndItsCountStandTogetherInTheMiddleOfTheirCell()
+	{
+		double[] span = {0.2, 0.8};
+		Rectangle cell = new Rectangle(10, 0, 60, 34);
+		for (int wide : new int[] {0, 7, 13, 19})
+		{
+			BagPainter.Spot spot = BagPainter.spot(cell, span, wide, 5);
+
+			double left = spot.left + span[0] * spot.size;
+			double right = wide == 0 ? spot.left + span[1] * spot.size : spot.countX + wide;
+			assertEquals("count " + wide, cell.getCenterX(), (left + right) / 2, 1.0);
+		}
+	}
+
+	@Test
+	public void theJarPlateLeansAThirdAsMuchAsARow()
+	{
+		for (double scale : new double[] {0.66, 0.8, 1.2, 1.6})
+		{
+			WindowStyle style = WidgetKit.style(scale);
+
+			assertEquals(style.skew(WindowStyle.Kind.ROW) / 3, style.skew(WindowStyle.Kind.CELL));
+		}
+	}
+
+	@Test
+	public void aJarTooltipStartsWithItsNameAndHowManyThereAre()
+	{
+		assertEquals("Bronze jar  x31\nx1.0 catch chance\nDrops from battles at trainer level 1",
+			BagText.jarTip(JarType.BRONZE, 31));
+		for (JarType type : JarType.values())
+			assertTrue(type.name(), BagText.jarTip(type, 0).startsWith(type.label() + " jar  x0\n"));
 	}
 }
