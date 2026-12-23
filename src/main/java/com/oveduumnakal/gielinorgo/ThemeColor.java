@@ -127,11 +127,14 @@ enum ThemeColor
 	/** The drop shadow under raised parts. */
 	SHADOW,
 
-	/** The ring around what has keyboard focus. */
+	/** The ring around what has keyboard focus or is highlighted, the same on every page. */
 	FOCUS_RING,
 
-	/** The ring that follows the keyboard highlight on the Party page, apart from the lead and selected colours. */
-	PARTY_HIGHLIGHT,
+	/** The thin dark line just outside {@link #FOCUS_RING}, so it shows on a light surface too. */
+	FOCUS_RING_EDGE,
+
+	/** The arrow beside the lead and the edge of the jar button's dot. */
+	MARKER,
 
 	/** The field of a text box. */
 	INPUT,

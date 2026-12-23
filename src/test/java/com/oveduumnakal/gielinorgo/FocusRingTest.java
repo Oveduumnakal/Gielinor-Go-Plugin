@@ -18,9 +18,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * The highlight follows the shape of what it rings, in both looks (#322). It used to be a gold rectangle round a
- * slanted button, because a call site passed the button's plain box. Every ring now takes the element's outline, so
- * no gold pixel may lie further outside the outline than half the stroke, plus one pixel of antialiasing.
+ * The highlight follows the shape of what it rings, in both looks (#322). It used to be a rectangle round a slanted
+ * button, because a call site passed the button's plain box. Every ring now takes the element's outline, so no ring
+ * pixel may lie further outside the outline than half the stroke, plus one pixel of antialiasing. The ring itself is
+ * white with a dark line outside it (#729).
  */
 public class FocusRingTest
 {
@@ -41,6 +42,26 @@ public class FocusRingTest
 		}
 
 		return count;
+	}
+
+	@Test
+	public void theRingIsWhiteOnTheOutlineAndDarkJustOutsideIt()
+	{
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			BufferedImage image = WidgetKit.canvas(260, 140);
+			Graphics2D g = WidgetKit.graphics(image);
+			WindowStyle.of(theme, 1.0)
+				.focusRing(g, BOX);
+			g.dispose();
+			int x = (int) BOX.getCenterX();
+			int top = (int) BOX.getY();
+
+			assertEquals(theme + " white", 0xFFFFFFFF, image.getRGB(x, top));
+			assertEquals(theme + " dark", 0xFF101010, image.getRGB(x, top - 2));
+			assertEquals(theme + " nothing beyond", 0, image.getRGB(x, top - 3) >>> 24);
+			assertEquals(theme + " nothing dark inside", 0, image.getRGB(x, top + 2) >>> 24);
+		}
 	}
 
 	@Test
