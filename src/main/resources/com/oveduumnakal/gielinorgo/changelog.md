@@ -281,6 +281,8 @@ A Creature Log, daily tasks and daily events give you goals.
   from the shattered jar when it breaks free, and comes apart from the head down as it runs away. (#572)
 - **Whole before the jar lands.** A jar thrown at a creature still building itself up in a Shard look rushes the rest
   of its build into 0.4 seconds, glow and all. (#571)
+- **Bubbles in shards.** In a Shard look the bubbles over a wild creature and your follower, and the ones round the jar
+  button, fly out as shards and back the same way. (#569)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

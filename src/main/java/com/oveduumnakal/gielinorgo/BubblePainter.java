@@ -20,11 +20,13 @@ import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -93,6 +95,10 @@ final class BubblePainter
 	private final Supplier<BufferedImage> combatSprite;
 	private final WashSource washes;
 	private final UiReveal cardReveal = new UiReveal();
+	private final BubbleShards shards = new BubbleShards();
+
+	/** Turns a place on the picture a flying bubble is cut from into its place on the screen; null on the screen. */
+	private AffineTransform pictureToScreen;
 
 	/** Creates a painter that draws its own crossed swords on the Battle bubble. */
 	BubblePainter()
@@ -229,6 +235,12 @@ final class BubblePainter
 
 	private void disc(Graphics2D g, BubbleFrame.Disc d, WindowStyle style)
 	{
+		if (style.theme().shard() && d.flight() != null)
+		{
+			fly(g, d.flight(), layer -> disc(layer, d.landed(), style));
+			return;
+		}
+
 		double r = d.painted();
 		if (r < 0.5 || d.alpha() <= 0)
 			return;
@@ -265,6 +277,53 @@ final class BubblePainter
 
 		if (jar && d.count() > 0)
 			badge(g, d);
+	}
+
+	/** Paints a bubble as shards on their way over. Its glass reads the scene where the bubble comes to rest. */
+	private void fly(Graphics2D g, BubbleFlight flight, Consumer<Graphics2D> whole)
+	{
+		AffineTransform screen = g.getTransform();
+		shards.paint(g, flight, layer ->
+		{
+			try
+			{
+				pictureToScreen = layer.getTransform().createInverse();
+				pictureToScreen.preConcatenate(screen);
+				whole.accept(layer);
+			}
+			catch (NoninvertibleTransformException e)
+			{
+				whole.accept(layer);
+			}
+			finally
+			{
+				pictureToScreen = null;
+			}
+		});
+	}
+
+	private Rectangle onScreen(Graphics2D g, Rectangle2D footprint)
+	{
+		Shape moved = g.getTransform().createTransformedShape(footprint);
+		return pictureToScreen == null ? moved.getBounds()
+			: pictureToScreen.createTransformedShape(moved).getBounds();
+	}
+
+	/**
+	 * Paints a flying bubble of the quick-nav set as shards, for the Shard looks.
+	 *
+	 * @param g the graphics, already prepared; its state is restored
+	 * @param style the window's look
+	 * @param tab the page the bubble opens
+	 * @param flight how far the bubble has come
+	 * @param r the radius at rest
+	 * @param disabled whether it is greyed
+	 */
+	void navFlight(Graphics2D g, WindowStyle style, WindowTab tab, BubbleFlight flight, double r, boolean disabled)
+	{
+		double cx = Math.round(flight.rest().getX());
+		double cy = Math.round(flight.rest().getY());
+		fly(g, flight, layer -> navBubble(layer, style, tab, cx, cy, r, 1.0, 0.0, disabled));
 	}
 
 	/**
@@ -374,9 +433,7 @@ final class BubblePainter
 	{
 		int pad = GlassStyle.discPad(style);
 		Rectangle2D footprint = new Rectangle2D.Double(cx - r - pad, cy - r - pad, 2 * (r + pad), 2 * (r + pad));
-		Shape moved = g.getTransform().createTransformedShape(footprint);
-		Rectangle onScreen = moved.getBounds();
-		return washes.wash("bubble:NAV:" + tab, onScreen);
+		return washes.wash("bubble:NAV:" + tab, onScreen(g, footprint));
 	}
 
 	private BufferedImage discWash(Graphics2D g, BubbleFrame.Disc d, double cx, double cy, double r,
@@ -384,10 +441,8 @@ final class BubblePainter
 	{
 		int pad = GlassStyle.discPad(style);
 		Rectangle2D footprint = new Rectangle2D.Double(cx - r - pad, cy - r - pad, 2 * (r + pad), 2 * (r + pad));
-		AffineTransform toScreen = g.getTransform();
-		Rectangle onScreen = toScreen.createTransformedShape(footprint).getBounds();
 		String jar = d.jar() == null ? "" : ":" + d.jar();
-		return washes.wash("bubble:" + d.kind() + jar, onScreen);
+		return washes.wash("bubble:" + d.kind() + jar, onScreen(g, footprint));
 	}
 
 	private void jarFace(Graphics2D g, BubbleFrame.Disc d, Color fill, double opacity, WindowStyle style)

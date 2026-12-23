@@ -40,6 +40,7 @@ final class FollowerBubblePainter
 	private static final double INNER = 0.8;
 
 	private final PortraitCache portraits;
+	private final BubbleShards shards = new BubbleShards();
 
 	/**
 	 * Makes a painter.
@@ -79,6 +80,12 @@ final class FollowerBubblePainter
 
 	private void disc(Graphics2D g, FollowerBubbles.Dot dot, boolean hovered, WindowStyle style)
 	{
+		if (style.theme().shard() && dot.flight() != null)
+		{
+			shards.paint(g, dot.flight(), layer -> disc(layer, dot.landed(), false, style));
+			return;
+		}
+
 		double cx = Math.round(dot.x());
 		double cy = Math.round(dot.y());
 		double r = dot.radius() * dot.scale() * (hovered ? 1.12 : 1.0);
