@@ -158,7 +158,7 @@ final class BattleDemoPainter
 		{
 			String id = IntroPage.optionId(i);
 			Rectangle2D box = rect(boxes.get(i));
-			st.button(g, box, TITLES[i], flow.turnBased() == (i == 1), false, ctx.hoverOf(id), ctx.pressOf(id));
+			st.button(g, box, TITLES[i], flow.turnBased() == (i == 1), false, ctx.buttonHover(id), ctx.buttonPress(id));
 			if (ctx.focused && id.equals(ctx.highlight))
 				st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, box));
 		}

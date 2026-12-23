@@ -755,19 +755,20 @@ final class StoragePage
 		String title = query.active() ? "Showing " + entries.size() + " of " + total
 			: "Stored  " + total + " / " + SaveData.STORAGE_SIZE;
 		text.draw(g, title, controls.heading(), regular, ThemeColor.TEXT, PageText.Align.LEFT);
-		st.button(g, rect(controls.select()), selecting ? "Done" : "Select", false, false, ctx.hoverOf(ID_SELECT),
-			ctx.pressOf(ID_SELECT));
+		st.button(g, rect(controls.select()), selecting ? "Done" : "Select", false, false, ctx.buttonHover(ID_SELECT),
+			ctx.buttonPress(ID_SELECT));
 		st.button(g, rect(controls.filter()), query.active() ? "Filter (" + query.criteria().size() + ")" : "Filter",
-			query.active(), false, ctx.hoverOf(ID_FILTER), ctx.pressOf(ID_FILTER));
-		st.button(g, rect(controls.sort()), "Sort: " + query.sort().label(), false, false, ctx.hoverOf(ID_SORT),
-			ctx.pressOf(ID_SORT));
-		st.button(g, rect(controls.view()), mode.label(), false, false, ctx.hoverOf(ID_VIEW), ctx.pressOf(ID_VIEW));
+			query.active(), false, ctx.buttonHover(ID_FILTER), ctx.buttonPress(ID_FILTER));
+		st.button(g, rect(controls.sort()), "Sort: " + query.sort().label(), false, false, ctx.buttonHover(ID_SORT),
+			ctx.buttonPress(ID_SORT));
+		st.button(g, rect(controls.view()), mode.label(), false, false, ctx.buttonHover(ID_VIEW),
+			ctx.buttonPress(ID_VIEW));
 		if (selecting)
 		{
 			st.button(g, rect(controls.tickAll()), "Tick all shown", false, entries.isEmpty(),
-				ctx.hoverOf(ID_TICK_ALL), ctx.pressOf(ID_TICK_ALL));
+				ctx.buttonHover(ID_TICK_ALL), ctx.buttonPress(ID_TICK_ALL));
 			st.button(g, rect(controls.release()), "Release selected (" + ticked.size() + ")", true,
-				ticked.isEmpty(), ctx.hoverOf(ID_RELEASE), ctx.pressOf(ID_RELEASE));
+				ticked.isEmpty(), ctx.buttonHover(ID_RELEASE), ctx.buttonPress(ID_RELEASE));
 		}
 
 		boolean chips = query.active() && refused == null;
@@ -914,9 +915,9 @@ final class StoragePage
 			StorageQuery.Criterion each = query.criteria().get(chip.index());
 			String labelId = CHIP_PREFIX + chip.index();
 			String crossId = CHIPX_PREFIX + chip.index();
-			st.button(g, rect(chip.label()), each.label(), !each.hidden(), false, ctx.hoverOf(labelId),
-				ctx.pressOf(labelId));
-			st.button(g, rect(chip.remove()), "x", false, false, ctx.hoverOf(crossId), ctx.pressOf(crossId));
+			st.button(g, rect(chip.label()), each.label(), !each.hidden(), false, ctx.buttonHover(labelId),
+				ctx.buttonPress(labelId));
+			st.button(g, rect(chip.remove()), "x", false, false, ctx.buttonHover(crossId), ctx.buttonPress(crossId));
 		}
 
 		if (controls.moreCount() > 0 && !controls.more().isEmpty())
@@ -924,8 +925,8 @@ final class StoragePage
 				ThemeColor.SUBTEXT, PageText.Align.LEFT);
 
 		if (!controls.clear().isEmpty())
-			st.button(g, rect(controls.clear()), "Clear", false, false, ctx.hoverOf(ID_CLEAR),
-				ctx.pressOf(ID_CLEAR));
+			st.button(g, rect(controls.clear()), "Clear", false, false, ctx.buttonHover(ID_CLEAR),
+				ctx.buttonPress(ID_CLEAR));
 	}
 
 	private void row(Graphics2D g, PageContext ctx, PageText text, CreatureView view, int place, Rectangle box,

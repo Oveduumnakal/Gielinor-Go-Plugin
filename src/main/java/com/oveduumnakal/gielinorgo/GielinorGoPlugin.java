@@ -3788,6 +3788,7 @@ public class GielinorGoPlugin extends Plugin
 		battleControls = new BattleControls(model, this::windowStyle, config::windowFraction,
 			client::getCanvasWidth, client::getCanvasHeight);
 		battleControls.avoid(this::pinnedBoxes);
+		battleControls.motion(config::windowAnimations);
 		controlsInput = new WindowInput(battleControls::view, () -> null, dragKey, controlsSink(model));
 		controlsInput.gameMenu(client::isMenuOpen);
 		overlayManager.add(battleControls);

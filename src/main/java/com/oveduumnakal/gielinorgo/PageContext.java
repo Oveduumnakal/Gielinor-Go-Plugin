@@ -86,6 +86,39 @@ final class PageContext
 		return keyed;
 	}
 
+	/** The eased shading of the buttons, or null to show their state at once. */
+	private ControlEase eases;
+
+	/**
+	 * Says what eases the buttons' shading.
+	 *
+	 * @param ease what keeps each button's shading from frame to frame
+	 * @return these facts
+	 */
+	PageContext eased(ControlEase ease)
+	{
+		this.eases = ease;
+		return this;
+	}
+
+	/**
+	 * @param id a button's hit id
+	 * @return how far it shows the highlight this frame, from 0 to 1; it eases in and out in Full
+	 */
+	double buttonHover(String id)
+	{
+		return eases == null ? hoverOf(id) : eases.hover(id, id.equals(highlight), mode, now);
+	}
+
+	/**
+	 * @param id a button's hit id
+	 * @return how far it shows as pressed this frame, from 0 to 1; it eases in and out in Full
+	 */
+	double buttonPress(String id)
+	{
+		return eases == null ? pressOf(id) : eases.press(id, id.equals(pressed), mode, now);
+	}
+
 	/**
 	 * Says where the pointer is.
 	 *
