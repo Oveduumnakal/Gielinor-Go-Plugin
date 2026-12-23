@@ -311,7 +311,7 @@ final class FriendBattles
 	 * @param battle the battle number the player was shown; an answer to any other challenge is refused
 	 * @param data the player's save
 	 * @param accept true to fight, false to turn it down
-	 * @param steering whether the player has Choose battle actions on
+	 * @param steering whether the player has Turn-based battles on
 	 * @param free whether the player can start a battle now; false while another battle is on
 	 * @return the battle seen from this player's side, or null when none was fought at once
 	 */
@@ -415,7 +415,7 @@ final class FriendBattles
 	 * @param friendId the friend's party member id
 	 * @param friendName the friend's name
 	 * @param data the player's save
-	 * @param steering whether this player has Choose battle actions on
+	 * @param steering whether this player has Turn-based battles on
 	 */
 	void challenge(long friendId, String friendName, SaveData data, boolean steering)
 	{

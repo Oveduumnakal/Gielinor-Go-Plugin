@@ -19,7 +19,7 @@ final class FriendAnswers
 	 * @param myId the receiving player's party member id
 	 * @param senderName the sender's name
 	 * @param data the receiving player's save
-	 * @param steering whether the receiving player has Choose battle actions on
+	 * @param steering whether the receiving player has Turn-based battles on
 	 * @return the battle the message or the yes led to, or null
 	 */
 	static TeamBattleResult takeUp(FriendBattles friends, GielinorGoPartyMessage message, long myId,
