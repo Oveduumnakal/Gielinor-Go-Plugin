@@ -86,6 +86,7 @@ final class FollowerService
 	private int walk = AnimationTable.NONE;
 	private boolean wanted;
 	private final SceneReload reload = new SceneReload();
+	private final ModelPatience patience = new ModelPatience();
 
 	/**
 	 * Creates the service. Nothing is shown until the first {@link #gameTick(String, boolean)}.
@@ -714,7 +715,8 @@ final class FollowerService
 
 	/**
 	 * Swaps the follower for a different creature. The old one disappears at once; the new one appears where it
-	 * stood. A species that cannot be drawn leaves no follower, and is not tried again until the lead changes.
+	 * stood. A species that cannot be drawn leaves no follower; it is tried again on each game tick for a while
+	 * ({@link ModelPatience}), then not until the lead changes.
 	 *
 	 * @param speciesKey the species to show
 	 * @param npcId the NPC id to draw it with, 0 for the species' first
@@ -755,8 +757,14 @@ final class FollowerService
 
 		body = CreatureBody.petSized(client, animations, species, npcId, gilded);
 		if (body == null)
-			return;
+		{
+			if (!patience.over(speciesKey, client.getTickCount()))
+				shownKey = null;
 
+			return;
+		}
+
+		patience.found(speciesKey);
 		height = body.drawnHeight();
 		idle = animations.idle(body.npcId());
 		walk = animations.walk(body.npcId());

@@ -286,6 +286,8 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Tooltips and menus.** In the Glass look, tooltips and popup menus are nearly solid (94%) so their text reads over
   any scene. (#331)
 - **Rename box.** Typing in the rename box now shows the letters, digits and spaces you type. (#316)
+- **Slow downloads.** A creature, picture or projectile whose model the game is still downloading now shows up once
+  it arrives, instead of staying missing. (#601)
 - **Party refresh.** Gaining XP no longer replays the Party window's enter animation or closes the Summary, and
   renaming a creature keeps its Summary open. (#318)
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
