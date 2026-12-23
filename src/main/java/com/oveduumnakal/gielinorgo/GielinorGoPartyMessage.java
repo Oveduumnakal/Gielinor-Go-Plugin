@@ -372,7 +372,7 @@ public class GielinorGoPartyMessage extends PartyMemberMessage
 	}
 
 	/**
-	 * Says whether the sender wants to play the battle turn by turn, because it has Choose battle actions on. The
+	 * Says whether the sender wants to play the battle turn by turn, because it has Turn-based battles on. The
 	 * battle is steered only when both players say so.
 	 *
 	 * @param wants whether the sender steers

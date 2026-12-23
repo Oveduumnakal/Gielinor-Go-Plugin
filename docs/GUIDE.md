@@ -419,9 +419,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   hotkey. The try takes the place of your creature's next attack, with the same odds as below. Walking away or logging
   out does not run: the battle is finished and counts as usual.
 
-- **Choose your own moves**
+- **Turn-based battles**
 
-  Turn on **Choose battle actions** in the settings (it is off by default, and then every battle plays itself as
+  Turn on **Turn-based battles** in the settings (it is off by default, and then every battle plays itself as
   described above, with your whole team: the next creature steps in on its own). A battle with a wild creature or a City Champion then waits for you each
   turn, and the battle controls box appears on the game screen, with both creatures' health, a
   countdown bar and five buttons:
@@ -435,11 +435,11 @@ Every feature and every number, in detail. For the short version, see the [READM
     attacks the one that steps in. When your creature faints you must pick the next one, and that switch is free.
     The battle is lost when your whole team is down. Only creatures rested to a quarter of their health or more
     take part, and a creature that fainted in an earlier battle sits out.
-  - **Catch** (wild creatures only): throws the jar chosen in the header. The chance grows with the health the
-    creature has lost, from the normal chance at full health up to 1.5 times it near zero. A status helps too: x1.5
-    while the creature is frozen or stunned, x1.25 while it is poisoned, envenomed or burned (the right-click menu
-    shows the odds). A jar that does not hold costs your turn and the creature attacks; a catch or a creature that runs off
-    ends the battle with the usual catch scene.
+  - **Catch** (wild creatures only): throws your selected jar (pick it on the Bag tab). The chance grows with the
+    health the creature has lost, from the normal chance at full health up to 1.5 times it near zero. A status helps
+    too: x1.5 while the creature is frozen or stunned, x1.25 while it is poisoned, envenomed or burned (the right-click
+    menu shows the odds). A jar that does not hold costs your turn and the creature attacks; a catch or a creature that
+    runs off ends the battle with the usual catch scene.
   - **Item**: uses a healing item you own as your turn, so the other creature attacks. A Small or Large salve heals
     a creature of your team that is still up and hurt, a Revive draught brings back a creature that fainted in this
     battle at half health, and an Antidote cures poison, venom or burn on the creature in the fight. The button lists
@@ -454,11 +454,11 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Choose nothing for 10 seconds (set **Seconds per turn** from 5 to 30) and your creature attacks by itself, or steps
   in the next creature after a faint. A small prompt on the game screen shows whose turn it is, the time left and both
-  health values, and you can set **Attack**, **Switch**, **Catch**, **Item** and **Run** hotkeys (none are set by default, so no
-  key is taken from chat or dialogue, and they work only while a choice is open, except Run and Item, which also work during a wild battle that plays
-  itself). The Switch hotkey steps in the first
-  creature that can fight, and the Item hotkey uses the first item that would help (Small salve, Large salve, Revive
-  draught, Antidote); use the box's buttons to pick a creature or an item.
+  health values, and you can set **Attack**, **Switch**, **Catch**, **Item** and **Run** hotkeys (none are set by
+  default, so no key is taken from chat or dialogue, and they work only while a choice is open, except Catch, Item and
+  Run, which also work during a wild battle that plays itself). The Switch hotkey steps in the first creature that can
+  fight, and the Item hotkey uses the first item that would help (Small salve, Large salve, Revive draught, Antidote);
+  use the box's buttons to pick a creature or an item.
 
   Every blow and every switch ("Go, Bob!", "Bob comes back", "You ran away") floats as it happens, with no summary.
   With **Battle animations** on, the scene waits for you between turns: the lead and the wild creature (or the two
@@ -613,10 +613,10 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Titles**
 
-  The window shows your title next to your trainer level: **Grand Champion** after the Elite challenge and
-  **Master Collector** for a complete Log. When you hold both, click the title in the header to switch between
-  them. The one you pick is saved; until you pick, the header shows the one you earned last of the two in that
-  order (Master Collector).
+  The Bag tab shows your title next to your trainer level: **Grand Champion** after the Elite challenge,
+  **Master Collector** for a complete Log and **Researcher** for 50 finished species. When you hold more than one,
+  click that line to switch between them. The one you pick is saved. Until you pick, Researcher shows before Master
+  Collector, and Master Collector before Grand Champion.
 
 - **Species that are not in the game**
 
@@ -697,7 +697,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   after your first Elite clear. Bryn brings 2 creatures, then 3, 4, 5 and 6, from level 12 up to levels 59 to 77, and the starter
   evolves along the way. The teams are fixed for each starter and are picked to answer its weak style. You can fight
   anywhere, with your whole team, and the battle plays like a City Champion battle: automatic, or turn by turn with
-  **Choose battle actions**. It cannot be started during an Elite run. Bryn speaks before and after each battle,
+  **Turn-based battles**. It cannot be started during an Elite run. Bryn speaks before and after each battle,
   and the lines float up with the result.
 
 - **Rewards**
@@ -736,11 +736,11 @@ Every feature and every number, in detail. For the short version, see the [READM
   it carried. Lose a battle, forfeit or log out and the run is over; the next attempt starts at the first
   trainer. A creature that faints in the run stays fainted for the run unless you use a Revive draught, and you cannot
   revive it at a bank until the run ends; fainted creatures stay fainted after it. You cannot start with a full egg bag (`Free an egg slot first`). The battles are acted out like a City
-  Champion battle. With **Choose battle actions** off they are decided automatically.
+  Champion battle. With **Turn-based battles** off they are decided automatically.
 
 - **Choosing your turns**
 
-  With **Choose battle actions** on, every Elite battle waits for you each turn, as a City Champion battle does:
+  With **Turn-based battles** on, every Elite battle waits for you each turn, as a City Champion battle does:
   Attack, Switch or use an item such as a salve. There is no catching. **Run**, walking far away or logging out
   during a battle loses it, and the run is over. While a battle waits, **Continue** and healing items on the cards
   are blocked (`Finish the battle first`); **Forfeit** gives the run up.
@@ -770,7 +770,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   **A friend battle can faint your team.** Nothing is won, and both teams fight at full health, but a creature that
   reaches 0 health in it faints and needs reviving like any other; the health of the creatures that win is not
   changed. A creature that has fainted is not sent into a friend battle.
-  When you and the friend both have **Choose battle actions** on, the battle is played turn by turn instead: each of
+  When you and the friend both have **Turn-based battles** on, the battle is played turn by turn instead: each of
   you picks Attack, Switch or Item, and the turn is played when both choices are in. You have 20 seconds each turn;
   if the time runs out your creature picks for itself, and if your friend has not answered 10 seconds after that, the
   battle ends with no result. That wait starts when both of your choices are open, so a friend with animations off is not cut short by one with them on, and whichever of you ends the battle tells the other. Items are allowed: you may use up to as many of each as you owned when the battle began, and none is used up from your bag. Run, logging out, leaving the party or walking
@@ -821,11 +821,12 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Opening it**
 
-  Click the jar button at the top left of the game screen to open and close the window, or set **Open window key**
-  to do it from the keyboard. Rest the mouse on the jar and five small bubbles pop out around it: Bag, Collection,
-  Tasks, Battle and Storage; click one to open the window on that page. The window has six tabs: **Party**, **Bag**, **Storage**, **Collection**, **Tasks** and **Battle**, and a
-  footer with the change log, and the Feedback menu. Alt + right-click on the window puts it
-  back to its normal size and place. Nothing is shown before your save has loaded; the jar says "Still loading your save." instead.
+  Click the jar button at the top left of the game screen to open and close the window, or set **Open window key** to
+  do it from the keyboard. Rest the mouse on the jar and five small bubbles pop out around it: Bag, Collection, Tasks,
+  Battle and Storage; click one to open the window on that page. The window has six tabs: **Party**, **Bag**,
+  **Storage**, **Collection**, **Tasks** and **Battle**. The **More** button on the Party tab opens the change log and
+  Feedback. Alt + right-click on the window puts it back to its normal size and place. Nothing is shown before your
+  save has loaded; the jar says "Still loading your save." instead.
 
 - **Party and Summary**
 
@@ -945,7 +946,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Battle controls box**
 
-  When **Choose battle actions** is on, a small box on the game screen shows whenever a battle waits for your choice,
+  When **Turn-based battles** is on, a small box on the game screen shows whenever a battle waits for your choice,
   with both creatures' health, the time left and the buttons **Attack**, **Switch**, **Catch**, **Item** and **Run**.
   Click a button; Attack, Switch and Item open a list when there is something to pick, and a right-click or **Back**
   goes back one step. No hotkeys are needed. Hold RuneLite's drag key to move the box.
@@ -974,15 +975,15 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Change log**
 
-  The footer button opens the change log in the window: every release, newest first, with a short overview and the
-  changes by area. After the plugin updates, the button reads **What's New** until you open it. A first install does
-  not show the badge.
+  **Change log** in the Party tab's **More** menu opens it in the window: every release, newest first, with a short
+  overview and the changes by area. After the plugin updates, the menu item reads **What's New** until you open it. A
+  first install does not show that.
 
 - **Feedback**
 
-  The footer **Feedback** button offers **Report a bug** and **Request a feature**. Each opens GitHub's new-issue
-  page in your browser with the plugin version and area already filled in. You write the rest there and post it. The
-  plugin sends nothing itself.
+  **Feedback** in the Party tab's **More** menu offers **Report a bug** and **Request a feature**. Each opens GitHub's
+  new-issue page in your browser with the plugin version and area already filled in. You write the rest there and post
+  it. The plugin sends nothing itself.
 
 ## Links
 
