@@ -402,7 +402,7 @@ final class QuickNav
 		for (int i = 0; i < out.length; i++)
 		{
 			double at = i < from.length && from[i] != null ? BubbleMotion.clamp(from[i].value(now)) : 0.0;
-			out[i] = BubbleMotion.appear(at, now, i, mode).continuing(i < from.length ? from[i] : null, now);
+			out[i] = BubbleMotion.quickNavAppear(at, now, i, mode).continuing(i < from.length ? from[i] : null, now);
 		}
 
 		pop = out;
