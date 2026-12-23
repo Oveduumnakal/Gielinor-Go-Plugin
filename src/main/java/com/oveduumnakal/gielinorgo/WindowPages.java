@@ -845,6 +845,12 @@ final class WindowPages implements WindowShell.PageActions
 			return true;
 		}
 
+		if (BagPainter.ID_AUTO.equals(id))
+		{
+			actions.autoJar(!panel.autoJar());
+			return true;
+		}
+
 		int place = BagPainter.jarPlace(id);
 		List<JarType> jars = BagText.jarsShown(panel);
 		if (place >= 0 && place < jars.size())

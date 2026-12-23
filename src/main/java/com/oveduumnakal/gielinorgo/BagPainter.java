@@ -27,6 +27,9 @@ final class BagPainter
 	/** The id of the trainer title's hit. */
 	static final String ID_TITLE = "bag:title";
 
+	/** The id of the button that switches the automatic choice of jar. */
+	static final String ID_AUTO = "bag:auto";
+
 	/** The start of a jar hit's id, followed by its place in the list of jars shown. */
 	static final String JAR_PREFIX = "bag:jar:";
 
@@ -129,6 +132,7 @@ final class BagPainter
 		boolean switchable = state.titles().size() > 1;
 		hits.add(new Hit(ID_TITLE, Hit.Kind.BUTTON, layout.titleLine, switchable ? order++ : -1, switchable,
 			switchable ? "Click to change title" : "Earn a title to show it here"));
+		hits.add(new Hit(ID_AUTO, Hit.Kind.BUTTON, layout.autoButton, order++, true, BagText.AUTO_TIP));
 		List<JarType> shown = BagText.jarsShown(state);
 		for (int i = 0; i < shown.size() && i < layout.jarCells.length; i++)
 			hits.add(new Hit(jarId(i), Hit.Kind.BUTTON, layout.jarCells[i], order++, true,
@@ -190,7 +194,10 @@ final class BagPainter
 		st.panel(g, rect(layout.eggs), WindowDepth.Pane.BAG_EGGS);
 
 		trainer(g, ctx, text, layout, state, regular, small);
-		text.draw(g, "Throw", layout.jarsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
+		Rectangle heading = new Rectangle(layout.jarsHeading.x, layout.jarsHeading.y,
+			layout.autoButton.x - layout.jarsHeading.x, layout.jarsHeading.height);
+		text.draw(g, "Throw", heading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
+		autoButton(g, ctx, layout, state);
 		jars(g, ctx, text, layout, state);
 		text.draw(g, "Healing items", layout.itemsHeading, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 		items(g, ctx, text, layout, state);
@@ -230,12 +237,22 @@ final class BagPainter
 		for (int i = 0; i < cells; i++)
 		{
 			JarType type = shown.get(i);
-			boolean selected = type == state.selectedJar();
+			boolean selected = !state.autoJar() && type == state.selectedJar();
 			int count = count(state.jars(), type);
 			Rectangle box = layout.jarCells[i];
 			cell(g, ctx, text, box, jarId(i), selected, JarIcons.source(type, JarIcons.pixels(g, side(box))), count,
 				count > 0 || selected);
 		}
+	}
+
+	/** Draws the switch of the automatic choice, lit while it is on. */
+	private void autoButton(Graphics2D g, PageContext ctx, BagLayout layout, PanelState state)
+	{
+		Shape shape = ctx.style.outline(WindowStyle.Kind.BUTTON, rect(layout.autoButton));
+		ctx.style.button(g, rect(layout.autoButton), BagText.autoLabel(state.autoJar()), state.autoJar(), false,
+			ctx.buttonHover(ID_AUTO), ctx.buttonPress(ID_AUTO));
+		if (ctx.focused && ID_AUTO.equals(ctx.highlight))
+			ctx.style.focusRing(g, shape);
 	}
 
 	private void items(Graphics2D g, PageContext ctx, PageText text, BagLayout layout, PanelState state)

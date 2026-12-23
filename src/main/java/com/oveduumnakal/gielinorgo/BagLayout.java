@@ -25,6 +25,7 @@ final class BagLayout
 	private static final double HEADING_UNITS = 30;
 	private static final double LINE_UNITS = 32;
 	private static final double JAR_CELL_UNITS = 46;
+	private static final double AUTO_UNITS = 230;
 	private static final double ITEM_CELL_UNITS = 46;
 	private static final double EGG_ROW_UNITS = 40;
 	private static final double EGG_COMPACT_UNITS = 25;
@@ -52,6 +53,9 @@ final class BagLayout
 
 	/** The heading of the jars box. */
 	final Rectangle jarsHeading;
+
+	/** The button at the right of the jars heading that switches the automatic choice of jar. */
+	final Rectangle autoButton;
 
 	/** One cell for each jar shown, in order. */
 	final Rectangle[] jarCells;
@@ -105,6 +109,8 @@ final class BagLayout
 		int leftW = (int) Math.round((body.width - gap) * JARS_SHARE);
 		jars = new Rectangle(body.x, top, leftW, rest);
 		jarsHeading = new Rectangle(jars.x + pad, jars.y + pad / 2, jars.width - 2 * pad, heading);
+		int autoW = Math.min(px(AUTO_UNITS, scale), jarsHeading.width * 3 / 4);
+		autoButton = new Rectangle(jarsHeading.x + jarsHeading.width - autoW, jarsHeading.y, autoW, heading);
 		int jarRows = Math.max(1, (jarCount + JAR_COLUMNS - 1) / JAR_COLUMNS);
 		int heldRows = (heldCount + JAR_COLUMNS - 1) / JAR_COLUMNS;
 		int allRows = jarRows + heldRows;

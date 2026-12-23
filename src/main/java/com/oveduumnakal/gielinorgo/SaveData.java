@@ -49,6 +49,9 @@ final class SaveData
 	/** The jar the player chose to throw, as a {@link JarType#name()}. */
 	String selectedJar = JarType.BRONZE.name();
 
+	/** Whether the jar for each throw is chosen for the player ({@link JarSuggest#auto}). False in older saves. */
+	boolean autoJar;
+
 	/** Trainer XP, from catching and winning battles. */
 	long trainerXp;
 
