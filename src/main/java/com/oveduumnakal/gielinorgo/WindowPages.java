@@ -1050,7 +1050,8 @@ final class WindowPages implements WindowShell.PageActions
 	@Override
 	public boolean movesCreature(Hit hit)
 	{
-		return listShown() && !storage.selecting() && storage.carrying() < 0 && StoragePage.place(hit.id()) >= 0;
+		return tab == WindowTab.STORAGE && storedState.page() == PageState.Page.SUMMARY
+			&& summaryButtonId(SummaryLayout.TO_TEAM_BUTTON).equals(hit.id());
 	}
 
 	@Override
@@ -1107,7 +1108,7 @@ final class WindowPages implements WindowShell.PageActions
 			if (storage.carrying() >= 0)
 				storage.stopCarrying();
 			else
-				storedState.back();
+				leaveStoredSummary();
 
 			storedShown = null;
 			return;
@@ -1115,6 +1116,18 @@ final class WindowPages implements WindowShell.PageActions
 
 		state.back();
 		shown = null;
+	}
+
+	/** Goes back to the Storage list. The keys come back to the creature whose Summary was open. */
+	private void leaveStoredSummary()
+	{
+		boolean summary = storedState.page() == PageState.Page.SUMMARY;
+		int index = storedState.index();
+		storedState.back();
+		List<StorageView.Entry> list = storage.displayEntries();
+		WindowFocus focus = shell.focus();
+		if (summary && index < list.size() && focus.keyboardLed())
+			focus.highlightKey(StoragePage.rowId(list.get(index).place()));
 	}
 
 	@Override
@@ -1186,6 +1199,14 @@ final class WindowPages implements WindowShell.PageActions
 
 	private boolean storageKey(int keyCode)
 	{
+		boolean activate = keyCode == KeyEvent.VK_ENTER || keyCode == KeyEvent.VK_SPACE;
+		Hit highlighted = shell.focus().highlighted();
+		if (activate && highlighted != null && StoragePage.place(highlighted.id()) >= 0)
+		{
+			storageFlow.press(highlighted.id());
+			return true;
+		}
+
 		int place = storage.keyTarget(keyCode, shell.focus().highlight());
 		if (place < 0)
 			return false;
@@ -1427,6 +1448,13 @@ final class WindowPages implements WindowShell.PageActions
 		{
 			PanelState panel = loaded();
 			return panel != null && panel.elite().mode() == EliteView.Mode.RUNNING;
+		}
+
+		@Override
+		public void backToList(int place)
+		{
+			back();
+			shell.focus().highlightKey(StoragePage.rowId(place));
 		}
 
 		@Override

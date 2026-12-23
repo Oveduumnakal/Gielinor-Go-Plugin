@@ -44,9 +44,14 @@ public class StoragePageTest
 
 	private static PanelState state(List<CreatureView> storage)
 	{
+		return state(PartyRig.team(2), storage);
+	}
+
+	private static PanelState state(List<CreatureView> team, List<CreatureView> storage)
+	{
 		Map<ItemType, Integer> items = new EnumMap<>(ItemType.class);
 		items.put(ItemType.SMALL_SALVE, 2);
-		return new PanelState(7, 0.2, 4, new EnumMap<>(JarType.class), JarType.BRONZE, 0, PartyRig.team(2), storage,
+		return new PanelState(7, 0.2, 4, new EnumMap<>(JarType.class), JarType.BRONZE, 0, team, storage,
 			Collections.emptyList(), 0, 0, Collections.emptyList(), Collections.emptyList(), TodayView.NONE,
 			TaskView.NONE, items);
 	}
@@ -93,7 +98,7 @@ public class StoragePageTest
 		assertFalse(rig.ids().contains(StoragePage.rowId(3)));
 		String tip = rig.hit(StoragePage.rowId(0)).tip();
 		assertTrue(tip, tip.contains("Goblin"));
-		assertTrue(tip, tip.contains("Click to move to your team"));
+		assertTrue(tip, tip.contains("Click to see its Summary"));
 		assertTrue(tip, tip.contains("Releasing pays " + ReleaseRules.xp(stored(1).get(0)) + " XP to your lead"));
 		assertFalse("a stored creature is never the lead", tip.contains("lead:"));
 	}
@@ -110,13 +115,50 @@ public class StoragePageTest
 	}
 
 	@Test
-	public void aLeftClickMovesTheCreatureToTheTeam()
+	public void aLeftClickOpensTheSummaryAndMovesNothing()
 	{
 		PartyRig rig = page(stored(3));
 
 		rig.click(StoragePage.rowId(1));
 
+		assertTrue(rig.ids().contains(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON)));
+		assertFalse(rig.ids().contains(StoragePage.rowId(1)));
+		assertEquals(Collections.emptyList(), rig.calls);
+		rig.click(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
 		assertEquals(Collections.singletonList("moveToTeam STORAGE#1"), rig.calls);
+	}
+
+	@Test
+	public void enterOpensTheSummaryAndEscComesBackToTheSameCreature()
+	{
+		PartyRig rig = page(stored(4));
+		rig.shell.focus().highlightKey(StoragePage.rowId(2));
+
+		rig.key(KeyEvent.VK_ENTER);
+
+		assertTrue(rig.ids().contains(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON)));
+		rig.key(KeyEvent.VK_ESCAPE);
+		rig.key(KeyEvent.VK_DOWN);
+		assertEquals(StoragePage.rowId(3), rig.shell.focus().highlight());
+		assertEquals(Collections.emptyList(), rig.calls);
+	}
+
+	@Test
+	public void toTeamIsDimAndSaysWhyWhileTheTeamIsFull()
+	{
+		PartyRig rig = new PartyRig();
+		rig.publish(state(PartyRig.team(SaveData.TEAM_SIZE), stored(2)), true);
+		rig.open();
+		rig.shell.showTab(WindowTab.STORAGE, rig.now);
+		rig.paint();
+
+		rig.click(StoragePage.rowId(1));
+
+		Hit toTeam = rig.hit(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
+		assertFalse(toTeam.enabled());
+		assertTrue(toTeam.tip(), toTeam.tip().endsWith(ContextMenuRules.TEAM_FULL_REASON));
+		rig.click(toTeam.id());
+		assertEquals(Collections.emptyList(), rig.calls);
 	}
 
 	@Test
@@ -234,35 +276,38 @@ public class StoragePageTest
 			.tip();
 
 		assertTrue(tip, tip.contains("Click to tick"));
-		assertFalse(tip, tip.contains("Click to move to your team"));
+		assertFalse(tip, tip.contains("Click to see its Summary"));
 	}
 
 	@Test
-	public void theSecondClickOfADoubleClickMovesNothing()
+	public void theSecondClickOfADoubleClickDoesNotMoveTheCreatureJustOpened()
 	{
-		PartyRig rig = page(stored(4));
-		rig.click(StoragePage.rowId(1));
-		rig.publish(state(stored(3)), true);
-		rig.paint();
+		PartyRig rig = page(stored(40));
+		rig.click(StoragePage.rowId(0));
+		Rectangle toTeam = rig.hit(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON)).bounds();
+		int x = toTeam.x + toTeam.width / 2;
+		int y = toTeam.y + toTeam.height / 2;
+		rig.key(KeyEvent.VK_ESCAPE);
+		assertTrue("a row lies where To team will be", rig.ids().stream()
+			.anyMatch(id -> id.startsWith(StoragePage.ROW_PREFIX) && rig.hit(id).bounds().contains(x, y)));
 
+		rig.now += 1000;
+		press(rig, x, y);
 		rig.now += 200;
-		rig.click(StoragePage.rowId(1));
-		assertEquals(Collections.singletonList("moveToTeam STORAGE#1"), rig.calls);
+		press(rig, x, y);
+		assertEquals(Collections.emptyList(), rig.calls);
 
 		rig.now += 600;
-		rig.click(StoragePage.rowId(1));
-		assertEquals(Arrays.asList("moveToTeam STORAGE#1", "moveToTeam STORAGE#1"), rig.calls);
+		press(rig, x, y);
+		assertEquals(1, rig.calls.size());
+		assertTrue(rig.calls.get(0), rig.calls.get(0).startsWith("moveToTeam STORAGE#"));
 	}
 
-	@Test
-	public void quickClicksOnDifferentRowsBothMove()
+	private static void press(PartyRig rig, int x, int y)
 	{
-		PartyRig rig = page(stored(4));
-
-		rig.click(StoragePage.rowId(0));
-		rig.click(StoragePage.rowId(2));
-
-		assertEquals(Arrays.asList("moveToTeam STORAGE#0", "moveToTeam STORAGE#2"), rig.calls);
+		rig.shell.onPressed(x, y, MouseEvent.BUTTON1, 0, rig.now);
+		rig.shell.onReleased(x, y, MouseEvent.BUTTON1, rig.now);
+		rig.paint();
 	}
 
 	@Test

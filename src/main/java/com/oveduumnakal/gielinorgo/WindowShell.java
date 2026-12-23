@@ -1567,7 +1567,8 @@ final class WindowShell
 
 	/**
 	 * Presses a hit that was left clicked. The second click of a double-click is dropped where it would move a
-	 * creature: the list has already moved up, so it would move the next one too (#598).
+	 * creature: the first has just opened a stored creature's Summary, and its To team button may now be under the
+	 * pointer (#598).
 	 */
 	private void click(Hit hit, int x, int y, long nowMs)
 	{

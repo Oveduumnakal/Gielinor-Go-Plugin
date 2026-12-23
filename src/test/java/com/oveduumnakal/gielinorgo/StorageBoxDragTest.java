@@ -169,6 +169,8 @@ public class StorageBoxDragTest
 
 		drag(rig, at[0], at[1], at[0] + 2, at[1] + 1);
 
+		assertEquals(Collections.emptyList(), rig.calls);
+		rig.click(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
 		assertEquals(Collections.singletonList("moveToTeam STORAGE#2"), rig.calls);
 	}
 

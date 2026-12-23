@@ -145,7 +145,7 @@ public class StorageViewsTest
 		assertTrue(rows.contains(StoragePage.rowId(11)));
 		assertEquals(Hit.Kind.ROW, rig.hit(StoragePage.rowId(5)).kind());
 		String tip = rig.hit(StoragePage.rowId(5)).tip();
-		assertTrue(tip.contains("Click to move to your team"));
+		assertTrue(tip.contains("Click to see its Summary"));
 	}
 
 	@Test
@@ -168,11 +168,12 @@ public class StorageViewsTest
 	}
 
 	@Test
-	public void aLeftClickOnABoxCellStillMovesTheCreatureToTheTeam()
+	public void aLeftClickOnABoxCellOpensThatCreaturesSummary()
 	{
 		PartyRig rig = page(stored(10), StorageMode.BOX);
 
 		rig.click(StoragePage.rowId(3));
+		rig.click(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
 
 		assertEquals(Collections.singletonList("moveToTeam STORAGE#3"), rig.calls);
 	}
@@ -192,6 +193,24 @@ public class StorageViewsTest
 	}
 
 	@Test
+	public void theBoxMovesAreStillReachedWithTheKeysThroughTheSummary()
+	{
+		PartyRig rig = page(stored(10), StorageMode.BOX);
+		rig.shell.focus().highlightKey(StoragePage.rowId(1));
+
+		rig.key(KeyEvent.VK_ENTER);
+		rig.key(KeyEvent.VK_ENTER);
+		rig.key(KeyEvent.VK_UP);
+		rig.key(KeyEvent.VK_UP);
+		rig.key(KeyEvent.VK_ENTER);
+
+		assertEquals(1, rig.pages.storagePage().carrying());
+		rig.key(KeyEvent.VK_RIGHT);
+		rig.key(KeyEvent.VK_ENTER);
+		assertEquals(Collections.singletonList("arrangeStorage STORAGE#1 STORAGE#2"), rig.calls);
+	}
+
+	@Test
 	public void bySpeciesHasAHeadingPerSpeciesAndTheRowsKeepTheirPlaces()
 	{
 		PartyRig rig = page(stored(10), StorageMode.SPECIES);
@@ -204,6 +223,7 @@ public class StorageViewsTest
 		assertTrue(first.tip().contains("2 stored"));
 		assertTrue(rig.ids().contains(StoragePage.rowId(3)));
 		rig.click(StoragePage.rowId(3));
+		rig.click(WindowPages.summaryButtonId(SummaryLayout.TO_TEAM_BUTTON));
 		assertEquals(Collections.singletonList("moveToTeam STORAGE#3"), rig.calls);
 	}
 
@@ -407,7 +427,7 @@ public class StorageViewsTest
 
 		boolean named = false;
 		for (PartyRig.Drawn d : rig.drawn)
-			named |= d.text.contains("Click to move");
+			named |= d.text.contains("Click to see");
 
 		assertTrue("the card shows the click hint", named);
 	}
