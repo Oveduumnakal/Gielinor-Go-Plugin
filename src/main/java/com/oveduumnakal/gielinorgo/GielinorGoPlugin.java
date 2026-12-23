@@ -435,6 +435,7 @@ public class GielinorGoPlugin extends Plugin
 	private void endBattleThenLeaveParty()
 	{
 		director.end();
+		friends.withdraw();
 		wsClient.unregisterMessage(GielinorGoPartyMessage.class);
 	}
 
@@ -554,6 +555,7 @@ public class GielinorGoPlugin extends Plugin
 			stage.clear();
 			arena.clear();
 			follower.sceneLoading();
+			jarFlight.clear();
 			bankSpots.clear();
 		}
 
@@ -561,6 +563,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 
 		director.end();
+		friends.withdraw();
 		closeWindow();
 		if (window != null)
 			window.shell().forgetIntro();
@@ -2032,7 +2035,7 @@ public class GielinorGoPlugin extends Plugin
 		try
 		{
 			TeamBattleResult result = friends.receive(message, me.getMemberId(), sender, game.data(),
-				config.friendBattles() && !battleBusy(), config.chooseBattleActions(), !battleBusy());
+				config.friendBattles() && !battleBusy(), !battleBusy());
 			FriendTurnBattle started = friends.takeStarted();
 			if (started != null)
 				beginFriendBattle(started);
@@ -2041,7 +2044,7 @@ public class GielinorGoPlugin extends Plugin
 			changed |= trades.receive(message, me.getMemberId(), sender);
 			saveNow();
 			if (started == null)
-				playTeamBattle(result, !GielinorGoPartyMessage.CHALLENGE.equals(message.kind()) || !interacting());
+				playTeamBattle(result, !interacting());
 
 			if (changed)
 				refreshPanel();
@@ -2095,6 +2098,39 @@ public class GielinorGoPlugin extends Plugin
 		effects.clear();
 		jarFlight.clear();
 		helloDue = true;
+	}
+
+	/**
+	 * Takes up or turns down a friend's challenge, from the buttons on their card.
+	 *
+	 * @param memberId the friend's party member id
+	 * @param battle the battle number the card showed
+	 * @param accept true to fight
+	 */
+	private void answerChallenge(long memberId, long battle, boolean accept)
+	{
+		if (!saveLive())
+			return;
+
+		heldNotices = new ArrayList<>();
+		try
+		{
+			TeamBattleResult result = friends.answer(memberId, battle, game.data(), accept,
+				config.chooseBattleActions(), !battleBusy());
+			FriendTurnBattle started = friends.takeStarted();
+			if (started != null)
+				beginFriendBattle(started);
+
+			saveNow();
+			if (started == null)
+				playTeamBattle(result, !interacting());
+
+			refreshPanel();
+		}
+		finally
+		{
+			heldNotices = null;
+		}
 	}
 
 	private void challengeFriend(long memberId)
@@ -2716,7 +2752,6 @@ public class GielinorGoPlugin extends Plugin
 		if (entry == null || body == null || body.life().leaving() || battleBusy())
 			return;
 
-		friends.cancelChallenge();
 		closeWindowForBattle();
 
 		if (config.chooseBattleActions())
@@ -2799,8 +2834,6 @@ public class GielinorGoPlugin extends Plugin
 		if (battleBusy())
 			return;
 
-		friends.cancelChallenge();
-
 		if (config.chooseBattleActions())
 		{
 			startSteeredChallenge(championId);
@@ -2808,15 +2841,13 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		heldNotices = new ArrayList<>();
-		playTeamBattle(game.challenge(championId), true);
+		playOwnBattle(game.challenge(championId));
 	}
 
 	private void eliteChallenge()
 	{
 		if (battleOpen())
 			return;
-
-		friends.cancelChallenge();
 
 		if (config.chooseBattleActions())
 		{
@@ -2825,15 +2856,13 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		heldNotices = new ArrayList<>();
-		playTeamBattle(game.eliteChallenge(), true);
+		playOwnBattle(game.eliteChallenge());
 	}
 
 	private void eliteContinue()
 	{
 		if (battleOpen())
 			return;
-
-		friends.cancelChallenge();
 
 		if (config.chooseBattleActions())
 		{
@@ -2842,7 +2871,21 @@ public class GielinorGoPlugin extends Plugin
 		}
 
 		heldNotices = new ArrayList<>();
-		playTeamBattle(game.eliteContinue(), true);
+		playOwnBattle(game.eliteContinue());
+	}
+
+	/**
+	 * Plays a team battle the player asked for. Only a battle that did start takes back the challenge sent to a
+	 * friend.
+	 *
+	 * @param result the battle, or null when none could start
+	 */
+	private void playOwnBattle(TeamBattleResult result)
+	{
+		if (result != null)
+			friends.cancelChallenge();
+
+		playTeamBattle(result, true);
 	}
 
 	/**
@@ -3045,6 +3088,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 		}
 
+		friends.cancelChallenge();
 		List<BattleLine> opening = Collections.singletonList(battle.opening());
 		steerWild = wildId;
 		steerHome = null;
@@ -3106,6 +3150,7 @@ public class GielinorGoPlugin extends Plugin
 			return;
 		}
 
+		friends.cancelChallenge();
 		closeWindowForBattle();
 		BattleState state = battle.state();
 		Combatant first = state.mine();
@@ -3675,6 +3720,12 @@ public class GielinorGoPlugin extends Plugin
 			}
 
 			@Override
+			public void answerChallenge(long memberId, long battle, boolean accept)
+			{
+				onGameThread(() -> GielinorGoPlugin.this.answerChallenge(memberId, battle, accept));
+			}
+
+			@Override
 			public void answerTrade(long memberId, long offerId, boolean accept)
 			{
 				onGameThread(() -> GielinorGoPlugin.this.answerTrade(memberId, offerId, accept));
@@ -3723,20 +3774,9 @@ public class GielinorGoPlugin extends Plugin
 		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
 	}
 
-	/** Writes the look a player chose before the Shard looks arrived, so it stays as it was. */
-	private void keepChosenLook()
-	{
-		String group = GielinorGoConfig.GROUP;
-		LookRollout.writes(configManager.getConfiguration(group, GielinorGoConfig.GLASS_LOOK),
-			configManager.getConfiguration(group, GielinorGoConfig.GLASS_BORDER),
-			configManager.getConfiguration(group, GielinorGoConfig.SHARD_LOOK))
-			.forEach((key, value) -> configManager.setConfiguration(group, key, value));
-	}
-
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
 	private void startWindow()
 	{
-		keepChosenLook();
 		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight);
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,

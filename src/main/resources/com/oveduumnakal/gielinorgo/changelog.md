@@ -286,11 +286,15 @@ A Creature Log, daily tasks and daily events give you goals.
 - **Tooltips and menus.** In the Glass look, tooltips and popup menus are nearly solid (94%) so their text reads over
   any scene. (#331)
 - **Rename box.** Typing in the rename box now shows the letters, digits and spaces you type. (#316)
+- **Slow downloads.** A creature, picture or projectile whose model the game is still downloading now shows up once
+  it arrives, instead of staying missing. (#601)
 - **Party refresh.** Gaining XP no longer replays the Party window's enter animation or closes the Summary, and
   renaming a creature keeps its Summary open. (#318)
 - **Build-up memory.** A Shard portrait build-up cut short by closing the window is now let go. (#606)
 - **Highlight shape.** The highlight on slanted buttons was a gold rectangle; it now follows the button's shape.
   (#322)
+- **Build-up at login.** In a Shard look your lead builds itself up when you log in instead of appearing at once.
+  (#602)
 - **Start-up.** The plugin starts again, and the client no longer stops near a wild creature. (#152)
 - **Lines on the blow.** A battle line no longer floats early when the attacker is still turning before its blow.
   (#626)
@@ -312,6 +316,8 @@ A Creature Log, daily tasks and daily events give you goals.
   #147)
 - **Panel and team.** Release and team moves act on the creature you clicked, Storage ticks stay, new creatures go
   to storage during an Elite run, and Battle shows whenever a battle can start. (#125, #129, #130, #139)
+- **Jars and new areas.** A thrown jar no longer jumps many tiles away when a new map area loads; it goes away
+  instead. (#603)
 - **Changing your team.** You can now move creatures between your team and Storage in Varlamore, Zeah and Prifddinas
   towns and other cities, next to any bank (even one that was already in view), and while the bank is open.
   (#202, #203)
@@ -367,3 +373,9 @@ A Creature Log, daily tasks and daily events give you goals.
   its place to the next creature. (#611)
 - **Research from automatic battles.** Champion, rival and Elite battles that play themselves now count the
   strongest attack of every creature that used it. (#612)
+- **Friend battles ask first.** A challenge now waits for Accept or Decline on the Battle tab, and the texts say
+  that a friend battle can faint your team. Both players need this version. (#583)
+- **A refused battle keeps your challenge.** Your challenge to a friend is taken back only when another battle
+  really starts. (#613)
+- **A trade that falls through says so.** When a friend never confirms a trade you agreed to, you are now told.
+  (#614)

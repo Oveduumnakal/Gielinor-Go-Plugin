@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -91,6 +92,8 @@ final class PortraitService implements PortraitSource
 	private final AnimationTable animations;
 	private final Map<String, BufferedImage> drawn = new ConcurrentHashMap<>();
 	private final Set<String> undrawable = ConcurrentHashMap.newKeySet();
+	private final ModelPatience patience = new ModelPatience();
+	private final List<Request> again = new ArrayList<>();
 	private final Deque<Request> waiting = new ArrayDeque<>();
 	private final Deque<Request> ahead = new ArrayDeque<>();
 	private final Deque<BuildRequest> builds = new ArrayDeque<>();
@@ -180,11 +183,14 @@ final class PortraitService implements PortraitSource
 		{
 			Request next = waiting.isEmpty() ? ahead.poll() : waiting.poll();
 			if (next == null)
-				return;
+				break;
 
 			if (fulfil(next))
 				left--;
 		}
+
+		ahead.addAll(again);
+		again.clear();
 	}
 
 	/** Forgets every picture and every request, for when the plugin stops. */
@@ -192,11 +198,13 @@ final class PortraitService implements PortraitSource
 	{
 		drawn.clear();
 		undrawable.clear();
+		patience.clear();
 		clientThread.invokeLater(() ->
 		{
 			waiting.clear();
 			ahead.clear();
 			builds.clear();
+			again.clear();
 		});
 	}
 
@@ -212,11 +220,21 @@ final class PortraitService implements PortraitSource
 		boolean draws = image == null && !undrawable.contains(request.key);
 		if (draws)
 		{
-			image = draw(speciesLookup.apply(request.speciesKey), request.npcId);
-			if (image == null)
-				undrawable.add(request.key);
-			else
+			Species species = speciesLookup.apply(request.speciesKey);
+			image = draw(species, request.npcId);
+			if (image != null)
+			{
+				patience.found(request.key);
 				drawn.put(request.key, image);
+			}
+			else if (species == null || patience.over(request.key, client.getTickCount()))
+			{
+				undrawable.add(request.key);
+			}
+			else
+			{
+				again.add(request);
+			}
 		}
 
 		if (image != null)

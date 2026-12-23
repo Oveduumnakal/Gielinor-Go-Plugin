@@ -312,6 +312,22 @@ public class BattlePageTest
 	}
 
 	@Test
+	public void aChallengeShowsAcceptAndDeclineThatAnswerThatBattle()
+	{
+		FriendView asking = friend(ANN, "Ann", false, false, "").withChallenge(-5L);
+		FriendsState friends = new FriendsState(true, Collections.singletonList(asking));
+		PartyRig rig = page(state(PartyRig.team(1), champions(0, 0), EliteView.NONE, RivalView.NONE), friends, 765,
+			497);
+
+		assertTrue(words(rig).contains("Challenges you to a battle"));
+		rig.click(BattleModel.FIGHT_PREFIX + ANN + ":-5");
+		rig.click(BattleModel.REFUSE_PREFIX + ANN + ":-5");
+
+		assertEquals(Arrays.asList("answerChallenge " + ANN + " -5 true", "answerChallenge " + ANN + " -5 false"),
+			rig.calls);
+	}
+
+	@Test
 	public void aSwappedOfferIsAnsweredWithTheIdThatWasShownSoTheGameCanRefuseIt()
 	{
 		FriendsState first = new FriendsState(true, Collections.singletonList(friend(ANN, "Ann", false, false,

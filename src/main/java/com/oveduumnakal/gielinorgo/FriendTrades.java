@@ -108,6 +108,7 @@ final class FriendTrades implements GoGame.TradeLocks
 		private Item askedAtAgreement;
 		private boolean confirmHeld;
 		private String heldFrom;
+		private String agreedWith;
 
 		private Incoming(long id, Item theirs, Mine asked, long receivedMs)
 		{
@@ -250,6 +251,7 @@ final class FriendTrades implements GoGame.TradeLocks
 		}
 
 		offer.agreedMs = now;
+		offer.agreedWith = friendName;
 		offer.askedAtAgreement = offer.asked == null ? null : describe(offer.asked);
 		GielinorGoPartyMessage agree = bare(GielinorGoPartyMessage.AGREE, friendId, offer.id);
 		outbox.accept(agree.giving(offer.askedAtAgreement));
@@ -332,6 +334,8 @@ final class FriendTrades implements GoGame.TradeLocks
 			{
 				offers.remove();
 				changed = true;
+				if (offer.agreedMs != 0)
+					tell("The trade with " + offer.agreedWith + " fell through", Tone.BAD);
 			}
 		}
 
