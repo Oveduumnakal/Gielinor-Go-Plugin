@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
@@ -33,6 +34,9 @@ public class IntroPageTest
 		"Behold, a perfectly ordinary Man I caught just outside Lumbridge. "
 			+ "Anything you catch can join your team, just like him.";
 	private static final int[][] CANVASES = {{765, 503}, {1024, 768}, {1920, 1080}, {800, 520}, {640, 700}};
+
+	/** Fixed mode, the Steam Deck, Full HD and 1440p, which the look buttons and small print are measured on. */
+	private static final int[][] CLIENTS = {{765, 503}, {1280, 800}, {1920, 1080}, {2560, 1440}};
 
 	private final IntroScript script = IntroScript.load(new Gson());
 	private final PartyRig rig = new PartyRig();
@@ -382,6 +386,105 @@ public class IntroPageTest
 			.flow()
 			.line()
 			.text();
+	}
+
+	/** Puts the window at the size the intro takes on a client, for a player with the default window size. */
+	private void introSize(int[] client)
+	{
+		Dimension own = WindowFit.sizeFor(WindowFit.DEFAULT_FRACTION, client[0], client[1]);
+		Dimension big = WindowFit.sizeFor(WindowFit.introFraction(client[0], client[1]), client[0], client[1]);
+		Dimension size = big.width > own.width ? big : own;
+		rig.width = size.width;
+		rig.height = size.height;
+	}
+
+	@Test
+	public void theSixLookButtonsShareOneTextSizeAndEveryNameFits()
+	{
+		for (int[] client : CLIENTS)
+		{
+			rig.pages.intro(cast);
+			introSize(client);
+			invite();
+			readTo(IntroScript.Kind.THEME);
+			String at = client[0] + "x" + client[1];
+			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowFit.scale(rig.width, rig.height));
+			Graphics2D g = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
+			WindowStyle.prepare(g);
+			List<String> labels = IntroChoices.labels(IntroScript.Kind.THEME);
+			int step = WindowFonts.step(WindowFonts.BODY_UNITS, style.scale());
+			FontMetrics wanted = g.getFontMetrics(WindowFonts.ofStep(WindowFonts.Face.BOLD, step));
+			for (int i = 0; i < labels.size(); i++)
+			{
+				Rectangle box = rig.hit(IntroPage.optionId(i))
+					.bounds();
+				int room = box.width - 2 * style.metrics().chipSlant;
+				Font font = style.fitted(g, WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS, labels.get(i), room);
+				assertEquals(at + " " + labels.get(i), wanted.getFont(), font);
+				assertTrue(at + " " + labels.get(i), wanted.stringWidth(labels.get(i)) <= room);
+			}
+
+			g.dispose();
+			rig.shell.forgetIntro();
+			rig.shell.close(rig.now, ShellMotion.Phase.COMBAT_CLOSE);
+		}
+	}
+
+	@Test
+	public void theSmallPrintOfTheIntroIsNeverCutAndGrowsWithTheSpeechOnABigClient()
+	{
+		for (int[] client : CLIENTS)
+		{
+			for (MotionMode motion : new MotionMode[] {MotionMode.OFF, MotionMode.FULL})
+			{
+				String at = client[0] + "x" + client[1] + " " + motion;
+				rig.motion = motion;
+				introSize(client);
+				invite();
+				rig.click(WindowPages.ID_INTRO_HEAR);
+				IntroFlow flow = rig.shell.introPage()
+					.flow();
+				while (flow.line().kind() != IntroScript.Kind.STARTER)
+				{
+					rig.now += 60_000;
+					rig.drawn.clear();
+					rig.paint();
+					assertNothingCut(at);
+					moveOn(flow);
+				}
+
+				rig.now += 60_000;
+				rig.paint();
+				rig.click(IntroPage.cardId(2));
+				rig.now += 60_000;
+				rig.drawn.clear();
+				rig.paint();
+				assertNothingCut(at);
+				PartyRig.Drawn name = rig.drawn.stream()
+					.filter(d -> d.text.equals("Gnome Archer"))
+					.findFirst()
+					.get();
+				double scale = WindowFit.scale(rig.width, rig.height);
+				int step = WindowFonts.step(WindowFonts.BODY_UNITS, scale);
+				assertEquals(at, client[0] >= 1920, step > 1);
+				int tall = IntroPage.metrics(WindowFonts.ofStep(WindowFonts.Face.SMALL, step))
+					.getHeight();
+				assertEquals(at, tall, name.height);
+
+				rig.shell.forgetIntro();
+				rig.shell.close(rig.now, ShellMotion.Phase.COMBAT_CLOSE);
+			}
+		}
+	}
+
+	private void assertNothingCut(String at)
+	{
+		for (PartyRig.Drawn one : rig.drawn)
+		{
+			assertTrue(at + ": " + one, one.width <= one.box.width);
+			boolean whole = !one.text.endsWith("...") || words().contains(one.text);
+			assertTrue(at + ": " + one, whole);
+		}
 	}
 
 	@Test

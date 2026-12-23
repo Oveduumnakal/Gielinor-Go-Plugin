@@ -21,6 +21,12 @@ import java.util.List;
  */
 final class IntroChoices
 {
+	/**
+	 * The layout size of the intro's small print: that of the speech text beside it, so both take a whole step up at
+	 * the same window size. The narrower small font still sets it apart.
+	 */
+	static final double SMALL_UNITS = WindowFonts.BODY_UNITS;
+
 	/** The window looks offered, in the order shown. */
 	static final List<WindowTheme> THEMES = Collections.unmodifiableList(Arrays.asList(WindowTheme.RUNELITE_DARK,
 		WindowTheme.RUNELITE_GLASS, WindowTheme.RUNELITE_GLASS_STEEL, WindowTheme.RUNELITE_DARK_SHARD,
@@ -90,7 +96,7 @@ final class IntroChoices
 		Rectangle room = IntroStage.right(stage);
 		int gap = st.px(BUTTON_GAP_UNITS);
 		int height = Math.max(1, Math.min(st.px(BUTTON_HEIGHT_UNITS), (room.height - (count - 1) * gap) / count));
-		int width = Math.min(room.width - gap, st.px(BUTTON_WIDTH_UNITS));
+		int width = Math.min(room.width - gap, Math.max(st.px(BUTTON_WIDTH_UNITS), lookWidth(st)));
 		int x = room.x + (room.width - width) / 2;
 		int y = room.y + (room.height - count * height - (count - 1) * gap) / 2;
 		List<Rectangle> boxes = new ArrayList<>();
@@ -98,6 +104,17 @@ final class IntroChoices
 			boxes.add(new Rectangle(x, y + i * (height + gap), width, height));
 
 		return boxes;
+	}
+
+	/** @return the width that holds every look's name at the size of the speech text, so all six share one size */
+	private static int lookWidth(WindowStyle st)
+	{
+		FontMetrics fm = IntroPage.metrics(st.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS));
+		int widest = 0;
+		for (String label : THEME_LABELS)
+			widest = Math.max(widest, fm.stringWidth(label));
+
+		return widest + 2 * st.metrics().chipSlant + st.metrics().pad;
 	}
 
 	/**
@@ -111,7 +128,7 @@ final class IntroChoices
 		int n = Math.max(1, count);
 		int gap = Math.max(2, st.metrics().pad / 2);
 		int width = (stage.width - (n + 1) * gap) / n;
-		int words = st.px(2 * WindowFonts.SMALL_UNITS + 6);
+		int words = 2 * smallLine(st) + st.px(6);
 		int natural = Math.max(1, width - st.metrics().slant - 2 * gap) + words + 2 * gap;
 		int room = Math.max(1, stage.height - detailHeight(st) - 2 * gap);
 		int height = Math.min(room, natural);
@@ -125,7 +142,13 @@ final class IntroChoices
 
 	private static int detailHeight(WindowStyle st)
 	{
-		return st.px(2 * WindowFonts.SMALL_UNITS + 14);
+		return 2 * smallLine(st) + st.px(14);
+	}
+
+	private static int smallLine(WindowStyle st)
+	{
+		return IntroPage.metrics(st.font(WindowFonts.Face.SMALL, SMALL_UNITS))
+			.getHeight();
 	}
 
 	/**
@@ -171,7 +194,7 @@ final class IntroChoices
 		for (int i = 0; i < boxes.size(); i++)
 			card(g, ctx, boxes.get(i), IntroPage.cardId(i), offer.get(i), i == picked, cast, pictures, text);
 
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Font small = st.font(WindowFonts.Face.SMALL, SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		int pad = st.metrics().pad;
 		int below = boxes.isEmpty() ? stage.y + stage.height - 2 * sm.getHeight() - pad / 3
@@ -196,7 +219,7 @@ final class IntroChoices
 	{
 		WindowStyle st = ctx.style;
 		Shape shape = st.row(g, rect(card), picked, ctx.hoverOf(id), ctx.pressOf(id));
-		Font small = st.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		Font small = st.font(WindowFonts.Face.SMALL, SMALL_UNITS);
 		FontMetrics sm = g.getFontMetrics(small);
 		int gap = Math.max(2, st.metrics().pad / 3);
 		int slant = st.metrics().slant;
