@@ -19,6 +19,7 @@ final class BattleControlsPainter
 	private static final double PERCENT_UNITS = 56;
 
 	private final PageText.Sink sink;
+	private final ControlEase eases = new ControlEase();
 
 	/**
 	 * Creates the painter.
@@ -40,6 +41,22 @@ final class BattleControlsPainter
 	 */
 	void paint(Graphics2D g, WindowStyle style, BattleControlsModel model, BattleControlsModel.Layout layout)
 	{
+		paint(g, style, model, layout, MotionMode.OFF, 0L);
+	}
+
+	/**
+	 * Paints the controls for one frame on the game screen, where the buttons' mouse-over and press ease in Full.
+	 *
+	 * @param g the graphics
+	 * @param style the style, with the scale the layout was made at
+	 * @param model what to paint
+	 * @param layout the layout of the model's current page at that scale
+	 * @param mode the motion mode
+	 * @param nowMs the time in milliseconds
+	 */
+	void paint(Graphics2D g, WindowStyle style, BattleControlsModel model, BattleControlsModel.Layout layout,
+		MotionMode mode, long nowMs)
+	{
 		PageText text = new PageText(style, sink);
 		style.windowOn(g, new Rectangle(layout.size), "battle");
 		Font bold = style.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS);
@@ -55,8 +72,8 @@ final class BattleControlsPainter
 		for (BattleControlsModel.Button button : layout.buttons)
 		{
 			String id = button.id();
-			double hover = id.equals(model.hover()) ? 1.0 : 0.0;
-			double press = id.equals(model.pressed()) ? 1.0 : 0.0;
+			double hover = eases.hover(id, id.equals(model.hover()), mode, nowMs);
+			double press = eases.press(id, id.equals(model.pressed()), mode, nowMs);
 			style.button(g, rect(button.bounds()), button.label(), false, !button.enabled(), hover, press);
 		}
 

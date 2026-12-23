@@ -357,8 +357,8 @@ final class PartyPainter
 		{
 			Rectangle button = emptyButton(layout, st, bm);
 			Rectangle2D shape = new Rectangle2D.Double(button.x, button.y, button.width, button.height);
-			st.button(g, shape, OPEN_STORAGE, true, false, ctx.hoverOf(WindowPages.ID_STORAGE),
-				ctx.pressOf(WindowPages.ID_STORAGE));
+			st.button(g, shape, OPEN_STORAGE, true, false, ctx.buttonHover(WindowPages.ID_STORAGE),
+				ctx.buttonPress(WindowPages.ID_STORAGE));
 			if (ctx.focused && WindowPages.ID_STORAGE.equals(ctx.highlight))
 				st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, shape));
 		}
@@ -552,8 +552,8 @@ final class PartyPainter
 		WindowStyle st = ctx.style;
 		Rectangle box = layout.pinButton;
 		Rectangle2D shape = new Rectangle2D.Double(box.x, box.y, box.width, box.height);
-		st.button(g, shape, PIN_PARTY, pinned.getAsBoolean(), false, ctx.hoverOf(WindowPages.ID_PIN_PARTY),
-			ctx.pressOf(WindowPages.ID_PIN_PARTY));
+		st.button(g, shape, PIN_PARTY, pinned.getAsBoolean(), false, ctx.buttonHover(WindowPages.ID_PIN_PARTY),
+			ctx.buttonPress(WindowPages.ID_PIN_PARTY));
 		if (ctx.focused && WindowPages.ID_PIN_PARTY.equals(ctx.highlight))
 			st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, shape));
 	}
@@ -562,7 +562,7 @@ final class PartyPainter
 	{
 		WindowStyle st = ctx.style;
 		Rectangle2D shape = new Rectangle2D.Double(box.x, box.y, box.width, box.height);
-		st.button(g, shape, label, false, false, ctx.hoverOf(id), ctx.pressOf(id));
+		st.button(g, shape, label, false, false, ctx.buttonHover(id), ctx.buttonPress(id));
 		if (ctx.focused && id.equals(ctx.highlight))
 			st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, shape));
 	}

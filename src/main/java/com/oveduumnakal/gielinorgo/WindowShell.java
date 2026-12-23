@@ -74,6 +74,7 @@ final class WindowShell
 	private final Animations animations = new Animations();
 	private final ContextMenu menu = new ContextMenu();
 	private final Tooltip tooltip = new Tooltip();
+	private final ControlEase eases = new ControlEase();
 	private final StillLayers layers = new StillLayers();
 	private final UiReveal shellReveal = new UiReveal();
 	private final UiReveal pageReveal = new UiReveal();
@@ -1249,7 +1250,7 @@ final class WindowShell
 				? ShellMotion.shake(mode, nowMs - shakeMs, style.px(WindowTimes.SHAKE_UNITS)) : 0.0;
 			Rectangle2D box = rect(layout.tabs[i]);
 			box.setRect(box.getX() + shake, box.getY(), box.getWidth(), box.getHeight());
-			style.tab(g, box, t.label(), t == tab, disabled, hoverOf(t.hitId()));
+			style.tab(g, box, t.label(), t == tab, disabled, hoverOf(t.hitId(), mode, nowMs));
 			ringIf(g, t.hitId(), style.outline(WindowStyle.Kind.TAB, box));
 		}
 
@@ -1260,7 +1261,7 @@ final class WindowShell
 		style.fillAccent(g, style.slant(new Rectangle2D.Double(Math.round(barX), active.y + active.height + barH / 2,
 			barW, barH), style.metrics().tabSlant * (double) barH / active.height));
 		Rectangle2D close = rect(layout.close);
-		style.closeButton(g, close, hoverOf(ID_CLOSE), pressOf(ID_CLOSE));
+		style.closeButton(g, close, hoverOf(ID_CLOSE, mode, nowMs), pressOf(ID_CLOSE, mode, nowMs));
 		ringIf(g, ID_CLOSE, style.outline(WindowStyle.Kind.BUTTON, close));
 	}
 
@@ -1382,7 +1383,8 @@ final class WindowShell
 		PageContext ctx = new PageContext(st, mode, nowMs, shown, body, highlight, focus.focused(), pressedId)
 			.pointer(pointer)
 			.highlightedAt(litMs)
-			.keyed(focus.keyboardLed());
+			.keyed(focus.keyboardLed())
+			.eased(eases);
 		if (changelog != null)
 		{
 			changelog.paint(g, ctx);
@@ -1460,14 +1462,14 @@ final class WindowShell
 		focus.setHits(hits);
 	}
 
-	private double hoverOf(String id)
+	private double hoverOf(String id, MotionMode mode, long nowMs)
 	{
-		return id.equals(focus.highlight()) ? 1.0 : 0.0;
+		return eases.hover(id, id.equals(focus.highlight()), mode, nowMs);
 	}
 
-	private double pressOf(String id)
+	private double pressOf(String id, MotionMode mode, long nowMs)
 	{
-		return id.equals(pressedId) ? 1.0 : 0.0;
+		return eases.press(id, id.equals(pressedId), mode, nowMs);
 	}
 
 	private void ringIf(Graphics2D g, String id, Shape shape)

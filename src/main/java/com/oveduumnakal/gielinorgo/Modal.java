@@ -47,6 +47,7 @@ final class Modal
 	private int pressed = -1;
 	private long openedMs;
 	private final UiReveal reveal = new UiReveal();
+	private final ControlEase eases = new ControlEase();
 	private Rectangle dialog = new Rectangle();
 	private Rectangle fieldBox = new Rectangle();
 	private List<Rectangle> buttonBoxes = Collections.emptyList();
@@ -100,6 +101,7 @@ final class Modal
 		openedMs = nowMs;
 		hovered = -1;
 		pressed = -1;
+		eases.clear();
 		if (field != null)
 			field.focus(true, nowMs);
 	}
@@ -505,8 +507,9 @@ final class Modal
 		{
 			Rectangle box = buttonBoxes.get(i);
 			Rectangle2D shape = new Rectangle2D.Double(box.x, box.y, box.width, box.height);
-			style.button(g, shape, buttons.get(i), i == confirmIndex && field != null || i == selected,
-				false, i == hovered ? 1.0 : 0.0, i == pressed ? 1.0 : 0.0);
+			String id = String.valueOf(i);
+			style.button(g, shape, buttons.get(i), i == confirmIndex && field != null || i == selected, false,
+				eases.hover(id, i == hovered, mode, nowMs), eases.press(id, i == pressed, mode, nowMs));
 			if (i == selected && field == null)
 				style.focusRing(g, style.outline(WindowStyle.Kind.BUTTON, shape));
 		}

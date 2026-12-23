@@ -272,7 +272,7 @@ final class BattlePage
 				BattleBlock.Btn button = item.buttons().get(b);
 				Rectangle at = onScreen(one.buttons.get(i).get(b));
 				st.button(g, new Rectangle2D.Double(at.x, at.y, at.width, at.height), button.label(), true,
-					!button.enabled(), ctx.hoverOf(button.id()), ctx.pressOf(button.id()));
+					!button.enabled(), ctx.buttonHover(button.id()), ctx.buttonPress(button.id()));
 			}
 		}
 	}
