@@ -42,6 +42,7 @@ final class PanelState
 	private String shownTitle;
 	private List<String> titles = Collections.emptyList();
 	private String resetSummary = "";
+	private boolean autoJar;
 	private List<StarterView> starters = Collections.emptyList();
 	private boolean introOffered;
 	private final Map<ItemType, Integer> items;
@@ -142,6 +143,7 @@ final class PanelState
 		PanelState copy = new PanelState(trainerLevel, trainerProgress, battlesWon, jars, selectedJar, stepProgress,
 			team, storage, log, caughtSpecies, seenSpecies, eggs, champions, today, tasks, items, waiting);
 		copy.resetSummary = resetSummary;
+		copy.autoJar = autoJar;
 		copy.starters = starters;
 		copy.introOffered = introOffered;
 		copy.rival = rival;
@@ -151,6 +153,24 @@ final class PanelState
 		return copy.withGoals(milestones, elite)
 			.withLeagues(leagues)
 			.withTitle(shownTitle, titles);
+	}
+
+	/**
+	 * Adds whether the jar for each throw is chosen for the player, to a state that is still being built.
+	 *
+	 * @param on whether it is
+	 * @return this state
+	 */
+	PanelState withAutoJar(boolean on)
+	{
+		this.autoJar = on;
+		return this;
+	}
+
+	/** @return whether the jar for each throw is chosen for the player */
+	boolean autoJar()
+	{
+		return autoJar;
 	}
 
 	/**

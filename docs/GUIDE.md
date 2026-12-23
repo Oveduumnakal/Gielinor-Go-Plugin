@@ -30,7 +30,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   arc above it. The **Wild creature bubbles** setting (on by default) turns them on or off; off means the
   right-click **Battle** and **Catch** entries are all you get.
 
-  - **Left bubble: the jar.** Its ring is coloured to match your selected jar. A left click throws that jar.
+  - **Left bubble: the jar.** Its ring is coloured to match your selected jar (or the one **Choose for me** picks).
+    A left click throws that jar.
     Hover it for about half a second, or right-click it, and the jars you own pop out to its left in a honeycomb, each
     the same size as the bubble, with how many of each; click one to select it (it does not throw). The selected
     jar stays selected after a throw.
@@ -65,6 +66,13 @@ Every feature and every number, in detail. For the short version, see the [READM
   Throwing a jar has a chance to catch the creature. The menu shows your odds before you click. Stronger monsters
   are harder to catch, and better jars (Bronze, Iron, Rune, Dragon) improve your chance. A creature that breaks
   out of a jar has a 30% chance of running away for good, gilded creatures too.
+
+  Each throw uses the jar you picked. To have it picked for you, press **Choose for me** above the jars on the Bag
+  tab (off until you do). Each throw then takes your lowest ordinary jar (Bronze, Iron, Rune, Dragon) with at least
+  80% odds. If none reaches 80%, it takes the best odds among your ordinary jars and the specialty jars that fit the
+  creature. A specialty jar that does not fit is used only when you have nothing else. The bubble, the right-click
+  menu and the battle controls name the jar before you throw it. Picking a jar yourself, on the Bag tab or beside the
+  jar bubble, switches **Choose for me** off.
 
 - **See the catch happen**
 
@@ -335,8 +343,10 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Fainting**
 
   A creature of yours that reaches 0 health in a battle (wild, City Champion, rematch, rival or Elite) faints: the
-  line `Bob fainted. Revive it at a bank` appears, its row turns grey with a **Fainted** tag and an empty health bar,
-  and it never rests back up, in the team or in Storage. A creature that wins with health left just rests as before.
+  line `Bob fainted. Revive it at a bank` appears, its portrait turns grey and dim with a **Fainted** tag (on the
+  Party tab `Revive at a bank` takes the place of its health bar), and it never rests back up, in the team or in
+  Storage. When you reach a city, a team town or a bank, or open the bank, every fainted creature stands up by itself
+  at 50%, except during an Elite run. A creature that wins with health left just rests as before.
   **Revive** (right-click a fainted creature in Party, Summary or Storage) brings it back at 50% for free, but only
   where you may change your team: in a city or team town, near a banker, bank booth or chest, or with the bank open.
   Away from those it is dim (`Needs a city or bank`), and during an Elite run it is dim too (`Finish the Elite run`).
@@ -846,9 +856,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   have seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or
   press Enter on a highlighted one, for **Summary**, **Make lead**, **Move to storage**, **Rename**, **Moves** and
   **Use item**, plus **Give item** when you have a held item, **Take item** when the creature holds one, **Revive**
-  for a fainted creature, whose row is grey with a **Fainted** tag, and **Lock** or **Unlock**. A small column on the
-  right shows your eggs, each with a dot in its rarity colour, and top tasks. Each portrait here, in the pinned party
-  and in Storage has a soft, blurred view of the creature's home biome behind it.
+  for a fainted creature, which has a grey, dim portrait and a **Fainted** tag, and **Lock** or **Unlock**. A small
+  column on the right shows your eggs, each with a dot in its rarity colour, and top tasks. Each portrait here, in the
+  pinned party and in Storage has a soft, blurred view of the creature's home biome behind it.
 
   The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
   `Hatched in Varrock, 3 Dec 2026` or `Gift from the Wise Old Man`. The place is the area the wild creature appeared
@@ -863,7 +873,8 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Bag, Storage, Collection, Tasks and Battle**
 
   **Bag** holds your jars, healing items and the eggs you carry; hover over a jar or an item for its name, how many
-  you have and what it does. **Storage** holds the
+  you have and what it does. **Choose for me** above the jars picks the jar for each throw (see **Catch them with
+  jars**). **Storage** holds the
   creatures you are not carrying. On Storage, **Sort** orders the list by level, species, rarity, date caught or
   nickname, and **Filter** shows only some creatures: pick a level, style, rarity, rating, gender, gilded or
   nicknamed, then click its chip to flip between showing and hiding it. Your choice is kept until you restart
