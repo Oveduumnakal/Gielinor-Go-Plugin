@@ -103,7 +103,8 @@ final class PartyPainter
 	void paint(Graphics2D g, PageContext ctx, PartyLayout layout, boolean invited)
 	{
 		Shape savedClip = g.getClip();
-		g.clipRect(ctx.body.x, ctx.body.y, ctx.body.width, ctx.body.height);
+		int reach = ctx.style.ringReach();
+		g.clipRect(ctx.body.x - reach, ctx.body.y - reach, ctx.body.width + 2 * reach, ctx.body.height + 2 * reach);
 		PanelState state = ctx.snapshot.state();
 		List<CreatureView> team = state == null ? Collections.emptyList() : state.team();
 		if (!team.isEmpty())

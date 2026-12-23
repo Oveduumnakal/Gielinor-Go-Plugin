@@ -8,6 +8,7 @@ import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.awt.event.KeyEvent;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
@@ -65,6 +66,30 @@ public class FocusRingTest
 	}
 
 	@Test
+	public void theLeadRowsRingIsNotCutAtTheTopOfThePage()
+	{
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			PartyRig rig = new PartyRig();
+			rig.theme = theme;
+			rig.publish(PartyRig.state(PartyRig.team(2)), true);
+			rig.open();
+			rig.key(KeyEvent.VK_DOWN);
+			rig.key(KeyEvent.VK_DOWN);
+			rig.now += 2_000;
+			BufferedImage image = rig.paint();
+			assertEquals(WindowPages.rowId(0), rig.shell.focus()
+				.highlight());
+			Rectangle row = rig.hit(WindowPages.rowId(0))
+				.bounds();
+			int x = (int) row.getCenterX();
+
+			assertEquals(theme + " white", 0xFFFFFFFF, image.getRGB(x, row.y));
+			assertEquals(theme + " dark", 0xFF101010, image.getRGB(x, row.y - 2));
+		}
+	}
+
+	@Test
 	public void theRingOfEveryKindStaysOnItsOutlineInBothLooks()
 	{
 		for (WindowTheme theme : WindowTheme.values())
@@ -77,9 +102,7 @@ public class FocusRingTest
 				Graphics2D g = WidgetKit.graphics(image);
 				style.focusRing(g, outline);
 				g.dispose();
-				double stroke = Math.max(2, style.metrics().border)
-					+ (theme.glass() ? 3 * GlassTokens.GLOW_WIDTH : 0);
-				assertEquals(theme + " " + kind, 0, outside(image, outline, stroke));
+				assertEquals(theme + " " + kind, 0, outside(image, outline, 2 * style.ringReach()));
 				assertTrue(theme + " " + kind + " paints something", WidgetKit.painted(image, 0, 0, 260, 140) > 0);
 			}
 		}

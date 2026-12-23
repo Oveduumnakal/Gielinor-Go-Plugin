@@ -1033,8 +1033,8 @@ final class WindowStyle
 	 */
 	void focusRing(Graphics2D g, Shape shape)
 	{
-		float white = Math.max(2f, metrics.border);
-		float dark = Math.max(1f, Math.round(white / 2f));
+		float white = ringWhite();
+		float dark = ringDark();
 		Area edge = new Area(new BasicStroke(white + 2 * dark).createStrokedShape(shape));
 		edge.subtract(new Area(shape));
 		Stroke stroke = g.getStroke();
@@ -1044,6 +1044,22 @@ final class WindowStyle
 		g.setStroke(new BasicStroke(white));
 		g.draw(shape);
 		g.setStroke(stroke);
+	}
+
+	/** @return how far {@link #focusRing} reaches outside the outline it rings, in pixels, rounded up */
+	int ringReach()
+	{
+		return (int) Math.ceil(ringWhite() / 2f + ringDark());
+	}
+
+	private float ringWhite()
+	{
+		return Math.max(2f, metrics.border);
+	}
+
+	private float ringDark()
+	{
+		return Math.max(1f, Math.round(ringWhite() / 2f));
 	}
 
 	/**
