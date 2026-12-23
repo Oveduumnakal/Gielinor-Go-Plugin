@@ -16,6 +16,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -264,6 +265,8 @@ public class FollowerBubblesTest
 		assertEquals(1.0, landed.alpha(), 1e-9);
 		assertEquals("lands on its resting place", dot(bubbles, FollowerBubbles.Kind.SWITCH).x(), landed.x(), 1e-9);
 		assertTrue("flies in from the follower", first.y() > landed.y());
+		assertNotNull("in shards in a Shard look", first.flight());
+		assertNull("and whole once it is out", landed.flight());
 	}
 
 	@Test

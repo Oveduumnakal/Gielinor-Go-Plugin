@@ -285,6 +285,8 @@ A Creature Log, daily tasks and daily events give you goals.
   spread at the same speed over both. (#570)
 - **Pages fold away.** In a Shard look, switching tabs clears the old page from the tab you clicked, with the new page
   building close behind it. (#568)
+- **Bubbles in shards.** In a Shard look the bubbles over a wild creature and your follower, and the ones round the jar
+  button, fly out as shards and back the same way. (#569)
 <!-- Add one line per issue above this comment: - **Title.** One sentence. (#N) -->
 
 ### Fixes

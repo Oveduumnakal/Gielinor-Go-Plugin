@@ -361,16 +361,14 @@ final class BattleDemoPainter
 		List<BubbleFrame.Disc> discs = new ArrayList<>();
 		for (int i = 0; i < kinds.length; i++)
 		{
-			double t = BubbleMotion.appear(0, frame.bubblesOut, i, mode)
-				.value(frame.ms);
+			Tween path = BubbleMotion.appear(0, frame.bubblesOut, i, mode);
 			if (frame.bubblesBack >= 0)
 			{
-				double from = BubbleMotion.appear(0, frame.bubblesOut, i, mode)
-					.value(frame.bubblesBack);
-				t = BubbleMotion.retract(from, frame.bubblesBack, i, mode)
-					.value(frame.ms);
+				path = BubbleMotion.retract(path.value(frame.bubblesBack), frame.bubblesBack, i, mode)
+					.continuing(path, frame.bubblesBack);
 			}
 
+			double t = path.value(frame.ms);
 			if (t <= 0)
 				continue;
 
@@ -378,9 +376,12 @@ final class BattleDemoPainter
 			Point2D at = BubbleMotion.position(origin, arc.rest(i), BubbleMotion.bend(i, arc.radius()), t, mode);
 			double scale = BubbleMotion.scale(t, mode) * BubbleMotion.hoverScale(hover, mode);
 			double pulse = i == 0 && frame.foeDown ? BubbleMotion.pulse(frame.ms, mode) : 0.0;
+			BubbleFlight flight = BubbleFlight.of(origin, arc.rest(i), BubbleMotion.bend(i, arc.radius()), path,
+				frame.ms, mode);
 			discs.add(new BubbleFrame.Disc(kinds[i], at.getX(), at.getY() - BubbleMotion.hoverLift(hover, mode),
 				arc.radius(), scale, BubbleMotion.alpha(t, mode), hover, i == 0 ? JarType.BRONZE : null,
-				i == 0 ? 10 : 0, false, false, pulse, false));
+				i == 0 ? 10 : 0, false, false, pulse, false)
+				.flying(flight));
 		}
 
 		if (!discs.isEmpty())

@@ -17,6 +17,7 @@ final class Tween
 	private final long delayMs;
 	private final long durationMs;
 	private final Easing easing;
+	private final double steadyFrom;
 
 	/**
 	 * Makes a tween.
@@ -30,12 +31,19 @@ final class Tween
 	 */
 	Tween(double from, double to, long startMs, long delayMs, long durationMs, Easing easing)
 	{
+		this(from, to, startMs, delayMs, durationMs, easing, from);
+	}
+
+	private Tween(double from, double to, long startMs, long delayMs, long durationMs, Easing easing,
+		double steadyFrom)
+	{
 		this.from = from;
 		this.to = to;
 		this.startMs = startMs;
 		this.delayMs = Math.max(0, delayMs);
 		this.durationMs = durationMs;
 		this.easing = easing;
+		this.steadyFrom = steadyFrom;
 	}
 
 	/**
@@ -97,6 +105,31 @@ final class Tween
 			return to;
 
 		return from + (to - from) * easing.apply(p);
+	}
+
+	/**
+	 * Gives the value without the easing: it covers the same range over the same time at an even pace.
+	 *
+	 * @param nowMs the time in milliseconds
+	 * @return the value at that time
+	 */
+	double steady(long nowMs)
+	{
+		return steadyFrom + (to - steadyFrom) * progress(nowMs);
+	}
+
+	/**
+	 * Makes this tween's {@link #steady} value carry on from another's, so turning a movement round part way does not
+	 * make it jump. {@link #value} is not changed.
+	 *
+	 * @param before the tween this one takes over from, or null for none
+	 * @param nowMs the time in milliseconds
+	 * @return a tween like this one
+	 */
+	Tween continuing(Tween before, long nowMs)
+	{
+		return before == null ? this
+			: new Tween(from, to, startMs, delayMs, durationMs, easing, before.steady(nowMs));
 	}
 
 	/**

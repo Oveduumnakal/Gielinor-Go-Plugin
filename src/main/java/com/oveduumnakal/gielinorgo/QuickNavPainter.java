@@ -41,6 +41,12 @@ final class QuickNavPainter
 			WindowStyle.prepare(copy);
 			for (QuickNav.Dot dot : dots)
 			{
+				if (style.theme().shard() && dot.flight() != null)
+				{
+					bubbles.navFlight(copy, style, dot.tab(), dot.flight(), dot.radius(), !dot.enabled());
+					continue;
+				}
+
 				bubbles.navBubble(copy, style, dot.tab(), Math.round(dot.x()), Math.round(dot.y()),
 					dot.radius() * dot.scale(), dot.alpha(), dot.hover(), !dot.enabled());
 			}

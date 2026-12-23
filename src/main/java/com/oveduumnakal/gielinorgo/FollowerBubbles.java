@@ -63,15 +63,16 @@ final class FollowerBubbles
 		private final double restY;
 		private final double scale;
 		private final double alpha;
+		private final BubbleFlight flight;
 
 		private Dot(Kind kind, double x, double y, boolean enabled, FollowerOffer.Member member,
 			FollowerOffer.Item item)
 		{
-			this(kind, x, y, enabled, member, item, x, y, 1.0, 1.0);
+			this(kind, x, y, enabled, member, item, x, y, 1.0, 1.0, null);
 		}
 
 		private Dot(Kind kind, double x, double y, boolean enabled, FollowerOffer.Member member,
-			FollowerOffer.Item item, double restX, double restY, double scale, double alpha)
+			FollowerOffer.Item item, double restX, double restY, double scale, double alpha, BubbleFlight flight)
 		{
 			this.kind = kind;
 			this.x = x;
@@ -83,11 +84,24 @@ final class FollowerBubbles
 			this.restY = restY;
 			this.scale = scale;
 			this.alpha = alpha;
+			this.flight = flight;
 		}
 
-		private Dot moved(double nx, double ny, double nscale, double nalpha)
+		private Dot moved(double nx, double ny, double nscale, double nalpha, BubbleFlight nflight)
 		{
-			return new Dot(kind, nx, ny, enabled, member, item, restX, restY, nscale, nalpha);
+			return new Dot(kind, nx, ny, enabled, member, item, restX, restY, nscale, nalpha, nflight);
+		}
+
+		/** @return the whole bubble at rest, as its shards are cut from */
+		Dot landed()
+		{
+			return moved(restX, restY, 1.0, 1.0, null);
+		}
+
+		/** @return how far it has come on its way out or back, or null when it is out */
+		BubbleFlight flight()
+		{
+			return flight;
 		}
 
 		/** @return where the bubble comes to rest across, which is where a press on it lands */
@@ -353,7 +367,7 @@ final class FollowerBubbles
 		for (int i = 0; i < out.length; i++)
 		{
 			double at = i < from.length && from[i] != null ? BubbleMotion.clamp(from[i].value(now)) : 0.0;
-			out[i] = BubbleMotion.appear(at, now, i, mode);
+			out[i] = BubbleMotion.appear(at, now, i, mode).continuing(i < from.length ? from[i] : null, now);
 		}
 
 		pop = out;
@@ -373,12 +387,14 @@ final class FollowerBubbles
 		Tween[] shown = pop;
 		Tween[] back = new Tween[shown.length];
 		for (int i = 0; i < back.length; i++)
-			back[i] = BubbleMotion.retract(BubbleMotion.clamp(shown[i].value(now)), now, i, mode);
+			back[i] = BubbleMotion.retract(BubbleMotion.clamp(shown[i].value(now)), now, i, mode)
+				.continuing(shown[i], now);
 
 		List<Tween> clusterBack = new ArrayList<>();
 		List<Tween> was = clusterPop;
 		for (int j = 0; j < was.size(); j++)
-			clusterBack.add(BubbleMotion.clusterRetract(BubbleMotion.clamp(was.get(j).value(now)), now, j, mode));
+			clusterBack.add(BubbleMotion.clusterRetract(BubbleMotion.clamp(was.get(j).value(now)), now, j, mode)
+				.continuing(was.get(j), now));
 
 		pop = back;
 		clusterPop = clusterBack;
@@ -655,8 +671,11 @@ final class FollowerBubbles
 			double t = progressOf(main ? out : null, cluster, slot, now);
 			Point2D origin = main ? home : originOfCluster(rest, mains, home);
 			double bend = main ? BubbleMotion.bend(slot, dot.radius()) : -1.4 * dot.radius();
-			Point2D.Double at = BubbleMotion.position(origin, new Point2D.Double(dot.x, dot.y), bend, t, mode);
-			drawn.add(dot.moved(at.x, at.y, BubbleMotion.scale(t, mode), BubbleMotion.alpha(t, mode)));
+			Point2D.Double resting = new Point2D.Double(dot.x, dot.y);
+			Point2D.Double at = BubbleMotion.position(origin, resting, bend, t, mode);
+			Tween tween = tweenOf(main ? out : null, cluster, slot);
+			BubbleFlight flight = tween == null ? null : BubbleFlight.of(origin, resting, bend, tween, now, mode);
+			drawn.add(dot.moved(at.x, at.y, BubbleMotion.scale(t, mode), BubbleMotion.alpha(t, mode), flight));
 		}
 
 		return drawn;
@@ -676,10 +695,16 @@ final class FollowerBubbles
 
 	private static double progressOf(Tween[] mains, List<Tween> cluster, int slot, long now)
 	{
-		if (mains != null)
-			return slot < mains.length ? mains[slot].value(now) : 1.0;
+		Tween tween = tweenOf(mains, cluster, slot);
+		return tween == null ? 1.0 : tween.value(now);
+	}
 
-		return slot < cluster.size() ? cluster.get(slot).value(now) : 1.0;
+	private static Tween tweenOf(Tween[] mains, List<Tween> cluster, int slot)
+	{
+		if (mains != null)
+			return slot < mains.length ? mains[slot] : null;
+
+		return slot < cluster.size() ? cluster.get(slot) : null;
 	}
 
 	/**

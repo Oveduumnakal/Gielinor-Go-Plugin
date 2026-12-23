@@ -51,6 +51,7 @@ final class BubbleFrame
 		private final boolean selected;
 		private final double pulse;
 		private final boolean clickable;
+		private final BubbleFlight flight;
 
 		/**
 		 * @param kind {@link BubbleKind#JAR}, {@link BubbleKind#BATTLE}, {@link BubbleKind#INFO} or
@@ -72,6 +73,13 @@ final class BubbleFrame
 		Disc(BubbleKind kind, double x, double y, double radius, double scale, double alpha, double hover,
 			JarType jar, int count, boolean disabled, boolean selected, double pulse, boolean clickable)
 		{
+			this(kind, x, y, radius, scale, alpha, hover, jar, count, disabled, selected, pulse, clickable, null);
+		}
+
+		private Disc(BubbleKind kind, double x, double y, double radius, double scale, double alpha, double hover,
+			JarType jar, int count, boolean disabled, boolean selected, double pulse, boolean clickable,
+			BubbleFlight flight)
+		{
 			this.kind = kind;
 			this.x = x;
 			this.y = y;
@@ -85,6 +93,30 @@ final class BubbleFrame
 			this.selected = selected;
 			this.pulse = pulse;
 			this.clickable = clickable;
+			this.flight = flight;
+		}
+
+		/**
+		 * @param now how far the bubble has come on its way out or back, or null when it is out
+		 * @return this disc with its flight, for the looks that paint it in shards
+		 */
+		Disc flying(BubbleFlight now)
+		{
+			return new Disc(kind, x, y, radius, scale, alpha, hover, jar, count, disabled, selected, pulse, clickable,
+				now);
+		}
+
+		/** @return the whole disc at rest, as its shards are cut from: full size, solid and not hovered */
+		Disc landed()
+		{
+			return new Disc(kind, flight.rest().getX(), flight.rest().getY(), radius, 1.0, 1.0, 0.0, jar, count,
+				disabled, selected, 0.0, false);
+		}
+
+		/** @return how far it has come on its way out or back, or null when it is out */
+		BubbleFlight flight()
+		{
+			return flight;
 		}
 
 		/** @return the kind */

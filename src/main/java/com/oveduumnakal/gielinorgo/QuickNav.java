@@ -71,14 +71,15 @@ final class QuickNav
 		private final double scale;
 		private final double alpha;
 		private final double hover;
+		private final BubbleFlight flight;
 
 		private Dot(WindowTab tab, double restX, double restY, boolean enabled)
 		{
-			this(tab, restX, restY, restX, restY, enabled, 1.0, 1.0, 0.0);
+			this(tab, restX, restY, restX, restY, enabled, 1.0, 1.0, 0.0, null);
 		}
 
 		private Dot(WindowTab tab, double x, double y, double restX, double restY, boolean enabled, double scale,
-			double alpha, double hover)
+			double alpha, double hover, BubbleFlight flight)
 		{
 			this.tab = tab;
 			this.x = x;
@@ -89,6 +90,13 @@ final class QuickNav
 			this.scale = scale;
 			this.alpha = alpha;
 			this.hover = hover;
+			this.flight = flight;
+		}
+
+		/** @return how far it has come on its way out or back, or null when it is out */
+		BubbleFlight flight()
+		{
+			return flight;
 		}
 
 		/** @return the page the bubble opens */
@@ -161,9 +169,9 @@ final class QuickNav
 			return Math.hypot(px - restX, py - restY) <= RADIUS + BubbleHits.HIT_SLOP;
 		}
 
-		private Dot moved(double nx, double ny, double nscale, double nalpha, double nhover)
+		private Dot moved(double nx, double ny, double nscale, double nalpha, double nhover, BubbleFlight nflight)
 		{
-			return new Dot(tab, nx, ny, restX, restY, enabled, nscale, nalpha, nhover);
+			return new Dot(tab, nx, ny, restX, restY, enabled, nscale, nalpha, nhover, nflight);
 		}
 	}
 
@@ -394,7 +402,7 @@ final class QuickNav
 		for (int i = 0; i < out.length; i++)
 		{
 			double at = i < from.length && from[i] != null ? BubbleMotion.clamp(from[i].value(now)) : 0.0;
-			out[i] = BubbleMotion.appear(at, now, i, mode);
+			out[i] = BubbleMotion.appear(at, now, i, mode).continuing(i < from.length ? from[i] : null, now);
 		}
 
 		pop = out;
@@ -413,7 +421,7 @@ final class QuickNav
 		Tween[] back = new Tween[shown.length];
 		for (int i = 0; i < back.length; i++)
 			back[i] = BubbleMotion.clusterRetract(BubbleMotion.clamp(shown[i].value(now)), now,
-				back.length - 1 - i, mode);
+				back.length - 1 - i, mode).continuing(shown[i], now);
 
 		pop = back;
 		closing = true;
@@ -488,10 +496,13 @@ final class QuickNav
 			Dot dot = rest.get(i);
 			double t = i < out.length ? out[i].value(now) : 1.0;
 			double h = hoverOf(dot.tab).value(now);
-			Point2D.Double at = BubbleMotion.position(home, new Point2D.Double(dot.restX, dot.restY),
-				-1.4 * RADIUS, t, mode);
+			Point2D.Double resting = new Point2D.Double(dot.restX, dot.restY);
+			double bend = -1.4 * RADIUS;
+			Point2D.Double at = BubbleMotion.position(home, resting, bend, t, mode);
+			BubbleFlight flight = i < out.length ? BubbleFlight.of(home, resting, bend, out[i], now, mode) : null;
 			drawn.add(dot.moved(at.x, at.y - BubbleMotion.hoverLift(h, mode),
-				BubbleMotion.scale(t, mode) * BubbleMotion.hoverScale(h, mode), BubbleMotion.alpha(t, mode), h));
+				BubbleMotion.scale(t, mode) * BubbleMotion.hoverScale(h, mode), BubbleMotion.alpha(t, mode), h,
+				flight));
 		}
 
 		return drawn;

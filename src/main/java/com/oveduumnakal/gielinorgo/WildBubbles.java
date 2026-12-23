@@ -689,7 +689,8 @@ final class WildBubbles
 	{
 		g.phase = Phase.CLOSING;
 		for (int i = 0; i < 3; i++)
-			g.path[i] = BubbleMotion.retract(BubbleMotion.clamp(g.path[i].value(now)), now, i, mode);
+			g.path[i] = BubbleMotion.retract(BubbleMotion.clamp(g.path[i].value(now)), now, i, mode)
+				.continuing(g.path[i], now);
 
 		closeCluster(g, now, false);
 		if (g.card != CardState.NONE)
@@ -702,7 +703,8 @@ final class WildBubbles
 	{
 		g.phase = Phase.OPENING;
 		for (int i = 0; i < 3; i++)
-			g.path[i] = BubbleMotion.appear(BubbleMotion.clamp(g.path[i].value(now)), now, i, mode);
+			g.path[i] = BubbleMotion.appear(BubbleMotion.clamp(g.path[i].value(now)), now, i, mode)
+				.continuing(g.path[i], now);
 
 		resetTimers(g);
 	}
@@ -880,7 +882,8 @@ final class WildBubbles
 			boolean disabled = jarBubble ? jar == null : i == 1 && !offer.battleReady();
 			double pulse = jarBubble && offer.knockedOut() ? BubbleMotion.pulse(now, mode) : 0.0;
 			discs.add(new BubbleFrame.Disc(MAIN_KINDS[i], p.x, p.y - BubbleMotion.hoverLift(h, mode), r, scale,
-				BubbleMotion.alpha(t, mode), h, jar, count, disabled, false, pulse, live && t >= CLICKABLE_AT));
+				BubbleMotion.alpha(t, mode), h, jar, count, disabled, false, pulse, live && t >= CLICKABLE_AT)
+				.flying(BubbleFlight.of(origin, geom.arc.rest(i), BubbleMotion.bend(i, r), g.path[i], now, mode)));
 		}
 
 		if (geom.cluster == null)
@@ -898,7 +901,8 @@ final class WildBubbles
 			double scale = BubbleMotion.scale(t, mode) * BubbleMotion.hoverScale(h, mode);
 			discs.add(new BubbleFrame.Disc(BubbleKind.CLUSTER_JAR, p.x, p.y - BubbleMotion.hoverLift(h, mode), rs,
 				scale, BubbleMotion.alpha(t, mode), h, choice.jar(), choice.owned(), false,
-				choice.jar() == offer.jar(), 0.0, live && g.cluster == ClusterState.OPEN && t >= CLICKABLE_AT));
+				choice.jar() == offer.jar(), 0.0, live && g.cluster == ClusterState.OPEN && t >= CLICKABLE_AT)
+				.flying(BubbleFlight.of(from, geom.cluster.slots().get(j), -1.4 * rs, g.slots[j], now, mode)));
 		}
 
 		return discs;
@@ -1157,7 +1161,8 @@ final class WildBubbles
 		for (int j = 0; j < g.slots.length; j++)
 		{
 			double from = before.length == g.slots.length ? BubbleMotion.clamp(before[j].value(now)) : 0.0;
-			g.slots[j] = BubbleMotion.clusterAppear(from, now, g.ranks[j], mode);
+			Tween earlier = before.length == g.slots.length ? before[j] : null;
+			g.slots[j] = BubbleMotion.clusterAppear(from, now, g.ranks[j], mode).continuing(earlier, now);
 		}
 	}
 
@@ -1173,7 +1178,7 @@ final class WildBubbles
 		for (int j = 0; j < g.slots.length; j++)
 		{
 			double from = BubbleMotion.clamp(g.slots[j].value(now));
-			g.slots[j] = BubbleMotion.clusterRetract(from, now, g.ranks[j], mode);
+			g.slots[j] = BubbleMotion.clusterRetract(from, now, g.ranks[j], mode).continuing(g.slots[j], now);
 		}
 
 		g.clusterOutsideSince = -1;
