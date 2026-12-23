@@ -45,6 +45,9 @@ final class PartyPainter
 	/** The label of the button that pins the party to the game screen. */
 	static final String PIN_PARTY = "Pin Party";
 
+	/** What a fainted creature's row says where its health bar was. */
+	static final String REVIVE_HINT = "Revive at a bank";
+
 	/** The label of the button that opens the menu with Change log, Feedback and Start over. */
 	static final String MORE = "More";
 
@@ -211,7 +214,7 @@ final class PartyPainter
 		double hover, double enter)
 	{
 		WindowStyle st = ctx.style;
-		Composite saved = PageContext.fade(g, model.dim() * enter);
+		Composite saved = PageContext.fade(g, enter);
 		boolean lead = model.lead();
 		st.row(g, box, lead, hover, ctx.pressOf(WindowPages.rowId(model.index())));
 		if (lead)
@@ -234,9 +237,11 @@ final class PartyPainter
 		double hop = motion.hop(model.index(), ctx.now) * PartyMotion.HOP_UNITS;
 		double bob = (idle * (lead ? 1.0 : 0.6) + hop) * st.scale();
 		Rectangle p = parts.portrait;
+		Composite solid = PageContext.fade(g, model.dim());
 		PortraitFrame.paintOver(g, st, pictures, model,
 			new Rectangle2D.Double(p.x, p.y, p.width, p.height), st.metrics().slant / 2.0, bob, ctx.now, ctx.mode,
 			scenery == null ? null : scenery.of(model.species()));
+		g.setComposite(solid);
 		if (model.newMove())
 			star(g, ctx, parts);
 
@@ -289,7 +294,30 @@ final class PartyPainter
 		g.setColor(st.color(ink));
 		Icons.style(g, model.style(), parts.style.x, parts.style.y, parts.style.width);
 		text.draw(g, model.levelText(), parts.level, small, ink, PageText.Align.RIGHT);
-		text.draw(g, model.hpText(), parts.hpText, small, ink, PageText.Align.LEFT);
+		if (hintsRevive(g, ctx, parts, model))
+			text.draw(g, REVIVE_HINT, hintBox(parts), small, ink, PageText.Align.LEFT);
+		else
+			text.draw(g, model.hpText(), parts.hpText, small, ink, PageText.Align.LEFT);
+	}
+
+	/**
+	 * Tells whether a row says where to revive its creature in place of its empty health bar: it has fainted, no Elite
+	 * run is open, which would refuse the bank, and the words fit (#707).
+	 */
+	private static boolean hintsRevive(Graphics2D g, PageContext ctx, PartyLayout.Parts parts, RowModel model)
+	{
+		if (model.state() != RowModel.State.FAINTED || ctx.snapshot.state().elite().mode() == EliteView.Mode.RUNNING)
+			return false;
+
+		Font small = ctx.style.font(WindowFonts.Face.SMALL, WindowFonts.SMALL_UNITS);
+		int width = g.getFontMetrics(small).stringWidth(REVIVE_HINT);
+		return width <= hintBox(parts).width;
+	}
+
+	private static Rectangle hintBox(PartyLayout.Parts parts)
+	{
+		return new Rectangle(parts.hp.x, parts.hpText.y, parts.hpText.x + parts.hpText.width - parts.hp.x,
+			parts.hpText.height);
 	}
 
 	/**
@@ -321,7 +349,9 @@ final class PartyPainter
 		int i = model.index();
 		double hp = model.state() == RowModel.State.FAINTED ? 0.0 : motion.hp(i, ctx.now);
 		Rectangle2D hpBox = new Rectangle2D.Double(parts.hp.x, parts.hp.y, parts.hp.width, parts.hp.height);
-		st.hpBar(g, hpBox, hp);
+		if (!hintsRevive(g, ctx, parts, model))
+			st.hpBar(g, hpBox, hp);
+
 		if (hp > 0 && hp < WindowStyle.HP_DANGER_BELOW && ctx.mode.loops())
 		{
 			double pulse = Loop.pulse(ctx.mode, ctx.now, WindowTimes.LEAD_PULSE, 0);

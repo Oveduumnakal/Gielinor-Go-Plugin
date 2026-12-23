@@ -730,6 +730,9 @@ final class StoragePage
 		text.append('\n').append(view.rating().label()).append(" · ").append(view.temperamentLabel())
 			.append(": ").append(view.temperamentEffect());
 		text.append('\n').append(view.rollsLine());
+		if (view.fainted())
+			text.append("\nFainted. A Revive draught revives it anywhere");
+
 		text.append('\n').append(clickLine(selecting));
 		text.append("\nReleasing pays ")
 			.append(ReleaseRules.xp(view))
@@ -937,7 +940,6 @@ final class StoragePage
 		String id = rowId(place);
 		int gap = Math.max(2, m.pad / 3);
 		Rectangle inner = new Rectangle(box.x + m.pad / 2, box.y + gap / 2, box.width - m.pad, box.height - gap);
-		Composite saved = PageContext.fade(g, model.dim());
 		st.row(g, rect(inner), false, ctx.hoverOf(id), ctx.pressOf(id));
 		int x = inner.x + m.slant;
 		int right = inner.x + inner.width - m.slant;
@@ -950,8 +952,10 @@ final class StoragePage
 		}
 
 		Rectangle portrait = new Rectangle(x, inner.y + (inner.height - face) / 2, face, face);
+		Composite solid = PageContext.fade(g, model.dim());
 		PortraitFrame.paintOver(g, st, pictures, model, rect(portrait), m.slant / 2.0, 0, ctx.now, ctx.mode,
 			behind(view));
+		g.setComposite(solid);
 		x += face + m.pad;
 		Font regular = st.font(WindowFonts.Face.REGULAR, WindowFonts.BODY_UNITS);
 		int nameH = g.getFontMetrics(regular).getHeight();
@@ -976,7 +980,6 @@ final class StoragePage
 			text.draw(g, detail, info, small, ThemeColor.SUBTEXT, PageText.Align.LEFT);
 
 		st.hpBar(g, new Rectangle2D.Double(x, top + nameH + infoH + m.pad / 4.0, right - x, barH), model.hp());
-		g.setComposite(saved);
 	}
 
 	private static String tag(RowModel model)

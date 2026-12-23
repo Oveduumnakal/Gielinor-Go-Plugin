@@ -417,10 +417,11 @@ final class WindowPages implements WindowShell.PageActions
 	{
 		List<CreatureView> team = panel.team();
 		int order = WindowShell.PAGE_ORDER;
+		boolean eliteRun = panel.elite().mode() == EliteView.Mode.RUNNING;
 		for (int i = 0; i < team.size(); i++)
 		{
 			hits.add(new Hit(rowId(i), Hit.Kind.ROW, layout.rows[i], order++, !motion.sliding(i, now),
-				RowModel.of(team.get(i), i).tooltip()));
+				RowModel.of(team.get(i), i).tooltip(eliteRun)));
 		}
 
 		if (team.isEmpty())

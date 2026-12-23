@@ -22,10 +22,10 @@ final class RowModel
 	/** The share of health under which a creature is resting. */
 	static final double RESTING_BELOW = 0.25;
 
-	/** How much of its colour a resting row keeps. */
+	/** How much of its colour a resting creature's portrait keeps. */
 	static final double RESTING_DIM = 0.70;
 
-	/** How much of its colour a fainted row keeps. */
+	/** How much of its colour a fainted creature's portrait keeps. */
 	static final double FAINTED_DIM = 0.55;
 
 	/** The longest a name is drawn at full size before it shrinks one step, as a share of the room it has. */
@@ -37,10 +37,10 @@ final class RowModel
 		/** An ordinary row. */
 		NORMAL,
 
-		/** Below a quarter of its health: the row is dimmed and the portrait washed out. */
+		/** Below a quarter of its health: the portrait is dimmed and washed out. */
 		RESTING,
 
-		/** Out of the fight: a greyed row and an empty health bar. Dormant until fainting exists. */
+		/** Out of the fight: a greyed portrait and no health. */
 		FAINTED
 	}
 
@@ -235,7 +235,7 @@ final class RowModel
 		return view.xpProgress();
 	}
 
-	/** @return how much of its colour the row keeps, from 0 to 1 */
+	/** @return how much of its colour the portrait keeps, from 0 to 1; the row's text is never dimmed (#707) */
 	double dim()
 	{
 		switch (state)
@@ -320,6 +320,17 @@ final class RowModel
 	 */
 	String tooltip()
 	{
+		return tooltip(false);
+	}
+
+	/**
+	 * Words the tooltip of the row, see {@link #tooltip()}.
+	 *
+	 * @param eliteRun whether an Elite run is open, which stops resting and reviving at a bank
+	 * @return the tooltip, with line breaks
+	 */
+	String tooltip(boolean eliteRun)
+	{
 		StringBuilder text = new StringBuilder(name());
 		if (nicknamed())
 			text.append(" (")
@@ -349,6 +360,15 @@ final class RowModel
 
 		if (state == State.RESTING)
 			text.append("\nResting: it is too tired to be at its best");
+
+		if (state == State.RESTING && !eliteRun)
+			text.append("\nIts health comes back by itself");
+
+		if (state == State.FAINTED)
+		{
+			text.append(eliteRun ? "\nUse a Revive draught, or visit a bank after the Elite run"
+				: "\nTo revive it, go to a bank or a city, or use a Revive draught");
+		}
 
 		text.append("\nClick for details. Right-click for more.");
 		return text.toString();
