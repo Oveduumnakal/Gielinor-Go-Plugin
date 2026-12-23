@@ -16,6 +16,7 @@ import net.runelite.api.WorldView;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -57,6 +58,26 @@ public class WildBodyTest
 		assertFalse(wild.catching());
 		assertEquals(WildLife.State.KNOCKED_OUT, life.state());
 		assertTrue(wild.body().felled());
+	}
+
+	@Test
+	public void aModelThatCannotBeHadOnARebuildLeavesTheOldOne()
+	{
+		Client client = mock(Client.class);
+		ModelData data = modelData();
+		NPCComposition npc = npc();
+		when(client.loadModelData(anyInt())).thenReturn(data);
+		when(client.getNpcDefinition(anyInt())).thenReturn(npc);
+		WildBody wild = new WildBody(client, AnimationTable.empty(),
+			new WildEntry(1, new Species("Goblin", 13, CombatType.STAB), 3, 3), new WildLife(START_MS, new Random(1)),
+			3200, 3200, 0, -1, -1, 0);
+		assertTrue(wild.build());
+		CreatureBody first = wild.body();
+		when(client.loadModelData(anyInt())).thenReturn(null);
+
+		assertFalse(wild.build());
+
+		assertSame(first, wild.body());
 	}
 
 	private static NPCComposition npc()

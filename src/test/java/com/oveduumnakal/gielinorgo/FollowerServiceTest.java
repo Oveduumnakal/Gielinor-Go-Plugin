@@ -136,6 +136,23 @@ public class FollowerServiceTest
 	}
 
 	@Test
+	public void aModelThatIsStillLoadingIsAskedForAgain()
+	{
+		follower.remove();
+		ModelData data = modelData();
+		when(client.loadModelData(anyInt())).thenReturn(null);
+		follower.gameTick(next, false);
+		follower.clientTick();
+		assertFalse(follower.shown());
+
+		when(client.loadModelData(anyInt())).thenReturn(data);
+		follower.gameTick(next, false);
+		follower.clientTick();
+
+		assertTrue(follower.shown());
+	}
+
+	@Test
 	public void hidingTakesTheFollowerOffInTheMiddleOfAnErrand()
 	{
 		follower.hide();

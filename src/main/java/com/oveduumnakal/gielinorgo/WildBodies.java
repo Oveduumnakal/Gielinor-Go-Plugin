@@ -332,7 +332,7 @@ final class WildBodies
 			{
 				if (step == SceneReload.Step.DROP)
 					body.removeFromScene();
-				else if (step == SceneReload.Step.ADD && !body.build())
+				else if (step == SceneReload.Step.ADD && !body.build() && body.body() == null)
 					body.life().remove();
 				else if (step == SceneReload.Step.NONE)
 					body.clientTick(view, nowMs, WildHiding.hides(inCombat, body.life().state(),
