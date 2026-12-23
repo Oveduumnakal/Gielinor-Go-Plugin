@@ -25,6 +25,7 @@ import com.google.inject.Provides;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import net.runelite.api.Actor;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -32,6 +33,7 @@ import net.runelite.api.Menu;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
+import net.runelite.api.NPCComposition;
 import net.runelite.api.Perspective;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
@@ -2294,8 +2296,8 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * Notes whether the player is fighting a real monster this tick: they are interacting with an NPC, or an NPC is
-	 * interacting with them.
+	 * Notes whether the player is fighting a real monster this tick: they are interacting with one, or one is
+	 * interacting with them. Which NPCs count is {@link CombatWatch#counts}.
 	 */
 	private void watchCombat()
 	{
@@ -2309,14 +2311,14 @@ public class GielinorGoPlugin extends Plugin
 				return;
 			}
 
-			boolean fighting = player.getInteracting() instanceof NPC
-				&& !RandomEvents.isRandomEvent(player.getInteracting().getName());
+			Actor target = player.getInteracting();
+			boolean fighting = target instanceof NPC && isFought((NPC) target);
 			for (NPC npc : view.npcs())
 			{
 				if (fighting)
 					break;
 
-				fighting = npc.getInteracting() == player && !RandomEvents.isRandomEvent(npc.getName());
+				fighting = npc.getInteracting() == player && isFought(npc);
 			}
 
 			if (fighting)
@@ -2326,6 +2328,16 @@ public class GielinorGoPlugin extends Plugin
 		{
 			log.debug("Gielinor Go: could not tell whether the player is in combat", e);
 		}
+	}
+
+	/**
+	 * @param npc an NPC the player interacts with, or that interacts with the player
+	 * @return whether that is combat, judged by the form the NPC has now; one with no form now does not count
+	 */
+	private static boolean isFought(NPC npc)
+	{
+		NPCComposition shown = npc.getTransformedComposition();
+		return shown != null && CombatWatch.counts(npc.getName(), shown.getActions(), shown.isFollower());
 	}
 
 	private void addWildOptions(WildEntry entry)
