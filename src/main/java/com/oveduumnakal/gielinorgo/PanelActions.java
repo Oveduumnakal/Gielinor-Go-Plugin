@@ -105,6 +105,15 @@ interface PanelActions
 	void offerTrade(long memberId, TradePick give, int wantIndex, String wantLabel);
 
 	/**
+	 * Answers a friend's challenge.
+	 *
+	 * @param memberId the friend's {@link FriendView#memberId()}
+	 * @param battle the {@link FriendView#challengeId()} the card showed; a different challenge is not answered
+	 * @param accept true to fight, false to turn it down
+	 */
+	void answerChallenge(long memberId, long battle, boolean accept);
+
+	/**
 	 * Answers the trade a friend is offering.
 	 *
 	 * @param memberId the friend's {@link FriendView#memberId()}

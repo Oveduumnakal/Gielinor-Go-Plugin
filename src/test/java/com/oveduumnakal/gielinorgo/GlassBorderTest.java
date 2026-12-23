@@ -14,6 +14,7 @@ import java.util.Collections;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -275,11 +276,11 @@ public class GlassBorderTest
 	@Test
 	public void movePillsAreOutlinedByHueForEachMeleeStyleAndRedGreenBlueByFamily()
 	{
-		assertEquals(GlassTokens.OUTLINE_STAB, SummaryPainter.moveOutline(CombatType.STAB));
-		assertEquals(GlassTokens.OUTLINE_SLASH, SummaryPainter.moveOutline(CombatType.SLASH));
-		assertEquals(GlassTokens.OUTLINE_CRUSH, SummaryPainter.moveOutline(CombatType.CRUSH));
-		assertEquals(GlassTokens.OUTLINE_RANGED, SummaryPainter.moveOutline(CombatType.RANGED));
-		assertEquals(GlassTokens.OUTLINE_MAGIC, SummaryPainter.moveOutline(CombatType.MAGIC));
+		assertArrayEquals(GlassTokens.OUTLINE_STAB, SummaryPainter.moveOutline(CombatType.STAB));
+		assertArrayEquals(GlassTokens.OUTLINE_SLASH, SummaryPainter.moveOutline(CombatType.SLASH));
+		assertArrayEquals(GlassTokens.OUTLINE_CRUSH, SummaryPainter.moveOutline(CombatType.CRUSH));
+		assertArrayEquals(GlassTokens.OUTLINE_RANGED, SummaryPainter.moveOutline(CombatType.RANGED));
+		assertArrayEquals(GlassTokens.OUTLINE_MAGIC, SummaryPainter.moveOutline(CombatType.MAGIC));
 		float stab = hue(GlassTokens.OUTLINE_STAB[1]);
 		float slash = hue(GlassTokens.OUTLINE_SLASH[1]);
 		float crush = hue(GlassTokens.OUTLINE_CRUSH[1]);

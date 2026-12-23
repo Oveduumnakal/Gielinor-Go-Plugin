@@ -352,6 +352,20 @@ final class BattlePage
 			return;
 		}
 
+		who = BattleModel.memberOf(id, BattleModel.FIGHT_PREFIX);
+		if (who >= 0)
+		{
+			actions.answerChallenge(who, BattleModel.offerOf(id), true);
+			return;
+		}
+
+		who = BattleModel.memberOf(id, BattleModel.REFUSE_PREFIX);
+		if (who >= 0)
+		{
+			actions.answerChallenge(who, BattleModel.offerOf(id), false);
+			return;
+		}
+
 		who = BattleModel.memberOf(id, BattleModel.ACCEPT_PREFIX);
 		if (who >= 0)
 		{

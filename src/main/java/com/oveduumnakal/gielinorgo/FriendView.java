@@ -22,16 +22,18 @@ final class FriendView
 	private final String offer;
 	private final long offerId;
 	private final boolean offered;
+	private final long challengeId;
 
 	FriendView(long memberId, String name, int trainerLevel, String team, boolean challengeable, boolean waiting,
 		List<String> tradeable)
 	{
-		this(memberId, name, trainerLevel, team, challengeable, waiting, tradeable, "", 0, false);
+		this(memberId, name, trainerLevel, team, challengeable, waiting, tradeable, "", 0, false, 0);
 	}
 
 	private FriendView(long memberId, String name, int trainerLevel, String team, boolean challengeable,
-		boolean waiting, List<String> tradeable, String offer, long offerId, boolean offered)
+		boolean waiting, List<String> tradeable, String offer, long offerId, boolean offered, long challengeId)
 	{
+		this.challengeId = challengeId;
 		this.memberId = memberId;
 		this.name = name;
 		this.trainerLevel = trainerLevel;
@@ -55,7 +57,25 @@ final class FriendView
 	FriendView withTrade(String theirOffer, long theirOfferId, boolean mineWaits)
 	{
 		return new FriendView(memberId, name, trainerLevel, team, challengeable, waiting, tradeable, theirOffer,
-			theirOfferId, mineWaits);
+			theirOfferId, mineWaits, challengeId);
+	}
+
+	/**
+	 * Adds the battle this friend asks for.
+	 *
+	 * @param battle the battle number the answer passes back, or 0 when the friend asks for none
+	 * @return a copy of this view with the challenge
+	 */
+	FriendView withChallenge(long battle)
+	{
+		return new FriendView(memberId, name, trainerLevel, team, challengeable, waiting, tradeable, offer, offerId,
+			offered, battle);
+	}
+
+	/** @return the number of the battle this friend asks for, or 0 when there is none */
+	long challengeId()
+	{
+		return challengeId;
 	}
 
 	/** @return the id the panel passes back when the player challenges this friend */
@@ -134,6 +154,7 @@ final class FriendView
 			&& waiting == that.waiting
 			&& offered == that.offered
 			&& offerId == that.offerId
+			&& challengeId == that.challengeId
 			&& Objects.equals(name, that.name)
 			&& Objects.equals(team, that.team)
 			&& Objects.equals(tradeable, that.tradeable)
@@ -144,6 +165,6 @@ final class FriendView
 	public int hashCode()
 	{
 		return Objects.hash(memberId, name, trainerLevel, team, challengeable, waiting, tradeable, offer, offerId,
-			offered);
+			offered, challengeId);
 	}
 }
