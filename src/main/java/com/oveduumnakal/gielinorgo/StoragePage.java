@@ -798,12 +798,7 @@ final class StoragePage
 		st.button(g, rect(controls.view()), mode.label(), false, false, ctx.buttonHover(ID_VIEW),
 			ctx.buttonPress(ID_VIEW));
 		if (selecting)
-		{
-			st.button(g, rect(controls.tickAll()), "Tick all shown", false, entries.isEmpty(),
-				ctx.buttonHover(ID_TICK_ALL), ctx.buttonPress(ID_TICK_ALL));
-			st.button(g, rect(controls.release()), "Release selected (" + ticked.size() + ")", true,
-				ticked.isEmpty(), ctx.buttonHover(ID_RELEASE), ctx.buttonPress(ID_RELEASE));
-		}
+			paintSelectButtons(g, ctx);
 
 		boolean chips = query.active() && refused == null;
 		if (chips)
@@ -831,6 +826,31 @@ final class StoragePage
 		else
 			list.paint(g, st, (gr, index, box) -> row(gr, ctx, text, entries.get(index).view(),
 				entries.get(index).place(), box, small));
+	}
+
+	/**
+	 * Paints the two buttons of Select mode. They share one font, picked for the most creatures that can be ticked,
+	 * so it does not change while ticking.
+	 */
+	private void paintSelectButtons(Graphics2D g, PageContext ctx)
+	{
+		WindowStyle st = ctx.style;
+		WindowFonts.Face face = st.buttonFace(g, controls.release().width, releaseLabel(SaveData.STORAGE_SIZE));
+		String tickAll = "Tick all shown";
+		st.button(g, rect(controls.tickAll()), tickAll, tickAll, face, false, entries.isEmpty(),
+			ctx.buttonHover(ID_TICK_ALL), ctx.buttonPress(ID_TICK_ALL), WindowDepth.Pane.NONE);
+		String release = releaseLabel(ticked.size());
+		st.button(g, rect(controls.release()), release, release, face, true, ticked.isEmpty(),
+			ctx.buttonHover(ID_RELEASE), ctx.buttonPress(ID_RELEASE), WindowDepth.Pane.NONE);
+	}
+
+	/**
+	 * @param count how many creatures are ticked
+	 * @return the words of the Release selected button
+	 */
+	static String releaseLabel(int count)
+	{
+		return "Release selected (" + count + ")";
 	}
 
 	private void groupRow(Graphics2D g, PageContext ctx, PageText text, int index, Rectangle box, Font small)

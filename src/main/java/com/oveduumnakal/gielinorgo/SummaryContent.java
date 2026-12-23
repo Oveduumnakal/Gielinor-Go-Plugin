@@ -31,6 +31,9 @@ final class SummaryContent
 	/** The words shown when the creature knows no move. */
 	static final String NO_MOVES = "No moves yet.";
 
+	/** What stands before the name of a move that waits to be learned, where there is room for it. */
+	static final String NEW_MOVE_PREFIX = "New move: ";
+
 	/** The words of the evolution hint of a creature that does not evolve. */
 	static final String DOES_NOT_EVOLVE = "Does not evolve";
 
@@ -258,7 +261,7 @@ final class SummaryContent
 				moves.add(new MoveLine(move.name() == null ? "Attack" : move.name(), move.describe(), move.style()));
 		}
 
-		String pending = view.pending().isEmpty() ? null : "New move: " + view.pending().get(0).name();
+		String pending = view.pending().isEmpty() ? null : NEW_MOVE_PREFIX + view.pending().get(0).name();
 		String caught = caughtText(view.caughtAtMs(), zone, view.origin());
 		return new SummaryContent(row, chips, stats, moves, pending, caught);
 	}
