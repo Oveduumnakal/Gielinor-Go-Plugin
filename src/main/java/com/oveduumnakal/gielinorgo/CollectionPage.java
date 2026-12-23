@@ -731,8 +731,9 @@ final class CollectionPage
 		int x = detail.x + pad;
 		int w = detail.width - 2 * pad;
 		int y = detail.y + pad / 2;
-		String caught = CollectionFilter.known(entry) ? entry.recordText() : "Not met yet";
-		int recordW = Math.min(w / 2, g.getFontMetrics(small).stringWidth(caught) + pad);
+		String caught = CollectionFilter.known(entry)
+			? entry.rarity().label() + ". " + entry.recordText() : "Not met yet";
+		int recordW = Math.min(w * 2 / 3, g.getFontMetrics(small).stringWidth(caught) + pad);
 		text.draw(g, shownName(entry), new Rectangle(x, y, w - recordW, line), regular, ThemeColor.TEXT,
 			PageText.Align.LEFT);
 		text.draw(g, caught, new Rectangle(x + w - recordW, y, recordW, line), small,

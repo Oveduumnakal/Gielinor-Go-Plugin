@@ -11,8 +11,8 @@ enum Rarity
 {
 	COMMON("Common", 1, new Color(0xC8C8C8)),
 	UNCOMMON("Uncommon", 31, new Color(0x4CD964)),
-	RARE("Rare", 81, new Color(0x4AA3FF)),
-	EPIC("Epic", 151, new Color(0xB36BFF)),
+	RARE("Rare", 81, new Color(0x3D8BFF)),
+	EPIC("Epic", 151, new Color(0xD59BFF)),
 	LEGENDARY("Legendary", 301, new Color(0xFF9F1A));
 
 	private final String label;

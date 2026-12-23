@@ -57,7 +57,7 @@ public class WildTipTest
 		Species rare = new Species("Dragon", 120, CombatType.MAGIC);
 		WildEntry entry = new WildEntry(2, rare, 90, 120);
 
-		assertEquals("<col=4aa3ff>Dragon</col></br>Lv 90 - Magic - Rare", WildTip.text(entry));
+		assertEquals("<col=3d8bff>Dragon</col></br>Lv 90 - Magic - Rare", WildTip.text(entry));
 	}
 
 	@Test

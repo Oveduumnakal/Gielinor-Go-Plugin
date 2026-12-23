@@ -835,8 +835,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   have seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or
   press Enter on a highlighted one, for **Summary**, **Make lead**, **Move to storage**, **Rename**, **Moves** and
   **Use item**, plus **Give item** when you have a held item, **Take item** when the creature holds one and **Revive**
-  for a fainted creature, whose row is grey with a **Fainted** tag. A small column on the right shows your eggs and
-  top tasks. Each portrait here, in the pinned party and in Storage has a soft, blurred view of the creature's home
+  for a fainted creature, whose row is grey with a **Fainted** tag. A small column on the right shows your eggs, each
+  with a dot in its rarity colour, and top tasks. Each portrait here, in the pinned party and in Storage has a soft, blurred view of the creature's home
   biome behind it.
 
   The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
@@ -868,8 +868,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   to your team, release it (with the usual confirmation) or use an item.
   **Collection** is the Creature Log of every species you can meet in the game
   (1,052): what you have caught, what you have only seen, how rare the missing ones are and what is featured today.
-  Click a species you have seen or caught for its examine text, evolution line (stages you have not met show as
-  `???`), how many you have caught and whether you own a gilded one, and right-click it for **Open wiki**. **Tasks**
+  Click a species you have seen or caught for its rarity, examine text, evolution line (stages you have not met show
+  as `???`), how many you have caught and whether you own a gilded one, and right-click it for **Open wiki**. **Tasks**
   has your daily and weekly tasks, the login streak and the milestone list. **Battle** lists the City Champions, the
   Elite challenge, your Rival, your party friends and trades.
 
