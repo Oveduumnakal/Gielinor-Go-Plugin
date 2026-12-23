@@ -62,7 +62,7 @@ final class WindowTimes
 	/** The right-click menu scaling out. */
 	static final long MENU = 100;
 
-	/** A button shrinking while pressed. */
+	/** A button or a tab easing into and out of its mouse-over and pressed looks; a pressed button shrinks. */
 	static final long PRESS = 80;
 
 	/** The scale a pressed button shrinks to. */
