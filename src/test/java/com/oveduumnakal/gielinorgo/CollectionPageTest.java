@@ -18,6 +18,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** The Collection page: the Creature Log list, its record, today's spawns, the filter and the wiki menu. */
@@ -202,6 +203,32 @@ public class CollectionPageTest
 
 		assertTrue("rows: " + rows, rows > 0 && rows < 20);
 		assertTrue(rig.pages.collectionPage().list().scrollable());
+	}
+
+	private static String highlightedId(PartyRig rig)
+	{
+		return rig.shell.focus()
+			.highlight();
+	}
+
+	@Test
+	public void upFromTheFirstRowReachesTheButtonsAndDownComesBack()
+	{
+		PartyRig rig = page(state(log(SPECIES), false), 535, 348);
+		rig.key(KeyEvent.VK_HOME);
+
+		rig.key(KeyEvent.VK_UP);
+		assertEquals(CollectionPage.ID_SEARCH, highlightedId(rig));
+		rig.key(KeyEvent.VK_UP);
+		assertEquals(CollectionPage.ID_FILTER, highlightedId(rig));
+		rig.key(KeyEvent.VK_DOWN);
+		assertEquals(CollectionPage.ID_SEARCH, highlightedId(rig));
+		rig.key(KeyEvent.VK_DOWN);
+		assertNull("Down from the last button goes back to the list", highlightedId(rig));
+
+		rig.key(KeyEvent.VK_DOWN);
+		CollectionPage collection = rig.pages.collectionPage();
+		assertNotNull(collection.selectedEntry());
 	}
 
 	@Test
