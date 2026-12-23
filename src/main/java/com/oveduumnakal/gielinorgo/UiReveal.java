@@ -33,7 +33,7 @@ import java.util.function.BiConsumer;
  * with a glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source. A part
  * can also be held as a picture and cleared away from the source outward, ahead of what takes its place.
  * Triangles come in three sizes, each twice the one below, and each sets off a little early or late
- * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 36 of
+ * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 45 of
  * the smallest across, and smaller parts use smaller triangles in proportion, as do their times: the window takes
  * {@link #SLOWEST_MS} and a small menu little more than {@link #FASTEST_MS}. What folds away starts
  * {@link #HEAD_START} of the way in, so it shows at once. One reveal is kept per place that uses it, holding its
@@ -60,7 +60,7 @@ final class UiReveal
 	static final double MIN_CELL = 3;
 
 	/** The triangle side of the main window as a share of the square root of its area: the medium size. */
-	static final double MAIN_CELL_SHARE = 14 / Math.sqrt(500.0 * 330.0);
+	static final double MAIN_CELL_SHARE = 11.2 / Math.sqrt(500.0 * 330.0);
 
 	private static final double ROW = Math.sqrt(3) / 2;
 	private static final int BINS = 4;

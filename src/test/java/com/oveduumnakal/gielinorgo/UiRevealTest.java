@@ -31,8 +31,8 @@ public class UiRevealTest
 	public void theMainWindowUsesTheMediumTriangleAndSmallerPartsSmallerOnes()
 	{
 		double main = UiReveal.cell(500, 330);
-		assertEquals(14.0, main, 1e-9);
-		assertEquals(28.0, UiReveal.cell(1000, 660), 1e-9);
+		assertEquals(11.0, main, 1e-9);
+		assertEquals(22.5, UiReveal.cell(1000, 660), 1e-9);
 		double menu = UiReveal.cell(150, 100);
 		assertTrue("menu " + menu, menu < main && menu > UiReveal.MIN_CELL);
 		assertEquals(UiReveal.MIN_CELL, UiReveal.cell(10, 10), 1e-9);
