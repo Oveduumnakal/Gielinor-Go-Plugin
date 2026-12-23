@@ -4,6 +4,7 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.util.Arrays;
@@ -21,8 +22,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Checks the Party and Summary pages inside the real shell with a recording stand-in for the game: a left click opens
- * the Summary, a right click or Enter opens the menu with Summary first, the keyboard back-chain goes menu, Summary,
+ * Checks the Party and Summary pages inside the real shell with a recording stand-in for the game: a left click or
+ * Enter opens the Summary, a right click opens the menu with Summary first, the keyboard back-chain goes menu, Summary,
  * Party, closed, every menu item does what the old panel did, the rename box keeps a draft, and a sliding row refuses
  * clicks.
  */
@@ -108,29 +109,76 @@ public class WindowPagesTest
 	}
 
 	@Test
-	public void enterOnAHighlightedRowOpensItsMenuWithSummaryHighlighted()
+	public void enterOnAHighlightedRowOpensTheSummaryOfThatCreature()
 	{
 		open(4, true);
 
 		highlightRow(2);
 		rig.key(KeyEvent.VK_ENTER);
 
-		assertEquals(WindowKeyRules.KeyMode.MENU, rig.shell.keyMode());
-		assertEquals(PageState.Page.PARTY, rig.pages.pageState().page());
-		rig.key(KeyEvent.VK_ENTER);
 		assertEquals(PageState.Page.SUMMARY, rig.pages.pageState().page());
 		assertEquals(2, rig.pages.pageState().index());
+		assertEquals(WindowKeyRules.KeyMode.WINDOW, rig.shell.keyMode());
+		rig.key(KeyEvent.VK_ENTER);
+		assertEquals(WindowKeyRules.KeyMode.MENU, rig.shell.keyMode());
+		assertTrue(rig.calls.isEmpty());
 	}
 
 	@Test
-	public void spaceOpensTheMenuToo()
+	public void spaceOpensTheSummaryToo()
 	{
 		open(3, true);
 
 		highlightRow(0);
 		rig.key(KeyEvent.VK_SPACE);
 
+		assertEquals(PageState.Page.SUMMARY, rig.pages.pageState().page());
+		rig.key(KeyEvent.VK_SPACE);
 		assertEquals(WindowKeyRules.KeyMode.MENU, rig.shell.keyMode());
+	}
+
+	@Test
+	public void escapeAndBackspaceFromTheSummaryPutTheKeysBackOnTheSameRow()
+	{
+		for (int back : new int[] {KeyEvent.VK_ESCAPE, KeyEvent.VK_BACK_SPACE})
+		{
+			open(4, true);
+			highlightRow(2);
+			rig.key(KeyEvent.VK_ENTER);
+
+			rig.key(back);
+
+			assertEquals(PageState.Page.PARTY, rig.pages.pageState().page());
+			assertEquals(WindowPages.rowId(2), rig.shell.focus().highlight());
+		}
+	}
+
+	@Test
+	public void theKeysComeBackToTheRowOfTheCreatureTheSummaryStepsTo()
+	{
+		open(4, true);
+		highlightRow(1);
+		rig.key(KeyEvent.VK_ENTER);
+		rig.key(KeyEvent.VK_DOWN);
+
+		rig.key(KeyEvent.VK_ESCAPE);
+
+		assertEquals(WindowPages.rowId(2), rig.shell.focus().highlight());
+	}
+
+	@Test
+	public void aSummaryOpenedWithTheMouseLeavesNoHighlightBehind()
+	{
+		open(4, true);
+		rig.click("row:2");
+		Rectangle back = rig.hit(WindowPages.summaryButtonId(0))
+			.bounds();
+		rig.shell.onMoved(back.x + back.width / 2, back.y + back.height / 2, rig.now);
+
+		rig.click(WindowPages.summaryButtonId(0));
+
+		assertEquals(PageState.Page.PARTY, rig.pages.pageState().page());
+		assertNotEquals(WindowPages.rowId(2), rig.shell.focus().highlight());
 	}
 
 	@Test
@@ -138,7 +186,6 @@ public class WindowPagesTest
 	{
 		open(3, true);
 		highlightRow(1);
-		rig.key(KeyEvent.VK_ENTER);
 		rig.key(KeyEvent.VK_ENTER);
 		assertEquals(PageState.Page.SUMMARY, rig.pages.pageState().page());
 

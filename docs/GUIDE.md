@@ -859,12 +859,14 @@ Every feature and every number, in detail. For the short version, see the [READM
   Party lists your team of up to six as rows with portrait, nickname, gender, style, level, health and XP bars. A new
   player sees **Choose your first creature** here. Left-click a row for its **Summary** (left: style badge, name,
   gender and level, chips, picture, description and **Grows into...** with the next form, shown as `???` until you
-  have seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). Right-click a row, or
-  press Enter on a highlighted one, for **Summary**, **Make lead**, **Move to storage**, **Rename**, **Moves** and
-  **Use item**, plus **Give item** when you have a held item, **Take item** when the creature holds one, **Revive**
-  for a fainted creature, which has a grey, dim portrait and a **Fainted** tag, and **Lock** or **Unlock**. A small
-  column on the right shows your eggs, each with a dot in its rarity colour, and top tasks. Each portrait here, in the
-  pinned party and in Storage has a soft, blurred view of the creature's home biome behind it.
+  have seen or caught it; right: stat bars with their numbers, nature, bond hearts and moves). With the keys, press
+  Enter or Space on a highlighted row for its Summary, and Enter or Space again there for the creature's menu. Esc or
+  Backspace goes back to the same row. Right-click a row for **Summary**, **Make lead**, **Move to storage**,
+  **Rename**, **Moves** and **Use item**, plus **Give item** when you have a held item, **Take item** when the creature
+  holds one, **Revive** for a fainted creature, which has a grey, dim portrait and a **Fainted** tag, and **Lock** or
+  **Unlock**. The Summary's menu has the same entries without **Summary**. A small column on the right shows your eggs,
+  each with a dot in its rarity colour, and top tasks. Each portrait here, in the pinned party and in Storage has a
+  soft, blurred view of the creature's home biome behind it.
 
   The Summary also says where and when the creature came to be, such as `Caught in Lumbridge, 12 Nov 2026`,
   `Hatched in Varrock, 3 Dec 2026` or `Gift from the Wise Old Man`. The place is the area the wild creature appeared
