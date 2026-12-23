@@ -1038,7 +1038,7 @@ final class FriendTrades implements GoGame.TradeLocks
 
 	private static String noRoom(Item coming)
 	{
-		return coming.egg() != null ? "You cannot carry another egg" : "Storage is full";
+		return coming.egg() != null ? "You cannot carry another egg" : GoGame.STORAGE_FULL_TEXT;
 	}
 
 	/**

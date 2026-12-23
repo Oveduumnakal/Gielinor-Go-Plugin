@@ -86,6 +86,20 @@ public class IntroScriptTest
 			.contains("25% harder and a losing one hits 20% softer"));
 	}
 
+	/** Only the picked starter card shows what it grows into, so the line has to say to pick one. */
+	@Test
+	public void theStarterLineSaysToPickACardToSeeWhatItGrowsInto()
+	{
+		String words = script.lines(false)
+			.stream()
+			.filter(line -> line.kind() == IntroScript.Kind.STARTER)
+			.map(IntroScript.Line::text)
+			.collect(Collectors.joining());
+
+		assertTrue(words, words.contains("Pick a card to see what it grows into"));
+		assertFalse(words, words.contains("Each card shows"));
+	}
+
 	@Test
 	public void theBeatenCreatureTextsMatchTheNumberTheGameUses()
 	{
