@@ -13,8 +13,35 @@ final class CombatWatch
 	/** How long after the last fighting tick the player still counts as in combat, in milliseconds. */
 	static final long LINGER_MS = 5_000;
 
+	/** The menu action that marks an NPC as one that can be fought. */
+	private static final String ATTACK = "Attack";
+
 	private boolean seen;
 	private long lastFightMs;
+
+	/**
+	 * Tells whether interacting with an NPC, or being interacted with by it, is a fight. Fishing spots, bankers,
+	 * shopkeepers and other NPCs with no Attack action are not one, nor is a follower such as a pet, nor a random
+	 * event.
+	 *
+	 * @param name the NPC's name, possibly null
+	 * @param actions the menu actions of the form the NPC has now, possibly null or with gaps
+	 * @param follower whether the game treats it as a follower
+	 * @return whether it counts as combat
+	 */
+	static boolean counts(String name, String[] actions, boolean follower)
+	{
+		if (follower || actions == null || RandomEvents.isRandomEvent(name))
+			return false;
+
+		for (String action : actions)
+		{
+			if (ATTACK.equals(action))
+				return true;
+		}
+
+		return false;
+	}
 
 	/**
 	 * Records that the player is fighting right now.
