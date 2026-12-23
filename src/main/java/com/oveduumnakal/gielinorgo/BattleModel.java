@@ -5,14 +5,18 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.IntSummaryStatistics;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * Turns what the old Battle tab showed (the City Champions, the Elite challenge, the Rival and the friends in the
- * party) into the {@link BattleBlock}s of the painted Battle page, with the same words, the same gating and the same
- * order as the old cards. Pure: no painting, no game. Holds no RuneLite types.
+ * Turns the City Champions, the Elite challenge, the Rival and the friends in the party into the {@link BattleBlock}s
+ * of the painted Battle page, with the words and the gating of the old Battle tab. In a city with a champion the page
+ * starts with that champion in a row of its own, and the friends come first only when somebody else is in the party.
+ * Pure: no painting, no game. Holds no RuneLite types.
  */
 final class BattleModel
 {
@@ -49,7 +53,7 @@ final class BattleModel
 	/** Starts the id of the button that declines a friend's challenge, followed by the member id and the battle. */
 	static final String REFUSE_PREFIX = "battle:friend:refuse:";
 
-	/** The start of the id of a league's Show or Hide button; the league's id follows. */
+	/** The start of the id of the arrow button that opens or closes a league; the league's id follows. */
 	static final String LEAGUE_PREFIX = "battle:league:";
 
 	/** The start of the id of a card's own hit, which carries its tooltip. */
@@ -84,8 +88,9 @@ final class BattleModel
 	}
 
 	/**
-	 * Builds the whole column: friends, the rival, then each league with its champions and Elite challenge. With
-	 * fewer than two leagues there are no league cards, only the champions and the Elite challenge.
+	 * Builds the whole column: the champion of the city the player is in, the friends when somebody else is in the
+	 * party, the rival, then each league with its champions and Elite challenge, and the friends last when the player
+	 * is alone. With fewer than two leagues there are no league cards, only the champions and the Elite challenge.
 	 *
 	 * @param panel what the game shows
 	 * @param friends the friends in the party
@@ -95,7 +100,11 @@ final class BattleModel
 	static List<BattleBlock> build(PanelState panel, FriendsState friends, Map<String, Boolean> choices)
 	{
 		List<BattleBlock> blocks = new ArrayList<>();
-		friends(blocks, friends);
+		local(blocks, panel.champions());
+		boolean company = !friends.friends().isEmpty();
+		if (company)
+			friends(blocks, friends);
+
 		rival(blocks, panel.rival());
 		if (panel.leagues().size() < 2)
 		{
@@ -107,7 +116,69 @@ final class BattleModel
 			leagues(blocks, panel, choices);
 		}
 
+		if (!company)
+			friends(blocks, friends);
+
 		return blocks;
+	}
+
+	private static void local(List<BattleBlock> blocks, List<ChampionView> champions)
+	{
+		for (ChampionView champion : champions)
+		{
+			if (!champion.here())
+				continue;
+
+			blocks.add(BattleBlock.heading("YOU ARE IN " + champion.city().toUpperCase(Locale.ROOT)));
+			blocks.add(localChampion(champion));
+			return;
+		}
+	}
+
+	/**
+	 * @param view the champion of the city the player is in
+	 * @return the low row at the top of the page: who it is, the levels of the team it would field now, whether it has
+	 *         been beaten, and the button that challenges it
+	 */
+	static BattleBlock localChampion(ChampionView view)
+	{
+		String beaten = view.gold() ? "Gold sigil" : view.beaten() ? "Sigil won" : "Not beaten";
+		List<BattleBlock.Item> items = new ArrayList<>();
+		items.add(BattleBlock.Item.text(levels(view.rematchOpen() ? view.rematchTeam() : view.team()) + " · " + beaten,
+			ThemeColor.SUBTEXT, false));
+		items.add(BattleBlock.Item.buttons(challengeButton(view)));
+		return BattleBlock.card(CARD_PREFIX + "here:" + view.id(), "Champion of " + view.city(), "", ThemeColor.HP_FILL,
+				ThemeColor.HP_FILL, "", items)
+			.withBadge(view.id(), sigil(view))
+			.inline();
+	}
+
+	/**
+	 * @param team creatures in one line, each a name and a level, with commas between
+	 * @return the lowest and highest level, such as {@code Lv 4 to 7}
+	 */
+	private static String levels(String team)
+	{
+		IntSummaryStatistics levels = Arrays.stream(team.split(", "))
+			.mapToInt(member -> Integer.parseInt(member.substring(member.lastIndexOf(' ') + 1)))
+			.summaryStatistics();
+		return levels.getMin() == levels.getMax() ? "Lv " + levels.getMin()
+			: "Lv " + levels.getMin() + " to " + levels.getMax();
+	}
+
+	/** The one button that challenges a champion, so it reads and behaves the same wherever it is shown. */
+	private static BattleBlock.Btn challengeButton(ChampionView view)
+	{
+		return new BattleBlock.Btn(CHAMPION_PREFIX + view.id(), view.beaten() ? "Rematch" : "Challenge", true,
+			"Fight " + view.city() + "'s champion");
+	}
+
+	private static BattleBlock.Sigil sigil(ChampionView view)
+	{
+		if (view.gold())
+			return BattleBlock.Sigil.GOLD;
+
+		return view.beaten() ? BattleBlock.Sigil.NORMAL : BattleBlock.Sigil.LOCKED;
 	}
 
 	/**
@@ -166,7 +237,7 @@ final class BattleModel
 	/**
 	 * @param league one league
 	 * @param open whether its cards are listed under it
-	 * @return the league's card, with its sigil count and the button that opens or closes it
+	 * @return the league's row, with its sigil count and the arrow that opens or closes it
 	 */
 	static BattleBlock leagueCard(LeagueView league, boolean open)
 	{
@@ -178,10 +249,11 @@ final class BattleModel
 		ThemeColor stripe = league.here() ? ThemeColor.HP_FILL : won ? ThemeColor.ACCENT : ThemeColor.ROW_BORDER;
 		String status = (won ? "Won · " : "") + beaten + " / " + league.champions().size() + " sigils";
 		List<BattleBlock.Item> items = new ArrayList<>();
-		items.add(BattleBlock.Item.buttons(new BattleBlock.Btn(LEAGUE_PREFIX + league.id(), open ? "Hide" : "Show",
-			true, (open ? "Hide" : "Show") + " the " + league.name() + " league")));
+		items.add(BattleBlock.Item.buttons(BattleBlock.Btn.arrow(LEAGUE_PREFIX + league.id(), open,
+			(open ? "Hide" : "Show") + " the " + league.name() + " league")));
 		return BattleBlock.card(CARD_PREFIX + "league:" + league.id(), league.name(), status, ThemeColor.ACCENT,
-			stripe, "", items);
+				stripe, "", items)
+			.inline();
 	}
 
 	/**
@@ -214,7 +286,8 @@ final class BattleModel
 
 	/**
 	 * @param view one champion
-	 * @return the champion's card, worded as the old card was
+	 * @return the champion's card, worded as the old card was; it has no button, since the champion of the city the
+	 *         player is in has its own row at the top of the page
 	 */
 	static BattleBlock champion(ChampionView view)
 	{
@@ -231,21 +304,9 @@ final class BattleModel
 			items.add(BattleBlock.Item.text(view.rematchNote(), ThemeColor.SUBTEXT, true));
 		}
 
-		String tip = "";
-		if (view.here())
-		{
-			items.add(BattleBlock.Item.buttons(new BattleBlock.Btn(CHAMPION_PREFIX + view.id(),
-				view.beaten() ? "Rematch" : "Challenge", true, "Fight " + view.city() + "'s champion")));
-		}
-		else
-		{
-			tip = "Go to " + view.city() + " to challenge its champion";
-		}
-
-		BattleBlock.Sigil sigil = view.gold() ? BattleBlock.Sigil.GOLD
-			: view.beaten() ? BattleBlock.Sigil.NORMAL : BattleBlock.Sigil.LOCKED;
+		String tip = view.here() ? "" : "Go to " + view.city() + " to challenge its champion";
 		return BattleBlock.card(CARD_PREFIX + "champion:" + view.id(), view.city(), status, statusColor, stripe, tip,
-			items).withBadge(view.id(), sigil);
+			items).withBadge(view.id(), sigil(view));
 	}
 
 	private static void elite(List<BattleBlock> blocks, EliteView view)

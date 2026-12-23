@@ -652,6 +652,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   challenge them with your whole team. Your first win earns the city's sigil and a stack of better jars. No town needs
   a Master or Grandmaster quest to reach.
 
+  In a city with a champion, the top of the Battle tab says **You are in** and the city's name, with a row for that
+  champion: its levels, whether you have beaten it, and the **Challenge** button (**Rematch** once you have). This is
+  the only Challenge button for that champion; its card further down shows its team and reward.
+
   | League | Cities, easiest first |
   |---|---|
   | Misthalin & Desert | Lumbridge, Draynor Village, Al Kharid, Varrock, Edgeville, Pollnivneach, Nardah, Sophanem |
@@ -662,7 +666,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   | Kourend & Varlamore | Port Piscarilius, Hosidius, Auburnvale, Tal Teklan, Lovakengj, Shayzien, Arceuus, Civitas illa Fortis |
 
   The Battle tab has a card for each league with how many of its sigils you hold. The league you are standing in is
-  open; **Show** and **Hide** open and close the others.
+  open; the small arrow on each card opens and closes it.
 
   Every city has its own badge: a cut stone in its own colour and shape, with an emblem of the place (a castle tower
   for Lumbridge, an anchor for Port Sarim). The badge on the champion's card is grey until you win the sigil, full
@@ -692,7 +696,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Once you have won a league, each of its City Champions fields a second team of six creatures, at levels 54 to 81
   (68 to 90 with one or two other leagues won, 80 to 96 with three or more), harder in each later city. The
-  **Rematch** button on the champion's card fights it in the same way as the
+  **Rematch** button at the top of the Battle tab fights it in the same way as the
   first battle, in the city, automatic or turn by turn. Your first rematch win in a city turns its sigil **gold** and
   pays 5 Dragon jars. Win in any eight cities and the Log pays an Epic egg and 3 of every specialty jar. After that
   each champion pays 1 Dragon jar once per UTC day, the same day as the daily tasks; the card says "Reward ready" or
@@ -786,7 +790,8 @@ Every feature and every number, in detail. For the short version, see the [READM
   card on their Battle tab. On Accept your two teams fight it out at once, with the result floating over both your
   heads. They have 50 seconds to answer; no answer counts as a no, and you are told. Starting another battle,
   logging out or hopping takes your challenge back. With **Accept friend battles** off, every challenge is turned
-  down without asking.
+  down without asking. While somebody else is playing, the friends are near the top of the Battle tab, under
+  your city's champion; when you are alone they are at the bottom.
   **A friend battle can faint your team.** Nothing is won, and both teams fight at full health, but a creature that
   reaches 0 health in it faints and needs reviving like any other; the health of the creatures that win is not
   changed. A creature that has fainted is not sent into a friend battle.

@@ -6,6 +6,7 @@ package com.oveduumnakal.gielinorgo;
 
 import java.awt.Font;
 import java.awt.Graphics2D;
+import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.event.KeyEvent;
@@ -20,12 +21,12 @@ import java.util.Map;
 import java.util.function.LongSupplier;
 
 /**
- * The Battle page: the friends in the party, the Rival, the City Champions and the Elite challenge in one scrolling
- * column of cards, as the old Battle tab had them. The column scrolls with the wheel, its bar, a drag on it and the
- * Page Up, Page Down, Home and End keys (Up and Down keep moving between buttons); only the buttons that are in view
- * are hits. The words and the gating come from {@link BattleModel}, the geometry from {@link BattleLayout}. Pressing
- * a button runs one of the old panel's actions ({@link PanelActions}); Forfeit asks first in a painted dialog and
- * Trade runs {@link BattleTrade}. Holds no RuneLite types.
+ * The Battle page: the champion of the city the player is in, the Rival, the City Champions, the Elite challenge and
+ * the friends in the party in one scrolling column of cards. The column scrolls with the wheel, its bar, a drag on
+ * it and the Page Up, Page Down, Home and End keys (Up and Down keep moving between buttons); only the buttons that
+ * are in view are hits. The words and the gating come from {@link BattleModel}, the geometry from
+ * {@link BattleLayout}. Pressing a button runs one of the old panel's actions ({@link PanelActions}); Forfeit asks
+ * first in a painted dialog and Trade runs {@link BattleTrade}. Holds no RuneLite types.
  */
 final class BattlePage
 {
@@ -271,10 +272,25 @@ final class BattlePage
 			{
 				BattleBlock.Btn button = item.buttons().get(b);
 				Rectangle at = onScreen(one.buttons.get(i).get(b));
-				st.button(g, new Rectangle2D.Double(at.x, at.y, at.width, at.height), button.label(), true,
+				st.button(g, new Rectangle2D.Double(at.x, at.y, at.width, at.height), button.label(), !button.isArrow(),
 					!button.enabled(), ctx.buttonHover(button.id()), ctx.buttonPress(button.id()));
+				if (button.isArrow())
+					arrow(g, st, at, button.open());
 			}
 		}
+	}
+
+	/** Draws a small triangle on an arrow button: pointing down for an open list, right for a closed one. */
+	private static void arrow(Graphics2D g, WindowStyle st, Rectangle at, boolean open)
+	{
+		int half = Math.max(4, at.height / 5);
+		int x = at.x + at.width / 2;
+		int y = at.y + at.height / 2;
+		Polygon triangle = open
+			? new Polygon(new int[] {x - half, x + half, x}, new int[] {y - half / 2, y - half / 2, y + half}, 3)
+			: new Polygon(new int[] {x - half / 2, x - half / 2, x + half}, new int[] {y - half, y + half, y}, 3);
+		g.setColor(st.color(ThemeColor.CHIP_TEXT));
+		g.fill(triangle);
 	}
 
 	/**
