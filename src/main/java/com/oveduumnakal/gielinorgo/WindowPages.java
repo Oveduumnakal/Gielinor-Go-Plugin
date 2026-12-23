@@ -24,10 +24,11 @@ import java.util.function.LongSupplier;
  * shell as the {@link WindowShell.PageActions}, declares each page's hits, paints through {@link PartyPainter} and
  * {@link SummaryPainter}, and turns a click or a key into a change of page or one of the old panel's actions
  * ({@link PanelActions}), which the plugin carries over to the game thread. The shell and everything here run on the
- * game thread and paint from one immutable {@link WindowSnapshot}; nothing changes the game directly. Left click on a
- * row opens the Summary, a right click or Enter opens the row's menu (Summary first); on the Summary Up and Down go to
- * the neighbouring creature and Esc or Backspace go back to the list. The other tabs are not here yet, so for them
- * every method does nothing and the shell paints its placeholder. Holds no RuneLite types.
+ * game thread and paint from one immutable {@link WindowSnapshot}; nothing changes the game directly. Left click or
+ * Enter on a row opens the Summary and a right click opens the row's menu (Summary first); on the Summary Enter opens
+ * the creature's menu, Up and Down go to the neighbouring creature and Esc or Backspace go back to the list. The other
+ * tabs are not here yet, so for them every method does nothing and the shell paints its placeholder. Holds no RuneLite
+ * types.
  */
 final class WindowPages implements WindowShell.PageActions
 {
@@ -1121,8 +1122,19 @@ final class WindowPages implements WindowShell.PageActions
 			return;
 		}
 
-		state.back();
+		leaveTeamSummary();
 		shown = null;
+	}
+
+	/** Goes back to the Party rows. The keys come back to the creature whose Summary was open. */
+	private void leaveTeamSummary()
+	{
+		boolean summary = state.page() == PageState.Page.SUMMARY;
+		int index = state.index();
+		state.back();
+		WindowFocus focus = shell.focus();
+		if (summary && focus.keyboardLed())
+			focus.highlightKey(rowId(index));
 	}
 
 	/** Goes back to the Storage list. The keys come back to the creature whose Summary was open. */
@@ -1156,10 +1168,25 @@ final class WindowPages implements WindowShell.PageActions
 		if (panel != null && tab == WindowTab.BATTLE)
 			return battle.key(keyCode);
 
-		if (panel == null || tab != WindowTab.PARTY || state.page() != PageState.Page.SUMMARY)
+		if (panel == null || tab != WindowTab.PARTY)
 			return false;
 
+		if (state.page() != PageState.Page.SUMMARY)
+			return partyKey(keyCode, panel, nowMs);
+
 		return summaryKey(keyCode, nowMs, false, panel.team());
+	}
+
+	/** Enter or Space on a Party row opens its Summary, as a click does; the shell handles every other key. */
+	private boolean partyKey(int keyCode, PanelState panel, long nowMs)
+	{
+		boolean activate = keyCode == KeyEvent.VK_ENTER || keyCode == KeyEvent.VK_SPACE;
+		Hit highlighted = shell.focus().highlighted();
+		if (!activate || highlighted == null || !highlighted.enabled() || rowIndex(highlighted.id()) < 0)
+			return false;
+
+		openSummary(rowIndex(highlighted.id()), panel, nowMs);
+		return true;
 	}
 
 	@Override
