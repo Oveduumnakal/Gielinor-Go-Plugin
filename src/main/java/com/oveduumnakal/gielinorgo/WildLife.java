@@ -9,10 +9,10 @@ import java.util.Random;
 /**
  * The life of one wild creature's body: it fades in, stands and now and then wanders a step or two, takes part in a
  * battle or a catch, and leaves. All of its timing lives here and runs on a clock that is handed in, so it can be
- * tested with a fake one. A body stays for {@link #STAY_MS} of idle time (the clock does not run while it fights or
- * is being caught), and leaves at once, fading out over {@link #FADE_MS}, when the player is more than
- * {@link #LEAVE_TILES} tiles away or on another plane. A caught or fled creature is gone with no fade, because the
- * catch scene has already made it vanish. Holds no RuneLite types.
+ * tested with a fake one. A body stays for {@link #STAY_MS} of idle time (the clock does not run while it fights, is
+ * being caught or is hidden for the player's combat), and leaves at once, fading out over {@link #FADE_MS}, when the
+ * player is more than {@link #LEAVE_TILES} tiles away or on another plane. A caught or fled creature is gone with no
+ * fade, because the catch scene has already made it vanish. Holds no RuneLite types.
  */
 final class WildLife
 {
@@ -80,6 +80,7 @@ final class WildLife
 	private long leaveMs;
 	private double leaveFrom = 1.0;
 	private boolean beaten;
+	private boolean hidden;
 
 	/**
 	 * Starts a life.
@@ -129,7 +130,18 @@ final class WildLife
 
 	private boolean paused()
 	{
-		return state == State.IN_BATTLE || state == State.IN_CATCH || state == State.KNOCKED_OUT && !beaten;
+		return hidden || state == State.IN_BATTLE || state == State.IN_CATCH
+			|| state == State.KNOCKED_OUT && !beaten;
+	}
+
+	/**
+	 * Notes whether the creature is hidden for the player's real combat. Its stay does not count down meanwhile.
+	 *
+	 * @param hide whether it is hidden now
+	 */
+	void hide(boolean hide)
+	{
+		hidden = hide;
 	}
 
 	private void startLeaving(long nowMs)

@@ -103,7 +103,6 @@ public class WindowNoticeTest
 	{
 		assertEquals("Gielinor Go closed: you are in combat.", NoticeMessage.CLOSED_COMBAT.text());
 		assertEquals("Gielinor Go closed: a battle started.", NoticeMessage.CLOSED_BATTLE.text());
-		assertEquals("Can't open during combat.", NoticeMessage.BLOCKED_COMBAT.text());
 		assertEquals("Can't open during a battle.", NoticeMessage.BLOCKED_BATTLE.text());
 		assertEquals("Still loading your save.", NoticeMessage.LOADING.text());
 		assertEquals("Click the jar to choose your first creature.", NoticeMessage.FIRST_RUN.text());

@@ -32,6 +32,27 @@ public class CombatWatchTest
 		assertFalse(watch.inCombat(20_000));
 	}
 
+	/** A fight is reported as started once, however long it goes on. */
+	@Test
+	public void aFightStartsOnce()
+	{
+		CombatWatch watch = new CombatWatch();
+		assertFalse(watch.started(1_000));
+
+		watch.noteFighting(10_000);
+		assertTrue(watch.started(10_000));
+		assertFalse(watch.started(10_020));
+		watch.noteFighting(13_000);
+		assertFalse("still the same fight", watch.started(17_900));
+
+		assertFalse(watch.started(18_100));
+		watch.noteFighting(30_000);
+		assertTrue("the next fight", watch.started(30_000));
+		watch.reset();
+		watch.noteFighting(31_000);
+		assertTrue("after a logout", watch.started(31_000));
+	}
+
 	/** Only an NPC that can be attacked is a fight. */
 	@Test
 	public void onlyAnAttackableNpcCounts()
