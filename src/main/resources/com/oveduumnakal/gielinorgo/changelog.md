@@ -381,3 +381,5 @@ A Creature Log, daily tasks and daily events give you goals.
   (#614)
 - **Tasks after a wrong clock.** When the computer's date was once far ahead, the daily and weekly tasks no longer
   stand still until that date. (#615)
+- **A smaller save.** Research that has not happened is no longer written out for every species, which keeps a full
+  save further under the size limit for one RuneLite setting. (#619)
