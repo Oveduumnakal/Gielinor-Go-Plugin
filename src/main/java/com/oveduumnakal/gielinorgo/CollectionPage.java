@@ -647,7 +647,7 @@ final class CollectionPage
 
 			TodayView.Pick pick = today.featured().get(i);
 			Rectangle r = todayRows[i];
-			int swatch = swatch(g, st, r, pick.rarity());
+			int swatch = swatch(g, st, r, pick.rarity(), false);
 			int labelW = Math.min(r.width / 2, g.getFontMetrics(small).stringWidth(pick.rarity().label())
 				+ st.metrics().pad);
 			text.draw(g, pick.name(), new Rectangle(r.x + swatch, r.y, r.width - swatch - labelW, r.height), small,
@@ -663,11 +663,22 @@ final class CollectionPage
 			text.draw(g, today.nightLine(), night, small, ThemeColor.ACCENT, PageText.Align.LEFT);
 	}
 
-	private static int swatch(Graphics2D g, WindowStyle st, Rectangle row, Rarity rarity)
+	/**
+	 * Paints the small square in a species' rarity colour. On the chosen row, whose light colour can hide it, a thin
+	 * dark edge goes round it.
+	 */
+	private static int swatch(Graphics2D g, WindowStyle st, Rectangle row, Rarity rarity, boolean lit)
 	{
 		int size = Math.max(4, st.px(8));
+		int y = row.y + (row.height - size) / 2;
+		if (lit)
+		{
+			g.setColor(st.color(ThemeColor.FOCUS_RING_EDGE));
+			g.fillRect(row.x - 1, y - 1, size + 2, size + 2);
+		}
+
 		g.setColor(rarity.color());
-		g.fillRect(row.x, row.y + (row.height - size) / 2, size, size);
+		g.fillRect(row.x, y, size, size);
 		return size + st.metrics().pad / 2 + 1;
 	}
 
@@ -711,7 +722,7 @@ final class CollectionPage
 			return;
 
 		boolean known = CollectionFilter.known(entry);
-		int swatchW = known ? swatch(g, st, line, entry.rarity()) : 0;
+		int swatchW = known ? swatch(g, st, line, entry.rarity(), chosen) : 0;
 		String right = entry.caught() ? (entry.retired() ? "quest only " : "") + "×" + entry.caughtCount()
 			: entry.seen() ? "seen" : entry.rarity().label();
 		int rightW = Math.min(line.width / 2, g.getFontMetrics(small).stringWidth(right) + pad);
