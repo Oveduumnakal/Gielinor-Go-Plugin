@@ -40,6 +40,20 @@ final class WindowKeyRules
 	}
 
 	/**
+	 * Tells whether the player is typing somewhere in the game's chat box: words on the chat line, or a prompt for an
+	 * amount, a name or a search, RuneLite's own included. The chat box listens for keys nearly all the time, so
+	 * whether it has a key listener says nothing about typing (#790).
+	 *
+	 * @param prompt the kind of prompt the game has open, 0 for none
+	 * @param chatLine what stands on the chat line, or null
+	 * @return true while the keys belong to the chat box
+	 */
+	static boolean typingElsewhere(int prompt, String chatLine)
+	{
+		return prompt != 0 || chatLine != null && !chatLine.isEmpty();
+	}
+
+	/**
 	 * Tells whether the window takes a key being pressed or released.
 	 *
 	 * @param mode which part has the keys

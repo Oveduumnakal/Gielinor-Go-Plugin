@@ -20,11 +20,11 @@ import net.runelite.client.input.KeyListener;
  * only while it has focus: then it consumes pressed, typed and released for the keys it uses, so arrows do not turn
  * the camera and Enter does not open chat. A text box that has focus takes every key it uses regardless of the window
  * keyboard setting; it leaves the press of a character key alone, so the typed character that follows reaches it. It
- * ignores key repeat for Enter, Space and Esc (holding Up or Down still repeats), lets anything
- * with Ctrl or Alt through, lets RuneLite's drag key through, and does nothing while the player types in chat. The
- * rebindable "open window" key works while the window is closed or unfocused. It runs on the UI thread and decides
- * from the published {@link WindowView}; the work goes to a {@link Sink} that carries it to the game thread. Holds no
- * RuneLite types beyond the listener and the key binding.
+ * ignores key repeat for Enter, Space and Esc (holding Up or Down still repeats), lets anything with Ctrl or Alt
+ * through, lets RuneLite's drag key through, and, unless a text box has focus, does nothing while the player types in
+ * chat. The rebindable "open window" key works while the window is closed or unfocused. It runs on the UI thread and
+ * decides from the published {@link WindowView}; the work goes to a {@link Sink} that carries it to the game thread.
+ * Holds no RuneLite types beyond the listener and the key binding.
  */
 final class WindowKeys implements KeyListener
 {
@@ -105,11 +105,12 @@ final class WindowKeys implements KeyListener
 		int code = event.getKeyCode();
 		drag.observe(event, true);
 		boolean repeat = !down.add(code);
-		if (drag.isDragKey(event) || chatTyping.getAsBoolean())
+		WindowKeyRules.KeyMode mode = mode();
+		if (drag.isDragKey(event) || standsAside(mode))
 			return;
 
 		Keybind open = openKey.get();
-		if (open != null && open.matches(event) && mode() != WindowKeyRules.KeyMode.FIELD)
+		if (open != null && open.matches(event) && mode != WindowKeyRules.KeyMode.FIELD)
 		{
 			take(event);
 			if (!repeat)
@@ -118,7 +119,6 @@ final class WindowKeys implements KeyListener
 			return;
 		}
 
-		WindowKeyRules.KeyMode mode = mode();
 		if (mode == WindowKeyRules.KeyMode.FIELD
 			&& WindowKeyRules.typesCharacter(code, event.getModifiersEx(), event.isActionKey()))
 			return;
@@ -136,11 +136,11 @@ final class WindowKeys implements KeyListener
 	@Override
 	public void keyTyped(KeyEvent event)
 	{
-		if (chatTyping.getAsBoolean())
+		WindowKeyRules.KeyMode mode = mode();
+		if (standsAside(mode))
 			return;
 
 		char c = event.getKeyChar();
-		WindowKeyRules.KeyMode mode = mode();
 		if (mode != WindowKeyRules.KeyMode.FIELD && swallowed.containsValue(c))
 		{
 			event.consume();
@@ -177,6 +177,12 @@ final class WindowKeys implements KeyListener
 	{
 		down.clear();
 		swallowed.clear();
+	}
+
+	/** A text box with the cursor takes its keys whatever stands on the chat line; the rest waits for the chat. */
+	private boolean standsAside(WindowKeyRules.KeyMode mode)
+	{
+		return mode != WindowKeyRules.KeyMode.FIELD && chatTyping.getAsBoolean();
 	}
 
 	private void take(KeyEvent event)
