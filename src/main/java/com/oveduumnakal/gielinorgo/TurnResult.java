@@ -203,6 +203,30 @@ final class TurnResult
 		return enteredMine.hpFraction();
 	}
 
+	/**
+	 * Tells the health the opposing creature that stepped in has as it arrives. One switched in by choice may have
+	 * fought before, and takes this turn's blows after it arrives.
+	 *
+	 * @return the share of full health, or null when no opposing creature stepped in
+	 */
+	Double enteredFoeHealth()
+	{
+		if (enteredFoe == null)
+			return null;
+
+		if (voluntaryFoeSwitch)
+		{
+			for (BattleLine hit : hits)
+			{
+				BattleHealth around = hit.health();
+				if (around != null)
+					return around.foeBefore();
+			}
+		}
+
+		return enteredFoe.hpFraction();
+	}
+
 	/** @return the opposing creature that stepped in during this turn, or null */
 	Combatant enteredFoe()
 	{
