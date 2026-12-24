@@ -949,7 +949,13 @@ Every feature and every number, in detail. For the short version, see the [READM
   In Sketch a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
   the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,
   the Info card, notices and pinned boxes do the same in less. A part you see for the first time may start its lines a
-  moment late. Creatures and bubbles fade in, as in Smooth.
+  moment late.
+
+  Creatures are drawn too: a creature appears as a paper figure, its lines are drawn from the feet up, then its colours
+  wash in. On a catch its colours drain and its lines are pulled into the jar like threads. One that breaks free is
+  drawn again by the lines flying back out, and one that runs off loses its colours and is rubbed out from the head
+  down. Each takes as long as it does in Shard. To a bubble a pen line runs from the creature and circles round into its
+  ring, then its picture is drawn and coloured. The lines are ink in Field journal and chalk in the dark themes.
 
   In Shard creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
   dialogs, the Info card, the catch notice and the pinned boxes build themselves up from triangles of mixed sizes,

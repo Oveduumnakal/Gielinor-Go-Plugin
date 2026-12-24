@@ -87,6 +87,18 @@ final class JarLiveView implements JarView
 			return new double[] {centreX + turned[0] * zoom / away, centreY - turned[1] * zoom / away, away};
 		}
 
+		/** @return how far it is turned, in radians */
+		double yaw()
+		{
+			return yaw;
+		}
+
+		/** @return how far it looks down, in radians */
+		double pitch()
+		{
+			return pitch;
+		}
+
 		/**
 		 * Turns a direction of the world to the camera.
 		 *

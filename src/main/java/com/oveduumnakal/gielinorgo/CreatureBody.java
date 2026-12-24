@@ -4,6 +4,8 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Graphics2D;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,6 +15,7 @@ import net.runelite.api.Client;
 import net.runelite.api.Model;
 import net.runelite.api.ModelData;
 import net.runelite.api.RuneLiteObject;
+import net.runelite.api.coords.LocalPoint;
 
 /**
  * A creature drawn as an object in the scene: the lead creature beside the player, or the body of a wild
@@ -106,6 +109,10 @@ final class CreatureBody extends RuneLiteObject
 	private int buildLevel = -1;
 	private ModelData buildData;
 	private Model buildStill;
+	private CreatureSketch sketch;
+	private CreatureThreads threads;
+	private LineArt lineArt;
+	private boolean[] shadow;
 
 	private CreatureBody(Client client, AnimationTable animations, int npcId, int tiles, ModelData source,
 		Model still, Model posable, int widthScale, int heightScale)
@@ -341,6 +348,118 @@ final class CreatureBody extends RuneLiteObject
 	}
 
 	/**
+	 * Has the body come out as the animation picked does it: built up from its triangles in Shard, drawn in Sketch. In
+	 * Smooth nothing is done, as its opacity fades it in.
+	 *
+	 * @param look how creatures come and go
+	 */
+	void appear(CreatureLook look)
+	{
+		if (look.shards())
+			assemble();
+		else if (look.drawn() && !lying && !defeated)
+			sketch(CreatureSketch.Kind.APPEAR, look, ModelAssembly.clientTicks(tiles));
+	}
+
+	/**
+	 * Starts to draw the body, or to take its drawing apart, as Sketch does: {@link CreatureSketch} sets what its faces
+	 * show and {@link #drawLines} draws its lines. It goes on playing its animation meanwhile, and a body that is down
+	 * is drawn lying. One whose model cannot be read is whole, or gone, at once.
+	 *
+	 * @param kind what is being drawn
+	 * @param look the colours it is drawn with
+	 * @param ticks how long it takes, in client ticks
+	 */
+	void sketch(CreatureSketch.Kind kind, CreatureLook look, int ticks)
+	{
+		endBuild();
+		try
+		{
+			float[] keys = sketchOrder(kind);
+			int[][] corners = {source.getFaceIndices1(), source.getFaceIndices2(), source.getFaceIndices3()};
+			if (shadow == null)
+				shadow = CreatureSketch.shadows(source.getVerticesY(), corners, keys.length, source.getFaceColors(),
+					source.getFaceTransparencies());
+
+			if (lineArt == null)
+			{
+				float[][] vertices = {source.getVerticesX(), source.getVerticesY(), source.getVerticesZ()};
+				lineArt = LineArt.of(vertices, corners, source.getFaceColors(), shadow,
+					sketchOrder(CreatureSketch.Kind.APPEAR));
+			}
+
+			boolean washes = !kind.leaves();
+			float[] colourKeys = washes ? CreatureSketch.wavy(sketchOrder(CreatureSketch.Kind.APPEAR),
+				source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(), corners[0]) : keys;
+			CreatureSketch started = new CreatureSketch(kind, look.packedPaper(), keys, colourKeys, shadow);
+			LocalPoint at = getLocation();
+			boolean jar = kind == CreatureSketch.Kind.CATCH || kind == CreatureSketch.Kind.FREE;
+			double[] mouth = jar && at != null ? JarFlightOverlay.mouth(at.getX(), at.getY(), getZ()) : null;
+			threads = new CreatureThreads(lineArt, kind, look, mouth);
+			sketch = started;
+			startBuild(keys, ticks, kind.leaves());
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not draw NPC {}", npcId, e);
+			endBuild();
+			unbuilt = kind.leaves();
+		}
+	}
+
+	private float[] sketchOrder(CreatureSketch.Kind kind)
+	{
+		if (kind == CreatureSketch.Kind.CATCH)
+			return ModelAssembly.outward(source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(),
+				source.getFaceIndices1(), source.getFaceIndices2(), source.getFaceIndices3(), source.getFaceCount());
+
+		if (kind == CreatureSketch.Kind.RUN)
+		{
+			float[] order = ModelAssembly.upward(source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(),
+				source.getFaceIndices1(), source.getFaceIndices2(), source.getFaceIndices3(), source.getFaceCount());
+			for (int face = 0; face < order.length; face++)
+				order[face] = 1f - order[face];
+
+			return order;
+		}
+
+		return ModelAssembly.order(source.getVerticesX(), source.getVerticesY(), source.getVerticesZ(),
+			source.getFaceIndices1(), source.getFaceIndices2(), source.getFaceIndices3(), source.getFaceCount());
+	}
+
+	/** @return whether the body has lines to draw now ({@link #drawLines}) */
+	boolean sketching()
+	{
+		return sketch != null && threads != null && assembling();
+	}
+
+	/**
+	 * Draws the body's lines over it as they are now.
+	 *
+	 * @param graphics the canvas
+	 * @param camera the game's camera
+	 */
+	void drawLines(Graphics2D graphics, JarLiveView.Camera camera)
+	{
+		LocalPoint at = getLocation();
+		Model posed = getModel();
+		if (at == null || posed == null || !sketching())
+			return;
+
+		float[][] vertices = {posed.getVerticesX(), posed.getVerticesY(), posed.getVerticesZ()};
+		double turn = getOrientation() * 2 * Math.PI / ShardStream.FULL_TURN;
+		double[][] canvas = CreatureThreads.project(vertices, posed.getVerticesCount(),
+			new double[] {at.getX(), at.getY(), getZ()}, turn, camera);
+		threads.paint(graphics, canvas, turn, camera, Math.min(1.0, buildAge / (double) buildTicks));
+	}
+
+	/** Gives up on the lines of the drawing under way; the rest of it goes on. */
+	void dropLines()
+	{
+		threads = null;
+	}
+
+	/**
 	 * Starts the build-up: the body grows out of its own triangles from the ground up over a time that suits its size
 	 * ({@link ModelAssembly#seconds(int)}), the growing front glowing in its own colours. It goes on playing its
 	 * animation meanwhile, and stands whole when the build ends. A body that is down, or whose model cannot be read,
@@ -364,6 +483,7 @@ final class CreatureBody extends RuneLiteObject
 			return;
 		}
 
+		sketch = null;
 		startBuild(buildOrder, ModelAssembly.clientTicks(tiles), false);
 	}
 
@@ -393,6 +513,7 @@ final class CreatureBody extends RuneLiteObject
 			return;
 		}
 
+		sketch = null;
 		startBuild(rebuildOrder, ticks, false);
 	}
 
@@ -427,6 +548,7 @@ final class CreatureBody extends RuneLiteObject
 			return;
 		}
 
+		sketch = null;
 		startBuild(unbuildOrder, ticks, true);
 	}
 
@@ -532,6 +654,8 @@ final class CreatureBody extends RuneLiteObject
 		buildLevel = -1;
 		buildData = null;
 		buildStill = null;
+		sketch = null;
+		threads = null;
 		if (was && level != OpacityFade.HIDDEN && posables[level] != null)
 			setModel(posables[level]);
 	}
@@ -551,6 +675,15 @@ final class CreatureBody extends RuneLiteObject
 			throw new IllegalStateException("no transparencies to build up with");
 
 		double done = step / (double) buildSteps;
+		if (sketch != null)
+		{
+			if (copy.getFaceTextures() != null)
+				copy.cloneTextures();
+
+			sketch.paint(copy.getFaceColors(), faces, copy.getFaceTextures(), done);
+			return copy;
+		}
+
 		ModelAssembly.paint(copy.getFaceColors(), faces, copy.getFaceTextures(), buildKeys,
 			buildBackward ? 1.0 - done : done);
 		return copy;
@@ -932,6 +1065,9 @@ final class CreatureBody extends RuneLiteObject
 	 */
 	private Model lyingNow()
 	{
+		if (sketch != null && assembling())
+			return sketchLyingNow();
+
 		Model full = tipped[level] != null ? tipped[level] : stillNow();
 		int steps = (int) Math.ceil(size * SHRINK_STEPS);
 		if (steps >= SHRINK_STEPS || steps <= 0 || tipped[level] == null)
@@ -953,6 +1089,14 @@ final class CreatureBody extends RuneLiteObject
 		}
 
 		return shrunk != null ? shrunk : full;
+	}
+
+	private Model sketchLyingNow()
+	{
+		if (buildStill == null && buildData != null)
+			buildStill = lieDown(buildData);
+
+		return buildStill != null ? buildStill : stillNow();
 	}
 
 	/**

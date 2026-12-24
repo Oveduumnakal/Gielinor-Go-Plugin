@@ -230,6 +230,7 @@ public class GielinorGoPlugin extends Plugin
 	private FollowerService follower;
 	private CatchEffects effects;
 	private JarFlightOverlay jarFlight;
+	private CreatureThreadsOverlay creatureThreads;
 	private BattleStage stage;
 	private ArenaStage arena;
 	private BattleDirector director;
@@ -342,6 +343,8 @@ public class GielinorGoPlugin extends Plugin
 		overlayManager.add(followerTag);
 		effects = new CatchEffects(client, config::catchEffects);
 		jarFlight = new JarFlightOverlay(client);
+		creatureThreads = new CreatureThreadsOverlay(client, this::eachCreature);
+		overlayManager.add(creatureThreads);
 		overlayManager.add(jarFlight);
 		stage = new BattleStage(client, follower, System::currentTimeMillis);
 		arena = new ArenaStage(client, follower, animations, game::speciesFor);
@@ -405,6 +408,7 @@ public class GielinorGoPlugin extends Plugin
 		clientThread.invoke(jarFlight::clear);
 		clientThread.invoke(GielinorGoPlugin::forgetPictures);
 		overlayManager.remove(jarFlight);
+		overlayManager.remove(creatureThreads);
 		overlayManager.remove(wildOverlay);
 		overlayManager.remove(floatingText);
 		overlayManager.remove(followerTag);
@@ -925,7 +929,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		long now = System.currentTimeMillis();
 		refreshRecords();
-		bodies.setBuildUp(shards());
+		bodies.setLook(creatureLook());
 		for (int wildId : bodies.gameTick(now))
 		{
 			tracker.remove(wildId);
@@ -2236,7 +2240,7 @@ public class GielinorGoPlugin extends Plugin
 	private void updateFollower()
 	{
 		follower.setWander(config.followerWander() && !followerModel.open());
-		follower.setBuildUp(shards());
+		follower.setLook(creatureLook());
 		if (!config.showFollower() || hiddenForPvp())
 		{
 			leadTag = null;
@@ -2586,7 +2590,7 @@ public class GielinorGoPlugin extends Plugin
 			? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId), () -> bodies.shardsOf(wildId))
 			: 0;
 		boolean played = config.catchEffects() && body != null
-			&& body.beginCatch(outcome, delay, shards());
+			&& body.beginCatch(outcome, delay, creatureLook());
 		if (throwing)
 			effects.react(outcome, delay);
 
@@ -3628,6 +3632,20 @@ public class GielinorGoPlugin extends Plugin
 	private WindowTheme windowStyle()
 	{
 		return WindowTheme.of(config.theme());
+	}
+
+	/** @return how creatures come and go: the window's animation, drawn in the theme's colours */
+	private CreatureLook creatureLook()
+	{
+		return CreatureLook.of(windowStyle(), config.animation());
+	}
+
+	private void eachCreature(Consumer<CreatureBody> action)
+	{
+		for (WildBody wild : bodies.all())
+			action.accept(wild.body());
+
+		action.accept(follower.body());
 	}
 
 	/** @return whether creatures build themselves up from shards, as the window does in the Shard animation */

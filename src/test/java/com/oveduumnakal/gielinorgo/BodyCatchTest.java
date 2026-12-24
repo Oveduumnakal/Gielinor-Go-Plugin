@@ -171,7 +171,7 @@ public class BodyCatchTest
 
 	private static BodyCatch shard(CatchOutcome outcome, boolean lying, boolean beaten)
 	{
-		return new BodyCatch(outcome, lying, beaten, 0, true);
+		return new BodyCatch(outcome, lying, beaten, 0, WindowAnimation.SHARD);
 	}
 
 	@Test
@@ -235,6 +235,31 @@ public class BodyCatchTest
 	}
 
 	@Test
+	public void inSketchTheDrawingAloneTakesTheBodyInAndOutOfTheJar()
+	{
+		for (CatchOutcome outcome : new CatchOutcome[] {CatchOutcome.CAUGHT, CatchOutcome.BROKE_FREE,
+			CatchOutcome.FLED})
+		{
+			BodyCatch scene = new BodyCatch(outcome, true, true, 0, WindowAnimation.SKETCH);
+			int streams = 0;
+			int rebuilds = 0;
+			for (int age = 0; age <= TargetScript.end(outcome); age++)
+			{
+				streams += scene.streams() ? 1 : 0;
+				rebuilds += scene.rebuilds() ? 1 : 0;
+				boolean inJar = age >= TargetScript.CAUGHT_END && (age < TargetScript.OUT_TICK
+					|| outcome == CatchOutcome.CAUGHT);
+				assertEquals(outcome + " " + age, inJar ? 0.0 : 1.0, scene.size(), 0);
+				assertEquals(outcome + " " + age, 1.0, scene.opacity(), 0);
+				scene.tick();
+			}
+
+			assertEquals(outcome.toString(), 1, streams);
+			assertEquals("a beaten one is drawn lying", outcome == CatchOutcome.CAUGHT ? 0 : 1, rebuilds);
+		}
+	}
+
+	@Test
 	public void withoutAShardLookNothingBreaksUp()
 	{
 		BodyCatch scene = new BodyCatch(CatchOutcome.FLED, false, false, 0);
@@ -250,7 +275,7 @@ public class BodyCatchTest
 	@Test
 	public void aFarThrowMakesTheShardsWaitForTheJar()
 	{
-		BodyCatch scene = new BodyCatch(CatchOutcome.CAUGHT, false, false, 12, true);
+		BodyCatch scene = new BodyCatch(CatchOutcome.CAUGHT, false, false, 12, WindowAnimation.SHARD);
 		for (int age = 0; age < TargetScript.STREAM_TICK + 12; age++)
 		{
 			assertFalse(scene.streams());

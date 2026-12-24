@@ -92,7 +92,7 @@ public class BattleStageTest
 		}
 
 		follower = new FollowerService(client, AnimationTable.empty(), species::find);
-		follower.setBuildUp(false);
+		follower.setLook(CreatureLook.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SMOOTH));
 		for (int tick = 0; tick < 3; tick++)
 		{
 			follower.gameTick(species.find("Imp").key(), false);

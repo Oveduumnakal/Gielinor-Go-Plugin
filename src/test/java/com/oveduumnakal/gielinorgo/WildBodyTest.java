@@ -61,6 +61,47 @@ public class WildBodyTest
 	}
 
 	@Test
+	public void inSketchABodyIsDrawnIntoTheJarAndBackOut()
+	{
+		for (boolean beaten : new boolean[] {false, true})
+		{
+			Client client = mock(Client.class);
+			ModelData data = modelData();
+			NPCComposition npc = npc();
+			when(client.loadModelData(anyInt())).thenReturn(data);
+			when(client.getNpcDefinition(anyInt())).thenReturn(npc);
+			WildEntry entry = new WildEntry(1, new Species("Goblin", 13, CombatType.STAB), 3, 3);
+			WildBody wild = new WildBody(client, AnimationTable.empty(), entry, new WildLife(START_MS, new Random(1)),
+				3200, 3200, 0, -1, -1, 0);
+			assertTrue(wild.build());
+			CreatureLook look = CreatureLook.of(WindowTheme.FIELD_JOURNAL, WindowAnimation.SKETCH);
+			wild.assemble(look);
+			assertTrue("drawn as it appears", wild.body().sketching());
+			if (beaten)
+			{
+				entry.markBattled(true);
+				wild.layDefeated();
+			}
+
+			assertTrue(wild.beginCatch(CatchOutcome.BROKE_FREE, 0, look));
+			WorldView view = mock(WorldView.class);
+			int drawing = 0;
+			int gone = 0;
+			for (int age = 1; age <= TargetScript.OUT_TICK + TargetScript.REBUILD_TICKS; age++)
+			{
+				wild.clientTick(view, START_MS, false);
+				drawing += age >= TargetScript.STREAM_TICK && wild.body().sketching() ? 1 : 0;
+				gone += age < TargetScript.OUT_TICK && !wild.body().visible() ? 1 : 0;
+			}
+
+			assertEquals(TargetScript.STREAM_TICKS + TargetScript.REBUILD_TICKS, drawing, 3);
+			assertEquals("in the jar", TargetScript.OUT_TICK - TargetScript.CAUGHT_END, gone, 2);
+			assertTrue("out again", wild.body().visible());
+			assertEquals(beaten, wild.body().felled());
+		}
+	}
+
+	@Test
 	public void aBodyHiddenForCombatPausesItsStay()
 	{
 		Client client = mock(Client.class);

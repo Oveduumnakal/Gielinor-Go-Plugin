@@ -97,7 +97,7 @@ public class FollowerServiceTest
 			.isRuneLiteObjectRegistered(any(RuneLiteObjectController.class));
 
 		follower = new FollowerService(client, AnimationTable.empty(), species::find);
-		follower.setBuildUp(false);
+		follower.setLook(CreatureLook.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SMOOTH));
 		settle(first);
 		assertTrue(follower.shown());
 		assertTrue(follower.beginErrand(BASE + 54, BASE + 50, BASE + 56, BASE + 50));

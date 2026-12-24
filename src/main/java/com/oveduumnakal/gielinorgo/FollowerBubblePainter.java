@@ -17,6 +17,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -40,6 +41,7 @@ final class FollowerBubblePainter
 
 	private final PortraitCache portraits;
 	private final BubbleShards shards = new BubbleShards();
+	private final BubbleThreads threads = new BubbleThreads();
 
 	/**
 	 * Makes a painter.
@@ -85,6 +87,13 @@ final class FollowerBubblePainter
 			return;
 		}
 
+		if (style.animation() == WindowAnimation.SKETCH && dot.flight() != null)
+		{
+			threads.paint(g, style.theme(), dot.flight(), dot.radius(), key(dot, style),
+				layer -> disc(layer, dot.landed(), false, style));
+			return;
+		}
+
 		double cx = Math.round(dot.x());
 		double cy = Math.round(dot.y());
 		double r = dot.radius() * dot.scale() * (hovered ? 1.12 : 1.0);
@@ -92,6 +101,18 @@ final class FollowerBubblePainter
 		Color fill = dot.enabled() ? base : WindowTheme.mix(base, GREY, 0.75);
 		double seen = dot.alpha() * (dot.enabled() ? 1.0 : BubblePainter.DISABLED_ALPHA);
 		bubble(g, style, cx, cy, r, fill, seen, hovered, () -> face(g, dot, cx, cy, r));
+	}
+
+	/** @return what the bubble shows, the same for bubbles that look alike */
+	private Object key(FollowerBubbles.Dot dot, WindowStyle style)
+	{
+		FollowerOffer.Member member = dot.member();
+		FollowerOffer.Item item = dot.item();
+		boolean pictured = member != null && portraits != null
+			&& portraits.image(member.species(), member.npcId()) != null;
+		return Arrays.asList(style.theme(), dot.kind(), dot.enabled(), member == null ? null : member.species(),
+			member == null ? 0 : member.npcId(), member == null ? 0 : member.level(), pictured,
+			item == null ? null : item.type(), item == null ? 0 : item.count());
 	}
 
 	/**

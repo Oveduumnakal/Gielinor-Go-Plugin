@@ -16,7 +16,7 @@ public enum WindowAnimation
 	/** They build up from small triangles, and so do creatures and bubbles. What a new player starts with. */
 	SHARD("Shard", 200, 650),
 
-	/** Their lines are drawn first and the colours wash in behind them. Creatures and bubbles fade. */
+	/** Their lines are drawn first and the colours wash in behind them, and so it goes for creatures and bubbles. */
 	SKETCH("Sketch", 260, 800);
 
 	private final String label;

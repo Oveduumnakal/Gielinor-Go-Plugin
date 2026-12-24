@@ -273,7 +273,7 @@ final class JarFlightOverlay extends Overlay
 	{
 		try
 		{
-			JarLiveView.Camera camera = camera();
+			JarLiveView.Camera camera = camera(client);
 			double progress = JarFlight.progress(age, flightTicks);
 			double tumble = JarFlight.tumble(progress, flightTicks, TURN_TICKS);
 			double spin = tumble + JarLiveView.facing(camera) * progress;
@@ -329,6 +329,19 @@ final class JarFlightOverlay extends Overlay
 	}
 
 	/**
+	 * Gives the middle of the mouth of a jar on the ground.
+	 *
+	 * @param x where the jar stands
+	 * @param y the same, northward
+	 * @param ground the height of the ground there as the game counts it, larger being lower
+	 * @return the mouth's x, y and height, counted the same way
+	 */
+	static double[] mouth(double x, double y, double ground)
+	{
+		return new double[] {x, y, ground - MOUTH * JarLiveView.JAR_HEIGHT};
+	}
+
+	/**
 	 * Draws the creature's shards streaming into the jar's mouth, in a Shard look, behind the jar so they go into it.
 	 * A failure ends the stream for this throw.
 	 *
@@ -346,8 +359,8 @@ final class JarFlightOverlay extends Overlay
 
 		try
 		{
-			double[] mouth = {spot.point.getX(), spot.point.getY(), -spot.height - MOUTH * JarLiveView.JAR_HEIGHT};
-			ShardStreamPainter.paint(graphics, stream.at(progress, mouth), camera());
+			double[] mouth = mouth(spot.point.getX(), spot.point.getY(), -spot.height);
+			ShardStreamPainter.paint(graphics, stream.at(progress, mouth), camera(client));
 		}
 		catch (RuntimeException e)
 		{
@@ -403,8 +416,8 @@ final class JarFlightOverlay extends Overlay
 			double[] stood = {spot.point.getX(), spot.point.getY(), -spot.height};
 			boolean empty = JarLanding.opened(outcome, since);
 			JarLiveView view = empty
-				? JarLiveView.toppled(camera(), stood, turns[0], turns[1])
-				: JarLiveView.standing(camera(), stood, turns[0]);
+				? JarLiveView.toppled(camera(client), stood, turns[0], turns[1])
+				: JarLiveView.standing(camera(client), stood, turns[0]);
 			if (!view.inFront())
 				return BEHIND;
 
@@ -482,7 +495,7 @@ final class JarFlightOverlay extends Overlay
 	{
 		if (!flat)
 		{
-			JarLiveView view = JarLiveView.standing(camera(),
+			JarLiveView view = JarLiveView.standing(camera(client),
 				new double[] {spot.point.getX(), spot.point.getY(), -spot.height}, 0);
 			if (!view.inFront())
 				return null;
@@ -580,9 +593,10 @@ final class JarFlightOverlay extends Overlay
 	 * Reads the game's camera the way the game itself projects with it: the GPU plugin draws with a finer camera than
 	 * the plain renderer does.
 	 *
+	 * @param client the game client
 	 * @return the camera as it is now
 	 */
-	private JarLiveView.Camera camera()
+	static JarLiveView.Camera camera(Client client)
 	{
 		if (client.isGpu())
 		{
