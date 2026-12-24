@@ -141,14 +141,12 @@ public class IntroFlowTest
 
 		assertEquals(IntroScript.Kind.BATTLE_TYPE, flow.confirm(LATER));
 		assertTrue(flow.turnBased());
-		assertEquals(IntroScript.Kind.THEME, flow.line().kind());
+		assertEquals(IntroScript.Kind.LOOK, flow.line().kind());
 		flow.chooseTheme(WindowLook.GLASS_SILVER);
-		assertEquals(IntroScript.Kind.THEME, flow.confirm(LATER));
-		assertEquals(WindowLook.GLASS_SILVER, flow.theme());
-		assertEquals(IntroScript.Kind.ANIMATION, flow.line().kind());
 		assertEquals("the setting in use is preselected", WindowAnimation.SHARD, flow.animation());
 		flow.chooseAnimation(WindowAnimation.SKETCH);
-		assertEquals(IntroScript.Kind.ANIMATION, flow.confirm(LATER));
+		assertEquals(IntroScript.Kind.LOOK, flow.confirm(LATER));
+		assertEquals(WindowLook.GLASS_SILVER, flow.theme());
 		assertEquals(WindowAnimation.SKETCH, flow.animation());
 		assertNull("nothing to confirm on a plain line", flow.confirm(LATER));
 	}

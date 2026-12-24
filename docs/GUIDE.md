@@ -840,7 +840,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   The first time you open the window, a short intro plays instead of the Party page. The Wise Old Man introduces the
   game, a Man in a jar demonstrates catching, and the style chart shows what each style beats. You then pick **Automatic** or
-  **Turn based** battles, a theme, an animation and your first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and
+  **Turn based** battles, a theme and an animation, with a small window showing how it opens, and your first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and
   meet Bryn, your rival, who takes the style that beats yours. Your choices save only when you press **Confirm**, and **Skip**
   or the X at the top right leaves at any time. **Replay intro** in the More menu plays the explanation again
   from its first line, without changing your choices or starter. You can change the battle type, theme and

@@ -233,16 +233,15 @@ public class IntroPageTest
 		rig.click(IntroPage.optionId(2));
 		assertEquals(WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
 			.preview());
+		rig.click(IntroPage.optionId(5));
+		assertEquals("picking an animation keeps the theme", WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
+			.preview());
 		assertEquals(1, written.size());
 		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals("look " + WindowLook.FIELD_JOURNAL, written.get(1));
+		assertEquals(Arrays.asList("turnBased true", "look " + WindowLook.FIELD_JOURNAL,
+			"animation " + WindowAnimation.SKETCH), written);
 		assertNull(rig.shell.introPage()
 			.preview());
-
-		rig.click(IntroPage.optionId(2));
-		assertEquals(2, written.size());
-		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals("animation " + WindowAnimation.SKETCH, written.get(2));
 	}
 
 	@Test
@@ -365,8 +364,7 @@ public class IntroPageTest
 				flow.openJar(rig.now);
 				break;
 			case BATTLE_TYPE:
-			case THEME:
-			case ANIMATION:
+			case LOOK:
 				flow.confirm(rig.now);
 				break;
 			case STARTER:
@@ -418,12 +416,12 @@ public class IntroPageTest
 			rig.pages.intro(cast);
 			introSize(client);
 			invite();
-			readTo(IntroScript.Kind.THEME);
+			readTo(IntroScript.Kind.LOOK);
 			String at = client[0] + "x" + client[1];
 			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowFit.scale(rig.width, rig.height));
 			Graphics2D g = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
 			WindowStyle.prepare(g);
-			List<String> labels = IntroChoices.labels(IntroScript.Kind.THEME);
+			List<String> labels = IntroChoices.lookLabels();
 			int step = WindowFonts.step(WindowFonts.BODY_UNITS, style.scale());
 			FontMetrics wanted = g.getFontMetrics(WindowFonts.ofStep(WindowFonts.Face.BOLD, step));
 			for (int i = 0; i < labels.size(); i++)

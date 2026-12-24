@@ -26,9 +26,9 @@ public class IntroScriptTest
 	{
 		List<IntroScript.Line> lines = script.lines(false);
 
-		assertEquals(19, lines.size());
+		assertEquals(18, lines.size());
 		assertEquals(1, lines.get(0).section());
-		assertEquals(6, lines.get(15).section());
+		assertEquals(6, lines.get(14).section());
 		int section = 0;
 		for (IntroScript.Line line : lines)
 		{
@@ -55,7 +55,7 @@ public class IntroScriptTest
 			.map(IntroScript.Line::text)
 			.collect(Collectors.toList());
 
-		assertEquals(14, words.size());
+		assertEquals(13, words.size());
 		assertEquals("Right, that's everything. Back to it, then.", words.get(words.size() - 1));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bronze jars")));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bryn")));

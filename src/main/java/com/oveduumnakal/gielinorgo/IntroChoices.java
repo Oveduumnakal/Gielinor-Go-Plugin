@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * What the intro asks the player to pick: the battle type, the window's look, how it opens and the first creature. It
@@ -35,39 +36,26 @@ final class IntroChoices
 	static final List<WindowAnimation> ANIMATIONS = Collections.unmodifiableList(
 		Arrays.asList(WindowAnimation.values()));
 
-	private static final List<String> BATTLE_LABELS = Arrays.asList("Automatic", "Turn based");
 	private static final List<String> BATTLE_TIPS = Arrays.asList("A battle is one click and plays itself",
 		"You choose each turn: Attack, Switch, Catch or Run");
-	private static final List<String> THEME_LABELS = Collections.unmodifiableList(THEMES.stream()
-		.map(WindowLook::toString)
-		.collect(Collectors.toList()));
-	private static final List<String> ANIMATION_LABELS = Collections.unmodifiableList(ANIMATIONS.stream()
-		.map(WindowAnimation::toString)
-		.collect(Collectors.toList()));
-	private static final List<String> ANIMATION_TIPS = Arrays.asList("The window fades in and out",
-		"The window, creatures and bubbles build up from shards", "The window is drawn line by line, then coloured");
-	private static final double BUTTON_WIDTH_UNITS = 170;
-	private static final double BUTTON_HEIGHT_UNITS = 30;
-	private static final double BUTTON_GAP_UNITS = 8;
+	private static final List<String> LOOK_LABELS = Collections.unmodifiableList(
+		Stream.concat(THEMES.stream(), ANIMATIONS.stream())
+			.map(Object::toString)
+			.collect(Collectors.toList()));
+	private static final List<String> ANIMATION_TIPS = Arrays.asList("It fades in and out",
+		"It builds up from shards, and so do creatures", "It is drawn line by line, then coloured");
+	private static final double BUTTON_WIDTH_UNITS = 150;
+	private static final double BUTTON_HEIGHT_UNITS = 28;
 	private static final String PICK = "Pick a card, then press Confirm.";
 
 	private IntroChoices()
 	{
 	}
 
-	/**
-	 * @param kind what the line asks for
-	 * @return the labels of the buttons it offers; none when it is not a battle type, a theme or an animation
-	 */
-	static List<String> labels(IntroScript.Kind kind)
+	/** @return the names on the look buttons: the themes, then the animations */
+	static List<String> lookLabels()
 	{
-		if (kind == IntroScript.Kind.BATTLE_TYPE)
-			return BATTLE_LABELS;
-
-		if (kind == IntroScript.Kind.ANIMATION)
-			return ANIMATION_LABELS;
-
-		return kind == IntroScript.Kind.THEME ? THEME_LABELS : Collections.emptyList();
+		return LOOK_LABELS;
 	}
 
 	/**
@@ -77,51 +65,72 @@ final class IntroChoices
 	 */
 	static String tip(IntroScript.Kind kind, int option)
 	{
-		if (kind == IntroScript.Kind.ANIMATION)
-			return ANIMATION_TIPS.get(option);
+		if (kind == IntroScript.Kind.BATTLE_TYPE)
+			return BATTLE_TIPS.get(option);
 
-		return kind == IntroScript.Kind.BATTLE_TYPE ? BATTLE_TIPS.get(option)
-			: "Look at the window in " + THEME_LABELS.get(option);
+		int animation = option - THEMES.size();
+		return animation < 0 ? "Look at the window in " + LOOK_LABELS.get(option) : ANIMATION_TIPS.get(animation);
 	}
 
 	/**
-	 * @param flow where the intro stands
-	 * @return the place of the button picked on this line, or -1
+	 * @param highlight the id of the hit the pointer or the keys are on, or null
+	 * @param picked the animation picked
+	 * @return the animation the example shows: the one under the pointer, or the one picked
 	 */
-	static int picked(IntroFlow flow)
+	static WindowAnimation lit(String highlight, WindowAnimation picked)
 	{
-		IntroScript.Kind kind = flow.line().kind();
-		if (kind == IntroScript.Kind.BATTLE_TYPE)
-			return flow.turnBased() ? 1 : 0;
+		for (int i = 0; i < ANIMATIONS.size(); i++)
+		{
+			if (IntroPage.optionId(THEMES.size() + i)
+				.equals(highlight))
+				return ANIMATIONS.get(i);
+		}
 
-		if (kind == IntroScript.Kind.ANIMATION)
-			return ANIMATIONS.indexOf(flow.animation());
-
-		return kind == IntroScript.Kind.THEME ? THEMES.indexOf(flow.theme()) : -1;
+		return picked;
 	}
 
 	/**
 	 * @param st the style
 	 * @param stage the room above the dialog box
-	 * @param count how many buttons
-	 * @return one box per button, stacked right of the host
+	 * @return one box per look button, in a column at the left: the themes under their heading, then the animations
+	 *     under theirs
 	 */
-	static List<Rectangle> options(WindowStyle st, Rectangle stage, int count)
+	static List<Rectangle> looks(WindowStyle st, Rectangle stage)
 	{
-		if (count <= 0)
-			return Collections.emptyList();
-
-		Rectangle room = IntroStage.right(stage);
-		int gap = st.px(BUTTON_GAP_UNITS);
-		int height = Math.max(1, Math.min(st.px(BUTTON_HEIGHT_UNITS), (room.height - (count - 1) * gap) / count));
-		int width = Math.min(room.width - gap, Math.max(st.px(BUTTON_WIDTH_UNITS), lookWidth(st)));
-		int x = room.x + (room.width - width) / 2;
-		int y = room.y + (room.height - count * height - (count - 1) * gap) / 2;
+		int count = LOOK_LABELS.size();
+		int gap = Math.max(2, st.metrics().pad / 3);
+		int head = smallLine(st);
+		int between = st.metrics().pad;
+		int rest = 2 * head + (count - 1) * gap + between + 2 * gap;
+		int height = Math.max(1, Math.min(st.px(BUTTON_HEIGHT_UNITS), (stage.height - rest) / count));
+		int width = Math.min(stage.width / 2, Math.max(st.px(BUTTON_WIDTH_UNITS), lookWidth(st)));
+		int y = stage.y + gap + Math.max(0, (stage.height - rest - count * height) / 2);
 		List<Rectangle> boxes = new ArrayList<>();
 		for (int i = 0; i < count; i++)
-			boxes.add(new Rectangle(x, y + i * (height + gap), width, height));
+		{
+			if (i == 0)
+				y += head;
+			else if (i == THEMES.size())
+				y += head + between;
+
+			boxes.add(new Rectangle(stage.x + st.metrics().pad, y, width, height));
+			y += height + gap;
+		}
 
 		return boxes;
+	}
+
+	/**
+	 * @param st the style
+	 * @param stage the room above the dialog box
+	 * @return the room right of the look buttons, where the example and the words under it go
+	 */
+	static Rectangle lookRoom(WindowStyle st, Rectangle stage)
+	{
+		Rectangle button = looks(st, stage).get(0);
+		int left = button.x + button.width + st.metrics().pad;
+		return new Rectangle(left, stage.y, Math.max(0, stage.x + stage.width - st.metrics().pad / 2 - left),
+			stage.height);
 	}
 
 	/** @return the width that holds every look's name at the size of the speech text, so all of them share one size */
@@ -129,7 +138,7 @@ final class IntroChoices
 	{
 		FontMetrics fm = IntroPage.metrics(st.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS));
 		int widest = 0;
-		for (String label : THEME_LABELS)
+		for (String label : LOOK_LABELS)
 			widest = Math.max(widest, fm.stringWidth(label));
 
 		return widest + 2 * st.metrics().chipSlant + st.metrics().pad;
@@ -170,26 +179,45 @@ final class IntroChoices
 	}
 
 	/**
-	 * Paints the battle type or look buttons, the picked one standing out.
+	 * Paints the theme and animation buttons, the picked ones standing out, and the example beside them.
 	 *
 	 * @param g the graphics
 	 * @param ctx what the frame needs
 	 * @param stage the room above the dialog box
 	 * @param flow where the intro stands
+	 * @param demo the example
+	 * @param text draws the words
 	 */
-	static void paintOptions(Graphics2D g, PageContext ctx, Rectangle stage, IntroFlow flow)
+	static void paintLooks(Graphics2D g, PageContext ctx, Rectangle stage, IntroFlow flow, LookDemo demo,
+		PageText text)
 	{
 		WindowStyle st = ctx.style;
-		List<String> labels = labels(flow.line().kind());
-		List<Rectangle> boxes = options(st, stage, labels.size());
+		Font small = st.font(WindowFonts.Face.SMALL, SMALL_UNITS);
+		int line = smallLine(st);
+		List<Rectangle> boxes = looks(st, stage);
+		int animation = THEMES.size() + ANIMATIONS.indexOf(flow.animation());
 		for (int i = 0; i < boxes.size(); i++)
 		{
+			Rectangle at = boxes.get(i);
+			if (i == 0 || i == THEMES.size())
+				text.draw(g, i == 0 ? "Theme" : "Animation", new Rectangle(at.x, at.y - line, at.width, line), small,
+					ThemeColor.SUBTEXT, PageText.Align.LEFT);
+
 			String id = IntroPage.optionId(i);
-			Rectangle2D box = rect(boxes.get(i));
-			st.button(g, box, labels.get(i), picked(flow) == i, false, ctx.buttonHover(id), ctx.buttonPress(id));
+			Rectangle2D box = rect(at);
+			boolean picked = i == animation || i == THEMES.indexOf(flow.theme());
+			st.button(g, box, LOOK_LABELS.get(i), picked, false, ctx.buttonHover(id), ctx.buttonPress(id));
 			if (ctx.focused && id.equals(ctx.highlight))
 				st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, box));
 		}
+
+		WindowAnimation shown = lit(ctx.highlight, flow.animation());
+		Rectangle room = lookRoom(st, stage);
+		int words = line + st.metrics().pad / 2;
+		demo.paint(g, ctx, new Rectangle(room.x, room.y, room.width, Math.max(0, room.height - words)), shown);
+		text.draw(g, ANIMATION_TIPS.get(ANIMATIONS.indexOf(shown)),
+			new Rectangle(room.x, room.y + room.height - words, room.width, line), small, ThemeColor.SUBTEXT,
+			PageText.Align.CENTER);
 	}
 
 	/**

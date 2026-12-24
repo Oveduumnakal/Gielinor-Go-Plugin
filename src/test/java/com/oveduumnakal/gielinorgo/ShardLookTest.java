@@ -10,6 +10,7 @@ import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -472,11 +473,10 @@ public class ShardLookTest
 	}
 
 	@Test
-	public void theIntroOffersEveryTheme()
+	public void theIntroOffersEveryThemeAndEveryAnimation()
 	{
-		assertEquals(WindowLook.values().length, IntroChoices.THEMES.size());
-		assertEquals(IntroChoices.THEMES.size(), IntroChoices.labels(IntroScript.Kind.THEME).size());
-		assertTrue(IntroChoices.THEMES.contains(WindowLook.GLASS_SILVER));
+		assertEquals(Arrays.asList("RuneLite dark", "Glass silver", "Field journal", "Smooth", "Shard", "Sketch"),
+			IntroChoices.lookLabels());
 	}
 
 	/** A page that paints nothing at all, to tell an empty page from a painted one. */

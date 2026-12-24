@@ -14,6 +14,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -215,6 +216,7 @@ final class IntroPage
 	private final IntroFlow flow;
 	private final Cast cast;
 	private final IntroStage stage;
+	private final LookDemo lookDemo = new LookDemo();
 	private CreatureView mine;
 	private long leavingMs = -1;
 	private long demoMs = -1;
@@ -367,11 +369,11 @@ final class IntroPage
 	private void choose(int option)
 	{
 		flow.chooseTurnBased(option == 1);
-		if (option >= 0 && option < IntroChoices.THEMES.size())
+		int animation = option - IntroChoices.THEMES.size();
+		if (option >= 0 && animation < 0)
 			flow.chooseTheme(IntroChoices.THEMES.get(option));
-
-		if (option >= 0 && option < IntroChoices.ANIMATIONS.size())
-			flow.chooseAnimation(IntroChoices.ANIMATIONS.get(option));
+		else if (animation >= 0 && animation < IntroChoices.ANIMATIONS.size())
+			flow.chooseAnimation(IntroChoices.ANIMATIONS.get(animation));
 	}
 
 	/**
@@ -396,10 +398,12 @@ final class IntroPage
 		IntroScript.Kind written = flow.confirm(nowMs);
 		if (written == IntroScript.Kind.BATTLE_TYPE)
 			cast.writeBattleType(flow.turnBased());
-		else if (written == IntroScript.Kind.THEME)
+
+		if (written == IntroScript.Kind.LOOK)
+		{
 			cast.writeLook(flow.theme());
-		else if (written == IntroScript.Kind.ANIMATION)
 			cast.writeAnimation(flow.animation());
+		}
 
 		return written == null ? IntroFlow.Step.NOTHING : IntroFlow.Step.MOVED;
 	}
@@ -407,7 +411,7 @@ final class IntroPage
 	/** @return the look to show the window in while one is being picked, else null */
 	WindowTheme preview()
 	{
-		return flow.line().kind() == IntroScript.Kind.THEME ? WindowTheme.of(flow.theme()) : null;
+		return flow.line().kind() == IntroScript.Kind.LOOK ? WindowTheme.of(flow.theme()) : null;
 	}
 
 	/**
@@ -543,7 +547,7 @@ final class IntroPage
 				"Open the jar"));
 
 		List<Rectangle> options = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemoPainter.tabs(st, parts.stage)
-			: IntroChoices.options(st, parts.stage, IntroChoices.labels(kind).size());
+			: kind == IntroScript.Kind.LOOK ? IntroChoices.looks(st, parts.stage) : Collections.emptyList();
 		for (int i = 0; i < options.size(); i++)
 			hits.add(new Hit(optionId(i), Hit.Kind.BUTTON, options.get(i), order++, true,
 				IntroChoices.tip(kind, i)));
@@ -575,8 +579,8 @@ final class IntroPage
 	private boolean choosing()
 	{
 		IntroScript.Kind kind = flow.line().kind();
-		return kind == IntroScript.Kind.BATTLE_TYPE || kind == IntroScript.Kind.THEME
-			|| kind == IntroScript.Kind.ANIMATION || kind == IntroScript.Kind.STARTER;
+		return kind == IntroScript.Kind.BATTLE_TYPE || kind == IntroScript.Kind.LOOK
+			|| kind == IntroScript.Kind.STARTER;
 	}
 
 	/**
@@ -680,6 +684,10 @@ final class IntroPage
 		{
 			BattleDemoPainter.paint(g, ctx, room, flow, ctx.now - demoMs, cast, pictures, text);
 		}
+		else if (kind == IntroScript.Kind.LOOK)
+		{
+			IntroChoices.paintLooks(g, ctx, room, flow, lookDemo, text);
+		}
 		else if (kind == IntroScript.Kind.STARTER)
 		{
 			if (panel != null)
@@ -709,8 +717,6 @@ final class IntroPage
 		else
 		{
 			stage.paint(g, ctx, room, text);
-			if (!IntroChoices.labels(kind).isEmpty())
-				IntroChoices.paintOptions(g, ctx, room, flow);
 		}
 	}
 
