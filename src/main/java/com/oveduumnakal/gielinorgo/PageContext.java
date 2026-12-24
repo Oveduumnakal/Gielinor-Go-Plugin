@@ -65,6 +65,20 @@ final class PageContext
 		return now - highlightedAt;
 	}
 
+	/**
+	 * Gives the same facts for a part that is painted into a picture of its own.
+	 *
+	 * @param other the style to paint that part in
+	 * @return these facts with that style
+	 */
+	PageContext in(WindowStyle other)
+	{
+		return new PageContext(other, mode, now, snapshot, body, highlight, focused, pressed).pointer(pointer)
+			.highlightedAt(highlightedAt)
+			.keyed(keyed)
+			.eased(eases);
+	}
+
 	/** Whether the keys, not the pointer, put the highlight where it is. */
 	private boolean keyed;
 

@@ -24,6 +24,14 @@ public class IntroFlowTest
 		return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, WindowAnimation.SHARD, 0L);
 	}
 
+	/** The intro with the look confirmed, on the first line that is only said. */
+	private IntroFlow talking(long nowMs)
+	{
+		IntroFlow flow = flow(false);
+		assertEquals(IntroScript.Kind.LOOK, flow.confirm(nowMs));
+		return flow;
+	}
+
 	/** Reads on until the line asks for something, and returns what it asks for. */
 	private static IntroScript.Kind readOn(IntroFlow flow)
 	{
@@ -40,7 +48,7 @@ public class IntroFlowTest
 	@Test
 	public void theTypewriterShowsFortyCharactersASecondAndAClickShowsTheRest()
 	{
-		IntroFlow flow = flow(false);
+		IntroFlow flow = talking(0L);
 
 		assertEquals(0, flow.shownChars(0L, true));
 		assertEquals(20, flow.shownChars(500L, true));
@@ -55,7 +63,7 @@ public class IntroFlowTest
 	@Test
 	public void withoutTheTypewriterAWholeLineShowsAtOnce()
 	{
-		IntroFlow flow = flow(false);
+		IntroFlow flow = talking(0L);
 
 		assertTrue(flow.typed(0L, false));
 		assertEquals(IntroFlow.Step.MOVED, flow.advance(0L, false));
@@ -67,7 +75,7 @@ public class IntroFlowTest
 		IntroFlow flow = flow(false);
 		assertEquals(IntroFlow.Step.NOTHING, flow.back(0L));
 		String first = flow.line().text();
-		flow.advance(0L, false);
+		flow.confirm(0L);
 
 		assertEquals(IntroFlow.Step.MOVED, flow.back(0L));
 		assertEquals(first, flow.line().text());
@@ -76,7 +84,7 @@ public class IntroFlowTest
 	@Test
 	public void theJarLineWaitsForTheJar()
 	{
-		IntroFlow flow = flow(false);
+		IntroFlow flow = talking(0L);
 		assertEquals(IntroFlow.Step.NOTHING, flow.openJar(0L));
 		flow.advance(0L, false);
 
@@ -101,7 +109,7 @@ public class IntroFlowTest
 	@Test
 	public void theWordsWaitForTheManToGetOutOfTheJarAndHaveHisSay()
 	{
-		IntroFlow flow = flow(false);
+		IntroFlow flow = talking(0L);
 		flow.advance(0L, false);
 		flow.openJar(5_000L);
 		long starts = 5_000L + IntroStage.SHAKE_MS + IntroStage.POP_MS + IntroFlow.REPLY_MS;
@@ -131,25 +139,26 @@ public class IntroFlowTest
 	public void aChoiceWaitsForConfirmAndIsHandedBackThen()
 	{
 		IntroFlow flow = flow(false);
-		assertEquals(IntroScript.Kind.BATTLE_TYPE, readOn(flow));
+		assertEquals("the look comes before anything is said", IntroScript.Kind.LOOK, readOn(flow));
 		assertEquals(IntroFlow.Step.NOTHING, flow.advance(LATER, false));
 
-		assertFalse("the setting in use is preselected", flow.turnBased());
-		flow.chooseTheme(WindowLook.GLASS_SILVER);
-		assertEquals("only the choice on screen can be made", WindowLook.RUNELITE_DARK, flow.theme());
+		assertEquals("the setting in use is preselected", WindowAnimation.SHARD, flow.animation());
 		flow.chooseTurnBased(true);
+		assertFalse("only the choice on screen can be made", flow.turnBased());
+		flow.chooseTheme(WindowLook.GLASS_SILVER);
+		flow.chooseAnimation(WindowAnimation.SKETCH);
+		assertEquals(IntroScript.Kind.LOOK, flow.confirm(LATER));
+		assertEquals(WindowLook.GLASS_SILVER, flow.theme());
+		assertEquals(WindowAnimation.SKETCH, flow.animation());
+		assertNull("nothing to confirm on a plain line", flow.confirm(LATER));
 
+		assertEquals(IntroScript.Kind.BATTLE_TYPE, readOn(flow));
+		assertFalse("the setting in use is preselected", flow.turnBased());
+		flow.chooseTheme(WindowLook.RUNELITE_DARK);
+		assertEquals("the look is settled", WindowLook.GLASS_SILVER, flow.theme());
+		flow.chooseTurnBased(true);
 		assertEquals(IntroScript.Kind.BATTLE_TYPE, flow.confirm(LATER));
 		assertTrue(flow.turnBased());
-		assertEquals(IntroScript.Kind.THEME, flow.line().kind());
-		flow.chooseTheme(WindowLook.GLASS_SILVER);
-		assertEquals(IntroScript.Kind.THEME, flow.confirm(LATER));
-		assertEquals(WindowLook.GLASS_SILVER, flow.theme());
-		assertEquals(IntroScript.Kind.ANIMATION, flow.line().kind());
-		assertEquals("the setting in use is preselected", WindowAnimation.SHARD, flow.animation());
-		flow.chooseAnimation(WindowAnimation.SKETCH);
-		assertEquals(IntroScript.Kind.ANIMATION, flow.confirm(LATER));
-		assertEquals(WindowAnimation.SKETCH, flow.animation());
 		assertNull("nothing to confirm on a plain line", flow.confirm(LATER));
 	}
 

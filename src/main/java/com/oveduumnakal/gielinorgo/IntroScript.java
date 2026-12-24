@@ -88,10 +88,8 @@ final class IntroScript
 		OPEN_JAR,
 		/** Pick how battles are played and confirm. */
 		BATTLE_TYPE,
-		/** Pick the window's look and confirm. */
-		THEME,
-		/** Pick how the window opens and confirm. */
-		ANIMATION,
+		/** Pick the window's theme and how it opens, and confirm. */
+		LOOK,
 		/** Pick the first creature. */
 		STARTER
 	}
@@ -282,7 +280,7 @@ final class IntroScript
 				replay.add(line);
 		}
 
-		for (Kind kind : new Kind[] {Kind.BATTLE_TYPE, Kind.THEME, Kind.ANIMATION, Kind.STARTER})
+		for (Kind kind : new Kind[] {Kind.BATTLE_TYPE, Kind.LOOK, Kind.STARTER})
 		{
 			if (data.lines.stream()
 				.filter(line -> line.kind() == kind)

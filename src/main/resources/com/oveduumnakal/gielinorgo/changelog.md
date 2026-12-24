@@ -12,9 +12,9 @@ A Creature Log, daily tasks and daily events give you goals.
 
 ### Getting started
 
-- **First-run intro.** The jar on the game screen rings until you open it. The Wise Old Man then explains the basics,
-  and you pick how battles play, your theme, your animation and your first creature. **Replay intro** is in the More
-  menu. (#473, #525, #795)
+- **First-run intro.** The jar on the game screen rings until you open it. You pick a theme and an animation
+  first, and the rest of the intro plays in them. The Wise Old Man then explains the basics, and you pick how battles
+  play and your first creature. **Replay intro** is in the More menu. (#473, #525, #795, #797)
 - **Five starters.** Imp, Gnome Archer, Wizard, Bat or Frog, one for each combat style. Nothing counts until you pick
   one. (#83, #476)
 - **Start over.** It is in the More menu and asks first; your old save is kept aside. (#84)

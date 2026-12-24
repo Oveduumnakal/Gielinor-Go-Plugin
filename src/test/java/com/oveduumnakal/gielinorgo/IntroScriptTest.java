@@ -22,13 +22,13 @@ public class IntroScriptTest
 	private final IntroScript script = IntroScript.load(gson);
 
 	@Test
-	public void theFirstRunSaysNineteenLinesInSixSections()
+	public void theFirstRunSaysEighteenLinesInSixSections()
 	{
 		List<IntroScript.Line> lines = script.lines(false);
 
-		assertEquals(19, lines.size());
+		assertEquals(18, lines.size());
 		assertEquals(1, lines.get(0).section());
-		assertEquals(6, lines.get(15).section());
+		assertEquals(6, lines.get(14).section());
 		int section = 0;
 		for (IntroScript.Line line : lines)
 		{
@@ -36,15 +36,26 @@ public class IntroScriptTest
 			section = line.section();
 		}
 
-		assertEquals(1, lines.get(2)
-			.remarks()
-			.size());
 		assertEquals(1, lines.get(3)
 			.remarks()
 			.size());
-		assertEquals(IntroScript.Picture.JAR_SHUT, lines.get(3).picture());
+		assertEquals(1, lines.get(4)
+			.remarks()
+			.size());
+		assertEquals(IntroScript.Picture.JAR_SHUT, lines.get(4).picture());
 		assertTrue("the Man never takes a line of his own",
 			lines.stream().allMatch(line -> line.speaker() == IntroScript.Speaker.WOM));
+	}
+
+	@Test
+	public void theLookIsPickedBeforeAnythingElseInAReplayToo()
+	{
+		assertEquals(IntroScript.Kind.LOOK, script.lines(false)
+			.get(0)
+			.kind());
+		assertEquals(IntroScript.Kind.LOOK, script.lines(true)
+			.get(0)
+			.kind());
 	}
 
 	@Test
@@ -55,7 +66,7 @@ public class IntroScriptTest
 			.map(IntroScript.Line::text)
 			.collect(Collectors.toList());
 
-		assertEquals(14, words.size());
+		assertEquals(13, words.size());
 		assertEquals("Right, that's everything. Back to it, then.", words.get(words.size() - 1));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bronze jars")));
 		assertFalse(words.stream().anyMatch(line -> line.contains("Bryn")));
@@ -81,7 +92,7 @@ public class IntroScriptTest
 		assertEquals(1.25, CombatType.STRONG, 0.0);
 		assertEquals(0.8, CombatType.WEAK, 0.0);
 		assertTrue(script.lines(false)
-			.get(9)
+			.get(10)
 			.text()
 			.contains("25% harder and a losing one hits 20% softer"));
 	}

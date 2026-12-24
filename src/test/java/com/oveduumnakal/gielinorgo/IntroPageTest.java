@@ -20,6 +20,7 @@ import java.util.List;
 import com.google.gson.Gson;
 import org.junit.Test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -128,6 +129,11 @@ public class IntroPageTest
 	private void readTo(IntroScript.Kind wanted)
 	{
 		rig.click(WindowPages.ID_INTRO_HEAR);
+		readOnTo(wanted);
+	}
+
+	private void readOnTo(IntroScript.Kind wanted)
+	{
 		while (kind() != wanted)
 		{
 			if (kind() == IntroScript.Kind.OPEN_JAR)
@@ -223,26 +229,74 @@ public class IntroPageTest
 	public void aChoiceIsWrittenOnlyOnConfirmAndTheLookIsShownBeforeThat()
 	{
 		invite();
-		readTo(IntroScript.Kind.BATTLE_TYPE);
-
-		rig.click(IntroPage.optionId(1));
-		assertEquals(Collections.emptyList(), written);
-		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals(Collections.singletonList("turnBased true"), written);
+		rig.click(WindowPages.ID_INTRO_HEAR);
 
 		rig.click(IntroPage.optionId(2));
 		assertEquals(WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
 			.preview());
-		assertEquals(1, written.size());
+		rig.click(IntroPage.optionId(5));
+		assertEquals("picking an animation keeps the theme", WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
+			.preview());
+		assertEquals(Collections.emptyList(), written);
 		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals("look " + WindowLook.FIELD_JOURNAL, written.get(1));
+		List<String> look = Arrays.asList("look " + WindowLook.FIELD_JOURNAL, "animation " + WindowAnimation.SKETCH);
+		assertEquals(look, written);
 		assertNull(rig.shell.introPage()
 			.preview());
 
-		rig.click(IntroPage.optionId(2));
-		assertEquals(2, written.size());
+		readOnTo(IntroScript.Kind.BATTLE_TYPE);
+		rig.click(IntroPage.optionId(1));
+		assertEquals(look, written);
 		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals("animation " + WindowAnimation.SKETCH, written.get(2));
+		assertEquals("turnBased true", written.get(2));
+	}
+
+	private int[] stage()
+	{
+		BufferedImage image = rig.paint();
+		WindowLayout layout = WindowLayout.bare(rig.width, rig.height);
+		Rectangle at = IntroPage.parts(WindowStyle.of(rig.theme, layout.scale), layout.body).stage;
+		return image.getRGB(at.x, at.y, at.width, at.height, null, 0, at.width);
+	}
+
+	@Test
+	public void afterTheLookIsConfirmedEachNewSceneComesInTheAnimationPicked()
+	{
+		for (WindowAnimation how : new WindowAnimation[] {WindowAnimation.SHARD, WindowAnimation.SKETCH})
+		{
+			rig.motion = MotionMode.FULL;
+			rig.animation = how;
+			invite();
+			rig.click(WindowPages.ID_INTRO_HEAR);
+			rig.now += 60_000;
+			rig.paint();
+			rig.click(IntroPage.ID_CONFIRM);
+			int[] early = stage();
+			rig.now += how.slowestMs();
+			int[] whole = stage();
+			assertFalse(how + " builds the first scene", Arrays.equals(early, whole));
+
+			rig.now += 60_000;
+			rig.click(IntroPage.ID_NEXT);
+			early = stage();
+			rig.now += how.slowestMs();
+			assertFalse(how + " builds the next scene too", Arrays.equals(early, stage()));
+			rig.shell.forgetIntro();
+			rig.shell.close(rig.now, ShellMotion.Phase.COMBAT_CLOSE);
+		}
+	}
+
+	@Test
+	public void withoutWindowAnimationsEverySceneIsWholeAtOnce()
+	{
+		rig.motion = MotionMode.OFF;
+		rig.animation = WindowAnimation.SKETCH;
+		invite();
+		rig.click(WindowPages.ID_INTRO_HEAR);
+		rig.click(IntroPage.ID_CONFIRM);
+		int[] early = stage();
+		rig.now += 60_000;
+		assertArrayEquals(early, stage());
 	}
 
 	@Test
@@ -266,8 +320,22 @@ public class IntroPageTest
 	@Test
 	public void theCreatureTurnsWhiteAndShrinksAwayBeforeTheWindowCloses()
 	{
+		sendOff();
+	}
+
+	@Test
+	public void theCreatureGoesInTheAnimationPickedBeforeTheWindowCloses()
+	{
+		rig.animation = WindowAnimation.SKETCH;
+		sendOff();
+	}
+
+	private void sendOff()
+	{
 		invite();
 		rig.motion = MotionMode.FULL;
+		rig.now += 60_000;
+		rig.paint();
 		rig.click(WindowPages.ID_INTRO_HEAR);
 		rig.click(IntroPage.ID_SKIP);
 		rig.click(IntroPage.cardId(1));
@@ -305,7 +373,7 @@ public class IntroPageTest
 		rig.shell.openIntro(true, cast, rig.now);
 		rig.paint();
 		String first = words();
-		rig.click(IntroPage.ID_NEXT);
+		rig.click(IntroPage.ID_CONFIRM);
 		key(KeyEvent.VK_ESCAPE);
 
 		rig.shell.openIntro(true, cast, rig.now);
@@ -365,8 +433,7 @@ public class IntroPageTest
 				flow.openJar(rig.now);
 				break;
 			case BATTLE_TYPE:
-			case THEME:
-			case ANIMATION:
+			case LOOK:
 				flow.confirm(rig.now);
 				break;
 			case STARTER:
@@ -418,12 +485,12 @@ public class IntroPageTest
 			rig.pages.intro(cast);
 			introSize(client);
 			invite();
-			readTo(IntroScript.Kind.THEME);
+			readTo(IntroScript.Kind.LOOK);
 			String at = client[0] + "x" + client[1];
 			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowFit.scale(rig.width, rig.height));
 			Graphics2D g = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
 			WindowStyle.prepare(g);
-			List<String> labels = IntroChoices.labels(IntroScript.Kind.THEME);
+			List<String> labels = IntroChoices.lookLabels();
 			int step = WindowFonts.step(WindowFonts.BODY_UNITS, style.scale());
 			FontMetrics wanted = g.getFontMetrics(WindowFonts.ofStep(WindowFonts.Face.BOLD, step));
 			for (int i = 0; i < labels.size(); i++)
@@ -525,11 +592,12 @@ public class IntroPageTest
 	{
 		invite();
 		rig.click(WindowPages.ID_INTRO_HEAR);
+		rig.click(IntroPage.ID_CONFIRM);
 		String first = words();
 
 		rig.click(IntroPage.ID_NEXT);
 		String second = words();
-		key(KeyEvent.VK_SPACE);
+		rig.click(IntroPage.ID_JAR);
 		String third = words();
 		key(KeyEvent.VK_BACK_SPACE);
 
@@ -583,7 +651,7 @@ public class IntroPageTest
 	{
 		invite();
 		rig.click(WindowPages.ID_INTRO_HEAR);
-		rig.click(IntroPage.ID_NEXT);
+		rig.click(IntroPage.ID_CONFIRM);
 		String left = words();
 
 		key(KeyEvent.VK_ESCAPE);
@@ -612,7 +680,8 @@ public class IntroPageTest
 		invite();
 		rig.click(WindowPages.ID_INTRO_HEAR);
 		String first = words();
-		rig.click(IntroPage.ID_NEXT);
+		rig.click(IntroPage.ID_CONFIRM);
+		assertNotEquals(first, words());
 
 		rig.shell.forgetIntro();
 		rig.paint();

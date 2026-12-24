@@ -239,7 +239,7 @@ final class IntroFlow
 	 */
 	void chooseTheme(WindowLook chosen)
 	{
-		if (line().kind() == IntroScript.Kind.THEME)
+		if (line().kind() == IntroScript.Kind.LOOK)
 			theme = chosen;
 	}
 
@@ -250,7 +250,7 @@ final class IntroFlow
 	 */
 	void chooseAnimation(WindowAnimation chosen)
 	{
-		if (line().kind() == IntroScript.Kind.ANIMATION)
+		if (line().kind() == IntroScript.Kind.LOOK)
 			animation = chosen;
 	}
 
@@ -296,8 +296,7 @@ final class IntroFlow
 	IntroScript.Kind confirm(long nowMs)
 	{
 		IntroScript.Kind kind = line().kind();
-		if (kind != IntroScript.Kind.BATTLE_TYPE && kind != IntroScript.Kind.THEME
-			&& kind != IntroScript.Kind.ANIMATION)
+		if (kind != IntroScript.Kind.BATTLE_TYPE && kind != IntroScript.Kind.LOOK)
 			return null;
 
 		next(nowMs);
