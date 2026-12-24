@@ -12,6 +12,7 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.EnumMap;
 import java.util.List;
@@ -53,6 +54,8 @@ final class IntroStage
 	private static final double FLASH_ALPHA = 0.9;
 	private static final String CLICK_JAR = "Click the jar";
 
+	private final UiReveal manReveal = new UiReveal();
+	private final UiReveal creatureReveal = new UiReveal();
 	private final IntroFlow flow;
 	private final IntroPage.Cast cast;
 	private final Map<IntroScript.Speaker, Long> entered = new EnumMap<>(IntroScript.Speaker.class);
@@ -201,7 +204,18 @@ final class IntroStage
 	}
 
 	/**
-	 * Draws the host with the player's creature beside them, which turns white and shrinks away as the intro ends.
+	 * @param ctx what the frame needs
+	 * @return whether a new scene builds up as the window does, in place of its speakers and pictures fading in
+	 */
+	static boolean builds(PageContext ctx)
+	{
+		return ctx.mode.moves() && ctx.style.animation()
+			.builds();
+	}
+
+	/**
+	 * Draws the host with the player's creature beside them, which turns white and shrinks away as the intro ends, or
+	 * goes the way the window closes in Shard and Sketch.
 	 *
 	 * @param g the graphics
 	 * @param ctx what the frame needs
@@ -224,6 +238,14 @@ final class IntroStage
 		if (gone <= 0.0)
 		{
 			CrispImages.draw(g, creature, spot.x, spot.y, spot.side);
+			return;
+		}
+
+		if (ctx.style.animation().builds())
+		{
+			Rectangle2D area = new Rectangle2D.Double(spot.x, spot.y, spot.side, spot.side);
+			creatureReveal.paint(g, ctx.style, area, new Point2D.Double(area.getCenterX(), floor), 1.0 - gone,
+				(layer, style) -> PortraitFrame.scaled(layer, creature, spot.x, spot.y, spot.side));
 			return;
 		}
 
@@ -270,7 +292,7 @@ final class IntroStage
 			return;
 
 		Spot spot = spot(standing, room, floor, ctx.now);
-		long fade = ctx.mode.fadeMs(ENTER_MS);
+		long fade = builds(ctx) ? 0 : ctx.mode.fadeMs(ENTER_MS);
 		long since = entered.computeIfAbsent(who, unseen -> ctx.now);
 		double shown = fade <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (ctx.now - since) / (double) fade));
 		Composite saved = PageContext.fade(g, shown);
@@ -334,7 +356,10 @@ final class IntroStage
 		text.draw(g, CLICK_JAR, words, small, ThemeColor.ACCENT, PageText.Align.CENTER);
 	}
 
-	/** The jar beside the Man: it shakes and flashes, he grows out of it, and he shrinks back in after his words. */
+	/**
+	 * The jar beside the Man: it shakes and flashes, he comes out of it, and he goes back in after his words. He grows
+	 * and shrinks in Smooth, and builds up and comes apart as the window does in Shard and Sketch.
+	 */
 	private void jar(Graphics2D g, PageContext ctx, Rectangle stage, PageText text)
 	{
 		if (jarMs < 0)
@@ -427,6 +452,15 @@ final class IntroStage
 		IntroScript.Emote emote = said < 0 ? IntroScript.Emote.NONE : remark(said).emote();
 		BufferedImage image = picture(ctx, IntroScript.Speaker.MAN, standing, emote,
 			remarksStart(ctx) + Math.max(0, said) * REMARK_MS);
+		if (out < 1.0 && ctx.style.animation().builds())
+		{
+			Rectangle2D area = new Rectangle2D.Double(spot.x, spot.y, spot.side, spot.side);
+			manReveal.paint(g, ctx.style, area, new Point2D.Double(jar.getCenterX(), jar.y + jar.height / 4.0), out,
+				(layer, style) -> PortraitFrame.scaled(layer, image, spot.x, spot.y, spot.side));
+			return new Point2D.Double(area.getCenterX(),
+				spot.y + standing.shape().y / (double) image.getHeight() * spot.side);
+		}
+
 		double eased = out >= 1.0 ? 1.0 : Easing.OUT_CUBIC.apply(out);
 		double side = spot.side * eased;
 		double mouthX = jar.getCenterX();

@@ -1,6 +1,7 @@
 {
 "lines":[
-{"section":1,"speaker":"WOM","emote":"WAVE","text":"Ah, there you are! I'm the Wise Old Man, and yes, I'm that one. The business with the bank was all a misunderstanding."},
+{"section":1,"speaker":"WOM","kind":"LOOK","text":"Ah, you're early! Before we start: what colour shall we paint the place, and how should things open?"},
+{"section":1,"speaker":"WOM","emote":"WAVE","text":"Much better! I'm the Wise Old Man, and yes, I'm that one. The business with the bank was all a misunderstanding."},
 {"section":1,"speaker":"WOM","emote":"BOW","kind":"OPEN_JAR","picture":"JAR_WAIT","text":"Every monster in Gielinor can be caught in a jar, as long as it's the right jar. Go on, give this one a tap."},
 {"section":2,"speaker":"WOM","emote":"CHEER","picture":"JAR_OPEN","remarks":[{"emote":"SHRUG","text":"How did I get here?"}],"text":"Behold, a perfectly ordinary Man I caught just outside Lumbridge. Anything you catch can join your team, just like him."},
 {"section":2,"speaker":"WOM","emote":"YES","picture":"JAR_SHUT","remarks":[{"emote":"PANIC","text":"No, wait, I had plans!"}],"text":"Don't mind him, he loves it in there really. They all do, once they settle in."},
@@ -12,8 +13,7 @@
 {"section":4,"speaker":"WOM","emote":"SHRUG","picture":"STYLES","text":"A winning style hits 25% harder and a losing one hits 20% softer."},
 {"section":4,"speaker":"WOM","emote":"LAUGH","picture":"STYLES","text":"Yes, I know it looks like a pentagram. Hopefully that doesn't bring any bad luck!"},
 {"section":5,"speaker":"WOM","kind":"BATTLE_TYPE","text":"Now, how do you like your battles? Automatic, or turn based?"},
-{"section":5,"speaker":"WOM","kind":"LOOK","text":"And now for the really important part: what colour shall we paint the place, and how should it open?"},
-{"section":5,"speaker":"WOM","text":"You can change any of these later in the plugin settings, so don't agonise. I change my mind about most things twice before lunch."},
+{"section":5,"speaker":"WOM","text":"You can change that, the colours and the rest later in the plugin settings, so don't agonise. I change my mind about most things twice before lunch."},
 {"section":6,"speaker":"WOM","kind":"STARTER","replay":false,"text":"Now choose your first creature. Pick a card to see what it grows into, but do be quick, as I have a nap booked."},
 {"section":6,"speaker":"WOM","emote":"CLAP","picture":"RIVAL","replay":false,"text":"Splendid choice! This is Bryn, your rival, who took the one that beats yours. Cheeky! You can fight her now and then from the battle screen."},
 {"section":6,"speaker":"WOM","emote":"WAVE","picture":"MINE","replay":false,"text":"Off you go, then. Your creature grows from XP in any skill, so train whatever you like."},

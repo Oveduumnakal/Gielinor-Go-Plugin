@@ -10,6 +10,7 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.Rectangle;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -217,6 +218,9 @@ final class IntroPage
 	private final Cast cast;
 	private final IntroStage stage;
 	private final LookDemo lookDemo = new LookDemo();
+	private final UiReveal sceneReveal = new UiReveal();
+	private Object scene;
+	private long sceneMs;
 	private CreatureView mine;
 	private long leavingMs = -1;
 	private long demoMs = -1;
@@ -661,7 +665,48 @@ final class IntroPage
 		}
 	}
 
+	/** @return what the stage shows, the same for lines that go on with one scene */
+	private Object scene()
+	{
+		IntroScript.Line line = flow.line();
+		if (line.kind() != IntroScript.Kind.TALK && line.kind() != IntroScript.Kind.OPEN_JAR)
+			return line.kind();
+
+		boolean jar = line.picture() == IntroScript.Picture.JAR_WAIT || line.picture() == IntroScript.Picture.JAR_OPEN;
+		return jar ? IntroScript.Picture.JAR_SHUT : line.picture();
+	}
+
+	/**
+	 * @return how far the scene has come on, from 0 to 1. A new scene builds up as the window does in Shard and Sketch;
+	 *     the first one comes with the window, and in Smooth the speakers fade in on their own
+	 */
+	private double arrived(PageContext ctx, Rectangle room)
+	{
+		Object now = scene();
+		if (!now.equals(scene))
+		{
+			sceneMs = scene == null ? Long.MIN_VALUE / 2 : ctx.now;
+			scene = now;
+		}
+
+		if (!IntroStage.builds(ctx))
+			return 1.0;
+
+		WindowAnimation how = ctx.style.animation();
+		return Math.min(1.0, UiReveal.HEAD_START + (ctx.now - sceneMs)
+			/ (double) how.buildMs(room.width, room.height, ctx.style.scale()));
+	}
+
 	private void stage(Graphics2D g, PageContext ctx, Rectangle room, PanelState panel, PortraitCache pictures,
+		PageText text)
+	{
+		IntroStage.backdrop(g, ctx.style, room);
+		Point2D floor = new Point2D.Double(room.getCenterX(), IntroStage.floor(room));
+		sceneReveal.paint(g, ctx.style, rect(room), floor, arrived(ctx, room),
+			(layer, style) -> show(layer, style == ctx.style ? ctx : ctx.in(style), room, panel, pictures, text));
+	}
+
+	private void show(Graphics2D g, PageContext ctx, Rectangle room, PanelState panel, PortraitCache pictures,
 		PageText text)
 	{
 		IntroScript.Kind kind = flow.line().kind();
@@ -672,7 +717,6 @@ final class IntroPage
 			pictureMs = ctx.now;
 		}
 
-		IntroStage.backdrop(g, ctx.style, room);
 		int shown = kind == IntroScript.Kind.BATTLE_TYPE ? BattleDemo.lit(ctx.highlight, flow.turnBased()) : -1;
 		if (shown != demoShown)
 		{
@@ -723,7 +767,7 @@ final class IntroPage
 	/** @return how far the stage has changed over from the picture before it to this line's, from 0 to 1 */
 	private double blend(PageContext ctx)
 	{
-		long fade = ctx.mode.fadeMs(CROSSFADE_MS);
+		long fade = IntroStage.builds(ctx) ? 0 : ctx.mode.fadeMs(CROSSFADE_MS);
 		return fade <= 0 ? 1.0 : Math.max(0.0, Math.min(1.0, (ctx.now - pictureMs) / (double) fade));
 	}
 
