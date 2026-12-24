@@ -228,7 +228,7 @@ final class SummaryPainter
 		int x = x0 + g.getFontMetrics(title).stringWidth(shown) + pad;
 		if (icons > 0 && x + icons <= levelX)
 		{
-			g.setColor(GenderColors.of(content.gender(), false));
+			g.setColor(GenderColors.of(content.gender(), st.brightUnder(false)));
 			Icons.gender(g, content.gender(), x, box.y + (box.height - icons) / 2.0, icons);
 			x += icons + pad;
 		}

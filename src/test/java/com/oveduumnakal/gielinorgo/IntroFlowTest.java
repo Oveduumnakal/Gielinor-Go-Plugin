@@ -135,16 +135,16 @@ public class IntroFlowTest
 		assertEquals(IntroFlow.Step.NOTHING, flow.advance(LATER, false));
 
 		assertFalse("the setting in use is preselected", flow.turnBased());
-		flow.chooseTheme(WindowTheme.RUNELITE_GLASS);
+		flow.chooseTheme(WindowLook.GLASS_SILVER);
 		assertEquals("only the choice on screen can be made", WindowTheme.RUNELITE_DARK, flow.theme());
 		flow.chooseTurnBased(true);
 
 		assertEquals(IntroScript.Kind.BATTLE_TYPE, flow.confirm(LATER));
 		assertTrue(flow.turnBased());
 		assertEquals(IntroScript.Kind.THEME, flow.line().kind());
-		flow.chooseTheme(WindowTheme.RUNELITE_GLASS_STEEL);
+		flow.chooseTheme(WindowLook.GLASS_SILVER);
 		assertEquals(IntroScript.Kind.THEME, flow.confirm(LATER));
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL, flow.theme());
+		assertEquals(WindowTheme.RUNELITE_GLASS, flow.theme());
 		assertNull("nothing to confirm on a plain line", flow.confirm(LATER));
 	}
 

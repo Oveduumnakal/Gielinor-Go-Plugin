@@ -24,13 +24,10 @@ public interface GielinorGoConfig extends Config
 	/** The key of the battle type, which the intro writes. */
 	String CHOOSE_BATTLE_ACTIONS = "chooseBattleActions";
 
-	/** The key of the glass look, which the intro writes. */
-	String GLASS_LOOK = "glassLook";
+	/** The key of the theme, which the intro writes. */
+	String THEME = "windowTheme";
 
-	/** The key of the glass border, which the intro writes. */
-	String GLASS_BORDER = "glassBorder";
-
-	/** The key of the Shard look setting, which the intro writes when the player picks a look. */
+	/** The key of the Shard look setting. */
 	String SHARD_LOOK = "shardLook";
 
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
@@ -779,39 +776,22 @@ public interface GielinorGoConfig extends Config
 	}
 
 	/**
-	 * Whether the plugin's windows, boxes and bubbles are painted as frosted glass.
+	 * The colours and the material of the plugin's windows, boxes and bubbles.
 	 *
-	 * @return true for the glass look, false for the solid look
+	 * @return the theme, Glass silver by default
 	 */
 	@ConfigItem(
-		keyName = GLASS_LOOK,
-		name = "Glass look",
-		description = "Shows the windows, boxes and bubbles as tinted glass the game shows through."
-			+ "\nOff: the solid look.",
+		keyName = THEME,
+		name = "Theme",
+		description = "How the windows, boxes and bubbles look.\nRuneLite dark: solid grey and orange."
+			+ "\nGlass silver: tinted glass the game shows through. The default."
+			+ "\nField journal: bright parchment and ink.",
 		section = SECTION_WINDOW,
 		position = 4
 	)
-	default boolean glassLook()
+	default WindowLook theme()
 	{
-		return true;
-	}
-
-	/**
-	 * The metal of the thin border the Glass look draws round buttons and pop-ups.
-	 *
-	 * @return the border, steel blue by default
-	 */
-	@ConfigItem(
-		keyName = GLASS_BORDER,
-		name = "Glass border",
-		description = "The thin metal edge round buttons, tooltips and menus in the Glass look.\nBronze: warm brass."
-			+ "\nSteel blue: the blue of the Info card's edge. The default.",
-		section = SECTION_WINDOW,
-		position = 5
-	)
-	default GlassBorder glassBorder()
-	{
-		return GlassBorder.STEEL_BLUE;
+		return WindowLook.GLASS_SILVER;
 	}
 
 	/**
@@ -828,7 +808,7 @@ public interface GielinorGoConfig extends Config
 			+ " as they appear.\nThe window needs Full window animations.\nOff: they fade in and out, and creatures"
 			+ " simply appear.",
 		section = SECTION_WINDOW,
-		position = 6
+		position = 5
 	)
 	default boolean shardLook()
 	{

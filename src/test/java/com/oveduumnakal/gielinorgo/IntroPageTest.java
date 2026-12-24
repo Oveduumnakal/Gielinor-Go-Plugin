@@ -79,9 +79,9 @@ public class IntroPageTest
 		}
 
 		@Override
-		public void writeLook(WindowTheme theme)
+		public void writeLook(WindowLook look)
 		{
-			written.add("look " + theme);
+			written.add("look " + look);
 		}
 
 		@Override
@@ -225,11 +225,11 @@ public class IntroPageTest
 		assertEquals(Collections.singletonList("turnBased true"), written);
 
 		rig.click(IntroPage.optionId(2));
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL, rig.shell.introPage()
+		assertEquals(WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
 			.preview());
 		assertEquals(1, written.size());
 		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals("look " + WindowTheme.RUNELITE_GLASS_STEEL, written.get(1));
+		assertEquals("look " + WindowLook.FIELD_JOURNAL, written.get(1));
 		assertNull(rig.shell.introPage()
 			.preview());
 	}
@@ -399,7 +399,7 @@ public class IntroPageTest
 	}
 
 	@Test
-	public void theSixLookButtonsShareOneTextSizeAndEveryNameFits()
+	public void theThemeButtonsShareOneTextSizeAndEveryNameFits()
 	{
 		for (int[] client : CLIENTS)
 		{

@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * What the intro asks the player to pick: the battle type, the window's look and the first creature. It says where
@@ -27,16 +28,15 @@ final class IntroChoices
 	 */
 	static final double SMALL_UNITS = WindowFonts.BODY_UNITS;
 
-	/** The window looks offered, in the order shown. */
-	static final List<WindowTheme> THEMES = Collections.unmodifiableList(Arrays.asList(WindowTheme.RUNELITE_DARK,
-		WindowTheme.RUNELITE_GLASS, WindowTheme.RUNELITE_GLASS_STEEL, WindowTheme.RUNELITE_DARK_SHARD,
-		WindowTheme.RUNELITE_GLASS_SHARD, WindowTheme.RUNELITE_GLASS_STEEL_SHARD));
+	/** The themes offered, in the order shown. */
+	static final List<WindowLook> THEMES = Collections.unmodifiableList(Arrays.asList(WindowLook.values()));
 
 	private static final List<String> BATTLE_LABELS = Arrays.asList("Automatic", "Turn based");
 	private static final List<String> BATTLE_TIPS = Arrays.asList("A battle is one click and plays itself",
 		"You choose each turn: Attack, Switch, Catch or Run");
-	private static final List<String> THEME_LABELS = Arrays.asList("RuneLite dark", "Bronze glass", "Steel glass",
-		"RuneLite dark shard", "Bronze glass shard", "Steel glass shard");
+	private static final List<String> THEME_LABELS = Collections.unmodifiableList(THEMES.stream()
+		.map(WindowLook::toString)
+		.collect(Collectors.toList()));
 	private static final double BUTTON_WIDTH_UNITS = 170;
 	private static final double BUTTON_HEIGHT_UNITS = 30;
 	private static final double BUTTON_GAP_UNITS = 8;
@@ -79,7 +79,7 @@ final class IntroChoices
 		if (kind == IntroScript.Kind.BATTLE_TYPE)
 			return flow.turnBased() ? 1 : 0;
 
-		return kind == IntroScript.Kind.THEME ? THEMES.indexOf(flow.theme()) : -1;
+		return kind == IntroScript.Kind.THEME ? THEMES.indexOf(flow.theme().look()) : -1;
 	}
 
 	/**
@@ -106,7 +106,7 @@ final class IntroChoices
 		return boxes;
 	}
 
-	/** @return the width that holds every look's name at the size of the speech text, so all six share one size */
+	/** @return the width that holds every look's name at the size of the speech text, so all of them share one size */
 	private static int lookWidth(WindowStyle st)
 	{
 		FontMetrics fm = IntroPage.metrics(st.font(WindowFonts.Face.BOLD, WindowFonts.BODY_UNITS));

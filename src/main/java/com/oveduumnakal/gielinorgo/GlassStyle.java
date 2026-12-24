@@ -401,7 +401,7 @@ final class GlassStyle
 	}
 
 	/**
-	 * Strokes the thin metal border of the style's theme round a raised element: a 1 pixel line that fades from the
+	 * Strokes the thin metal border round a raised element: a 1 pixel line that fades from the
 	 * light metal at the top edge to the dark at the bottom.
 	 *
 	 * @param g the graphics; its paint and stroke are put back
@@ -411,7 +411,7 @@ final class GlassStyle
 	 */
 	static void border(Graphics2D g, Shape shape, WindowStyle style, double strength)
 	{
-		GlassBorder metal = style.theme().border();
+		GlassMetal metal = GlassMetal.SILVER;
 		stroke(g, shape, style, strength, false, metal.high(), metal.middle(), metal.low());
 	}
 
@@ -426,7 +426,7 @@ final class GlassStyle
 	 */
 	static void borderInset(Graphics2D g, Shape shape, WindowStyle style, double strength)
 	{
-		GlassBorder metal = style.theme().border();
+		GlassMetal metal = GlassMetal.SILVER;
 		stroke(g, shape, style, strength, true, metal.high(), metal.middle(), metal.low());
 	}
 
@@ -475,13 +475,13 @@ final class GlassStyle
 	 */
 	static void raisedMetal(Graphics2D g, Shape shape, WindowStyle style, double lift)
 	{
-		GlassBorder metal = style.theme().border();
+		GlassMetal metal = GlassMetal.SILVER;
 		raisedMetal(g, shape, style, lift, KIND_METAL, metal.accentLow());
 	}
 
 	private static void raisedMetal(Graphics2D g, Shape shape, WindowStyle style, double lift, int kind, Color low)
 	{
-		GlassBorder metal = style.theme().border();
+		GlassMetal metal = GlassMetal.SILVER;
 		int pad = px(style, 3 * GlassTokens.SMALL_DARK_BLUR * lift + GlassTokens.SMALL_DARK_DY * lift + 2);
 		sprite(g, shape, style, kind, metal.accentMid().getRGB(), (int) Math.round(lift * 100), pad,
 			(sg, local) ->
@@ -502,7 +502,7 @@ final class GlassStyle
 	 */
 	static void pressedMetal(Graphics2D g, Shape shape, WindowStyle style)
 	{
-		GlassBorder metal = style.theme().border();
+		GlassMetal metal = GlassMetal.SILVER;
 		sprite(g, shape, style, KIND_METAL_PRESSED, metal.accentMid().getRGB(), 0, 0, (sg, local) ->
 		{
 			metalFill(sg, local, metal, GlassTokens.METAL_ALPHA * 0.9);
@@ -526,7 +526,7 @@ final class GlassStyle
 	 * @param metal the metal
 	 * @param opacity how opaque the metal is, from 0 to 1
 	 */
-	static void metalFill(Graphics2D g, Shape shape, GlassBorder metal, double opacity)
+	static void metalFill(Graphics2D g, Shape shape, GlassMetal metal, double opacity)
 	{
 		metalFill(g, shape, metal.accentHigh(), metal.accentMid(), metal.accentLow(), opacity);
 	}
@@ -649,7 +649,7 @@ final class GlassStyle
 	{
 		if (lead)
 		{
-			GlassBorder metal = style.theme().border();
+			GlassMetal metal = GlassMetal.SILVER;
 			raisedMetal(g, shape, style, lift(hover), KIND_LIT_ROW, metal.litLow());
 		}
 		else
@@ -727,7 +727,7 @@ final class GlassStyle
 		double in = Math.max(1, style.scale());
 		Rectangle2D inner = new Rectangle2D.Double(box.getX() + in, box.getY() + in, box.getWidth() - 2 * in,
 			box.getHeight() - 2 * in);
-		GlassBorder metal = style.theme().border();
+		GlassMetal metal = GlassMetal.SILVER;
 		Color bottom = style.color(fill);
 		Color top = fill == ThemeColor.XP_FILL ? metal.accentHigh()
 			: WindowTheme.mix(bottom, Color.WHITE, GlassTokens.HP_TOP_LIGHT);

@@ -131,7 +131,7 @@ public class BubbleShardsTest
 		Graphics2D g = image.createGraphics();
 		g.translate(7, 9);
 		AffineTransform before = g.getTransform();
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, 1.0);
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, 1.0);
 		painter.paint(g, new BubbleFrame(Collections.singletonList(disc(null)), null, 1, false), style, 0);
 		painter.paint(g, new BubbleFrame(Collections.singletonList(disc(flight(200))), null, 1, false), style, 0);
 		assertEquals(before, g.getTransform());

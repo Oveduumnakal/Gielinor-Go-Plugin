@@ -936,11 +936,14 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Looks**
 
-  There are six looks, offered in the intro and in the settings: RuneLite dark, Bronze glass and Steel glass, each
-  either fading or Shard. **Glass look** picks glass or the solid RuneLite dark, **Glass border** picks
-  Bronze or Steel blue, and **Shard look** picks Shard or fading. A new player starts with Steel glass shard; a look
-  you chose before stays as it was. In RuneLite dark every part of a page is slanted. In the glass looks panels, cards,
-  menus, dialogs and creature pictures are straight, and tabs, buttons, chips, bars and rows are slanted.
+  **Theme** picks one of three, in the settings or in the intro: RuneLite dark is solid grey and orange, Glass silver
+  is tinted glass the game shows through, and Field journal is bright parchment with ink edges, a leather header and a
+  red lead row. **Shard look** picks whether windows and creatures build up from shards or fade in, in any theme. A new
+  player starts with Glass silver and shards. A look you chose before stays as it was, except that Bronze glass is gone
+  and becomes Field journal.
+
+  In RuneLite dark every part of a page is slanted. In Glass silver panels, cards, menus, dialogs and creature pictures
+  are straight, and tabs, buttons, chips, bars and rows are slanted. In Field journal everything is straight.
 
   In a Shard look creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
   dialogs, the Info card, the catch notice and the pinned boxes build themselves up from triangles of mixed sizes,

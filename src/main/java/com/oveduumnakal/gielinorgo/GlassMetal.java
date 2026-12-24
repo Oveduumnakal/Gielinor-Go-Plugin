@@ -7,26 +7,18 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Color;
 
 /**
- * The metal of the Glass look, chosen with the Glass border setting. It sets two things: the thin border round raised
- * and pressed-in elements and pop-ups, three colours of one metal (light, middle, dark) so a 1 pixel line reads as
- * polished metal; and the accent metal that stands for "active" in place of a flat orange (the primary button, the
- * lead row, experience bars, the active tab's label and underline). Bronze has a bronze accent, steel blue has a
- * silver one. Holds no RuneLite types beyond what the setting needs.
+ * The metal of the Glass silver theme. It sets two things: the thin steel blue border round raised and pressed-in
+ * elements and pop-ups, three colours of one metal (light, middle, dark) so a 1 pixel line reads as polished metal;
+ * and the neutral silver that stands for "active" in place of a flat orange (the primary button, the lead row,
+ * experience bars, the active tab's label and underline). The silver is kept off blue so the jar bar, which is light
+ * blue, stays different from the experience bar. Holds no RuneLite types.
  */
-public enum GlassBorder
+final class GlassMetal
 {
-	/** Warm brass, with a bronze accent of the same metal as its border: the default. */
-	BRONZE("Bronze", new int[] {0xF0CE86, 0xB8832F, 0x6A4719}, new int[] {0xE8BC6E, 0xB8832F, 0x7A5220},
-		0xAD7834, 0xFFB000, 0xFFD466, 0x1E1400),
+	/** The one metal glass has. */
+	static final GlassMetal SILVER = new GlassMetal(new int[] {0xD6F1FF, 0x7FD3F7, 0x3F7896},
+		new int[] {0xF1F1F0, 0xA9A9A7, 0x6E6E6D}, 0x8C8C8A, 0xC9C9C7, 0xE9E9E8, 0x181818);
 
-	/**
-	 * Cool steel blue, the blue of the wild Info card's edge, with a neutral silver accent. The silver is kept off blue
-	 * so the jar bar, which is light blue, stays different from the experience bar.
-	 */
-	STEEL_BLUE("Steel blue", new int[] {0xD6F1FF, 0x7FD3F7, 0x3F7896}, new int[] {0xF1F1F0, 0xA9A9A7, 0x6E6E6D},
-		0x8C8C8A, 0xC9C9C7, 0xE9E9E8, 0x181818);
-
-	private final String label;
 	private final Color[] border;
 	private final Color[] accent;
 	private final Color litLow;
@@ -34,9 +26,8 @@ public enum GlassBorder
 	private final int leadEdge;
 	private final int accentText;
 
-	GlassBorder(String label, int[] border, int[] accent, int litLow, int lead, int leadEdge, int accentText)
+	private GlassMetal(int[] border, int[] accent, int litLow, int lead, int leadEdge, int accentText)
 	{
-		this.label = label;
 		this.border = colors(border);
 		this.accent = colors(accent);
 		this.litLow = new Color(litLow);
@@ -115,11 +106,5 @@ public enum GlassBorder
 	int accentTextRgb()
 	{
 		return accentText;
-	}
-
-	@Override
-	public String toString()
-	{
-		return label;
 	}
 }

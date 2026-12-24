@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
 public class GlassContrastTest
 {
 	private static final int[] SCENES = {0xFFFFFF, 0xF7FAFF, 0x000000, 0x808080, 0xFFFF00, 0x80C0FF, 0xF4F1E8};
-	private static final WindowTheme[] THEMES = {WindowTheme.RUNELITE_GLASS, WindowTheme.RUNELITE_GLASS_STEEL};
+	private static final WindowTheme[] THEMES = {WindowTheme.RUNELITE_GLASS};
 	private static final int W = 520;
 	private static final int H = 420;
 	private static final Rectangle WINDOW = new Rectangle(60, 40, 400, 340);
@@ -168,7 +168,7 @@ public class GlassContrastTest
 	{
 		check("inactive tab", ThemeColor.TAB_TEXT, 4.5, (g, st, box) -> st.tab(g, box, "", false, false, 0));
 		check("hovered tab", ThemeColor.TAB_TEXT, 3.5, (g, st, box) -> st.tab(g, box, "", false, false, 1));
-		check("active tab", st -> st.theme().border().accentHigh(), 4.5, 120,
+		check("active tab", st -> GlassMetal.SILVER.accentHigh(), 4.5, 120,
 			(g, st, box) -> st.tab(g, box, "", true, false, 0));
 		check("disabled tab", ThemeColor.TAB_DISABLED_TEXT, 1.3,
 			(g, st, box) -> st.tab(g, box, "", false, true, 0));

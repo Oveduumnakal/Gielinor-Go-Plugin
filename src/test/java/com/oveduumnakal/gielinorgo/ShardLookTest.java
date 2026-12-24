@@ -470,11 +470,11 @@ public class ShardLookTest
 	}
 
 	@Test
-	public void theIntroOffersEveryLook()
+	public void theIntroOffersEveryTheme()
 	{
-		assertEquals(WindowTheme.values().length, IntroChoices.THEMES.size());
+		assertEquals(WindowLook.values().length, IntroChoices.THEMES.size());
 		assertEquals(IntroChoices.THEMES.size(), IntroChoices.labels(IntroScript.Kind.THEME).size());
-		assertTrue(IntroChoices.THEMES.contains(WindowTheme.RUNELITE_GLASS_STEEL_SHARD));
+		assertTrue(IntroChoices.THEMES.contains(WindowLook.GLASS_SILVER));
 	}
 
 	/** A page that paints nothing at all, to tell an empty page from a painted one. */

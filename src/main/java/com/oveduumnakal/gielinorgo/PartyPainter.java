@@ -296,7 +296,7 @@ final class PartyPainter
 		text.drawName(g, model.name(), nameBox, ink);
 		if (model.gender() != null)
 		{
-			g.setColor(GenderColors.of(model.gender(), lead));
+			g.setColor(GenderColors.of(model.gender(), st.brightUnder(lead)));
 			Icons.gender(g, model.gender(), parts.gender.x, parts.gender.y, parts.gender.width);
 		}
 
@@ -541,8 +541,8 @@ final class PartyPainter
 		{
 			EggView egg = carried.get(i);
 			Rectangle line = new Rectangle(title.x, y + i * (sm.getHeight() + 2), title.width, sm.getHeight());
-			g.setColor(egg.rarity().color());
-			g.fill(Icons.egg(line.x, line.y + 1, sm.getHeight() - 2));
+			st.mark(g, Icons.egg(line.x, line.y + 1, sm.getHeight() - 2), egg.rarity()
+				.color());
 			String words = egg.tilesLeft() <= 0 ? "Ready" : BagText.steps(egg.tilesLeft());
 			Rectangle label = new Rectangle(line.x + sm.getHeight(), line.y, line.width - sm.getHeight(), line.height);
 			text.draw(g, egg.label() + "  " + words, label, small, ThemeColor.TEXT, PageText.Align.LEFT);

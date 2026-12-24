@@ -553,6 +553,10 @@ final class TextBox
 			style.groove(g, fieldShape);
 			GlassStyle.borderInset(g, fieldShape, style, 1.0);
 		}
+		else if (style.theme().paper())
+		{
+			PaperStyle.part(g, fieldShape, PaperStyle.Part.GROOVE, style.scale());
+		}
 		else
 		{
 			g.setColor(style.color(ThemeColor.INPUT));

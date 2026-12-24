@@ -91,7 +91,7 @@ final class IntroPage
 			}
 
 			@Override
-			public void writeLook(WindowTheme theme)
+			public void writeLook(WindowLook look)
 			{
 				return;
 			}
@@ -149,11 +149,11 @@ final class IntroPage
 		void writeBattleType(boolean turnBased);
 
 		/**
-		 * Writes the window look the player confirmed.
+		 * Writes the theme the player confirmed.
 		 *
-		 * @param theme the look
+		 * @param look the theme
 		 */
-		void writeLook(WindowTheme theme);
+		void writeLook(WindowLook look);
 
 		/**
 		 * Takes the starter the player confirmed.
@@ -381,7 +381,8 @@ final class IntroPage
 		if (written == IntroScript.Kind.BATTLE_TYPE)
 			cast.writeBattleType(flow.turnBased());
 		else if (written == IntroScript.Kind.THEME)
-			cast.writeLook(flow.theme());
+			cast.writeLook(flow.theme()
+				.look());
 
 		return written == null ? IntroFlow.Step.NOTHING : IntroFlow.Step.MOVED;
 	}

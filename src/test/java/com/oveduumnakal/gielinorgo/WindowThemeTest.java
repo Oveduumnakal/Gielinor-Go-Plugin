@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
 /** Checks both window styles: every colour is filled, text is readable, and the layout is the same in both. */
 public class WindowThemeTest
 {
-	/** The colours that follow the metal: the solid look's orange, bronze with the bronze border, silver with steel. */
+	/** The colours that follow the metal: orange in the solid look, silver in glass. */
 	private static final Set<ThemeColor> ACCENTS = EnumSet.of(ThemeColor.ACCENT, ThemeColor.XP_FILL,
 		ThemeColor.CHIP_ACCENT, ThemeColor.CHIP_ACCENT_TEXT, ThemeColor.LEAD_ROW, ThemeColor.LEAD_BORDER,
 		ThemeColor.LEAD_TEXT, ThemeColor.SELECTION);
@@ -31,7 +31,6 @@ public class WindowThemeTest
 	{
 		{ThemeColor.TEXT, ThemeColor.PANEL_BOX},
 		{ThemeColor.SUBTEXT, ThemeColor.PANEL_BOX},
-		{ThemeColor.TEXT, ThemeColor.HEADER},
 		{ThemeColor.ROW_TEXT, ThemeColor.ROW},
 		{ThemeColor.SUBTEXT, ThemeColor.ROW},
 		{ThemeColor.LEAD_TEXT, ThemeColor.LEAD_ROW},
@@ -84,63 +83,83 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void theStylesAreRuneLiteDarkAndRuneLiteGlassWithEitherBorderEachFadingOrShard()
+	public void theStylesAreTheThreeThemesEachFadingOrShard()
 	{
 		assertEquals(6, WindowTheme.values().length);
-		assertEquals("RuneLite dark", WindowTheme.RUNELITE_DARK.toString());
-		assertEquals("RuneLite glass", WindowTheme.RUNELITE_GLASS.toString());
-		assertEquals("RuneLite glass, steel border, shard", WindowTheme.RUNELITE_GLASS_STEEL_SHARD.toString());
-		assertTrue(WindowTheme.RUNELITE_GLASS.glass());
-		assertTrue(WindowTheme.RUNELITE_GLASS_STEEL.glass());
-		assertFalse(WindowTheme.RUNELITE_DARK.glass());
-		assertFalse(WindowTheme.RUNELITE_DARK_SHARD.glass());
-		assertFalse(WindowTheme.RUNELITE_GLASS_STEEL.shard());
-		assertTrue(WindowTheme.RUNELITE_DARK_SHARD.shard());
-		assertTrue(WindowTheme.RUNELITE_GLASS_SHARD.shard());
+		assertEquals(3, WindowLook.values().length);
+		for (WindowLook look : WindowLook.values())
+		{
+			for (boolean shard : new boolean[] {false, true})
+			{
+				WindowTheme theme = WindowTheme.of(look, shard);
+				assertEquals(look, theme.look());
+				assertEquals(shard, theme.shard());
+				assertEquals(look + (shard ? ", shard" : ""), theme.toString());
+				assertEquals(look == WindowLook.GLASS_SILVER, theme.glass());
+				assertEquals(look == WindowLook.FIELD_JOURNAL, theme.paper());
+			}
+		}
+
+		assertEquals(WindowTheme.RUNELITE_DARK, WindowTheme.of(null, false));
+		assertEquals(WindowTheme.RUNELITE_DARK_SHARD, WindowTheme.of(null, true));
 	}
 
 	@Test
-	public void theSettingsPickTheStyleAndSteelGlassShardIsTheDefault()
+	public void aNewPlayerStartsWithGlassSilverAndShard()
 	{
-		assertEquals(WindowTheme.RUNELITE_GLASS, WindowTheme.of(true, GlassBorder.BRONZE, false));
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL, WindowTheme.of(true, GlassBorder.STEEL_BLUE, false));
-		assertEquals(WindowTheme.RUNELITE_GLASS, WindowTheme.of(true, null, false));
-		assertEquals(WindowTheme.RUNELITE_DARK, WindowTheme.of(false, GlassBorder.STEEL_BLUE, false));
-		assertEquals(WindowTheme.RUNELITE_DARK_SHARD, WindowTheme.of(false, GlassBorder.STEEL_BLUE, true));
-		assertEquals(WindowTheme.RUNELITE_GLASS_SHARD, WindowTheme.of(true, GlassBorder.BRONZE, true));
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, WindowTheme.of(true, GlassBorder.STEEL_BLUE, true));
-		assertEquals(GlassBorder.BRONZE, WindowTheme.RUNELITE_GLASS.border());
-		assertEquals(GlassBorder.STEEL_BLUE, WindowTheme.RUNELITE_GLASS_STEEL.border());
 		GielinorGoConfig defaults = new GielinorGoConfig()
 		{
 		};
-		assertEquals(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, WindowTheme.of(defaults.glassLook(),
-			defaults.glassBorder(), defaults.shardLook()));
+		assertEquals(WindowTheme.RUNELITE_GLASS_SHARD, WindowTheme.of(defaults.theme(), defaults.shardLook()));
 	}
 
 	@Test
-	public void theGlassStyleHasTheSamePaletteAsTheSolidOne()
+	public void theGlassStyleHasTheSamePaletteAsTheSolidOneButForItsAccents()
 	{
 		for (ThemeColor name : ThemeColor.values())
 		{
-			if (ACCENTS.contains(name))
-				continue;
-
-			assertEquals(name.toString(), WindowTheme.RUNELITE_DARK.color(name),
-				WindowTheme.RUNELITE_GLASS.color(name));
-			assertEquals(name.toString(), WindowTheme.RUNELITE_DARK.color(name),
-				WindowTheme.RUNELITE_GLASS_STEEL.color(name));
-		}
-
-		for (ThemeColor name : ACCENTS)
-		{
-			assertTrue(name.toString(), !WindowTheme.RUNELITE_DARK.color(name)
-				.equals(WindowTheme.RUNELITE_GLASS_STEEL.color(name)));
-			assertTrue(name.toString(), !WindowTheme.RUNELITE_GLASS.color(name)
-				.equals(WindowTheme.RUNELITE_GLASS_STEEL.color(name)));
+			boolean same = WindowTheme.RUNELITE_DARK.color(name)
+				.equals(WindowTheme.RUNELITE_GLASS.color(name));
+			assertEquals(name.toString(), !ACCENTS.contains(name), same);
 		}
 
 		assertEquals(0xDC8A00, WindowTheme.RUNELITE_DARK.color(ThemeColor.ACCENT).getRGB() & 0xFFFFFF);
+	}
+
+	@Test
+	public void coloursMeantForDarkWindowsAreDarkenedUntilTheyReadOnPaper()
+	{
+		WindowStyle paper = WindowStyle.of(WindowTheme.FIELD_JOURNAL, 1.0);
+		Color darkest = paper.color(ThemeColor.PORTRAIT_BACKDROP);
+		for (Rarity rarity : Rarity.values())
+		{
+			double ratio = WindowTheme.contrast(paper.textColor(rarity.color()), darkest);
+			assertTrue(rarity + ": " + ratio, ratio >= READABLE);
+		}
+
+		for (ThemeColor name : new ThemeColor[] {ThemeColor.TEXT, ThemeColor.SUBTEXT, ThemeColor.ACCENT,
+			ThemeColor.GOLD, ThemeColor.HP_FILL, ThemeColor.HP_WARNING, ThemeColor.HP_DANGER, ThemeColor.XP_FILL})
+		{
+			double ratio = WindowTheme.contrast(paper.textColor(name), darkest);
+			assertTrue(name + ": " + ratio, ratio >= READABLE);
+		}
+
+		for (Gender gender : new Gender[] {Gender.MALE, Gender.FEMALE})
+		{
+			assertTrue(WindowTheme.contrast(GenderColors.of(gender, paper.brightUnder(false)),
+				darkest) >= READABLE);
+			assertTrue(WindowTheme.contrast(GenderColors.of(gender, paper.brightUnder(true)),
+				paper.color(ThemeColor.LEAD_ROW)) >= 3.0);
+		}
+	}
+
+	@Test
+	public void onlyPaperChangesAPlainColourThatIsTooWeakThere()
+	{
+		Color yellow = new Color(0xFFD23F);
+		assertEquals(yellow, WindowStyle.of(WindowTheme.RUNELITE_DARK, 1.0).inked(yellow));
+		assertEquals(yellow, WindowStyle.of(WindowTheme.RUNELITE_GLASS, 1.0).inked(yellow));
+		assertTrue(!yellow.equals(WindowStyle.of(WindowTheme.FIELD_JOURNAL, 1.0).inked(yellow)));
 	}
 
 	@Test
@@ -207,7 +226,7 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void theGlassLooksStandTheLargeShapesAndPicturesUprightAndKeepEveryOtherLean()
+	public void glassStandsTheLargeShapesAndPicturesUprightAndPaperStandsEverythingUpright()
 	{
 		for (double scale : new double[] {0.6667, 1.0, 2.0})
 		{
@@ -219,12 +238,13 @@ public class WindowThemeTest
 				{
 					boolean large = kind == WindowStyle.Kind.BODY || kind == WindowStyle.Kind.PANEL
 						|| kind == WindowStyle.Kind.CELL;
-					assertEquals(theme + " " + kind, theme.glass() && large ? 0 : dark.skew(kind), style.skew(kind));
-					assertEquals(theme + " " + kind, kind != WindowStyle.Kind.FRAME && !(theme.glass() && large),
+					boolean upright = theme.paper() || theme.glass() && large;
+					assertEquals(theme + " " + kind, upright ? 0 : dark.skew(kind), style.skew(kind));
+					assertEquals(theme + " " + kind, kind != WindowStyle.Kind.FRAME && !upright,
 						style.skew(kind) > 0);
 				}
 
-				assertEquals(theme + " picture", theme.glass() ? 0.0 : dark.metrics().slant / 2.0,
+				assertEquals(theme + " picture", theme.glass() || theme.paper() ? 0.0 : dark.metrics().slant / 2.0,
 					style.pictureSkew(), 0.0);
 			}
 		}

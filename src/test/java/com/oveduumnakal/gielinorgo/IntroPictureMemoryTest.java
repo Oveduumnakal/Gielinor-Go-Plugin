@@ -93,7 +93,7 @@ public class IntroPictureMemoryTest
 		}
 
 		@Override
-		public void writeLook(WindowTheme theme)
+		public void writeLook(WindowLook look)
 		{
 		}
 

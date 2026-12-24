@@ -675,10 +675,14 @@ final class CollectionPage
 		{
 			g.setColor(st.color(ThemeColor.FOCUS_RING_EDGE));
 			g.fillRect(row.x - 1, y - 1, size + 2, size + 2);
+			g.setColor(rarity.color());
+			g.fillRect(row.x, y, size, size);
+		}
+		else
+		{
+			st.mark(g, new Rectangle(row.x, y, size, size), rarity.color());
 		}
 
-		g.setColor(rarity.color());
-		g.fillRect(row.x, y, size, size);
 		return size + st.metrics().pad / 2 + 1;
 	}
 
