@@ -17,7 +17,6 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /** Checks the thin metal border of glass buttons and pop-ups and the setting that picks its metal. */
@@ -71,25 +70,16 @@ public class GlassBorderTest
 	}
 
 	@Test
-	public void bronzeButtonsWearAWarmBorder()
+	public void buttonsWearACoolSteelBorder()
 	{
 		BufferedImage image = button(WindowTheme.RUNELITE_GLASS, false);
-
-		assertTrue(strongestTint(image, true) > 60);
-		assertTrue(strongestTint(image, false) < 20);
-	}
-
-	@Test
-	public void steelBlueButtonsWearACoolBorder()
-	{
-		BufferedImage image = button(WindowTheme.RUNELITE_GLASS_STEEL, false);
 
 		assertTrue(strongestTint(image, false) > 60);
 		assertTrue(strongestTint(image, true) < 20);
 	}
 
-	/** The strongest opacity of any pixel that is clearly warm: the border line, not the grey glass. */
-	private static int warmLineAlpha(BufferedImage image)
+	/** The strongest opacity of any pixel that is clearly cool: the border line, not the grey glass. */
+	private static int coolLineAlpha(BufferedImage image)
 	{
 		int best = 0;
 		for (int y = 0; y < image.getHeight(); y++)
@@ -97,7 +87,7 @@ public class GlassBorderTest
 			for (int x = 0; x < image.getWidth(); x++)
 			{
 				int argb = image.getRGB(x, y);
-				if ((argb >> 16 & 0xFF) - (argb & 0xFF) > 60)
+				if ((argb & 0xFF) - (argb >> 16 & 0xFF) > 60)
 					best = Math.max(best, argb >>> 24);
 			}
 		}
@@ -108,8 +98,8 @@ public class GlassBorderTest
 	@Test
 	public void aDisabledButtonKeepsAFaintBorder()
 	{
-		int firm = warmLineAlpha(button(WindowTheme.RUNELITE_GLASS, false));
-		int faint = warmLineAlpha(button(WindowTheme.RUNELITE_GLASS, true));
+		int firm = coolLineAlpha(button(WindowTheme.RUNELITE_GLASS, false));
+		int faint = coolLineAlpha(button(WindowTheme.RUNELITE_GLASS, true));
 
 		assertTrue("firm " + firm, firm > 200);
 		assertTrue("faint " + faint, faint > 60 && faint < 160);
@@ -119,10 +109,7 @@ public class GlassBorderTest
 	public void tooltipsAndMenusWearTheBorderToo()
 	{
 		for (String surface : new String[] {"tooltip", "menu", "modal"})
-		{
-			assertTrue(surface, strongestTint(popup(WindowTheme.RUNELITE_GLASS, surface), true) > 60);
-			assertTrue(surface, strongestTint(popup(WindowTheme.RUNELITE_GLASS_STEEL, surface), false) > 60);
-		}
+			assertTrue(surface, strongestTint(popup(WindowTheme.RUNELITE_GLASS, surface), false) > 60);
 	}
 
 	@Test
@@ -131,16 +118,6 @@ public class GlassBorderTest
 		assertTrue(strongestTint(button(WindowTheme.RUNELITE_DARK, false), true) < 60);
 		assertTrue(strongestTint(popup(WindowTheme.RUNELITE_DARK, "tooltip"), true) < 60);
 		assertTrue(strongestTint(popup(WindowTheme.RUNELITE_DARK, "tooltip"), false) < 60);
-	}
-
-	@Test
-	public void theSettingHasTwoMetalsAndBronzeIsFirst()
-	{
-		assertEquals(2, GlassBorder.values().length);
-		assertEquals(GlassBorder.BRONZE, GlassBorder.values()[0]);
-		assertEquals("Bronze", GlassBorder.BRONZE.toString());
-		assertEquals("Steel blue", GlassBorder.STEEL_BLUE.toString());
-		assertFalse(GlassBorder.BRONZE.high().equals(GlassBorder.STEEL_BLUE.high()));
 	}
 
 	private static WindowStyle style(WindowTheme theme)
@@ -167,7 +144,7 @@ public class GlassBorderTest
 		{
 			int argb = image.getRGB(x, y);
 			int tint = (argb >> 16 & 0xFF) - (argb & 0xFF);
-			if ((argb >>> 24) >= leastAlpha && (warm ? tint : -tint) > 40)
+			if ((argb >>> 24) >= leastAlpha && (warm ? tint : -tint) > 15)
 			{
 				if (top < 0)
 					top = luminance(argb);
@@ -188,7 +165,7 @@ public class GlassBorderTest
 			Graphics2D g = WidgetKit.graphics(canvas);
 			style(WindowTheme.RUNELITE_GLASS).tab(g, BOX, "Party", active, false, 0);
 			g.dispose();
-			double[] edge = edgeLuminance(canvas, 120, true);
+			double[] edge = edgeLuminance(canvas, 120, false);
 
 			assertTrue("found the border", edge[0] > 0 && edge[1] > 0);
 			if (active)
@@ -205,7 +182,7 @@ public class GlassBorderTest
 		Graphics2D g = WidgetKit.graphics(plain);
 		style(WindowTheme.RUNELITE_GLASS).row(g, BOX, false, 0, 0);
 		g.dispose();
-		double[] edge = edgeLuminance(plain, 120, true, 48);
+		double[] edge = edgeLuminance(plain, 120, false, 48);
 		assertTrue("inset " + edge[0] + " " + edge[1], edge[0] > 0 && edge[0] < edge[1]);
 
 		BufferedImage lead = WidgetKit.canvas(240, 140);
@@ -217,7 +194,7 @@ public class GlassBorderTest
 		assertTrue("metal is lighter at the top", luminance(top) > luminance(bottom) + 20);
 	}
 
-	/** Paints over opaque black, so the warmest pixel tells how strongly the bronze border shows. */
+	/** Paints over opaque black, so the coolest pixel tells how strongly the steel border shows. */
 	private static BufferedImage onBlack(double opacity, Consumer<Graphics2D> paint)
 	{
 		BufferedImage canvas = WidgetKit.canvas(240, 140);
@@ -239,9 +216,9 @@ public class GlassBorderTest
 	public void aPlainRowsBorderIsAtHalfStrengthAndMultipliesTheFade()
 	{
 		WindowStyle st = style(WindowTheme.RUNELITE_GLASS);
-		int row = strongestTint(onBlack(1.0, g -> st.row(g, BOX, false, 0, 0)), true);
-		int whole = strongestTint(onBlack(1.0, g -> st.plate(g, BOX, false, 0, 0)), true);
-		int faded = strongestTint(onBlack(0.5, g -> st.row(g, BOX, false, 0, 0)), true);
+		int row = strongestTint(onBlack(1.0, g -> st.row(g, BOX, false, 0, 0)), false);
+		int whole = strongestTint(onBlack(1.0, g -> st.plate(g, BOX, false, 0, 0)), false);
+		int faded = strongestTint(onBlack(0.5, g -> st.row(g, BOX, false, 0, 0)), false);
 
 		assertEquals("half of " + whole, whole / 2.0, row, whole * 0.1);
 		assertEquals("half of " + row, row / 2.0, faded, row * 0.15);
@@ -264,16 +241,16 @@ public class GlassBorderTest
 		WindowStyle st = style(WindowTheme.RUNELITE_GLASS);
 		RowModel plain = RowModel.of(PartyRig.team(1).get(0), 0);
 		int picture = strongestTint(onBlack(1.0,
-			g -> PortraitFrame.border(g, st, plain, BOX, BOX, 0, 0, MotionMode.OFF)), true);
-		int whole = strongestTint(onBlack(1.0, g -> GlassStyle.borderInset(g, BOX, st, 1.0)), true);
+			g -> PortraitFrame.border(g, st, plain, BOX, BOX, 0, 0, MotionMode.OFF)), false);
+		int whole = strongestTint(onBlack(1.0, g -> GlassStyle.borderInset(g, BOX, st, 1.0)), false);
 
 		assertEquals("half of " + whole, whole / 2.0, picture, whole * 0.1);
 	}
 
 	@Test
-	public void theAccentIsMetalNotFlatOrangeAndSilverWithTheSteelBorder()
+	public void theAccentIsSilverMetalNotFlatOrange()
 	{
-		for (WindowTheme theme : new WindowTheme[] {WindowTheme.RUNELITE_GLASS, WindowTheme.RUNELITE_GLASS_STEEL})
+		for (WindowTheme theme : new WindowTheme[] {WindowTheme.RUNELITE_GLASS})
 		{
 			BufferedImage canvas = WidgetKit.canvas(240, 140);
 			Graphics2D g = WidgetKit.graphics(canvas);
@@ -286,10 +263,7 @@ public class GlassBorderTest
 			assertTrue(theme + " gradient " + luminance(top) + " " + luminance(bottom),
 				luminance(top) > luminance(bottom) + 25);
 			float[] hsb = Color.RGBtoHSB(middle >> 16 & 0xFF, middle >> 8 & 0xFF, middle & 0xFF, null);
-			if (theme == WindowTheme.RUNELITE_GLASS)
-				assertTrue("orange " + hsb[1], hsb[1] > 0.6 && hsb[0] > 0.07 && hsb[0] < 0.14);
-			else
-				assertTrue("silver " + hsb[1], hsb[1] < 0.15);
+			assertTrue("silver " + hsb[1], hsb[1] < 0.15);
 		}
 	}
 
@@ -300,11 +274,11 @@ public class GlassBorderTest
 		Graphics2D g = WidgetKit.graphics(still);
 		style(WindowTheme.RUNELITE_GLASS).windowStill(g, new Rectangle(30, 30, 240, 140), false);
 		g.dispose();
-		assertTrue("frame", strongestTint(still, true) > 60);
+		assertTrue("frame", strongestTint(still, false) > 60);
 
 		BufferedImage pinned = WidgetKit.canvas(300, 200);
 		g = WidgetKit.graphics(pinned);
-		style(WindowTheme.RUNELITE_GLASS_STEEL).pinnedOn(g, new Rectangle(30, 30, 240, 140), "tracker");
+		style(WindowTheme.RUNELITE_GLASS).pinnedOn(g, new Rectangle(30, 30, 240, 140), "tracker");
 		g.dispose();
 		assertTrue("pinned", strongestTint(pinned, false) > 60);
 	}
@@ -392,7 +366,7 @@ public class GlassBorderTest
 				st.card(g, st.outline(WindowStyle.Kind.CHIP, BOX));
 
 			g.dispose();
-			double[] edge = edgeLuminance(canvas, 120, true);
+			double[] edge = edgeLuminance(canvas, 120, false);
 			assertTrue("kind " + kind + " found " + edge[0], edge[0] > 0);
 			assertTrue("kind " + kind + " inset " + edge[0] + " " + edge[1], edge[0] < edge[1]);
 		}

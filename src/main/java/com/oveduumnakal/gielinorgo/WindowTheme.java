@@ -18,78 +18,73 @@ import java.util.Map;
 public enum WindowTheme
 {
 	/** RuneLite's own grey and orange, with an amber lead row, painted as solid fills. */
-	RUNELITE_DARK("RuneLite dark", runeLitePalette(null), false, GlassBorder.BRONZE, false),
+	RUNELITE_DARK("RuneLite dark", WindowLook.RUNELITE_DARK, runeLitePalette(null), false),
 
-	/**
-	 * The same colours as {@link #RUNELITE_DARK}, painted as tinted glass the game shows through
-	 * (#324). Switched on by the Glass look setting.
-	 */
-	RUNELITE_GLASS("RuneLite glass", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE, false),
+	/** The same greys as {@link #RUNELITE_DARK} with silver accents, painted as tinted glass (#324). */
+	RUNELITE_GLASS("Glass silver", WindowLook.GLASS_SILVER, runeLitePalette(GlassMetal.SILVER), false),
 
-	/** {@link #RUNELITE_GLASS} with the steel blue border, for the Glass border setting. */
-	RUNELITE_GLASS_STEEL("RuneLite glass, steel border", runeLitePalette(GlassBorder.STEEL_BLUE), true,
-		GlassBorder.STEEL_BLUE, false),
+	/** Dark ink on bright parchment, with a wax-red lead row (#794). */
+	FIELD_JOURNAL("Field journal", WindowLook.FIELD_JOURNAL, journalPalette(), false),
 
 	/** {@link #RUNELITE_DARK} whose window, menus and pop-ups build up from triangles instead of fading. */
-	RUNELITE_DARK_SHARD("RuneLite dark, shard", runeLitePalette(null), false, GlassBorder.BRONZE, true),
-
-	/** {@link #RUNELITE_GLASS} whose window, menus and pop-ups build up from triangles instead of fading. */
-	RUNELITE_GLASS_SHARD("RuneLite glass, shard", runeLitePalette(GlassBorder.BRONZE), true, GlassBorder.BRONZE,
-		true),
+	RUNELITE_DARK_SHARD("RuneLite dark, shard", WindowLook.RUNELITE_DARK, runeLitePalette(null), true),
 
 	/**
-	 * {@link #RUNELITE_GLASS_STEEL} whose window, menus and pop-ups build up from triangles instead of fading. The
-	 * look a new player starts with.
+	 * {@link #RUNELITE_GLASS} whose window, menus and pop-ups build up from triangles instead of fading. The look a
+	 * new player starts with.
 	 */
-	RUNELITE_GLASS_STEEL_SHARD("RuneLite glass, steel border, shard", runeLitePalette(GlassBorder.STEEL_BLUE), true,
-		GlassBorder.STEEL_BLUE, true);
+	RUNELITE_GLASS_SHARD("Glass silver, shard", WindowLook.GLASS_SILVER, runeLitePalette(GlassMetal.SILVER), true),
+
+	/** {@link #FIELD_JOURNAL} whose window, menus and pop-ups build up from triangles instead of fading. */
+	FIELD_JOURNAL_SHARD("Field journal, shard", WindowLook.FIELD_JOURNAL, journalPalette(), true);
 
 	private final String label;
+	private final WindowLook look;
 	private final Map<ThemeColor, Color> colors;
-	private final boolean glass;
-	private final GlassBorder border;
 	private final boolean shard;
 
-	WindowTheme(String label, Palette palette, boolean glass, GlassBorder border, boolean shard)
+	WindowTheme(String label, WindowLook look, Palette palette, boolean shard)
 	{
 		this.label = label;
+		this.look = look;
 		this.colors = palette.colors;
-		this.glass = glass;
-		this.border = border;
 		this.shard = shard;
 	}
 
 	/**
-	 * The one place the Glass look, Glass border and Shard look settings pick a style, so the window and its
-	 * overlays always agree.
+	 * The one place the Theme and Shard look settings pick a style, so the window and its overlays always agree.
 	 *
-	 * @param glass the Glass look setting
-	 * @param border the Glass border setting
+	 * @param look the Theme setting; none counts as RuneLite dark
 	 * @param shard the Shard look setting
-	 * @return the glass style with that border when on, the solid one when off, each in its Shard form when asked
+	 * @return the style of that theme, in its Shard form when asked
 	 */
-	static WindowTheme of(boolean glass, GlassBorder border, boolean shard)
+	static WindowTheme of(WindowLook look, boolean shard)
 	{
-		GlassBorder metal = border == GlassBorder.STEEL_BLUE ? GlassBorder.STEEL_BLUE : GlassBorder.BRONZE;
 		for (WindowTheme theme : values())
 		{
-			if (theme.glass == glass && theme.shard == shard && (!glass || theme.border == metal))
+			if (theme.look == look && theme.shard == shard)
 				return theme;
 		}
 
-		return RUNELITE_DARK;
+		return shard ? RUNELITE_DARK_SHARD : RUNELITE_DARK;
 	}
 
-	/** @return the metal border glass buttons and pop-ups wear; unused by the solid look */
-	GlassBorder border()
+	/** @return the theme it paints, whichever way it opens */
+	WindowLook look()
 	{
-		return border;
+		return look;
 	}
 
-	/** @return true when the window is painted as tinted glass, false for the solid fills */
+	/** @return true when the window is painted as tinted glass */
 	public boolean glass()
 	{
-		return glass;
+		return look == WindowLook.GLASS_SILVER;
+	}
+
+	/** @return true when the window is painted as bright paper, so its text is dark */
+	boolean paper()
+	{
+		return look == WindowLook.FIELD_JOURNAL;
 	}
 
 	/**
@@ -195,12 +190,12 @@ public enum WindowTheme
 
 	/**
 	 * Builds the RuneLite grey palette. The solid look has RuneLite's own flat orange for its accent; a glass style
-	 * takes the accent from its metal, so the Glass border setting can change it without touching the solid look.
+	 * takes the accent from its metal.
 	 *
 	 * @param metal the glass metal, or null for the solid look
 	 * @return the palette
 	 */
-	private static Palette runeLitePalette(GlassBorder metal)
+	private static Palette runeLitePalette(GlassMetal metal)
 	{
 		int accent = metal == null ? 0xDC8A00 : metal.accentMid().getRGB();
 		int lead = metal == null ? 0xFFB000 : metal.leadRgb();
@@ -255,6 +250,62 @@ public enum WindowTheme
 		.put(ThemeColor.SCROLL_TRACK, 0x101010, 160)
 		.put(ThemeColor.SCROLL_THUMB, 0x6E6E6E)
 		.put(ThemeColor.GOLD, 0xFFCC33)
+		.put(ThemeColor.OVERHEAD, 0xFFFF00)
+		.put(ThemeColor.OVERHEAD_SHADOW, 0x000000);
+	}
+
+	/** Builds the palette of the Field journal: sepia ink on parchment, blue ink for accents, red wax for the lead. */
+	private static Palette journalPalette()
+	{
+		return new Palette()
+		.put(ThemeColor.WINDOW, 0xE6D4A8)
+		.put(ThemeColor.FRAME, 0x4A3018)
+		.put(ThemeColor.HEADER, 0x603C20)
+		.put(ThemeColor.TAB, 0xCEB57E)
+		.put(ThemeColor.TAB_ACTIVE, 0xF2E5C2)
+		.put(ThemeColor.TAB_DISABLED, 0xCEBA8C)
+		.put(ThemeColor.TAB_TEXT, 0x4A3018)
+		.put(ThemeColor.TAB_ACTIVE_TEXT, 0x3A2616)
+		.put(ThemeColor.TAB_DISABLED_TEXT, 0x8A6F48)
+		.put(ThemeColor.ROW, 0xEFE2BD)
+		.put(ThemeColor.ROW_BORDER, 0xA98C5E)
+		.put(ThemeColor.ROW_TEXT, 0x3A2616)
+		.put(ThemeColor.LEAD_ROW, 0x8B2F23)
+		.put(ThemeColor.LEAD_BORDER, 0xE9BE6A)
+		.put(ThemeColor.LEAD_TEXT, 0xFBEFD2)
+		.put(ThemeColor.PORTRAIT_BACKDROP, 0xCDB680)
+		.put(ThemeColor.TEXT, 0x3A2616)
+		.put(ThemeColor.SUBTEXT, 0x634628)
+		.put(ThemeColor.HP_FILL, 0x4B7F36)
+		.put(ThemeColor.HP_WARNING, 0xAC6C10)
+		.put(ThemeColor.HP_DANGER, 0xA8322A)
+		.put(ThemeColor.HP_TRACK, 0xF7EED6)
+		.put(ThemeColor.XP_FILL, 0x2F5D7C)
+		.put(ThemeColor.JAR_FILL, 0x5E2A52)
+		.put(ThemeColor.XP_TRACK, 0xF7EED6)
+		.put(ThemeColor.ACCENT, 0x2F5D7C)
+		.put(ThemeColor.PANEL_BOX, 0xF3E7C6)
+		.put(ThemeColor.PANEL_BORDER, 0x8A6A3E)
+		.put(ThemeColor.TOOLTIP, 0xE6D4A8)
+		.put(ThemeColor.TOOLTIP_TEXT, 0x3A2616)
+		.put(ThemeColor.NOTICE, 0xE6D4A8)
+		.put(ThemeColor.NOTICE_TEXT, 0x3A2616)
+		.put(ThemeColor.CHIP, 0xE8D5A8)
+		.put(ThemeColor.CHIP_TEXT, 0x3A2616)
+		.put(ThemeColor.CHIP_ACCENT, 0x2F5D7C)
+		.put(ThemeColor.CHIP_ACCENT_TEXT, 0xFBEFD2)
+		.put(ThemeColor.HOVER_SHADE, 0x3C280A, 28)
+		.put(ThemeColor.PRESS_SHADE, 0x000000, 60)
+		.put(ThemeColor.SHADOW, 0x000000, 90)
+		.put(ThemeColor.FOCUS_RING, 0xFFFFFF)
+		.put(ThemeColor.FOCUS_RING_EDGE, 0x101010)
+		.put(ThemeColor.MARKER, 0x8E2F25)
+		.put(ThemeColor.INPUT, 0xF7EED6)
+		.put(ThemeColor.SELECTION, 0x2F5D7C, 70)
+		.put(ThemeColor.SCRIM, 0x1E1206, 150)
+		.put(ThemeColor.SCROLL_TRACK, 0xBFA777, 170)
+		.put(ThemeColor.SCROLL_THUMB, 0x8A6A3E)
+		.put(ThemeColor.GOLD, 0xB8861B)
 		.put(ThemeColor.OVERHEAD, 0xFFFF00)
 		.put(ThemeColor.OVERHEAD_SHADOW, 0x000000);
 	}

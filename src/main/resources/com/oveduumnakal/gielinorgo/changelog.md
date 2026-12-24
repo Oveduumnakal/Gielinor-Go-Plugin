@@ -82,8 +82,8 @@ A Creature Log, daily tasks and daily events give you goals.
 
 - **One window.** The jar on the game screen, or a hotkey, opens Party, Bag, Storage, Collection, Tasks and Battle. Rest
   the mouse on the jar to go straight to a page. Drag the window's edge to resize it. (#223, #226, #271)
-- **Six looks.** RuneLite dark, Bronze glass and Steel glass, each also as a Shard look, in which creatures and windows
-  build themselves up from shards. (#324, #333, #566)
+- **Three themes.** RuneLite dark, Glass silver and Field journal, each also as a Shard look, in which creatures and
+  windows build themselves up from shards. (#324, #333, #566, #794)
 - **Storage.** Room for 300 creatures, as a list, a grid or by species, with sorting, filters and release of several at
   once. (#92, #211, #212)
 - **Pinned boxes.** Pin your party, tasks and eggs to the game screen. (#216, #268)

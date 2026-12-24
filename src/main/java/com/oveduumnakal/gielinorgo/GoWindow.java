@@ -88,7 +88,7 @@ final class GoWindow extends Overlay
 			@Override
 			public WindowTheme theme()
 			{
-				return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
+				return WindowTheme.of(config.theme(), config.shardLook());
 			}
 
 			@Override

@@ -722,10 +722,11 @@ final class BubblePainter
 		if (content.recordLabel() != null)
 		{
 			int icon = Math.max(8, line - style.px(6));
-			g.setColor(new Color(content.recordRgb()));
+			g.setColor(style.inked(new Color(content.recordRgb())));
 			Icons.mark(g, recordKind(content.recordLabel()), left, y + (line - icon) / 2.0, icon);
 			Rectangle label = new Rectangle(left + icon + gap, y, Math.max(0, inner - icon - gap), line);
-			text.draw(g, content.recordLabel(), label, small, new Color(content.recordRgb()), PageText.Align.LEFT);
+			text.draw(g, content.recordLabel(), label, small, style.inked(new Color(content.recordRgb())),
+				PageText.Align.LEFT);
 			y += line;
 		}
 
@@ -745,7 +746,8 @@ final class BubblePainter
 		y += line;
 		if (content.knockedOutLine() != null)
 		{
-			text.draw(g, content.knockedOutLine(), new Rectangle(left, y, inner, line), small, KNOCKED_OUT,
+			text.draw(g, content.knockedOutLine(), new Rectangle(left, y, inner, line), small,
+				style.inked(KNOCKED_OUT),
 				PageText.Align.LEFT);
 			y += line;
 		}

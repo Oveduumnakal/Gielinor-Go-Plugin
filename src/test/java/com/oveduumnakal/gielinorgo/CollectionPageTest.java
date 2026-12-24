@@ -144,7 +144,7 @@ public class CollectionPageTest
 					if (!bounds.contains(drawn.box))
 						continue;
 
-					double ratio = inkContrast(image, drawn.box);
+					double ratio = inkContrast(image, drawn.box, theme.paper());
 					assertTrue(theme + ", row " + row + ", " + drawn.text + ": " + ratio, ratio >= 4.5);
 					lines++;
 				}
@@ -154,7 +154,8 @@ public class CollectionPageTest
 		}
 	}
 
-	private static double inkContrast(BufferedImage image, Rectangle box)
+	/** The contrast of the ink on a lead-coloured row with what is behind it. The ink is dark but on red wax. */
+	private static double inkContrast(BufferedImage image, Rectangle box, boolean brightInk)
 	{
 		List<Color> pixels = new ArrayList<>();
 		for (int y = box.y; y < box.y + box.height; y++)
@@ -164,7 +165,8 @@ public class CollectionPageTest
 		}
 
 		pixels.sort(Comparator.comparingDouble(pixel -> WindowTheme.contrast(pixel, Color.BLACK)));
-		return WindowTheme.contrast(pixels.get(0), pixels.get(pixels.size() / 2));
+		Color ink = pixels.get(brightInk ? pixels.size() - 1 : 0);
+		return WindowTheme.contrast(ink, pixels.get(pixels.size() / 2));
 	}
 
 	@Test

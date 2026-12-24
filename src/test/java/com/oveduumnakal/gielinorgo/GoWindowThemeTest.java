@@ -27,20 +27,20 @@ public class GoWindowThemeTest
 			});
 	}
 
-	/** Glass look on: the window paints as glass. */
+	/** Glass silver picked: the window paints as glass. */
 	@Test
-	public void glassLookOnPaintsTheWindowAsGlass()
+	public void glassSilverPaintsTheWindowAsGlass()
 	{
-		when(config.glassLook()).thenReturn(true);
+		when(config.theme()).thenReturn(WindowLook.GLASS_SILVER);
 		GoWindow window = window();
 		assertSame(WindowTheme.RUNELITE_GLASS, window.shell().theme());
 	}
 
-	/** Glass look off: the window paints solid. */
+	/** RuneLite dark picked: the window paints solid. */
 	@Test
-	public void glassLookOffPaintsTheWindowSolid()
+	public void runeLiteDarkPaintsTheWindowSolid()
 	{
-		when(config.glassLook()).thenReturn(false);
+		when(config.theme()).thenReturn(WindowLook.RUNELITE_DARK);
 		GoWindow window = window();
 		assertSame(WindowTheme.RUNELITE_DARK, window.shell().theme());
 	}
@@ -49,10 +49,10 @@ public class GoWindowThemeTest
 	@Test
 	public void theWindowFollowsTheSettingLive()
 	{
-		when(config.glassLook()).thenReturn(false);
+		when(config.theme()).thenReturn(WindowLook.RUNELITE_DARK);
 		GoWindow window = window();
 		assertSame(WindowTheme.RUNELITE_DARK, window.shell().theme());
-		when(config.glassLook()).thenReturn(true);
+		when(config.theme()).thenReturn(WindowLook.GLASS_SILVER);
 		assertSame(WindowTheme.RUNELITE_GLASS, window.shell().theme());
 	}
 }

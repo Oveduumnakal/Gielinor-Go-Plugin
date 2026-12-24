@@ -223,14 +223,14 @@ final class IntroFlow
 	}
 
 	/**
-	 * Picks a window look, without writing it.
+	 * Picks a theme, without writing it. The window goes on opening the way it does now.
 	 *
-	 * @param chosen the look
+	 * @param chosen the theme
 	 */
-	void chooseTheme(WindowTheme chosen)
+	void chooseTheme(WindowLook chosen)
 	{
 		if (line().kind() == IntroScript.Kind.THEME)
-			theme = chosen;
+			theme = WindowTheme.of(chosen, theme.shard());
 	}
 
 	/**

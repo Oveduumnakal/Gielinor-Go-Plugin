@@ -62,6 +62,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ClientShutdown;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PartyChanged;
+import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.input.KeyManager;
@@ -294,6 +295,7 @@ public class GielinorGoPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
+		OldLookSettings.carryOver(configManager);
 		tracker = new WildTracker(random);
 		SpeciesTable species = loadSpecies();
 		game = new GoGame(species, loadEvolutions(species), loadChampions(species), random,
@@ -483,6 +485,17 @@ public class GielinorGoPlugin extends Plugin
 		Double share = wild == null ? null : wild.healthOf(anchor);
 		ArenaStage team = arena;
 		return share != null || team == null ? share : team.healthOf(anchor);
+	}
+
+	/**
+	 * Carries a look saved with the settings before the Theme list over, for a settings profile switched to later.
+	 *
+	 * @param event the change of settings profile
+	 */
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+		OldLookSettings.carryOver(configManager);
 	}
 
 	/**
@@ -3609,12 +3622,11 @@ public class GielinorGoPlugin extends Plugin
 	}
 
 	/**
-	 * @return the style the painted window and its overlays use: glass with its border, or solid when it is off, each
-	 *     in its Shard form when the Shard look is on
+	 * @return the style the painted window and its overlays use: the theme, in its Shard form when the Shard look is on
 	 */
 	private WindowTheme windowStyle()
 	{
-		return WindowTheme.of(config.glassLook(), config.glassBorder(), config.shardLook());
+		return WindowTheme.of(config.theme(), config.shardLook());
 	}
 
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
@@ -3728,15 +3740,9 @@ public class GielinorGoPlugin extends Plugin
 			}
 
 			@Override
-			public void writeLook(WindowTheme theme)
+			public void writeLook(WindowLook look)
 			{
-				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_LOOK, theme.glass());
-				if (theme.glass())
-					configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.GLASS_BORDER,
-						theme.border());
-
-				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.SHARD_LOOK,
-					theme.shard());
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.THEME, look);
 			}
 
 			@Override

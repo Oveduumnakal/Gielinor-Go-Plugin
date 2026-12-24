@@ -201,7 +201,7 @@ public class UiRevealTest
 	public void glassPaintedOffScreenReadsTheSceneWhereThePartReallyIs()
 	{
 		List<Rectangle> asked = new ArrayList<>();
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_STEEL_SHARD, 1.0)
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, 1.0)
 			.withWashes((surface, box) ->
 			{
 				asked.add(box);

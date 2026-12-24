@@ -20,9 +20,12 @@ import java.awt.geom.Area;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -40,6 +43,10 @@ final class WindowStyle
 
 	/** The share of a health bar under which it turns to the danger colour. */
 	static final double HP_DANGER_BELOW = 0.20;
+
+	/** The colours that fill bars and marks and are too weak for text on paper as they are. */
+	private static final Set<ThemeColor> PAPER_WEAK = Collections.unmodifiableSet(EnumSet.of(ThemeColor.GOLD,
+		ThemeColor.HP_WARNING, ThemeColor.HP_DANGER, ThemeColor.XP_FILL, ThemeColor.JAR_FILL));
 
 	/** How much of the row's text colour shows in the empty part of the lead row's experience bar. */
 	static final double LEAD_TRACK = 0.28;
@@ -158,24 +165,69 @@ final class WindowStyle
 	 */
 	Color textColor(ThemeColor name)
 	{
-		boolean weak = name == ThemeColor.SUBTEXT || name == ThemeColor.ACCENT || name == ThemeColor.HP_FILL;
+		boolean weak = name == ThemeColor.SUBTEXT || name == ThemeColor.ACCENT || name == ThemeColor.HP_FILL
+			|| theme.paper() && PAPER_WEAK.contains(name);
 		return weak ? textColor(color(name)) : color(name);
 	}
 
 	/**
 	 * Gives the colour that text of a plain colour, such as a rarity's, is written in: lightened in the glass looks
-	 * when it is too weak over a bright scene. Where a rarity is written in its colour, the word says which it is, so
-	 * Rare and Epic may come out alike once lightened (#725).
+	 * when it is too weak over a bright scene, and darkened in the Field journal. Where a rarity is written in its
+	 * colour, the word says which it is, so Rare and Epic may come out alike once lightened (#725).
 	 *
 	 * @param color the colour, one that is meant for a dark surface
 	 * @return the colour for text
 	 */
 	Color textColor(Color color)
 	{
-		if (!theme.glass())
-			return color;
+		return theme.glass() ? GlassStyle.readable(color, color(ThemeColor.WINDOW)) : inked(color);
+	}
 
-		return GlassStyle.readable(color, color(ThemeColor.WINDOW));
+	/**
+	 * Gives the colour that text of a plain colour is written in where only bright paper needs another one: darkened
+	 * in the Field journal when it is too weak there, and as it is in every other theme.
+	 *
+	 * @param color the colour, one that is meant for a dark surface
+	 * @return the colour for text
+	 */
+	Color inked(Color color)
+	{
+		return theme.paper() ? PaperStyle.readable(color, color(ThemeColor.PORTRAIT_BACKDROP)) : color;
+	}
+
+	/**
+	 * Fills a small mark in a plain colour, such as a rarity's square. On paper a thin ink line goes round it, as the
+	 * pale colours are hard to see there.
+	 *
+	 * @param g the graphics
+	 * @param shape the mark
+	 * @param color its colour
+	 */
+	void mark(Graphics2D g, Shape shape, Color color)
+	{
+		if (theme.paper())
+		{
+			Stroke saved = g.getStroke();
+			g.setColor(color(ThemeColor.PANEL_BORDER));
+			g.setStroke(new BasicStroke(2f));
+			g.draw(shape);
+			g.setStroke(saved);
+		}
+
+		g.setColor(color);
+		g.fill(shape);
+	}
+
+	/**
+	 * Tells whether a row or a panel is bright, so signs on it take their deeper shade. The lead row is always the
+	 * other way round from the rest of the window.
+	 *
+	 * @param lead whether it is the lead row
+	 * @return true when it is bright
+	 */
+	boolean brightUnder(boolean lead)
+	{
+		return lead != theme.paper();
 	}
 
 	/**
@@ -287,6 +339,9 @@ final class WindowStyle
 	 */
 	int skew(Kind kind)
 	{
+		if (theme.paper())
+			return 0;
+
 		if (theme.glass() && (kind == Kind.BODY || kind == Kind.PANEL || kind == Kind.CELL))
 			return 0;
 
@@ -313,13 +368,13 @@ final class WindowStyle
 	}
 
 	/**
-	 * Gives how far the sides of a creature's picture lean: half a row's lean in the solid look, none in glass.
+	 * Gives how far the sides of a creature's picture lean: half a row's lean in the solid look, none in the others.
 	 *
 	 * @return the lean in pixels
 	 */
 	double pictureSkew()
 	{
-		return theme.glass() ? 0.0 : metrics.slant / 2.0;
+		return theme.glass() || theme.paper() ? 0.0 : metrics.slant / 2.0;
 	}
 
 	/**
@@ -350,7 +405,7 @@ final class WindowStyle
 	 */
 	Shape outline(Kind kind, Rectangle2D box)
 	{
-		if (kind == Kind.FRAME)
+		if (kind == Kind.FRAME && !theme.paper())
 			return Shapes.roundedSlant(box, 0, GlassTokens.TIP_MAX * scale);
 
 		return slant(drawn(kind, box), skew(kind));
@@ -366,6 +421,9 @@ final class WindowStyle
 	 */
 	Shape slant(Rectangle2D box, double skew)
 	{
+		if (theme.paper())
+			return PaperStyle.shape(box, scale);
+
 		if (!theme.glass())
 			return Slant.shape(box, skew);
 
@@ -384,6 +442,9 @@ final class WindowStyle
 	 */
 	Shape filled(Rectangle2D box, double skew, double fraction)
 	{
+		if (theme.paper())
+			return PaperStyle.filled(box, fraction, scale);
+
 		if (!theme.glass())
 			return Slant.filled(box, skew, fraction);
 
@@ -499,6 +560,12 @@ final class WindowStyle
 		}
 
 		Shape body = outline(kind, box);
+		if (theme.paper())
+		{
+			PaperStyle.sheet(g, body, scale);
+			return;
+		}
+
 		g.setColor(color(ThemeColor.SHADOW));
 		g.fill(outline(kind, new Rectangle2D.Double(box.x, box.y + metrics.shadow, box.width, box.height)));
 		g.setColor(color(ThemeColor.WINDOW));
@@ -522,6 +589,12 @@ final class WindowStyle
 			g.fill(box);
 			GlassStyle.bevel(g, box, this, GlassTokens.SMALL_BEVEL, GlassTokens.SMALL_BEVEL_LIGHT * 0.7,
 				GlassTokens.SMALL_BEVEL_DARK * 0.7);
+			return;
+		}
+
+		if (theme.paper())
+		{
+			PaperStyle.header(g, box, scale);
 			return;
 		}
 
@@ -628,6 +701,12 @@ final class WindowStyle
 			return;
 		}
 
+		if (theme.paper())
+		{
+			PaperStyle.sheet(g, outline(Kind.BODY, box), scale);
+			return;
+		}
+
 		if (shadow)
 		{
 			g.setColor(color(ThemeColor.SHADOW));
@@ -676,6 +755,10 @@ final class WindowStyle
 			GlassStyle.pressed(g, panel, this, GlassTokens.black(GlassTokens.INSET_FILL));
 			GlassStyle.borderInset(g, panel, this, 1.0);
 		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, panel, PaperStyle.Part.SLIP, scale);
+		}
 		else
 		{
 			box(g, box, Kind.PANEL, ThemeColor.PANEL_BOX, ThemeColor.PANEL_BORDER);
@@ -710,6 +793,10 @@ final class WindowStyle
 		{
 			GlassStyle.pressed(g, shape, this, GlassTokens.black(GlassTokens.INSET_FILL));
 			GlassStyle.borderInset(g, shape, this, 1.0);
+		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, shape, PaperStyle.Part.SLIP, scale);
 		}
 		else
 		{
@@ -773,6 +860,12 @@ final class WindowStyle
 		{
 			GlassStyle.chip(g, shape, this, accent);
 		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, shape, accent ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale);
+			if (!accent && !edge.equals(color(ThemeColor.PANEL_BORDER)))
+				PaperStyle.edge(g, shape, edge, scale);
+		}
 		else
 		{
 			g.setColor(color(accent ? ThemeColor.CHIP_ACCENT : ThemeColor.CHIP));
@@ -812,7 +905,7 @@ final class WindowStyle
 	{
 		if (!theme.glass())
 		{
-			chipBody(g, shape, false, flatOutline(outline), pane);
+			chipBody(g, shape, false, theme.paper() ? outline[2] : flatOutline(outline), pane);
 			return;
 		}
 
@@ -863,7 +956,7 @@ final class WindowStyle
 	}
 
 	/**
-	 * Fills a shape with the accent: the accent metal in the glass look (orange, or silver with the steel border), the
+	 * Fills a shape with the accent: silver in the glass look, the
 	 * flat accent colour in the solid look.
 	 *
 	 * @param g the graphics
@@ -873,7 +966,7 @@ final class WindowStyle
 	{
 		if (theme.glass())
 		{
-			GlassStyle.metalFill(g, shape, theme.border(), GlassTokens.METAL_ALPHA);
+			GlassStyle.metalFill(g, shape, GlassMetal.SILVER, GlassTokens.METAL_ALPHA);
 			return;
 		}
 
@@ -979,6 +1072,11 @@ final class WindowStyle
 		if (theme.glass())
 		{
 			GlassStyle.row(g, shape, this, lead, border, hover, press);
+		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, shape, lead ? PaperStyle.Part.WAX : PaperStyle.Part.ROW, scale);
+			shade(g, shape, hover, press);
 		}
 		else
 		{
@@ -1132,6 +1230,12 @@ final class WindowStyle
 			return;
 		}
 
+		if (theme.paper())
+		{
+			PaperStyle.bar(g, outline(Kind.BAR, box), filled(box, metrics.barSlant, fraction), color(fill), scale);
+			return;
+		}
+
 		g.setColor(color(track));
 		g.fill(outline(Kind.BAR, box));
 		if (fraction > 0)
@@ -1205,7 +1309,14 @@ final class WindowStyle
 		{
 			GlassStyle.tab(g, shape, this, active, disabled, hover);
 			if (active && !disabled)
-				text = theme.border().accentHigh();
+				text = GlassMetal.SILVER.accentHigh();
+		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, shape, disabled ? PaperStyle.Part.OFF
+				: active ? PaperStyle.Part.TAB_ON : PaperStyle.Part.TAB, scale);
+			if (!disabled)
+				shade(g, shape, active ? 0 : hover, 0);
 		}
 		else
 		{
@@ -1368,6 +1479,13 @@ final class WindowStyle
 		{
 			GlassStyle.button(g, shape, this, primary, disabled, hover, press);
 		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, shape, disabled ? PaperStyle.Part.OFF
+				: primary ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale);
+			if (!disabled)
+				shade(g, shape, hover, press);
+		}
 		else
 		{
 			g.setColor(color(body));
@@ -1430,6 +1548,10 @@ final class WindowStyle
 		{
 			GlassStyle.chip(g, shape, this, accent);
 		}
+		else if (theme.paper())
+		{
+			PaperStyle.part(g, shape, accent ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale);
+		}
 		else
 		{
 			g.setColor(color(accent ? ThemeColor.CHIP_ACCENT : ThemeColor.CHIP));
@@ -1480,6 +1602,10 @@ final class WindowStyle
 			GlassStyle.bevel(g, pill, this, GlassTokens.SMALL_BEVEL, GlassTokens.SMALL_BEVEL_LIGHT,
 				GlassTokens.SMALL_BEVEL_DARK);
 			GlassStyle.border(g, pill, this, 1.0);
+		}
+		else if (theme.paper())
+		{
+			PaperStyle.sheet(g, outline(Kind.BODY, box), scale);
 		}
 		else
 		{
