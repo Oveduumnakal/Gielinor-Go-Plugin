@@ -68,6 +68,7 @@ final class WildBody
 	private volatile StageAnchors.Spot spot;
 	private volatile LastPlace lastSpot;
 	private BodyCatch scene;
+	private CreatureLook look;
 	private volatile ShardStream shards;
 	private boolean turningAway;
 	private double runFromX;
@@ -153,13 +154,15 @@ final class WildBody
 	}
 
 	/**
-	 * Has the body build itself up out of its own triangles as it appears, instead of fading in. Does nothing for a
-	 * body that is down, or that was built again after it had already appeared.
+	 * Has the body build itself up or be drawn as it appears, instead of fading in. Does nothing for a body that is
+	 * down, or that was built again after it had already appeared.
+	 *
+	 * @param how how creatures come and go
 	 */
-	void assemble()
+	void assemble(CreatureLook how)
 	{
 		if (body != null && life.state() == WildLife.State.APPEARING && !life.beaten())
-			body.assemble();
+			body.appear(how);
 	}
 
 	/**
@@ -378,22 +381,23 @@ final class WildBody
 	 */
 	boolean beginCatch(CatchOutcome outcome, int delay)
 	{
-		return beginCatch(outcome, delay, false);
+		return beginCatch(outcome, delay, CreatureLook.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SMOOTH));
 	}
 
 	/**
-	 * Starts the catch scene on the body, in a Shard look or not. In a Shard look the creature breaks into shards
+	 * Starts the catch scene on the body, as the animation picked plays it. In Shard the creature breaks into shards
 	 * that stream into the jar instead of shrinking ({@link #shards()}), one that gets away rebuilds from the jar
-	 * instead of popping out, and one that flees unbuilds from the head down instead of fading. A creature still
+	 * instead of popping out, and one that flees unbuilds from the head down instead of fading. In Sketch its lines do
+	 * the same as threads ({@link CreatureThreads}) once its colours have drained. A creature still
 	 * building itself up when the jar is thrown rushes the rest of its build, so it is whole before the jar lands.
 	 *
 	 * @param outcome what the throw led to
 	 * @param delay client ticks this jar lands later than a short throw
-	 * @param shard whether a Shard look is chosen
+	 * @param how how creatures come and go
 	 * @return true when the scene plays; false when the throw touches nothing or the creature is already leaving, so
 	 *     the caller ends the creature itself if it was caught or fled
 	 */
-	boolean beginCatch(CatchOutcome outcome, int delay, boolean shard)
+	boolean beginCatch(CatchOutcome outcome, int delay, CreatureLook how)
 	{
 		if (body == null || !BodyCatch.plays(outcome) || life.leaving())
 			return false;
@@ -407,7 +411,8 @@ final class WildBody
 		route.clear();
 		turningAway = false;
 		shards = null;
-		scene = new BodyCatch(outcome, lying, entry.defeated(), delay, shard);
+		scene = new BodyCatch(outcome, lying, entry.defeated(), delay, how.animation());
+		look = how;
 		return true;
 	}
 
@@ -449,13 +454,13 @@ final class WildBody
 			startCatchTurn(current.turn());
 
 		if (current.streams())
-			shards = breakUp();
+			enterJar();
 
 		if (current.rebuilds())
-			body.rebuild(TargetScript.REBUILD_TICKS);
+			leaveJar();
 
 		if (current.unbuilds())
-			body.unbuild(TargetScript.UNBUILD_TICKS);
+			goAway();
 
 		if (current.stream() < 0)
 			shards = null;
@@ -485,6 +490,30 @@ final class WildBody
 			else if (life.defeat() && !body.felled())
 				body.act(CreatureBody.Act.DEFEATED);
 		}
+	}
+
+	private void enterJar()
+	{
+		if (look.drawn())
+			body.sketch(CreatureSketch.Kind.CATCH, look, TargetScript.STREAM_TICKS);
+		else
+			shards = breakUp();
+	}
+
+	private void leaveJar()
+	{
+		if (look.drawn())
+			body.sketch(CreatureSketch.Kind.FREE, look, TargetScript.REBUILD_TICKS);
+		else
+			body.rebuild(TargetScript.REBUILD_TICKS);
+	}
+
+	private void goAway()
+	{
+		if (look.drawn())
+			body.sketch(CreatureSketch.Kind.RUN, look, TargetScript.UNBUILD_TICKS);
+		else
+			body.unbuild(TargetScript.UNBUILD_TICKS);
 	}
 
 	/**

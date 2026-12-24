@@ -47,6 +47,9 @@ final class PartyRig
 	/** The theme the shell reports. */
 	WindowTheme theme = WindowTheme.RUNELITE_DARK;
 
+	/** How the window and its parts come and go. */
+	WindowAnimation animation = WindowAnimation.SMOOTH;
+
 	/** The time the shell is driven at. */
 	long now = 1_000L;
 
@@ -102,6 +105,12 @@ final class PartyRig
 			public WindowTheme theme()
 			{
 				return theme;
+			}
+
+			@Override
+			public WindowAnimation animation()
+			{
+				return animation;
 			}
 
 			@Override

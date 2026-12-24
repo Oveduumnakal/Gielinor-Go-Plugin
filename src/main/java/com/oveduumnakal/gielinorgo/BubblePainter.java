@@ -27,6 +27,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -101,6 +102,7 @@ final class BubblePainter
 	private final WashSource washes;
 	private final UiReveal cardReveal = new UiReveal();
 	private final BubbleShards shards = new BubbleShards();
+	private final BubbleThreads threads = new BubbleThreads();
 
 	/** Turns a place on the picture a flying bubble is cut from into its place on the screen; null on the screen. */
 	private AffineTransform pictureToScreen;
@@ -280,9 +282,11 @@ final class BubblePainter
 
 	private void disc(Graphics2D g, BubbleFrame.Disc d, WindowStyle style)
 	{
-		if (style.theme().shard() && d.flight() != null)
+		if (style.animation().builds() && d.flight() != null)
 		{
-			fly(g, d.flight(), layer -> disc(layer, d.landed(), style));
+			BubbleFrame.Disc landed = d.landed();
+			Object key = Arrays.asList(style.theme(), d.kind(), d.jar(), d.count(), d.disabled(), d.selected());
+			fly(g, style, d.flight(), landed.painted(), key, layer -> disc(layer, landed, style));
 			return;
 		}
 
@@ -324,11 +328,15 @@ final class BubblePainter
 			badge(g, d);
 	}
 
-	/** Paints a bubble as shards on their way over. Its glass reads the scene where the bubble comes to rest. */
-	private void fly(Graphics2D g, BubbleFlight flight, Consumer<Graphics2D> whole)
+	/**
+	 * Paints a bubble on its way over, as shards or drawn by a pen. Its glass reads the scene where the bubble comes to
+	 * rest.
+	 */
+	private void fly(Graphics2D g, WindowStyle style, BubbleFlight flight, double r, Object key,
+		Consumer<Graphics2D> whole)
 	{
 		AffineTransform screen = g.getTransform();
-		shards.paint(g, flight, layer ->
+		Consumer<Graphics2D> placed = layer ->
 		{
 			try
 			{
@@ -344,7 +352,11 @@ final class BubblePainter
 			{
 				pictureToScreen = null;
 			}
-		});
+		};
+		if (style.animation() == WindowAnimation.SHARD)
+			shards.paint(g, flight, placed);
+		else
+			threads.paint(g, style.theme(), flight, r, key, placed);
 	}
 
 	private Rectangle onScreen(Graphics2D g, Rectangle2D footprint)
@@ -355,7 +367,7 @@ final class BubblePainter
 	}
 
 	/**
-	 * Paints a flying bubble of the quick-nav set as shards, for the Shard looks.
+	 * Paints a flying bubble of the quick-nav set, as shards in Shard and drawn by a pen in Sketch.
 	 *
 	 * @param g the graphics, already prepared; its state is restored
 	 * @param style the window's look
@@ -368,7 +380,8 @@ final class BubblePainter
 	{
 		double cx = Math.round(flight.rest().getX());
 		double cy = Math.round(flight.rest().getY());
-		fly(g, flight, layer -> navBubble(layer, style, tab, cx, cy, r, 1.0, 0.0, disabled));
+		Object key = Arrays.asList(style.theme(), tab, disabled);
+		fly(g, style, flight, r, key, layer -> navBubble(layer, style, tab, cx, cy, r, 1.0, 0.0, disabled));
 	}
 
 	/**
@@ -657,7 +670,7 @@ final class BubblePainter
 			: card.side() == BubbleFrame.Side.ABOVE ? box.x + box.width / 2.0 : box.x;
 		double ay = card.side() == BubbleFrame.Side.ABOVE ? box.y + box.height : box.y + box.height / 2.0;
 		WindowStyle washed = style.withWashes(washes);
-		if (style.theme().shard() && card.built() < 1.0)
+		if (style.animation().builds() && card.built() < 1.0)
 		{
 			int shadow = style.bodyPad();
 			cardReveal.paint(g, washed, new Rectangle2D.Double(box.x - shadow, box.y - shadow,

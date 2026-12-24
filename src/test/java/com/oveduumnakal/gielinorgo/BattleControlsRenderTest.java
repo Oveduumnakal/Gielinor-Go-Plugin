@@ -157,7 +157,7 @@ public class BattleControlsRenderTest
 		WindowStyle.prepare(probe);
 		for (double scale : clientScales())
 		{
-			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, scale);
+			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD, scale);
 			for (Move move : allMoves())
 			{
 				List<String> hinted = new ArrayList<>();
@@ -224,7 +224,7 @@ public class BattleControlsRenderTest
 		WindowStyle.prepare(probe);
 		for (double scale : clientScales())
 		{
-			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, scale);
+			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD, scale);
 			for (String page : new String[] {"", "switch", "item", "target"})
 			{
 				BattleControlsModel model = new BattleControlsModel(choice ->

@@ -10,8 +10,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * The plugin's own thread for reading and painting pictures, so that RuneLite's one shared background thread, which
- * every plugin uses, is never held up by them.
+ * The plugin's own threads for reading, painting and tracing pictures, so that RuneLite's one shared background
+ * thread, which every plugin uses, is never held up by them.
  */
 final class PictureThread
 {

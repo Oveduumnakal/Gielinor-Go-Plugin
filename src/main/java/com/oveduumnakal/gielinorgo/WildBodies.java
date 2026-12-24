@@ -59,7 +59,7 @@ final class WildBodies
 	private final Client client;
 	private final AnimationTable animations;
 	private final Random random;
-	private boolean buildUp = true;
+	private CreatureLook look = CreatureLook.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD);
 	private final Map<Integer, WildBody> bodies = new LinkedHashMap<>();
 	private final Map<Integer, Farewell> farewells = new HashMap<>();
 	private final SceneReload reload = new SceneReload();
@@ -162,8 +162,7 @@ final class WildBodies
 			if (!body.build())
 				return null;
 
-			if (buildUp)
-				body.assemble();
+			body.assemble(look);
 
 			bodies.put(entry.wildId(), body);
 			return body;
@@ -295,14 +294,14 @@ final class WildBodies
 	}
 
 	/**
-	 * Sets whether a creature that appears builds itself up out of its own triangles instead of fading in. Called
-	 * once per game tick from the setting.
+	 * Sets how a creature that appears comes out: fading in, built up from its own triangles, or drawn. Called once per
+	 * game tick from the settings.
 	 *
-	 * @param on true to build creatures up
+	 * @param how how creatures come and go
 	 */
-	void setBuildUp(boolean on)
+	void setLook(CreatureLook how)
 	{
-		buildUp = on;
+		look = how;
 	}
 
 	/**

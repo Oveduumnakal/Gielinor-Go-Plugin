@@ -39,6 +39,7 @@ final class WindowNotice extends Overlay
 
 	private final Supplier<MotionMode> motion;
 	private final Supplier<WindowTheme> theme;
+	private final Supplier<WindowAnimation> animation;
 	private final LongSupplier clock;
 	private final IntSupplier canvasWidth;
 	private final IntSupplier canvasHeight;
@@ -49,15 +50,17 @@ final class WindowNotice extends Overlay
 	 *
 	 * @param motion the "Window animations" setting
 	 * @param theme the window style
+	 * @param animation the "Animation" setting
 	 * @param clock the time in milliseconds
 	 * @param canvasWidth the game canvas width
 	 * @param canvasHeight the game canvas height
 	 */
-	WindowNotice(Supplier<MotionMode> motion, Supplier<WindowTheme> theme, LongSupplier clock,
-		IntSupplier canvasWidth, IntSupplier canvasHeight)
+	WindowNotice(Supplier<MotionMode> motion, Supplier<WindowTheme> theme,
+		Supplier<WindowAnimation> animation, LongSupplier clock, IntSupplier canvasWidth, IntSupplier canvasHeight)
 	{
 		this.motion = motion;
 		this.theme = theme;
+		this.animation = animation;
 		this.clock = clock;
 		this.canvasWidth = canvasWidth;
 		this.canvasHeight = canvasHeight;
@@ -98,7 +101,7 @@ final class WindowNotice extends Overlay
 			if (shown == null)
 				return null;
 
-			WindowStyle style = WindowStyle.of(theme.get(), SCALE);
+			WindowStyle style = WindowStyle.of(theme.get(), animation.get(), SCALE);
 			RenderingHints savedHints = graphics.getRenderingHints();
 			Stroke savedStroke = graphics.getStroke();
 			Color savedColor = graphics.getColor();
@@ -110,7 +113,7 @@ final class WindowNotice extends Overlay
 				int pad = style.metrics().pad;
 				int halfW = (fm.stringWidth(shown.message().text()) + 2 * pad) / 2;
 				int halfH = (fm.getHeight() + pad) / 2;
-				long buildMs = style.theme().shard() ? NoticeClock.buildMs(2.0 * halfW) : 0;
+				long buildMs = style.animation().builds() ? NoticeClock.buildMs(2.0 * halfW) : 0;
 				NoticeClock.Frame frame = shown.frame(motion.get(), clock.getAsLong(), buildMs);
 				if (!frame.visible)
 				{

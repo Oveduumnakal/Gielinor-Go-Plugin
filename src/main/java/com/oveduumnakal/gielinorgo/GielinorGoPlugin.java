@@ -202,6 +202,7 @@ public class GielinorGoPlugin extends Plugin
 	private BubbleInput bubbleInput;
 	private FollowerBubbles followerModel;
 	private ExecutorService pictureThread;
+	private ExecutorService sketchThread;
 	private BiomePlayer biomePlayer;
 	private BiomeStills biomeStills;
 	private IdleService idleStrips;
@@ -229,6 +230,7 @@ public class GielinorGoPlugin extends Plugin
 	private FollowerService follower;
 	private CatchEffects effects;
 	private JarFlightOverlay jarFlight;
+	private CreatureThreadsOverlay creatureThreads;
 	private BattleStage stage;
 	private ArenaStage arena;
 	private BattleDirector director;
@@ -341,6 +343,8 @@ public class GielinorGoPlugin extends Plugin
 		overlayManager.add(followerTag);
 		effects = new CatchEffects(client, config::catchEffects);
 		jarFlight = new JarFlightOverlay(client);
+		creatureThreads = new CreatureThreadsOverlay(client, this::eachCreature);
+		overlayManager.add(creatureThreads);
 		overlayManager.add(jarFlight);
 		stage = new BattleStage(client, follower, System::currentTimeMillis);
 		arena = new ArenaStage(client, follower, animations, game::speciesFor);
@@ -374,6 +378,8 @@ public class GielinorGoPlugin extends Plugin
 		idleStrips.clear();
 		introStrips.clear();
 		pictureThread.shutdownNow();
+		SketchBook.share(null);
+		sketchThread.shutdownNow();
 		keyManager.unregisterKeyListener(hotkeys);
 		choiceOpen = false;
 		autoBattleOpen = false;
@@ -402,6 +408,7 @@ public class GielinorGoPlugin extends Plugin
 		clientThread.invoke(jarFlight::clear);
 		clientThread.invoke(GielinorGoPlugin::forgetPictures);
 		overlayManager.remove(jarFlight);
+		overlayManager.remove(creatureThreads);
 		overlayManager.remove(wildOverlay);
 		overlayManager.remove(floatingText);
 		overlayManager.remove(followerTag);
@@ -922,7 +929,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		long now = System.currentTimeMillis();
 		refreshRecords();
-		bodies.setBuildUp(windowStyle().shard());
+		bodies.setLook(creatureLook());
 		for (int wildId : bodies.gameTick(now))
 		{
 			tracker.remove(wildId);
@@ -1201,8 +1208,8 @@ public class GielinorGoPlugin extends Plugin
 		bubblesFailed = false;
 		bubbles = new WildBubbles();
 		bubbleOverlay = new WildBubbleOverlay(client, bodies, bubbles, new BubblePainter(() -> combatSprite,
-			WashSource.NONE),
-			this::windowStyle, config::windowAnimations, config::windowFraction, () -> loaded && bubblesOn(),
+			WashSource.NONE), this::windowStyle, config::animation, config::windowAnimations,
+			config::windowFraction, () -> loaded && bubblesOn(),
 			System::currentTimeMillis, this::bubblesBroke);
 		bubbleInput = new BubbleInput(bubbleOverlay::hits, dragKey, bubbleSink());
 		bubbleInput.gameMenu(client::isMenuOpen);
@@ -2233,7 +2240,7 @@ public class GielinorGoPlugin extends Plugin
 	private void updateFollower()
 	{
 		follower.setWander(config.followerWander() && !followerModel.open());
-		follower.setBuildUp(windowStyle().shard());
+		follower.setLook(creatureLook());
 		if (!config.showFollower() || hiddenForPvp())
 		{
 			leadTag = null;
@@ -2583,7 +2590,7 @@ public class GielinorGoPlugin extends Plugin
 			? jarFlight.start(jar, outcome, gilded, () -> bodies.spotOf(wildId), () -> bodies.shardsOf(wildId))
 			: 0;
 		boolean played = config.catchEffects() && body != null
-			&& body.beginCatch(outcome, delay, windowStyle().shard());
+			&& body.beginCatch(outcome, delay, creatureLook());
 		if (throwing)
 			effects.react(outcome, delay);
 
@@ -3621,25 +3628,45 @@ public class GielinorGoPlugin extends Plugin
 			window.applyPreset(config.windowSize());
 	}
 
-	/**
-	 * @return the style the painted window and its overlays use: the theme, in its Shard form when the Shard look is on
-	 */
+	/** @return the style the painted window and its overlays use */
 	private WindowTheme windowStyle()
 	{
-		return WindowTheme.of(config.theme(), config.shardLook());
+		return WindowTheme.of(config.theme());
+	}
+
+	/** @return how creatures come and go: the window's animation, drawn in the theme's colours */
+	private CreatureLook creatureLook()
+	{
+		return CreatureLook.of(windowStyle(), config.animation());
+	}
+
+	private void eachCreature(Consumer<CreatureBody> action)
+	{
+		for (WildBody wild : bodies.all())
+			action.accept(wild.body());
+
+		action.accept(follower.body());
+	}
+
+	/** @return whether creatures build themselves up from shards, as the window does in the Shard animation */
+	private boolean shards()
+	{
+		return config.animation() == WindowAnimation.SHARD;
 	}
 
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
 	private void startWindow(AnimationTable animations)
 	{
-		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, System::currentTimeMillis,
-			client::getCanvasWidth, client::getCanvasHeight);
+		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, config::animation,
+			System::currentTimeMillis, client::getCanvasWidth, client::getCanvasHeight);
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight, this::showNotice);
 		windowPortraits = new PortraitCache(portraits, System::currentTimeMillis);
-		windowPortraits.buildUp(() -> windowStyle().shard());
+		windowPortraits.buildUp(this::shards);
 		pictureThread = PictureThread.start();
 		portraits.paintBuildsWith(pictureThread);
+		sketchThread = PictureThread.start();
+		SketchBook.share(new SketchBook(sketchThread));
 		WindowPages pages = new WindowPages(window.shell(), panelActions(), windowPortraits,
 			System::currentTimeMillis, PageText.Sink.NONE);
 		biomePlayer = BiomePlayer.bundled(pictureThread, gson);
@@ -3702,7 +3729,8 @@ public class GielinorGoPlugin extends Plugin
 					return null;
 
 				askForSpeakers(script, replay);
-				return new IntroFlow(script, replay, config.chooseBattleActions(), windowStyle(), nowMs);
+				return new IntroFlow(script, replay, config.chooseBattleActions(), config.theme(),
+					config.animation(), nowMs);
 			}
 
 			@Override
@@ -3743,6 +3771,12 @@ public class GielinorGoPlugin extends Plugin
 			public void writeLook(WindowLook look)
 			{
 				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.THEME, look);
+			}
+
+			@Override
+			public void writeAnimation(WindowAnimation animation)
+			{
+				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.ANIMATION, animation);
 			}
 
 			@Override
@@ -3831,7 +3865,8 @@ public class GielinorGoPlugin extends Plugin
 	{
 		TrackerOverlay box = new TrackerOverlay(kind, this::windowStyle, config::windowFraction,
 			client::getCanvasWidth, client::getCanvasHeight, config::showTracker, () -> loaded, clear);
-		box.builds(new PinnedBuild(config::windowAnimations, System::currentTimeMillis));
+		box.builds(new PinnedBuild(config::windowAnimations, config::animation,
+			System::currentTimeMillis));
 		return box;
 	}
 
@@ -3845,7 +3880,8 @@ public class GielinorGoPlugin extends Plugin
 			point -> bubbleOverlay != null && bubbleOverlay.hits().at(point.x, point.y) != null,
 			(from, onto) -> onGameThread(() -> swapTeam(from, onto)));
 		partyBoxOverlay.reorder(this::mayReorderParty, partyBoxInput);
-		partyBoxOverlay.builds(new PinnedBuild(config::windowAnimations, System::currentTimeMillis));
+		partyBoxOverlay.builds(new PinnedBuild(config::windowAnimations, config::animation,
+			System::currentTimeMillis));
 		partyBoxOverlay.scenery(biomeStills);
 		overlayManager.add(partyBoxOverlay);
 		mouseManager.registerMouseListener(partyBoxInput);

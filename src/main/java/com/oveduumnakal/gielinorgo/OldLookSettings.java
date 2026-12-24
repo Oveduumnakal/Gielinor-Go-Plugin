@@ -7,9 +7,9 @@ package com.oveduumnakal.gielinorgo;
 import net.runelite.client.config.ConfigManager;
 
 /**
- * Carries a look saved with the settings that came before the Theme list over to it, once: the old settings are
- * removed as they are read, so a theme picked later is never overwritten. A settings profile that was not in use
- * then still holds the old ones, so this runs again when the profile changes.
+ * Carries a look saved with the settings that came before the Theme and Animation lists over to them, once: the old
+ * settings are removed as they are read, so what is picked later is never overwritten. A settings profile that was not
+ * in use then still holds the old ones, so this runs again when the profile changes.
  */
 final class OldLookSettings
 {
@@ -19,16 +19,31 @@ final class OldLookSettings
 	/** The key of the setting that picked the glass's metal. */
 	static final String GLASS_BORDER = "glassBorder";
 
+	/** The key of the setting that switched the build-up from shards on and off. */
+	static final String SHARD_LOOK = "shardLook";
+
 	private OldLookSettings()
 	{
 	}
 
 	/**
-	 * Writes the theme the old settings stand for and removes them. Does nothing when there are none.
+	 * Writes the theme and the animation the old settings stand for and removes them. Does nothing when there are none.
 	 *
 	 * @param configManager the settings
 	 */
 	static void carryOver(ConfigManager configManager)
+	{
+		carryTheme(configManager);
+		String shard = configManager.getConfiguration(GielinorGoConfig.GROUP, SHARD_LOOK);
+		if (shard == null)
+			return;
+
+		configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.ANIMATION,
+			WindowAnimation.ofOldSetting(shard));
+		configManager.unsetConfiguration(GielinorGoConfig.GROUP, SHARD_LOOK);
+	}
+
+	private static void carryTheme(ConfigManager configManager)
 	{
 		String glass = configManager.getConfiguration(GielinorGoConfig.GROUP, GLASS_LOOK);
 		String border = configManager.getConfiguration(GielinorGoConfig.GROUP, GLASS_BORDER);

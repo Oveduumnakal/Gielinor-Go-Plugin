@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * What the intro asks the player to pick: the battle type, the window's look and the first creature. It says where
- * each button and card sits and paints them. Holds no RuneLite types.
+ * What the intro asks the player to pick: the battle type, the window's look, how it opens and the first creature. It
+ * says where each button and card sits and paints them. Holds no RuneLite types.
  */
 final class IntroChoices
 {
@@ -31,12 +31,21 @@ final class IntroChoices
 	/** The themes offered, in the order shown. */
 	static final List<WindowLook> THEMES = Collections.unmodifiableList(Arrays.asList(WindowLook.values()));
 
+	/** The animations offered, in the order shown. */
+	static final List<WindowAnimation> ANIMATIONS = Collections.unmodifiableList(
+		Arrays.asList(WindowAnimation.values()));
+
 	private static final List<String> BATTLE_LABELS = Arrays.asList("Automatic", "Turn based");
 	private static final List<String> BATTLE_TIPS = Arrays.asList("A battle is one click and plays itself",
 		"You choose each turn: Attack, Switch, Catch or Run");
 	private static final List<String> THEME_LABELS = Collections.unmodifiableList(THEMES.stream()
 		.map(WindowLook::toString)
 		.collect(Collectors.toList()));
+	private static final List<String> ANIMATION_LABELS = Collections.unmodifiableList(ANIMATIONS.stream()
+		.map(WindowAnimation::toString)
+		.collect(Collectors.toList()));
+	private static final List<String> ANIMATION_TIPS = Arrays.asList("The window fades in and out",
+		"The window, creatures and bubbles build up from shards", "The window is drawn line by line, then coloured");
 	private static final double BUTTON_WIDTH_UNITS = 170;
 	private static final double BUTTON_HEIGHT_UNITS = 30;
 	private static final double BUTTON_GAP_UNITS = 8;
@@ -48,12 +57,15 @@ final class IntroChoices
 
 	/**
 	 * @param kind what the line asks for
-	 * @return the labels of the buttons it offers; none when it is not a battle type or a look
+	 * @return the labels of the buttons it offers; none when it is not a battle type, a theme or an animation
 	 */
 	static List<String> labels(IntroScript.Kind kind)
 	{
 		if (kind == IntroScript.Kind.BATTLE_TYPE)
 			return BATTLE_LABELS;
+
+		if (kind == IntroScript.Kind.ANIMATION)
+			return ANIMATION_LABELS;
 
 		return kind == IntroScript.Kind.THEME ? THEME_LABELS : Collections.emptyList();
 	}
@@ -65,6 +77,9 @@ final class IntroChoices
 	 */
 	static String tip(IntroScript.Kind kind, int option)
 	{
+		if (kind == IntroScript.Kind.ANIMATION)
+			return ANIMATION_TIPS.get(option);
+
 		return kind == IntroScript.Kind.BATTLE_TYPE ? BATTLE_TIPS.get(option)
 			: "Look at the window in " + THEME_LABELS.get(option);
 	}
@@ -79,7 +94,10 @@ final class IntroChoices
 		if (kind == IntroScript.Kind.BATTLE_TYPE)
 			return flow.turnBased() ? 1 : 0;
 
-		return kind == IntroScript.Kind.THEME ? THEMES.indexOf(flow.theme().look()) : -1;
+		if (kind == IntroScript.Kind.ANIMATION)
+			return ANIMATIONS.indexOf(flow.animation());
+
+		return kind == IntroScript.Kind.THEME ? THEMES.indexOf(flow.theme()) : -1;
 	}
 
 	/**

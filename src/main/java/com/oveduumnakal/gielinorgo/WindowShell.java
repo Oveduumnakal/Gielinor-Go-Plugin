@@ -74,6 +74,9 @@ final class WindowShell
 	 */
 	private static final long SETTLE_MS = 200;
 
+	/** How long ago a rehearsed window was opened, in milliseconds: longer than any opening takes. */
+	private static final long REHEARSED_MS = 1_000;
+
 	/** How long a window that is at rest shows one picture of itself, in milliseconds, when it keeps pictures. */
 	static final long KEEP_MS = 50;
 
@@ -100,7 +103,7 @@ final class WindowShell
 	private final UiReveal pageReveal = new UiReveal();
 	private final UiReveal leavingReveal = new UiReveal();
 
-	/** The page that is still folding away after a tab switch in a Shard look, or null. */
+	/** The page that is still making way after a tab switch in Shard and Sketch, or null. */
 	private WindowTab leaving;
 
 	/** Whether the leaving page's picture has been taken. */
@@ -162,6 +165,12 @@ final class WindowShell
 	{
 		/** @return the style to paint in */
 		WindowTheme theme();
+
+		/** @return how the window and its parts come and go */
+		default WindowAnimation animation()
+		{
+			return WindowAnimation.SMOOTH;
+		}
 
 		/** @return how much the window moves */
 		MotionMode motion();
@@ -1166,8 +1175,7 @@ final class WindowShell
 			return false;
 
 		MotionMode mode = host.motion();
-		long buildMs = host.theme().shard() ? UiReveal.durationMs(width, height, width / (double) WindowFit.DESIGN_W)
-			: 0;
+		long buildMs = host.animation().buildMs(width, height, width / (double) WindowFit.DESIGN_W);
 		ShellMotion.Frame frame = ShellMotion.built(mode, phase, nowMs - phaseMs, buildMs);
 		double builtNow = Math.min(frame.built, closedBuilt);
 		shellMs = buildMs;
@@ -1184,7 +1192,7 @@ final class WindowShell
 
 		layout = introShown ? WindowLayout.bare(width, height) : WindowLayout.of(width, height);
 		WindowTheme preview = introShown ? intro.preview() : null;
-		style = WindowStyle.of(preview != null ? preview : host.theme(), layout.scale);
+		style = WindowStyle.of(preview != null ? preview : host.theme(), host.animation(), layout.scale);
 		WindowSnapshot shown = snapshot;
 		if (tab.gated() && !shown.storageEnabled())
 			selectTab(WindowTab.PARTY, nowMs);
@@ -1265,9 +1273,9 @@ final class WindowShell
 		Graphics2D g = unseen.createGraphics();
 		try
 		{
-			open(nowMs - UiReveal.SLOWEST_MS / 2);
+			open(nowMs - REHEARSED_MS / 2);
 			paint(g, width, height, nowMs);
-			phaseMs = nowMs - UiReveal.SLOWEST_MS;
+			phaseMs = nowMs - REHEARSED_MS;
 			tabMs = phaseMs;
 			paint(g, width, height, nowMs);
 			tab = WindowTab.BAG;
@@ -1299,8 +1307,8 @@ final class WindowShell
 		if (introShown || menu.isOpen() || modal != null)
 			return null;
 
-		return Arrays.asList(shown, style.theme(), tab, changelog, phase, sinceMs, nowMs - sinceMs >= SETTLE_MS,
-			washed, focus.highlight(), focus.focused(), pressedId, inputs);
+		return Arrays.asList(shown, style.theme(), style.animation(), tab, changelog, phase, sinceMs,
+			nowMs - sinceMs >= SETTLE_MS, washed, focus.highlight(), focus.focused(), pressedId, inputs);
 	}
 
 	/**
@@ -1338,7 +1346,7 @@ final class WindowShell
 		if (!keeps || moves)
 			return null;
 
-		return Arrays.asList(shown, style.theme(), tab, changelog, modal, menu.isOpen(), washed, lit,
+		return Arrays.asList(shown, style.theme(), style.animation(), tab, changelog, modal, menu.isOpen(), washed, lit,
 			focus.focused(), phaseMs, nowMs / KEEP_MS);
 	}
 
@@ -1407,7 +1415,7 @@ final class WindowShell
 	private void paintPage(Graphics2D g, WindowSnapshot shown, MotionMode mode, long nowMs)
 	{
 		Rectangle body = layout.body;
-		boolean builds = style.theme().shard() && mode.moves();
+		boolean builds = style.animation().builds() && mode.moves();
 		if (builds && !shellBuilding && !pageFades)
 		{
 			if (introShown || changelog != null)
@@ -1491,7 +1499,8 @@ final class WindowShell
 
 	private long pageBuildMs()
 	{
-		return UiReveal.durationMs(layout.body.width, layout.body.height, layout.scale);
+		return Math.max(WindowTimes.TAB, style.animation()
+			.buildMs(layout.body.width, layout.body.height, layout.scale));
 	}
 
 	/**
@@ -1648,7 +1657,7 @@ final class WindowShell
 				animations.start(TAB_BAR, Tween.of(from, to, nowMs, ms, Easing.OUT_CUBIC), false);
 		}
 
-		boolean shards = layout != null && host.theme().shard() && mode.moves();
+		boolean shards = layout != null && host.animation().builds() && mode.moves();
 		boolean whole = shards && pageWhole(nowMs);
 		boolean folds = open && !covered && whole;
 		pageFades = shards && !whole;

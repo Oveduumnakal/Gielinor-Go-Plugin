@@ -29,9 +29,9 @@ import java.util.function.Consumer;
 final class BubbleShards
 {
 	/** Half the side of the square a bubble is cut from, in pixels: its radius with room for its shadow and rings. */
-	static final int HALF = 24;
+	static final int HALF = BubblePicture.SIDE / 2;
 
-	private static final int SIDE = 2 * HALF;
+	private static final int SIDE = BubblePicture.SIDE;
 	private static final int DIRECTIONS = 16;
 	private static final double SOURCE_AWAY = 30;
 
@@ -46,7 +46,7 @@ final class BubbleShards
 	private static final BasicStroke EDGE = new BasicStroke(0.5f);
 
 	private final Cut[] cuts = new Cut[DIRECTIONS];
-	private BufferedImage picture;
+	private final BubblePicture picture = new BubblePicture();
 
 	/** The square cut into triangles, for a bubble that comes from one direction. */
 	private static final class Cut
@@ -103,7 +103,7 @@ final class BubbleShards
 		Paint paint = g.getPaint();
 		Stroke stroke = g.getStroke();
 		Point2D rest = flight.rest();
-		BufferedImage image = picture(g, Math.round(rest.getX()) - HALF, Math.round(rest.getY()) - HALF, whole);
+		BufferedImage image = picture.paint(g, Math.round(rest.getX()) - HALF, Math.round(rest.getY()) - HALF, whole);
 		TexturePaint texture = new TexturePaint(image, new Rectangle2D.Double(0, 0, SIDE, SIDE));
 		Cut cut = cut(flight);
 		Path2D.Float landed = new Path2D.Float(Path2D.WIND_NON_ZERO);
@@ -181,34 +181,5 @@ final class BubbleShards
 			cuts[direction] = new Cut(direction * 2 * Math.PI / DIRECTIONS);
 
 		return cuts[direction];
-	}
-
-	/** Paints the whole bubble into the picture, in as many pixels as it takes up on the screen. */
-	private BufferedImage picture(Graphics2D g, double left, double top, Consumer<Graphics2D> whole)
-	{
-		AffineTransform toDevice = g.getTransform();
-		double scale = Math.max(1.0, Math.hypot(toDevice.getScaleX(), toDevice.getShearY()));
-		int side = (int) Math.ceil(SIDE * scale);
-		if (picture == null || picture.getWidth() != side)
-			picture = new BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB_PRE);
-
-		Graphics2D off = picture.createGraphics();
-		try
-		{
-			off.setComposite(AlphaComposite.Clear);
-			off.fillRect(0, 0, side, side);
-			off.setComposite(AlphaComposite.SrcOver);
-			off.setRenderingHints(g.getRenderingHints());
-			off.setFont(g.getFont());
-			off.scale(side / (double) SIDE, side / (double) SIDE);
-			off.translate(-left, -top);
-			whole.accept(off);
-		}
-		finally
-		{
-			off.dispose();
-		}
-
-		return picture;
 	}
 }

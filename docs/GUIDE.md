@@ -88,7 +88,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Shard build-up**
 
-  In a Shard look (see Looks), a wild creature builds itself up from the ground when it appears: its triangles grow
+  With the Shard animation (see Looks), a wild creature builds itself up from the ground when it appears: its triangles grow
   outward from where it stands, each one glowing in its own colour as it forms and settling as the growth moves on.
   Loose parts such as wings or a tail start from the point nearest what has already grown. The triangles come in as
   shards of mixed sizes, big plates and small chips, each a little early or late, so the growing edge is ragged. Your
@@ -840,10 +840,11 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   The first time you open the window, a short intro plays instead of the Party page. The Wise Old Man introduces the
   game, a Man in a jar demonstrates catching, and the style chart shows what each style beats. You then pick **Automatic** or
-  **Turn based** battles, a window look and your first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and meet
-  Bryn, your rival, who takes the style that beats yours. Your choices save only when you press **Confirm**, and **Skip**
+  **Turn based** battles, a theme, an animation and your first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and
+  meet Bryn, your rival, who takes the style that beats yours. Your choices save only when you press **Confirm**, and **Skip**
   or the X at the top right leaves at any time. **Replay intro** in the More menu plays the explanation again
-  from its first line, without changing your choices or starter. You can change the battle type and look later in the settings.
+  from its first line, without changing your choices or starter. You can change the battle type, theme and
+  animation later in the settings.
 
 - **Opening it**
 
@@ -938,14 +939,25 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   **Theme** picks one of three, in the settings or in the intro: RuneLite dark is solid grey and orange, Glass silver
   is tinted glass the game shows through, and Field journal is bright parchment with ink edges, a leather header and a
-  red lead row. **Shard look** picks whether windows and creatures build up from shards or fade in, in any theme. A new
-  player starts with Glass silver and shards. A look you chose before stays as it was, except that Bronze glass is gone
-  and becomes Field journal.
+  red lead row. **Animation** picks how windows open and close, in any theme: Smooth fades them, Shard builds them up
+  from shards and Sketch draws them line by line. A new player starts with Glass silver and Shard. A look you chose
+  before stays as it was, except that Bronze glass is gone and becomes Field journal.
 
   In RuneLite dark every part of a page is slanted. In Glass silver panels, cards, menus, dialogs and creature pictures
   are straight, and tabs, buttons, chips, bars and rows are slanted. In Field journal everything is straight.
 
-  In a Shard look creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
+  In Sketch a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
+  the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,
+  the Info card, notices and pinned boxes do the same in less. A part you see for the first time may start its lines a
+  moment late.
+
+  Creatures are drawn too: a creature appears as a paper figure, its lines are drawn from the feet up, then its colours
+  wash in. On a catch its colours drain and its lines are pulled into the jar like threads. One that breaks free is
+  drawn again by the lines flying back out, and one that runs off loses its colours and is rubbed out from the head
+  down. Each takes as long as it does in Shard. To a bubble a pen line runs from the creature and circles round into its
+  ring, then its picture is drawn and coloured. The lines are ink in Field journal and chalk in the dark themes.
+
+  In Shard creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
   dialogs, the Info card, the catch notice and the pinned boxes build themselves up from triangles of mixed sizes,
   each a little early or late and glowing in its own colour as it forms, like the creatures do. Each grows out of what
   opened it: the window from the jar button, a page from the tab you clicked, a menu from the pointer, a submenu from

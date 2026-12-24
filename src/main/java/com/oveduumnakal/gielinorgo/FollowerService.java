@@ -66,7 +66,7 @@ final class FollowerService
 	private final Function<String, Species> speciesLookup;
 	private final FollowerPath path = new FollowerPath();
 	private boolean wander;
-	private boolean buildUp = true;
+	private CreatureLook look = CreatureLook.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD);
 	private boolean strollFailed;
 	private CreatureBody body;
 	private String shownKey;
@@ -167,14 +167,20 @@ final class FollowerService
 	}
 
 	/**
-	 * Sets whether a creature that comes out builds itself up out of its own triangles. Called once per game tick
-	 * from the setting.
+	 * Sets how a creature that comes out, changes or evolves appears: at once, built up from its own triangles, or
+	 * drawn. Called once per game tick from the settings.
 	 *
-	 * @param on true to build the follower up when it comes out, changes or evolves
+	 * @param how how creatures come and go
 	 */
-	void setBuildUp(boolean on)
+	void setLook(CreatureLook how)
 	{
-		buildUp = on;
+		look = how;
+	}
+
+	/** @return the lead creature's body, or null when none is shown */
+	CreatureBody body()
+	{
+		return body;
 	}
 
 	/**
@@ -769,8 +775,8 @@ final class FollowerService
 		idle = animations.idle(body.npcId());
 		walk = animations.walk(body.npcId());
 		body.setBase(idle);
-		if (comesOut && buildUp)
-			body.assemble();
+		if (comesOut)
+			body.appear(look);
 	}
 
 	/**

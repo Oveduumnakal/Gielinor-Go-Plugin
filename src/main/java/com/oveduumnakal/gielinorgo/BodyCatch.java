@@ -20,7 +20,7 @@ final class BodyCatch
 	private final boolean lying;
 	private final boolean staysDown;
 	private final int delay;
-	private final boolean shard;
+	private final WindowAnimation animation;
 	private int age;
 
 	/**
@@ -52,7 +52,7 @@ final class BodyCatch
 	 */
 	BodyCatch(CatchOutcome outcome, boolean lying, boolean beaten, int delay)
 	{
-		this(outcome, lying, beaten, delay, false);
+		this(outcome, lying, beaten, delay, WindowAnimation.SMOOTH);
 	}
 
 	/**
@@ -60,15 +60,16 @@ final class BodyCatch
 	 * @param lying whether the body lay when the jar was thrown
 	 * @param beaten whether the creature was beaten in battle, so it does not get up when it breaks free
 	 * @param delay client ticks this jar lands later than a short throw
-	 * @param shard whether a Shard look is chosen, so the creature's own triangles carry the scene
+	 * @param animation how creatures come and go: in Shard the creature's own triangles carry the scene, in Sketch
+	 *     its lines do
 	 */
-	BodyCatch(CatchOutcome outcome, boolean lying, boolean beaten, int delay, boolean shard)
+	BodyCatch(CatchOutcome outcome, boolean lying, boolean beaten, int delay, WindowAnimation animation)
 	{
 		this.delay = delay;
 		this.outcome = outcome;
 		this.lying = lying;
 		this.staysDown = beaten && outcome == CatchOutcome.BROKE_FREE;
-		this.shard = shard;
+		this.animation = animation;
 	}
 
 	/**
@@ -152,62 +153,67 @@ final class BodyCatch
 			: TargetScript.Turn.NONE;
 	}
 
-	/** @return whether the creature's own triangles carry the scene, as a Shard look has them do */
-	boolean shard()
+	private boolean plain()
 	{
-		return shard;
+		return animation == WindowAnimation.SMOOTH;
+	}
+
+	private boolean drawn()
+	{
+		return animation == WindowAnimation.SKETCH;
 	}
 
 	/**
-	 * @return how big the body is drawn, from 1 down to 0: a caught or fleeing creature shrinks into the jar. In a
-	 *     Shard look the body keeps its size and is out of sight while its shards stream in and while it is in the
-	 *     jar; a beaten creature that stays down still pops back out, as it cannot rebuild lying
+	 * @return how big the body is drawn, from 1 down to 0: a caught or fleeing creature shrinks into the jar. In Shard
+	 *     the body keeps its size and is out of sight while its shards stream in and while it is in the jar; a beaten
+	 *     creature that stays down still pops back out, as it cannot rebuild lying. In Sketch it keeps its size
+	 *     while it is drawn too, and is out of sight only while it is in the jar
 	 */
 	double size()
 	{
-		if (!shard)
-			return TargetScript.size(outcome, scriptAge());
+		if (drawn())
+			return stream() >= 0 ? 1.0 : TargetScript.shardSize(outcome, scriptAge());
 
-		if (staysDown && scriptAge() >= TargetScript.OUT_TICK)
+		if (plain() || staysDown && scriptAge() >= TargetScript.OUT_TICK)
 			return TargetScript.size(outcome, scriptAge());
 
 		return TargetScript.shardSize(outcome, scriptAge());
 	}
 
-	/** @return how solid the body is, from 1 down to 0; only a fleeing creature fades, and not in a Shard look */
+	/** @return how solid the body is, from 1 down to 0; only a fleeing creature fades, and only in Smooth */
 	double opacity()
 	{
-		return shard ? 1.0 : TargetScript.opacity(outcome, scriptAge());
+		return plain() ? TargetScript.opacity(outcome, scriptAge()) : 1.0;
 	}
 
 	/**
-	 * @return in a Shard look, how far the shards have streamed into the jar, from 0 as they set off to 1 once all are
-	 *     in; -1 when no stream plays now
+	 * @return in Shard and Sketch, how far the creature has streamed into the jar, from 0 as it sets off to 1 once all
+	 *     of it is in; -1 when no stream plays now
 	 */
 	double stream()
 	{
-		return shard ? TargetScript.stream(outcome, scriptAge()) : -1.0;
+		return plain() ? -1.0 : TargetScript.stream(outcome, scriptAge());
 	}
 
-	/** @return true on the tick the shards set off for the jar, in a Shard look: the body is copied for them then */
+	/** @return true on the tick the creature sets off for the jar as shards or threads, in Shard and Sketch */
 	boolean streams()
 	{
-		return shard && scriptAge() == TargetScript.STREAM_TICK;
+		return !plain() && scriptAge() == TargetScript.STREAM_TICK;
 	}
 
 	/**
-	 * @return true on the tick a creature that gets away starts to rebuild from the jar, in a Shard look; never for a
-	 *     beaten one that stays down
+	 * @return true on the tick a creature that gets away starts to come back out of the jar, in Shard and Sketch; in
+	 *     Shard never for a beaten one that stays down
 	 */
 	boolean rebuilds()
 	{
-		return shard && !staysDown && TargetScript.rebuildsAt(outcome, scriptAge());
+		return !plain() && (!staysDown || drawn()) && TargetScript.rebuildsAt(outcome, scriptAge());
 	}
 
-	/** @return true on the tick a fleeing creature starts to unbuild from the head down, in a Shard look */
+	/** @return true on the tick a fleeing creature starts to go from the head down, in Shard and Sketch */
 	boolean unbuilds()
 	{
-		return shard && TargetScript.unbuildsAt(outcome, scriptAge());
+		return !plain() && TargetScript.unbuildsAt(outcome, scriptAge());
 	}
 
 	/** @return how far the body has run, in tiles; only a fleeing creature runs */

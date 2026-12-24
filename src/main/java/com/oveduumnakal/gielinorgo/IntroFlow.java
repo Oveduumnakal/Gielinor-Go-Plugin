@@ -35,7 +35,8 @@ final class IntroFlow
 	private final List<IntroScript.Line> lines;
 	private final boolean replay;
 	private boolean turnBased;
-	private WindowTheme theme;
+	private WindowLook theme;
+	private WindowAnimation animation;
 	private int index;
 	private long since;
 	private boolean typedAll;
@@ -48,10 +49,12 @@ final class IntroFlow
 	 * @param script the script, with at least one line
 	 * @param replay whether this is a replay
 	 * @param turnBased the battle type in use now, which is preselected
-	 * @param theme the window look in use now, which is preselected
+	 * @param theme the theme in use now, which is preselected
+	 * @param animation the animation in use now, which is preselected
 	 * @param nowMs the time
 	 */
-	IntroFlow(IntroScript script, boolean replay, boolean turnBased, WindowTheme theme, long nowMs)
+	IntroFlow(IntroScript script, boolean replay, boolean turnBased, WindowLook theme, WindowAnimation animation,
+		long nowMs)
 	{
 		this.lines = script.lines(replay);
 		if (lines.isEmpty())
@@ -60,6 +63,7 @@ final class IntroFlow
 		this.replay = replay;
 		this.turnBased = turnBased;
 		this.theme = theme;
+		this.animation = animation;
 		this.since = nowMs;
 	}
 
@@ -205,10 +209,16 @@ final class IntroFlow
 		return turnBased;
 	}
 
-	/** @return the window look picked */
-	WindowTheme theme()
+	/** @return the theme picked */
+	WindowLook theme()
 	{
 		return theme;
+	}
+
+	/** @return the animation picked */
+	WindowAnimation animation()
+	{
+		return animation;
 	}
 
 	/**
@@ -223,14 +233,25 @@ final class IntroFlow
 	}
 
 	/**
-	 * Picks a theme, without writing it. The window goes on opening the way it does now.
+	 * Picks a theme, without writing it.
 	 *
 	 * @param chosen the theme
 	 */
 	void chooseTheme(WindowLook chosen)
 	{
 		if (line().kind() == IntroScript.Kind.THEME)
-			theme = WindowTheme.of(chosen, theme.shard());
+			theme = chosen;
+	}
+
+	/**
+	 * Picks an animation, without writing it.
+	 *
+	 * @param chosen the animation
+	 */
+	void chooseAnimation(WindowAnimation chosen)
+	{
+		if (line().kind() == IntroScript.Kind.ANIMATION)
+			animation = chosen;
 	}
 
 	/**
@@ -275,7 +296,8 @@ final class IntroFlow
 	IntroScript.Kind confirm(long nowMs)
 	{
 		IntroScript.Kind kind = line().kind();
-		if (kind != IntroScript.Kind.BATTLE_TYPE && kind != IntroScript.Kind.THEME)
+		if (kind != IntroScript.Kind.BATTLE_TYPE && kind != IntroScript.Kind.THEME
+			&& kind != IntroScript.Kind.ANIMATION)
 			return null;
 
 		next(nowMs);

@@ -56,7 +56,7 @@ public class IntroPageTest
 		public IntroFlow start(boolean replay, long nowMs)
 		{
 			started++;
-			return new IntroFlow(script, replay, false, WindowTheme.RUNELITE_DARK, nowMs);
+			return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, WindowAnimation.SHARD, nowMs);
 		}
 
 		@Override
@@ -82,6 +82,12 @@ public class IntroPageTest
 		public void writeLook(WindowLook look)
 		{
 			written.add("look " + look);
+		}
+
+		@Override
+		public void writeAnimation(WindowAnimation animation)
+		{
+			written.add("animation " + animation);
 		}
 
 		@Override
@@ -232,6 +238,11 @@ public class IntroPageTest
 		assertEquals("look " + WindowLook.FIELD_JOURNAL, written.get(1));
 		assertNull(rig.shell.introPage()
 			.preview());
+
+		rig.click(IntroPage.optionId(2));
+		assertEquals(2, written.size());
+		rig.click(IntroPage.ID_CONFIRM);
+		assertEquals("animation " + WindowAnimation.SKETCH, written.get(2));
 	}
 
 	@Test
@@ -355,6 +366,7 @@ public class IntroPageTest
 				break;
 			case BATTLE_TYPE:
 			case THEME:
+			case ANIMATION:
 				flow.confirm(rig.now);
 				break;
 			case STARTER:

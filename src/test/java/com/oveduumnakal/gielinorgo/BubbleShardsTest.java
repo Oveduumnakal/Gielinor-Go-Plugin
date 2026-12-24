@@ -39,12 +39,12 @@ public class BubbleShardsTest
 			.flying(flight);
 	}
 
-	private static BufferedImage paint(WindowTheme theme, BubbleFrame.Disc disc)
+	private static BufferedImage paint(WindowAnimation animation, BubbleFrame.Disc disc)
 	{
 		BufferedImage image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = image.createGraphics();
 		new BubblePainter().paint(g, new BubbleFrame(Collections.singletonList(disc), null, 1, false),
-			WindowStyle.of(theme, 1.0), 0);
+			WindowStyle.of(WindowTheme.RUNELITE_DARK, animation, 1.0), 0);
 		g.dispose();
 		return image;
 	}
@@ -99,11 +99,11 @@ public class BubbleShardsTest
 	public void partWayTheShardsAreSpreadBetweenTheSourceAndTheRestingPlace()
 	{
 		Rectangle between = new Rectangle(0, 90, SIZE, SIZE - 90);
-		BufferedImage shards = paint(WindowTheme.RUNELITE_DARK_SHARD, disc(flight(200)));
+		BufferedImage shards = paint(WindowAnimation.SHARD, disc(flight(200)));
 		assertTrue(painted(shards, between) > 50);
-		assertEquals("nothing before it leaves", 0, painted(paint(WindowTheme.RUNELITE_DARK_SHARD, disc(flight(0))),
+		assertEquals("nothing before it leaves", 0, painted(paint(WindowAnimation.SHARD, disc(flight(0))),
 			new Rectangle(0, 0, SIZE, SIZE)));
-		BufferedImage landing = paint(WindowTheme.RUNELITE_DARK_SHARD, disc(flight(499)));
+		BufferedImage landing = paint(WindowAnimation.SHARD, disc(flight(499)));
 		assertEquals("all but landed, it covers its place", 0xFF, landing.getRGB(60, 60) >>> 24, 80);
 		assertEquals(0, painted(landing, new Rectangle(0, 150, SIZE, SIZE - 150)));
 	}
@@ -111,8 +111,8 @@ public class BubbleShardsTest
 	@Test
 	public void theFadingLooksPaintTheBubbleAsBefore()
 	{
-		BufferedImage plain = paint(WindowTheme.RUNELITE_DARK, disc(null));
-		BufferedImage flying = paint(WindowTheme.RUNELITE_DARK, disc(flight(200)));
+		BufferedImage plain = paint(WindowAnimation.SMOOTH, disc(null));
+		BufferedImage flying = paint(WindowAnimation.SMOOTH, disc(flight(200)));
 		for (int y = 0; y < SIZE; y++)
 			for (int x = 0; x < SIZE; x++)
 				assertEquals(plain.getRGB(x, y), flying.getRGB(x, y));
@@ -131,7 +131,7 @@ public class BubbleShardsTest
 		Graphics2D g = image.createGraphics();
 		g.translate(7, 9);
 		AffineTransform before = g.getTransform();
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, 1.0);
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD, 1.0);
 		painter.paint(g, new BubbleFrame(Collections.singletonList(disc(null)), null, 1, false), style, 0);
 		painter.paint(g, new BubbleFrame(Collections.singletonList(disc(flight(200))), null, 1, false), style, 0);
 		assertEquals(before, g.getTransform());
@@ -160,7 +160,8 @@ public class BubbleShardsTest
 
 		BufferedImage image = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = image.createGraphics();
-		new QuickNavPainter(new BubblePainter()).paint(g, flying, WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0));
+		WindowStyle shard = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD, 1.0);
+		new QuickNavPainter(new BubblePainter()).paint(g, flying, shard);
 		g.dispose();
 		assertTrue(painted(image, screen) > 50);
 	}

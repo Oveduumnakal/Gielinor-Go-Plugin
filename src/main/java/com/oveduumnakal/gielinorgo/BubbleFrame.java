@@ -242,7 +242,7 @@ final class BubbleFrame
 		 * @param alpha how opaque, from 0 to 1
 		 * @param side the side of the bubbles it is on, which sets the edge it grows from
 		 * @param clickable whether a click on it counts yet
-		 * @param built how far it has built up in a Shard look, from 0 to 1, instead of its size and opacity
+		 * @param built how far it has built up in Shard and Sketch, from 0 to 1, instead of its size and opacity
 		 */
 		Card(Rectangle bounds, WildCardContent content, boolean pinned, double scale, double alpha, Side side,
 			boolean clickable, double built)
@@ -302,7 +302,7 @@ final class BubbleFrame
 			return clickable;
 		}
 
-		/** @return how far it has built up in a Shard look, from 0 to 1; 1 when it scales and fades instead */
+		/** @return how far it has built up in Shard and Sketch, from 0 to 1; 1 when it scales and fades instead */
 		double built()
 		{
 			return built;

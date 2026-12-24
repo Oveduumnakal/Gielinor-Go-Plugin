@@ -62,14 +62,16 @@ final class WindowStyle
 	private static final Map<String, Long> FADES = new ConcurrentHashMap<>();
 
 	private final WindowTheme theme;
+	private final WindowAnimation animation;
 	private final double scale;
 	private final Metrics metrics;
 	private final WashSource washes;
 	private final WindowDepth depth;
 
-	private WindowStyle(WindowTheme theme, double scale, WashSource washes)
+	private WindowStyle(WindowTheme theme, WindowAnimation animation, double scale, WashSource washes)
 	{
 		this.theme = theme;
+		this.animation = animation;
 		this.scale = scale;
 		this.metrics = new Metrics(scale);
 		this.washes = washes;
@@ -95,7 +97,7 @@ final class WindowStyle
 	 */
 	WindowStyle withWashes(WashSource source)
 	{
-		return new WindowStyle(theme, scale, source);
+		return new WindowStyle(theme, animation, scale, source);
 	}
 
 	/**
@@ -116,11 +118,37 @@ final class WindowStyle
 	/**
 	 * @param theme the colours
 	 * @param scale the window scale, from {@link WindowFit#scale}
-	 * @return a style that paints in the theme at the scale
+	 * @return a style that paints in the theme at the scale, whose parts fade in and out
 	 */
 	static WindowStyle of(WindowTheme theme, double scale)
 	{
-		return new WindowStyle(theme, scale, shared);
+		return of(theme, WindowAnimation.SMOOTH, scale);
+	}
+
+	/**
+	 * @param theme the colours
+	 * @param animation how the parts painted in it come and go
+	 * @param scale the window scale, from {@link WindowFit#scale}
+	 * @return a style that paints in the theme at the scale
+	 */
+	static WindowStyle of(WindowTheme theme, WindowAnimation animation, double scale)
+	{
+		return new WindowStyle(theme, animation, scale, shared);
+	}
+
+	/**
+	 * @param how how the parts painted in it come and go
+	 * @return a style that is otherwise like this one
+	 */
+	WindowStyle animated(WindowAnimation how)
+	{
+		return new WindowStyle(theme, how, scale, washes);
+	}
+
+	/** @return how the parts painted in this style come and go */
+	WindowAnimation animation()
+	{
+		return animation;
 	}
 
 	/** @return the theme this style paints in */

@@ -90,6 +90,8 @@ final class IntroScript
 		BATTLE_TYPE,
 		/** Pick the window's look and confirm. */
 		THEME,
+		/** Pick how the window opens and confirm. */
+		ANIMATION,
 		/** Pick the first creature. */
 		STARTER
 	}
@@ -253,7 +255,7 @@ final class IntroScript
 	 * @param gson the Gson to parse with
 	 * @param reader the JSON object
 	 * @return the script, empty when the JSON is malformed, a line lacks its speaker, section or words, there is no
-	 *     replay ending, or one of the three choices is not asked exactly once
+	 *     replay ending, or one of the four choices is not asked exactly once
 	 */
 	static IntroScript load(Gson gson, Reader reader)
 	{
@@ -280,7 +282,7 @@ final class IntroScript
 				replay.add(line);
 		}
 
-		for (Kind kind : new Kind[] {Kind.BATTLE_TYPE, Kind.THEME, Kind.STARTER})
+		for (Kind kind : new Kind[] {Kind.BATTLE_TYPE, Kind.THEME, Kind.ANIMATION, Kind.STARTER})
 		{
 			if (data.lines.stream()
 				.filter(line -> line.kind() == kind)
