@@ -8,6 +8,7 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -32,7 +33,7 @@ import java.util.function.BiConsumer;
  * with a glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source. A part
  * can also be held as a picture and cleared away from the source outward, ahead of what takes its place.
  * Triangles come in three sizes, each twice the one below, and each sets off a little early or late
- * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 36 of
+ * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 45 of
  * the smallest across, and smaller parts use smaller triangles in proportion, as do their times: the window takes
  * {@link #SLOWEST_MS} and a small menu little more than {@link #FASTEST_MS}. What folds away starts
  * {@link #HEAD_START} of the way in, so it shows at once. One reveal is kept per place that uses it, holding its
@@ -59,7 +60,7 @@ final class UiReveal
 	static final double MIN_CELL = 3;
 
 	/** The triangle side of the main window as a share of the square root of its area: the medium size. */
-	static final double MAIN_CELL_SHARE = 14 / Math.sqrt(500.0 * 330.0);
+	static final double MAIN_CELL_SHARE = 11.2 / Math.sqrt(500.0 * 330.0);
 
 	private static final double ROW = Math.sqrt(3) / 2;
 	private static final int BINS = 4;
@@ -86,6 +87,10 @@ final class UiReveal
 	private BufferedImage image;
 	private Lattice lattice;
 	private Rectangle held;
+
+	/** What the picture shows, as the caller told it apart, or null when the next frame must paint it again. */
+	private Object pictured;
+	private Dimension picturedSize;
 
 	/**
 	 * Gives the side of the smallest triangles a part is cut into; the others are two and four times as big.
@@ -164,8 +169,29 @@ final class UiReveal
 	void paint(Graphics2D g, WindowStyle style, Rectangle2D area, Point2D source, double progress,
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
+		paint(g, style, area, source, progress, null, painter);
+	}
+
+	/**
+	 * Paints a part as {@link #paint(Graphics2D, WindowStyle, Rectangle2D, Point2D, double, BiConsumer)} does, but
+	 * paints its picture again only when what it shows has changed. Painting a whole window takes longer than cutting
+	 * it into triangles, and doing both on every frame of the growth made the game stutter.
+	 *
+	 * @param g the graphics
+	 * @param style the style the part paints in
+	 * @param area the part's bounds, with its shadow, in the graphics' units
+	 * @param source where the growth starts, in the graphics' units; it may lie outside the part
+	 * @param progress how far the growth has come, from 0 (nothing) to 1 (all of it)
+	 * @param content tells what the part shows now from what it showed before, by its equals; null for a part that
+	 *     changes all the time and is painted on every frame
+	 * @param painter paints the part, given the graphics to paint on and the style to paint in
+	 */
+	void paint(Graphics2D g, WindowStyle style, Rectangle2D area, Point2D source, double progress, Object content,
+		BiConsumer<Graphics2D, WindowStyle> painter)
+	{
 		if (progress >= 1.0)
 		{
+			pictured = null;
 			painter.accept(g, style);
 			return;
 		}
@@ -179,8 +205,51 @@ final class UiReveal
 			return;
 
 		held = null;
-		BufferedImage picture = render(g, style, onDevice, painter);
-		shatter(g, picture, onDevice, toDevice.transform(source, null), progress, false);
+		picture(g, style, onDevice, content, painter);
+		shatter(g, image, onDevice, toDevice.transform(source, null), progress, false);
+	}
+
+	/**
+	 * Paints a part that is there in full, from its picture while what it shows has not changed.
+	 *
+	 * @param g the graphics
+	 * @param style the style the part paints in
+	 * @param area the part's bounds, with its shadow, in the graphics' units
+	 * @param content tells what the part shows now from what it showed before, by its equals; null to paint the part
+	 *     itself, for one that is moving
+	 * @param painter paints the part, given the graphics to paint on and the style to paint in
+	 */
+	void whole(Graphics2D g, WindowStyle style, Rectangle2D area, Object content,
+		BiConsumer<Graphics2D, WindowStyle> painter)
+	{
+		AffineTransform toDevice = g.getTransform();
+		Rectangle onDevice = toDevice.createTransformedShape(area).getBounds();
+		if (content == null || onDevice.isEmpty())
+		{
+			pictured = null;
+			painter.accept(g, style);
+			return;
+		}
+
+		held = null;
+		picture(g, style, onDevice, content, painter);
+		g.setTransform(new AffineTransform());
+		g.drawImage(image, onDevice.x, onDevice.y, onDevice.x + onDevice.width, onDevice.y + onDevice.height, 0, 0,
+			onDevice.width, onDevice.height, null);
+		g.setTransform(toDevice);
+	}
+
+	/** Makes the picture show a part, painting it only when its content or its size is not what it shows already. */
+	private void picture(Graphics2D g, WindowStyle style, Rectangle onDevice, Object content,
+		BiConsumer<Graphics2D, WindowStyle> painter)
+	{
+		if (content != null && content.equals(pictured) && onDevice.getSize().equals(picturedSize))
+			return;
+
+		pictured = null;
+		render(g, style, onDevice, painter);
+		pictured = content;
+		picturedSize = onDevice.getSize();
 	}
 
 	/**
@@ -194,6 +263,7 @@ final class UiReveal
 	void hold(Graphics2D g, WindowStyle style, Rectangle2D area, BiConsumer<Graphics2D, WindowStyle> painter)
 	{
 		AffineTransform toDevice = g.getTransform();
+		pictured = null;
 		held = toDevice.createTransformedShape(area).getBounds();
 		if (!held.isEmpty())
 			render(g, style, held, painter);
@@ -224,9 +294,10 @@ final class UiReveal
 	{
 		held = null;
 		image = null;
+		pictured = null;
 	}
 
-	private BufferedImage render(Graphics2D g, WindowStyle style, Rectangle onDevice,
+	private void render(Graphics2D g, WindowStyle style, Rectangle onDevice,
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
 		BufferedImage picture = picture(onDevice.width, onDevice.height);
@@ -244,8 +315,6 @@ final class UiReveal
 		{
 			off.dispose();
 		}
-
-		return picture;
 	}
 
 	private void shatter(Graphics2D g, BufferedImage picture, Rectangle onDevice, Point2D from, double progress,

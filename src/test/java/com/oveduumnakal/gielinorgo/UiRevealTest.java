@@ -31,8 +31,8 @@ public class UiRevealTest
 	public void theMainWindowUsesTheMediumTriangleAndSmallerPartsSmallerOnes()
 	{
 		double main = UiReveal.cell(500, 330);
-		assertEquals(14.0, main, 1e-9);
-		assertEquals(28.0, UiReveal.cell(1000, 660), 1e-9);
+		assertEquals(11.0, main, 1e-9);
+		assertEquals(22.5, UiReveal.cell(1000, 660), 1e-9);
 		double menu = UiReveal.cell(150, 100);
 		assertTrue("menu " + menu, menu < main && menu > UiReveal.MIN_CELL);
 		assertEquals(UiReveal.MIN_CELL, UiReveal.cell(10, 10), 1e-9);
@@ -217,6 +217,28 @@ public class UiRevealTest
 		g.dispose();
 		assertEquals(2, asked.size());
 		assertEquals(asked.get(0), asked.get(1));
+	}
+
+	@Test
+	public void aGrowingPartIsPaintedAgainOnlyWhenWhatItShowsChanges()
+	{
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
+		UiReveal reveal = new UiReveal();
+		int[] paints = {0};
+		Graphics2D g = canvas().createGraphics();
+		Object[] contents = {"a", "a", "a", "b", "b", null, null, "b"};
+		int[] expected = {1, 1, 1, 2, 2, 3, 4, 5};
+		for (int i = 0; i < contents.length; i++)
+		{
+			reveal.paint(g, style, new Rectangle2D.Double(0, 0, 200, 140), new Point2D.Double(0, 0), 0.1 + 0.1 * i,
+				contents[i], (layer, st) -> paints[0]++);
+			assertEquals("after frame " + i, expected[i], paints[0]);
+		}
+
+		reveal.paint(g, style, new Rectangle2D.Double(0, 0, 150, 100), new Point2D.Double(0, 0), 0.9, "b",
+			(layer, st) -> paints[0]++);
+		assertEquals("another size", 6, paints[0]);
+		g.dispose();
 	}
 
 	private static BufferedImage canvas()

@@ -4,8 +4,10 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.Collections;
@@ -277,6 +279,119 @@ public class ShardLookTest
 			shown(fading) <= shown(building) + all(rig) / 50);
 		rig.now += WindowTimes.COMBAT_CLOSE;
 		assertEquals(0, shown(rig.paint()));
+	}
+
+	@Test
+	public void aWindowThatBuildsUpPaintsItsPageAFewTimesAndNotOnEveryFrame()
+	{
+		PartyRig rig = openOnParty();
+		rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+		rig.now += 3_000;
+		rig.paint();
+		rig.drawn.clear();
+		rig.paint();
+		rig.shell.open(rig.now);
+		int painted = 0;
+		for (int i = 0; i < 40; i++)
+		{
+			rig.now += 16;
+			rig.drawn.clear();
+			rig.paint();
+			painted += rig.drawn.isEmpty() ? 0 : 1;
+		}
+
+		assertTrue("painted on " + painted + " of 40 frames", painted >= 1 && painted <= 3);
+	}
+
+	@Test
+	public void aRehearsalLeavesTheWindowClosedAndTheNextOpeningAsItWas()
+	{
+		PartyRig plain = new PartyRig();
+		PartyRig rehearsed = new PartyRig();
+		for (PartyRig rig : new PartyRig[] {plain, rehearsed})
+		{
+			rig.theme = WindowTheme.RUNELITE_DARK_SHARD;
+			rig.motion = MotionMode.FULL;
+			rig.publish(PartyRig.state(PartyRig.team(6)), false);
+		}
+
+		rehearsed.shell.rehearse(rehearsed.width, rehearsed.height, rehearsed.now);
+		assertFalse(rehearsed.shell.isOpen());
+		assertFalse(rehearsed.shell.isVisible());
+		assertEquals("nothing is shown", 0, shown(rehearsed.paint()));
+		for (PartyRig rig : new PartyRig[] {plain, rehearsed})
+		{
+			rig.now += 5_000;
+			rig.shell.open(rig.now);
+			rig.now += 300;
+		}
+
+		assertEquals("half built", 0, changes(plain.paint(), rehearsed.paint()));
+		plain.now += 3_000;
+		rehearsed.now += 3_000;
+		assertEquals("whole", 0, changes(plain.paint(), rehearsed.paint()));
+	}
+
+	/** Paints some frames 10 ms apart and counts those the page itself was painted on. */
+	private static int pagePaints(PartyRig rig, int frames)
+	{
+		int painted = 0;
+		for (int i = 0; i < frames; i++)
+		{
+			rig.now += 10;
+			rig.drawn.clear();
+			rig.paint();
+			painted += rig.drawn.isEmpty() ? 0 : 1;
+		}
+
+		return painted;
+	}
+
+	@Test
+	public void aWindowAtRestIsShownFromItsPictureUntilSomethingHappens()
+	{
+		PartyRig rig = openOnParty();
+		assertEquals("a shell that keeps no pictures", 20, pagePaints(rig, 20));
+		rig.shell.keepPictures();
+		rig.now += WindowShell.LIVE_MS;
+		assertEquals("one paint every 50 ms", 200 / WindowShell.KEEP_MS, pagePaints(rig, 20), 1);
+
+		rig.shell.onPressed(2, rig.height / 2, MouseEvent.BUTTON1, 0, rig.now);
+		rig.shell.onReleased(2, rig.height / 2, MouseEvent.BUTTON1, rig.now);
+		assertEquals("live after a press", 20, pagePaints(rig, 20));
+		rig.now += WindowShell.LIVE_MS;
+		assertTrue("at rest again", pagePaints(rig, 20) <= 5);
+
+		rig.now += WindowShell.KEEP_MS - rig.now % WindowShell.KEEP_MS;
+		rig.paint();
+		rig.publish(PartyRig.state(PartyRig.team(3)), false);
+		rig.drawn.clear();
+		rig.paint();
+		assertFalse("a new state shows at once", rig.drawn.isEmpty());
+	}
+
+	@Test
+	public void theKeptPictureLooksLikeTheWindowItself()
+	{
+		PartyRig rig = openOnParty();
+		BufferedImage itself = rig.paint();
+		rig.shell.keepPictures();
+		rig.paint();
+		BufferedImage kept = rig.paint();
+		for (int y = 0; y < rig.height; y++)
+		{
+			for (int x = 0; x < rig.width; x++)
+			{
+				Color a = new Color(itself.getRGB(x, y), true);
+				Color b = new Color(kept.getRGB(x, y), true);
+				if (a.getAlpha() < 250)
+					continue;
+
+				int apart = Math.max(Math.abs(a.getRed() - b.getRed()),
+					Math.max(Math.abs(a.getGreen() - b.getGreen()), Math.abs(a.getBlue() - b.getBlue())));
+				assertTrue("at " + x + "," + y + ": " + a + " and " + b, apart <= 3);
+			}
+		}
 	}
 
 	/** Paints the window as it is with nothing on its page. */
