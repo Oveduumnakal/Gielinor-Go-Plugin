@@ -80,7 +80,8 @@ public class ShardLookTest
 	private static PartyRig openOnParty()
 	{
 		PartyRig rig = new PartyRig();
-		rig.theme = WindowTheme.RUNELITE_DARK_SHARD;
+		rig.theme = WindowTheme.RUNELITE_DARK;
+		rig.animation = WindowAnimation.SHARD;
 		rig.motion = MotionMode.FULL;
 		rig.publish(PartyRig.state(PartyRig.team(6)), false);
 		rig.open();
@@ -119,7 +120,7 @@ public class ShardLookTest
 	private static long pageMs(PartyRig rig)
 	{
 		WindowLayout layout = WindowLayout.of(rig.width, rig.height);
-		return UiReveal.durationMs(layout.body.width, layout.body.height, layout.scale);
+		return WindowAnimation.SHARD.buildMs(layout.body.width, layout.body.height, layout.scale);
 	}
 
 	@Test
@@ -212,7 +213,7 @@ public class ShardLookTest
 		rig.now += 400;
 		rig.paint();
 		rig.click(WindowTab.BAG.hitId());
-		rig.now += UiReveal.SLOWEST_MS - 400 - 10;
+		rig.now += WindowAnimation.SHARD.slowestMs() - 400 - 10;
 		rig.paint();
 		rig.now += 20;
 		BufferedImage built = rig.paint();
@@ -259,7 +260,7 @@ public class ShardLookTest
 		BufferedImage folding = rig.paint();
 		assertTrue("the same part of it is there: " + unmatched(building, folding),
 			unmatched(building, folding) < all(rig) / 50);
-		rig.now += Math.round(UiReveal.SLOWEST_MS * ShellMotion.FOLD_SHARE);
+		rig.now += Math.round(WindowAnimation.SHARD.slowestMs() * ShellMotion.FOLD_SHARE);
 		assertEquals(0, shown(rig.paint()));
 	}
 
@@ -310,7 +311,8 @@ public class ShardLookTest
 		PartyRig rehearsed = new PartyRig();
 		for (PartyRig rig : new PartyRig[] {plain, rehearsed})
 		{
-			rig.theme = WindowTheme.RUNELITE_DARK_SHARD;
+			rig.theme = WindowTheme.RUNELITE_DARK;
+			rig.animation = WindowAnimation.SHARD;
 			rig.motion = MotionMode.FULL;
 			rig.publish(PartyRig.state(PartyRig.team(6)), false);
 		}

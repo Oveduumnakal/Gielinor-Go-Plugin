@@ -26,29 +26,23 @@ import java.util.Random;
 import java.util.function.BiConsumer;
 
 /**
- * Shows a part of the window, a menu or a pop-up building up from small triangles, the way creatures build up from
- * theirs, for the Shard looks. The part is painted as usual into a picture off screen, cut into a lattice of
- * triangles of mixed sizes, and each triangle shows once the growth, spreading out from the place the part came from
- * (the jar button, the tab clicked, the pointer), reaches it. A triangle eases in over the last fifth of the growth
- * with a glow of its own colour on its edge. Run backwards, the same growth folds the part back into its source. A part
- * can also be held as a picture and cleared away from the source outward, ahead of what takes its place.
- * Triangles come in three sizes, each twice the one below, and each sets off a little early or late
- * ({@link ShardVariety}), so the growing edge is ragged. They are sized to the part: the main window is about 45 of
- * the smallest across, and smaller parts use smaller triangles in proportion, as do their times: the window takes
- * {@link #SLOWEST_MS} and a small menu little more than {@link #FASTEST_MS}. What folds away starts
- * {@link #HEAD_START} of the way in, so it shows at once. One reveal is kept per place that uses it, holding its
- * picture and lattice between frames. Holds no RuneLite types.
+ * Shows a part of the window, a menu or a pop-up building up: from small triangles, the way creatures build up from
+ * theirs, in the Shard animation, or line by line in the Sketch one ({@link SketchReveal}). In Shard the part is
+ * painted as usual into a picture off screen, cut into a lattice of triangles of mixed sizes, and each triangle shows
+ * once the growth, spreading out from the place the part came from (the jar button, the tab clicked, the pointer),
+ * reaches it. A triangle eases in over the last fifth of the growth with a glow of its own colour on its edge. Run
+ * backwards, the same growth folds the part back into its source. A part can also be held as a picture and cleared
+ * away from the source outward, ahead of what takes its place. Triangles come in three sizes, each twice the one
+ * below, and each sets off a little early or late ({@link ShardVariety}), so the growing edge is ragged. They are
+ * sized to the part: the main window is about 45 of the smallest across, and smaller parts use smaller triangles in
+ * proportion, as do their times ({@link WindowAnimation#buildMs}). What folds away starts {@link #HEAD_START} of the
+ * way in, so it shows at once. One reveal is kept per place that uses it, holding its picture and lattice between
+ * frames. Holds no RuneLite types.
  */
 final class UiReveal
 {
 	/** The share of the growth over which one triangle eases in. */
 	static final double FRONT = 0.2;
-
-	/** How long the quickest part takes to build, in milliseconds. */
-	static final long FASTEST_MS = 200;
-
-	/** How long the main window takes to build, in milliseconds; nothing takes longer. */
-	static final long SLOWEST_MS = 650;
 
 	/**
 	 * How far into its movement a closing window or a leaving page starts, so triangles go on the first frame after
@@ -87,6 +81,8 @@ final class UiReveal
 	private BufferedImage image;
 	private Lattice lattice;
 	private Rectangle held;
+	private final SketchReveal sketch = new SketchReveal();
+	private WindowStyle heldStyle;
 
 	/** What the picture shows, as the caller told it apart, or null when the next frame must paint it again. */
 	private Object pictured;
@@ -103,22 +99,6 @@ final class UiReveal
 	{
 		double side = MAIN_CELL_SHARE * Math.sqrt(Math.max(0.0, width * height));
 		return Math.max(MIN_CELL, Math.round(side * 2) / 2.0);
-	}
-
-	/**
-	 * Gives how long a part takes to build: larger parts take longer, the main window longest.
-	 *
-	 * @param width the part's width in pixels
-	 * @param height the part's height in pixels
-	 * @param scale the window scale, so the main window at any size takes the same time
-	 * @return the time in milliseconds, from {@link #FASTEST_MS} to {@link #SLOWEST_MS}
-	 */
-	static long durationMs(double width, double height, double scale)
-	{
-		double main = WindowFit.DESIGN_W * WindowFit.DESIGN_H * scale * scale;
-		double share = main <= 0 ? 1.0 : Math.sqrt(Math.max(0.0, width * height) / main);
-		double ms = FASTEST_MS + (SLOWEST_MS - FASTEST_MS) * share;
-		return Math.round(Math.max(FASTEST_MS, Math.min(SLOWEST_MS, ms)));
 	}
 
 	/**
@@ -192,12 +172,16 @@ final class UiReveal
 		if (progress >= 1.0)
 		{
 			pictured = null;
+			sketch.rest();
 			painter.accept(g, style);
 			return;
 		}
 
 		if (progress <= 0.0 || area.isEmpty())
+		{
+			sketch.rest();
 			return;
+		}
 
 		AffineTransform toDevice = g.getTransform();
 		Rectangle onDevice = toDevice.createTransformedShape(area).getBounds();
@@ -206,7 +190,11 @@ final class UiReveal
 
 		held = null;
 		picture(g, style, onDevice, content, painter);
-		shatter(g, image, onDevice, toDevice.transform(source, null), progress, false);
+		Point2D from = toDevice.transform(source, null);
+		if (style.animation() == WindowAnimation.SKETCH)
+			sketch.paint(g, image, onDevice, from, progress, style);
+		else
+			shatter(g, image, onDevice, from, progress, false);
 	}
 
 	/**
@@ -222,6 +210,7 @@ final class UiReveal
 	void whole(Graphics2D g, WindowStyle style, Rectangle2D area, Object content,
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
+		sketch.rest();
 		AffineTransform toDevice = g.getTransform();
 		Rectangle onDevice = toDevice.createTransformedShape(area).getBounds();
 		if (content == null || onDevice.isEmpty())
@@ -264,6 +253,7 @@ final class UiReveal
 	{
 		AffineTransform toDevice = g.getTransform();
 		pictured = null;
+		heldStyle = style;
 		held = toDevice.createTransformedShape(area).getBounds();
 		if (!held.isEmpty())
 			render(g, style, held, painter);
@@ -286,13 +276,18 @@ final class UiReveal
 		if (gone >= 1.0 || held == null || held.isEmpty() || !held.getSize().equals(onDevice.getSize()))
 			return;
 
-		shatter(g, image, onDevice, toDevice.transform(source, null), Math.max(0.0, gone), true);
+		Point2D from = toDevice.transform(source, null);
+		if (heldStyle.animation() == WindowAnimation.SKETCH)
+			sketch.clear(g, image, onDevice, from, Math.max(0.0, gone));
+		else
+			shatter(g, image, onDevice, from, Math.max(0.0, gone), true);
 	}
 
 	/** Forgets the held part and its picture. */
 	void release()
 	{
 		held = null;
+		heldStyle = null;
 		image = null;
 		pictured = null;
 	}

@@ -79,7 +79,7 @@ final class FollowerBubblePainter
 
 	private void disc(Graphics2D g, FollowerBubbles.Dot dot, boolean hovered, WindowStyle style)
 	{
-		if (style.theme().shard() && dot.flight() != null)
+		if (style.animation() == WindowAnimation.SHARD && dot.flight() != null)
 		{
 			shards.paint(g, dot.flight(), layer -> disc(layer, dot.landed(), false, style));
 			return;

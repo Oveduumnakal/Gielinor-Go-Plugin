@@ -18,58 +18,49 @@ import java.util.Map;
 public enum WindowTheme
 {
 	/** RuneLite's own grey and orange, with an amber lead row, painted as solid fills. */
-	RUNELITE_DARK("RuneLite dark", WindowLook.RUNELITE_DARK, runeLitePalette(null), false),
-
-	/** The same greys as {@link #RUNELITE_DARK} with silver accents, painted as tinted glass (#324). */
-	RUNELITE_GLASS("Glass silver", WindowLook.GLASS_SILVER, runeLitePalette(GlassMetal.SILVER), false),
-
-	/** Dark ink on bright parchment, with a wax-red lead row (#794). */
-	FIELD_JOURNAL("Field journal", WindowLook.FIELD_JOURNAL, journalPalette(), false),
-
-	/** {@link #RUNELITE_DARK} whose window, menus and pop-ups build up from triangles instead of fading. */
-	RUNELITE_DARK_SHARD("RuneLite dark, shard", WindowLook.RUNELITE_DARK, runeLitePalette(null), true),
+	RUNELITE_DARK("RuneLite dark", WindowLook.RUNELITE_DARK, runeLitePalette(null)),
 
 	/**
-	 * {@link #RUNELITE_GLASS} whose window, menus and pop-ups build up from triangles instead of fading. The look a
-	 * new player starts with.
+	 * The same greys as {@link #RUNELITE_DARK} with silver accents, painted as tinted glass (#324). What a new
+	 * player starts with.
 	 */
-	RUNELITE_GLASS_SHARD("Glass silver, shard", WindowLook.GLASS_SILVER, runeLitePalette(GlassMetal.SILVER), true),
+	RUNELITE_GLASS("Glass silver", WindowLook.GLASS_SILVER, runeLitePalette(GlassMetal.SILVER)),
 
-	/** {@link #FIELD_JOURNAL} whose window, menus and pop-ups build up from triangles instead of fading. */
-	FIELD_JOURNAL_SHARD("Field journal, shard", WindowLook.FIELD_JOURNAL, journalPalette(), true);
+	/** Dark ink on bright parchment, with a wax-red lead row (#794). */
+	FIELD_JOURNAL("Field journal", WindowLook.FIELD_JOURNAL, journalPalette());
+
+	private static final Color CHALK = new Color(0xD6F1FF);
+	private static final double GLASS_SHEET = 0.62;
 
 	private final String label;
 	private final WindowLook look;
 	private final Map<ThemeColor, Color> colors;
-	private final boolean shard;
 
-	WindowTheme(String label, WindowLook look, Palette palette, boolean shard)
+	WindowTheme(String label, WindowLook look, Palette palette)
 	{
 		this.label = label;
 		this.look = look;
 		this.colors = palette.colors;
-		this.shard = shard;
 	}
 
 	/**
-	 * The one place the Theme and Shard look settings pick a style, so the window and its overlays always agree.
+	 * The one place the Theme setting picks a style, so the window and its overlays always agree.
 	 *
 	 * @param look the Theme setting; none counts as RuneLite dark
-	 * @param shard the Shard look setting
-	 * @return the style of that theme, in its Shard form when asked
+	 * @return the style of that theme
 	 */
-	static WindowTheme of(WindowLook look, boolean shard)
+	static WindowTheme of(WindowLook look)
 	{
 		for (WindowTheme theme : values())
 		{
-			if (theme.look == look && theme.shard == shard)
+			if (theme.look == look)
 				return theme;
 		}
 
-		return shard ? RUNELITE_DARK_SHARD : RUNELITE_DARK;
+		return RUNELITE_DARK;
 	}
 
-	/** @return the theme it paints, whichever way it opens */
+	/** @return the theme it paints */
 	WindowLook look()
 	{
 		return look;
@@ -87,13 +78,16 @@ public enum WindowTheme
 		return look == WindowLook.FIELD_JOURNAL;
 	}
 
-	/**
-	 * @return true for a Shard look: the window, menus and pop-ups build up from triangles instead of fading in and
-	 *     out, and creatures build themselves up from theirs as they appear
-	 */
-	boolean shard()
+	/** @return what the Sketch animation draws its lines in: dark ink on paper, chalk on the dark themes */
+	Color pencil()
 	{
-		return shard;
+		return paper() ? color(ThemeColor.TEXT) : CHALK;
+	}
+
+	/** @return the bare sheet the Sketch animation draws on; see-through where the window is glass */
+	Color sheet()
+	{
+		return fade(color(ThemeColor.WINDOW), glass() ? GLASS_SHEET : 1.0);
 	}
 
 	/**

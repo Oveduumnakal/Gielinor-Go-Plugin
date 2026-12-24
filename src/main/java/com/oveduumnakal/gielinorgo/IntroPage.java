@@ -97,6 +97,12 @@ final class IntroPage
 			}
 
 			@Override
+			public void writeAnimation(WindowAnimation animation)
+			{
+				return;
+			}
+
+			@Override
 			public void pickStarter(int index)
 			{
 				return;
@@ -154,6 +160,13 @@ final class IntroPage
 		 * @param look the theme
 		 */
 		void writeLook(WindowLook look);
+
+		/**
+		 * Writes the animation the player confirmed.
+		 *
+		 * @param animation the animation
+		 */
+		void writeAnimation(WindowAnimation animation);
 
 		/**
 		 * Takes the starter the player confirmed.
@@ -356,6 +369,9 @@ final class IntroPage
 		flow.chooseTurnBased(option == 1);
 		if (option >= 0 && option < IntroChoices.THEMES.size())
 			flow.chooseTheme(IntroChoices.THEMES.get(option));
+
+		if (option >= 0 && option < IntroChoices.ANIMATIONS.size())
+			flow.chooseAnimation(IntroChoices.ANIMATIONS.get(option));
 	}
 
 	/**
@@ -381,8 +397,9 @@ final class IntroPage
 		if (written == IntroScript.Kind.BATTLE_TYPE)
 			cast.writeBattleType(flow.turnBased());
 		else if (written == IntroScript.Kind.THEME)
-			cast.writeLook(flow.theme()
-				.look());
+			cast.writeLook(flow.theme());
+		else if (written == IntroScript.Kind.ANIMATION)
+			cast.writeAnimation(flow.animation());
 
 		return written == null ? IntroFlow.Step.NOTHING : IntroFlow.Step.MOVED;
 	}
@@ -390,7 +407,7 @@ final class IntroPage
 	/** @return the look to show the window in while one is being picked, else null */
 	WindowTheme preview()
 	{
-		return flow.line().kind() == IntroScript.Kind.THEME ? flow.theme() : null;
+		return flow.line().kind() == IntroScript.Kind.THEME ? WindowTheme.of(flow.theme()) : null;
 	}
 
 	/**
@@ -559,7 +576,7 @@ final class IntroPage
 	{
 		IntroScript.Kind kind = flow.line().kind();
 		return kind == IntroScript.Kind.BATTLE_TYPE || kind == IntroScript.Kind.THEME
-			|| kind == IntroScript.Kind.STARTER;
+			|| kind == IntroScript.Kind.ANIMATION || kind == IntroScript.Kind.STARTER;
 	}
 
 	/**

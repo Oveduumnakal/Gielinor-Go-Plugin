@@ -44,6 +44,7 @@ final class WildBubbleOverlay extends Overlay
 	private final WildBubbles model;
 	private final BubblePainter painter;
 	private final Supplier<WindowTheme> theme;
+	private final Supplier<WindowAnimation> animation;
 	private final Supplier<MotionMode> motion;
 	private final DoubleSupplier fraction;
 	private final BooleanSupplier live;
@@ -60,6 +61,7 @@ final class WildBubbleOverlay extends Overlay
 	 * @param model the bubbles' model
 	 * @param painter paints a frame
 	 * @param theme the window's style
+	 * @param animation how the window's parts come and go
 	 * @param motion the window animation setting
 	 * @param fraction the window's share of the canvas width, which sets the scale
 	 * @param live whether the plugin is loaded and the bubbles are on
@@ -67,14 +69,15 @@ final class WildBubbleOverlay extends Overlay
 	 * @param onFailure called when painting threw, after the click targets were cleared
 	 */
 	WildBubbleOverlay(Client client, WildBodies bodies, WildBubbles model, BubblePainter painter,
-		Supplier<WindowTheme> theme, Supplier<MotionMode> motion, DoubleSupplier fraction, BooleanSupplier live,
-		LongSupplier clock, Consumer<Throwable> onFailure)
+		Supplier<WindowTheme> theme, Supplier<WindowAnimation> animation, Supplier<MotionMode> motion,
+		DoubleSupplier fraction, BooleanSupplier live, LongSupplier clock, Consumer<Throwable> onFailure)
 	{
 		this.client = client;
 		this.bodies = bodies;
 		this.model = model;
 		this.painter = painter;
 		this.theme = theme;
+		this.animation = animation;
 		this.motion = motion;
 		this.fraction = fraction;
 		this.live = live;
@@ -106,7 +109,7 @@ final class WildBubbleOverlay extends Overlay
 		Dimension window = WindowFit.sizeFor(fraction.getAsDouble(), client.getCanvasWidth(),
 			client.getCanvasHeight());
 		double scale = Math.max(WindowFit.MIN_SCALE, WindowFit.scale(window.width, window.height));
-		return WindowStyle.of(theme.get(), scale);
+		return WindowStyle.of(theme.get(), animation.get(), scale);
 	}
 
 	private void paintTip(Graphics2D graphics, WindowStyle style, long now)

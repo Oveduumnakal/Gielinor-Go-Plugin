@@ -27,8 +27,8 @@ public interface GielinorGoConfig extends Config
 	/** The key of the theme, which the intro writes. */
 	String THEME = "windowTheme";
 
-	/** The key of the Shard look setting. */
-	String SHARD_LOOK = "shardLook";
+	/** The key of the animation, which the intro writes. */
+	String ANIMATION = "animation";
 
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
 	String GROUP = "gielinorgo";
@@ -795,24 +795,23 @@ public interface GielinorGoConfig extends Config
 	}
 
 	/**
-	 * Whether the window, its menus and the pop-ups build up from small triangles instead of fading in and out, and
-	 * creatures build themselves up from theirs as they appear: the Shard looks.
+	 * How the window, its menus and the pop-ups come and go: they fade, build up from small triangles, or have their
+	 * lines drawn before their colours.
 	 *
-	 * @return true for the Shard looks, false for the fading ones
+	 * @return the animation
 	 */
 	@ConfigItem(
-		keyName = SHARD_LOOK,
-		name = "Shard look",
-		description = "The window, menus, bubbles and notices build up from small glowing shards, growing out of"
-			+ " what opened them,\nand fold back into it when they close. Creatures build themselves up the same way"
-			+ " as they appear.\nThe window needs Full window animations.\nOff: they fade in and out, and creatures"
-			+ " simply appear.",
+		keyName = ANIMATION,
+		name = "Animation",
+		description = "How the window, menus and pop-ups open and close. They need Full window animations."
+			+ "\nSmooth: they fade in and out.\nShard: they build up from small glowing shards, and so do creatures"
+			+ " and bubbles. The default.\nSketch: their lines are drawn first, then the colours wash in.",
 		section = SECTION_WINDOW,
 		position = 5
 	)
-	default boolean shardLook()
+	default WindowAnimation animation()
 	{
-		return true;
+		return WindowAnimation.SHARD;
 	}
 
 	/**

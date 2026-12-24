@@ -15,12 +15,13 @@ import java.util.function.Supplier;
 
 /**
  * Builds a box pinned to the game screen (the tracker or the party box) up from the screen edge it sits nearest, each
- * time it comes into view, in the Shard looks with Full window animations. In the other looks it simply shows, as
- * it always has. Holds no RuneLite types.
+ * time it comes into view, in Shard and Sketch with Full window animations. In Smooth it simply shows, as it always
+ * has. Holds no RuneLite types.
  */
 final class PinnedBuild
 {
 	private final Supplier<MotionMode> motion;
+	private final Supplier<WindowAnimation> animation;
 	private final LongSupplier clock;
 	private final UiReveal reveal = new UiReveal();
 	private boolean shown;
@@ -28,11 +29,13 @@ final class PinnedBuild
 
 	/**
 	 * @param motion the Window animations setting
+	 * @param animation the Animation setting
 	 * @param clock the time in milliseconds
 	 */
-	PinnedBuild(Supplier<MotionMode> motion, LongSupplier clock)
+	PinnedBuild(Supplier<MotionMode> motion, Supplier<WindowAnimation> animation, LongSupplier clock)
 	{
 		this.motion = motion;
+		this.animation = animation;
 		this.clock = clock;
 	}
 
@@ -88,17 +91,18 @@ final class PinnedBuild
 			shownMs = now;
 		}
 
-		if (!style.theme().shard() || !motion.get().moves() || onCanvas == null || onCanvas.isEmpty())
+		WindowAnimation how = animation.get();
+		if (!how.builds() || !motion.get().moves() || onCanvas == null || onCanvas.isEmpty())
 		{
 			painter.accept(g, style);
 			return;
 		}
 
-		long buildMs = UiReveal.durationMs(size.width, size.height, style.scale());
+		long buildMs = how.buildMs(size.width, size.height, style.scale());
 		double built = Math.max(0.0, Math.min(1.0, (double) (now - shownMs) / buildMs));
 		Rectangle box = new Rectangle(onCanvas.x, onCanvas.y, size.width, size.height);
 		int shadow = style.bodyPad();
-		reveal.paint(g, style, new Rectangle2D.Double(-shadow, -shadow, size.width + 2.0 * shadow,
+		reveal.paint(g, style.animated(how), new Rectangle2D.Double(-shadow, -shadow, size.width + 2.0 * shadow,
 			size.height + 2.0 * shadow), source(box, canvasWidth, canvasHeight), built, painter);
 	}
 }

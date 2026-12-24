@@ -83,25 +83,20 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void theStylesAreTheThreeThemesEachFadingOrShard()
+	public void thereIsOneStyleForEachTheme()
 	{
-		assertEquals(6, WindowTheme.values().length);
+		assertEquals(3, WindowTheme.values().length);
 		assertEquals(3, WindowLook.values().length);
 		for (WindowLook look : WindowLook.values())
 		{
-			for (boolean shard : new boolean[] {false, true})
-			{
-				WindowTheme theme = WindowTheme.of(look, shard);
-				assertEquals(look, theme.look());
-				assertEquals(shard, theme.shard());
-				assertEquals(look + (shard ? ", shard" : ""), theme.toString());
-				assertEquals(look == WindowLook.GLASS_SILVER, theme.glass());
-				assertEquals(look == WindowLook.FIELD_JOURNAL, theme.paper());
-			}
+			WindowTheme theme = WindowTheme.of(look);
+			assertEquals(look, theme.look());
+			assertEquals(look.toString(), theme.toString());
+			assertEquals(look == WindowLook.GLASS_SILVER, theme.glass());
+			assertEquals(look == WindowLook.FIELD_JOURNAL, theme.paper());
 		}
 
-		assertEquals(WindowTheme.RUNELITE_DARK, WindowTheme.of(null, false));
-		assertEquals(WindowTheme.RUNELITE_DARK_SHARD, WindowTheme.of(null, true));
+		assertEquals(WindowTheme.RUNELITE_DARK, WindowTheme.of(null));
 	}
 
 	@Test
@@ -110,7 +105,18 @@ public class WindowThemeTest
 		GielinorGoConfig defaults = new GielinorGoConfig()
 		{
 		};
-		assertEquals(WindowTheme.RUNELITE_GLASS_SHARD, WindowTheme.of(defaults.theme(), defaults.shardLook()));
+		assertEquals(WindowTheme.RUNELITE_GLASS, WindowTheme.of(defaults.theme()));
+		assertEquals(WindowAnimation.SHARD, defaults.animation());
+	}
+
+	@Test
+	public void sketchedLinesReadOnTheSheetTheyAreDrawnOnInEveryTheme()
+	{
+		for (WindowTheme theme : WindowTheme.values())
+		{
+			Color sheet = WindowTheme.over(theme.sheet(), theme.color(ThemeColor.WINDOW));
+			assertTrue(theme.toString(), WindowTheme.contrast(theme.pencil(), sheet) >= 7.0);
+		}
 	}
 
 	@Test

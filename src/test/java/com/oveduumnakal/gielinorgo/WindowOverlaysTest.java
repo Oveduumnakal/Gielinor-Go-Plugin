@@ -174,7 +174,8 @@ public class WindowOverlaysTest
 	@Test
 	public void theNoticePaintsWhileItLastsAndThenGoesAway()
 	{
-		WindowNotice notice = new WindowNotice(() -> motion, () -> WindowTheme.RUNELITE_DARK, () -> now, () -> 765,
+		WindowNotice notice = new WindowNotice(() -> motion, () -> WindowTheme.RUNELITE_DARK,
+			() -> WindowAnimation.SMOOTH, () -> now, () -> 765,
 			() -> 503);
 		BufferedImage empty = new BufferedImage(765, 503, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = empty.createGraphics();
@@ -203,7 +204,8 @@ public class WindowOverlaysTest
 	@Test
 	public void aNewerNoticeReplacesTheOlderOne()
 	{
-		WindowNotice notice = new WindowNotice(() -> motion, () -> WindowTheme.RUNELITE_DARK, () -> now, () -> 765,
+		WindowNotice notice = new WindowNotice(() -> motion, () -> WindowTheme.RUNELITE_DARK,
+			() -> WindowAnimation.SMOOTH, () -> now, () -> 765,
 			() -> 503);
 		notice.show(NoticeMessage.LOADING, 10, 10);
 		notice.show(NoticeMessage.BLOCKED_BATTLE, 20, 30);

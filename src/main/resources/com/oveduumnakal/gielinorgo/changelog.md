@@ -13,8 +13,8 @@ A Creature Log, daily tasks and daily events give you goals.
 ### Getting started
 
 - **First-run intro.** The jar on the game screen rings until you open it. The Wise Old Man then explains the basics,
-  and you pick how battles play, your window look and your first creature. **Replay intro** is in the More menu.
-  (#473, #525)
+  and you pick how battles play, your theme, your animation and your first creature. **Replay intro** is in the More
+  menu. (#473, #525, #795)
 - **Five starters.** Imp, Gnome Archer, Wizard, Bat or Frog, one for each combat style. Nothing counts until you pick
   one. (#83, #476)
 - **Start over.** It is in the More menu and asks first; your old save is kept aside. (#84)
@@ -82,8 +82,9 @@ A Creature Log, daily tasks and daily events give you goals.
 
 - **One window.** The jar on the game screen, or a hotkey, opens Party, Bag, Storage, Collection, Tasks and Battle. Rest
   the mouse on the jar to go straight to a page. Drag the window's edge to resize it. (#223, #226, #271)
-- **Three themes.** RuneLite dark, Glass silver and Field journal, each also as a Shard look, in which creatures and
-  windows build themselves up from shards. (#324, #333, #566, #794)
+- **Three themes.** RuneLite dark, Glass silver and Field journal. (#324, #333, #794)
+- **Three animations.** Windows fade in, build up from shards as creatures do, or are drawn line by line and then
+  coloured. Each works with every theme. (#566, #795)
 - **Storage.** Room for 300 creatures, as a list, a grid or by species, with sorting, filters and release of several at
   once. (#92, #211, #212)
 - **Pinned boxes.** Pin your party, tasks and eggs to the game screen. (#216, #268)

@@ -42,14 +42,14 @@ public class UiRevealTest
 	@Test
 	public void largerPartsTakeLongerAndTheWindowTakesLongest()
 	{
-		assertEquals(UiReveal.SLOWEST_MS, UiReveal.durationMs(800, 520, 1.0));
-		assertEquals(UiReveal.SLOWEST_MS, UiReveal.durationMs(1600, 1040, 2.0));
-		assertEquals(UiReveal.FASTEST_MS, UiReveal.durationMs(0, 0, 1.0));
-		long menu = UiReveal.durationMs(150, 100, 1.0);
-		long card = UiReveal.durationMs(240, 200, 1.0);
-		assertTrue("menu " + menu, menu > UiReveal.FASTEST_MS && menu < card);
-		assertTrue("card " + card, card < UiReveal.SLOWEST_MS);
-		assertEquals(UiReveal.durationMs(150, 100, 1.0), UiReveal.durationMs(300, 200, 2.0));
+		assertEquals(WindowAnimation.SHARD.slowestMs(), WindowAnimation.SHARD.buildMs(800, 520, 1.0));
+		assertEquals(WindowAnimation.SHARD.slowestMs(), WindowAnimation.SHARD.buildMs(1600, 1040, 2.0));
+		assertEquals(WindowAnimation.SHARD.fastestMs(), WindowAnimation.SHARD.buildMs(0, 0, 1.0));
+		long menu = WindowAnimation.SHARD.buildMs(150, 100, 1.0);
+		long card = WindowAnimation.SHARD.buildMs(240, 200, 1.0);
+		assertTrue("menu " + menu, menu > WindowAnimation.SHARD.fastestMs() && menu < card);
+		assertTrue("card " + card, card < WindowAnimation.SHARD.slowestMs());
+		assertEquals(WindowAnimation.SHARD.buildMs(150, 100, 1.0), WindowAnimation.SHARD.buildMs(300, 200, 2.0));
 	}
 
 	@Test
@@ -146,7 +146,7 @@ public class UiRevealTest
 	@Test
 	public void aHeldPartClearsFromTheSourceOutward()
 	{
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD, 1.0);
 		Rectangle2D area = new Rectangle2D.Double(0, 0, 200, 140);
 		Point2D source = new Point2D.Double(0, 0);
 		UiReveal reveal = new UiReveal();
@@ -201,7 +201,7 @@ public class UiRevealTest
 	public void glassPaintedOffScreenReadsTheSceneWhereThePartReallyIs()
 	{
 		List<Rectangle> asked = new ArrayList<>();
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, 1.0)
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD, 1.0)
 			.withWashes((surface, box) ->
 			{
 				asked.add(box);
@@ -222,7 +222,7 @@ public class UiRevealTest
 	@Test
 	public void aGrowingPartIsPaintedAgainOnlyWhenWhatItShowsChanges()
 	{
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD, 1.0);
 		UiReveal reveal = new UiReveal();
 		int[] paints = {0};
 		Graphics2D g = canvas().createGraphics();
@@ -250,7 +250,7 @@ public class UiRevealTest
 	{
 		Graphics2D g = image.createGraphics();
 		g.translate(10, 10);
-		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK_SHARD, 1.0);
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD, 1.0);
 		new UiReveal().paint(g, style, new Rectangle2D.Double(0, 0, 200, 140), new Point2D.Double(0, 0), progress,
 			(layer, st) ->
 			{

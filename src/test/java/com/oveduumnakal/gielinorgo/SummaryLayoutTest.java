@@ -188,7 +188,8 @@ public class SummaryLayoutTest
 	{
 		for (double scale : new double[] {0.6667, 1.0, 1.6})
 		{
-			SummaryLayout l = at(WindowStyle.of(WindowTheme.RUNELITE_GLASS_SHARD, scale), scale, 760, 400);
+			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD, scale);
+			SummaryLayout l = at(style, scale, 760, 400);
 			Rectangle first = l.statRow(0);
 			for (int i = 1; i < SummaryLayout.BAR_ROWS; i++)
 			{

@@ -309,23 +309,20 @@ public class GlassBorderTest
 	@Test
 	public void theSolidLooksShowAMovesColourAsAThinReadableBorder()
 	{
-		for (WindowTheme theme : new WindowTheme[] {WindowTheme.RUNELITE_DARK, WindowTheme.RUNELITE_DARK_SHARD})
+		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, 0.5);
+		for (CombatType type : CombatType.values())
 		{
-			WindowStyle style = WindowStyle.of(theme, 0.5);
-			for (CombatType type : CombatType.values())
-			{
-				Color[] outline = SummaryPainter.moveOutline(type);
-				BufferedImage image = new BufferedImage(60, 40, BufferedImage.TYPE_INT_ARGB);
-				Graphics2D g = image.createGraphics();
-				WindowStyle.prepare(g);
-				style.chipBody(g, new Rectangle2D.Double(10.5, 10.5, 40, 20), outline);
-				g.dispose();
+			Color[] outline = SummaryPainter.moveOutline(type);
+			BufferedImage image = new BufferedImage(60, 40, BufferedImage.TYPE_INT_ARGB);
+			Graphics2D g = image.createGraphics();
+			WindowStyle.prepare(g);
+			style.chipBody(g, new Rectangle2D.Double(10.5, 10.5, 40, 20), outline);
+			g.dispose();
 
-				Color edge = WindowStyle.flatOutline(outline);
-				assertEquals(theme + " " + type, edge.getRGB(), image.getRGB(30, 10));
-				double contrast = WindowTheme.contrast(edge, theme.color(ThemeColor.PANEL_BOX));
-				assertTrue(theme + " " + type + " reads on the box: " + contrast, contrast >= 3.0);
-			}
+			Color edge = WindowStyle.flatOutline(outline);
+			assertEquals(type.toString(), edge.getRGB(), image.getRGB(30, 10));
+			double contrast = WindowTheme.contrast(edge, style.color(ThemeColor.PANEL_BOX));
+			assertTrue(type + " reads on the box: " + contrast, contrast >= 3.0);
 		}
 	}
 

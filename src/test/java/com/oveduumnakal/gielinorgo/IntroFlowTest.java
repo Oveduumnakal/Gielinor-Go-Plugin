@@ -21,7 +21,7 @@ public class IntroFlowTest
 
 	private IntroFlow flow(boolean replay)
 	{
-		return new IntroFlow(script, replay, false, WindowTheme.RUNELITE_DARK, 0L);
+		return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, WindowAnimation.SHARD, 0L);
 	}
 
 	/** Reads on until the line asks for something, and returns what it asks for. */
@@ -136,7 +136,7 @@ public class IntroFlowTest
 
 		assertFalse("the setting in use is preselected", flow.turnBased());
 		flow.chooseTheme(WindowLook.GLASS_SILVER);
-		assertEquals("only the choice on screen can be made", WindowTheme.RUNELITE_DARK, flow.theme());
+		assertEquals("only the choice on screen can be made", WindowLook.RUNELITE_DARK, flow.theme());
 		flow.chooseTurnBased(true);
 
 		assertEquals(IntroScript.Kind.BATTLE_TYPE, flow.confirm(LATER));
@@ -144,7 +144,12 @@ public class IntroFlowTest
 		assertEquals(IntroScript.Kind.THEME, flow.line().kind());
 		flow.chooseTheme(WindowLook.GLASS_SILVER);
 		assertEquals(IntroScript.Kind.THEME, flow.confirm(LATER));
-		assertEquals(WindowTheme.RUNELITE_GLASS, flow.theme());
+		assertEquals(WindowLook.GLASS_SILVER, flow.theme());
+		assertEquals(IntroScript.Kind.ANIMATION, flow.line().kind());
+		assertEquals("the setting in use is preselected", WindowAnimation.SHARD, flow.animation());
+		flow.chooseAnimation(WindowAnimation.SKETCH);
+		assertEquals(IntroScript.Kind.ANIMATION, flow.confirm(LATER));
+		assertEquals(WindowAnimation.SKETCH, flow.animation());
 		assertNull("nothing to confirm on a plain line", flow.confirm(LATER));
 	}
 
