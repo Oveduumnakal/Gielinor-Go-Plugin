@@ -63,14 +63,29 @@ final class IdleStrip
 	 */
 	BufferedImage at(long nowMs)
 	{
+		return pictures.get(indexAt(nowMs));
+	}
+
+	/**
+	 * @param nowMs the time in milliseconds
+	 * @return which picture is the one of this moment
+	 */
+	int indexAt(long nowMs)
+	{
 		long into = Math.floorMod(nowMs, ends[ends.length - 1]);
 		for (int i = 0; i < ends.length; i++)
 		{
 			if (into < ends[i])
-				return pictures.get(i);
+				return i;
 		}
 
-		return pictures.get(ends.length - 1);
+		return ends.length - 1;
+	}
+
+	/** @return all pictures, in order */
+	List<BufferedImage> pictures()
+	{
+		return pictures;
 	}
 
 	/** @return how long one run through the pictures takes, in milliseconds */

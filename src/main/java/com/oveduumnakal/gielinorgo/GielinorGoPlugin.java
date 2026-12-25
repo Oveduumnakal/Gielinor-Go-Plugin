@@ -202,6 +202,8 @@ public class GielinorGoPlugin extends Plugin
 	private BubbleInput bubbleInput;
 	private FollowerBubbles followerModel;
 	private ExecutorService pictureThread;
+	private ExecutorService pencilThread;
+	private PencilBox pencils;
 	private ExecutorService sketchThread;
 	private BiomePlayer biomePlayer;
 	private BiomeStills biomeStills;
@@ -375,9 +377,12 @@ public class GielinorGoPlugin extends Plugin
 		WindowStyle.share(null);
 		stopWindow();
 		biomePlayer.clear();
+		pencils.clear();
+		PaperPrints.clear();
 		idleStrips.clear();
 		introStrips.clear();
 		pictureThread.shutdownNow();
+		pencilThread.shutdownNow();
 		SketchBook.share(null);
 		sketchThread.shutdownNow();
 		keyManager.unregisterKeyListener(hotkeys);
@@ -816,6 +821,7 @@ public class GielinorGoPlugin extends Plugin
 		introStrips.tick();
 		speakers.tick();
 		biomePlayer.sweep(System.currentTimeMillis());
+		pencils.sweep(System.currentTimeMillis());
 		windowPortraits.sweep();
 		countSteps();
 		updateFollower();
@@ -3671,7 +3677,10 @@ public class GielinorGoPlugin extends Plugin
 			System::currentTimeMillis, PageText.Sink.NONE);
 		biomePlayer = BiomePlayer.bundled(pictureThread, gson);
 		BiomeTable biomes = BiomeTable.bundled(gson);
-		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds));
+		pencilThread = PictureThread.start();
+		pencilThread.execute(HandLetters::load);
+		pencils = new PencilBox(pencilThread);
+		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds, pencils));
 		biomeStills = BiomeStills.bundled(biomes, pictureThread, config::animatedBackgrounds);
 		pages.portraitScenery(biomeStills);
 		idleStrips = new IdleService(client, clientThread, pictureThread, game::speciesFor, animations,

@@ -99,6 +99,7 @@ final class PartyRig
 
 	PartyRig()
 	{
+		Hand.only(Hand.steady());
 		shell = new WindowShell(new WindowShell.Host()
 		{
 			@Override

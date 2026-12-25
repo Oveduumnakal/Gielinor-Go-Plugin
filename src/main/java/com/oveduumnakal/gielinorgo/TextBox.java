@@ -555,7 +555,7 @@ final class TextBox
 		}
 		else if (style.theme().paper())
 		{
-			PaperStyle.part(g, fieldShape, PaperStyle.Part.GROOVE, style.scale());
+			PaperStyle.part(g, fieldShape, PaperStyle.Part.GROOVE, style.scale(), style.hand());
 		}
 		else
 		{

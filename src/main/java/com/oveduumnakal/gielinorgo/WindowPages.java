@@ -1102,6 +1102,12 @@ final class WindowPages implements WindowShell.PageActions
 	}
 
 	@Override
+	public int level()
+	{
+		return tab == WindowTab.STORAGE ? storedState.depth() : tab == WindowTab.PARTY ? state.depth() : 0;
+	}
+
+	@Override
 	public int depth()
 	{
 		if (tab == WindowTab.STORAGE)

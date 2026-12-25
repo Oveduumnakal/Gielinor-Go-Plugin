@@ -21,7 +21,7 @@ public class SummarySceneWindowTest
 	{
 		PartyRig rig = new PartyRig();
 		BiomeTable biomes = BiomeTable.bundled(new Gson());
-		rig.pages.scenery(new SummaryScene(biomes, player, () -> on[0]));
+		rig.pages.scenery(new SummaryScene(biomes, player, () -> on[0], null));
 		rig.publish(PartyRig.state(PartyRig.team(4)), true);
 		rig.open();
 		rig.click("row:0");

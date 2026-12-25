@@ -294,10 +294,12 @@ final class ScrollList
 		Shape saved = g.getClip();
 		g.clipRect(viewport.x, viewport.y, viewport.width, viewport.height);
 		int last = lastVisible();
+		style.hand().from(0, viewport.y - offset());
 		for (int i = firstVisible(); i <= last; i++)
 			painter.paint(g, i, new Rectangle(viewport.x, viewport.y - offset() + top(i), contentWidth(),
 				heightOf(i)));
 
+		style.hand().from(0, 0);
 		g.setClip(saved);
 		paintBar(g, style);
 	}

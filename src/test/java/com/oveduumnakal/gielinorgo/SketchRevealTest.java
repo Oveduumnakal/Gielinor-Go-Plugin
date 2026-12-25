@@ -129,6 +129,8 @@ public class SketchRevealTest
 		UiReveal reveal = new UiReveal();
 		int sheet = WindowTheme.FIELD_JOURNAL.color(ThemeColor.WINDOW).getRGB();
 		frame(reveal, 0.02);
+		assertEquals("not in the first frame, which has enough to do", 0, jobs.size());
+		frame(reveal, 0.04);
 		assertEquals("asked for once", 1, jobs.size());
 		assertEquals(sheet, frame(reveal, 0.29).getRGB(150, 100));
 		frame(reveal, SketchReveal.LATEST);
@@ -189,11 +191,9 @@ public class SketchRevealTest
 		WindowStyle.prepare(g);
 		g.setColor(theme.color(ThemeColor.WINDOW));
 		g.fillRect(0, 0, image.getWidth(), image.getHeight());
-		Font font = WindowStyle.of(theme, scale)
-			.font(face, WindowFonts.BODY_UNITS);
-		g.setFont(font);
-		g.setColor(theme.color(ThemeColor.TEXT));
-		g.drawString(text, (int) (8 * scale), (int) (20 * scale));
+		WindowStyle drawn = WindowStyle.of(theme, scale);
+		Font font = drawn.font(face, WindowFonts.BODY_UNITS);
+		drawn.text(g, text, (int) (8 * scale), (int) (20 * scale), font, ThemeColor.TEXT);
 		g.dispose();
 		return image;
 	}
@@ -214,22 +214,46 @@ public class SketchRevealTest
 		}
 	}
 
+	/** Gives the colour of the letters: the one furthest from the ground, which soft edges only come near. */
+	private static int darkest(BufferedImage image)
+	{
+		int ground = image.getRGB(0, 0);
+		int best = ground;
+		for (int argb : pixels(image))
+			best = apart(argb, ground) > apart(best, ground) ? argb : best;
+
+		return best;
+	}
+
+	private static double covered(int argb, int ground, int letter)
+	{
+		return apart(argb, ground) / (double) apart(letter, ground);
+	}
+
+	private static int apart(int a, int b)
+	{
+		return Math.abs((a >> 16 & 0xFF) - (b >> 16 & 0xFF)) + Math.abs((a >> 8 & 0xFF) - (b >> 8 & 0xFF))
+			+ Math.abs((a & 0xFF) - (b & 0xFF));
+	}
+
 	private static void keepsItsStrokes(String text, WindowFonts.Face face, WindowTheme theme, double scale)
 	{
 		BufferedImage image = words(text, face, theme, scale);
 		SketchSpread spread = new SketchSpread(image.getWidth(), image.getHeight(), 0, 0);
 		SketchLines lines = SketchLines.trace(pixels(image), spread, scale, theme.paper());
-		int letter = theme.color(ThemeColor.TEXT).getRGB();
+		int letter = darkest(image);
+		int ground = image.getRGB(0, 0);
 		int all = 0;
 		int kept = 0;
 		int extra = 0;
 		for (int i = 0; i < lines.ink.length; i++)
 		{
-			boolean own = image.getRGB(i % image.getWidth(), i / image.getWidth()) == letter;
+			double covered = covered(image.getRGB(i % image.getWidth(), i / image.getWidth()), ground, letter);
+			boolean own = covered > 0.75;
 			boolean inked = (lines.ink[i] & 0xFF) > 128;
 			all += own ? 1 : 0;
 			kept += own && inked ? 1 : 0;
-			extra += !own && inked ? 1 : 0;
+			extra += covered < 0.1 && inked ? 1 : 0;
 		}
 
 		String at = theme + " " + scale + " " + text + ": " + kept + " of " + all + ", " + extra + " more";
@@ -243,15 +267,16 @@ public class SketchRevealTest
 		SketchBook book = new SketchBook(jobs::add);
 		BufferedImage bag = words("Bag Uncommon", WindowFonts.Face.REGULAR, WindowTheme.FIELD_JOURNAL, 1.0);
 		SketchSpread spread = book.spread(bag.getWidth(), bag.getHeight(), 0, 0);
-		SketchBook.Sheet first = book.sheet(pixels(bag), bag.getWidth(), spread, style);
+		SketchBook.Sheet first = book.sheet(pixels(bag), bag.getWidth(), spread, style, null);
 		assertNull("not found yet", first.lines());
 		jobs.get(0).run();
 
 		assertSame("the source barely moved", spread, book.spread(bag.getWidth(), bag.getHeight(), 1, 1));
-		assertSame(first, book.sheet(pixels(bag), bag.getWidth(), spread, style));
+		assertSame(first, book.sheet(pixels(bag), bag.getWidth(), spread, style, null));
 		assertEquals(1, jobs.size());
 		BufferedImage other = words("Exceptional", WindowFonts.Face.REGULAR, WindowTheme.FIELD_JOURNAL, 1.0);
-		assertNotSame("other words, other lines", first, book.sheet(pixels(other), other.getWidth(), spread, style));
+		assertNotSame("other words, other lines", first,
+			book.sheet(pixels(other), other.getWidth(), spread, style, null));
 		assertNotSame("another source", spread, book.spread(bag.getWidth(), bag.getHeight(), 140, 0));
 	}
 

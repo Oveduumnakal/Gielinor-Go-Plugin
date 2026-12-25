@@ -877,8 +877,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   Behind the picture on the Summary plays the creature's home biome (twelve of them, from caves to the Wilderness),
   and the two shift a little as your mouse moves. With **Window animations** set to Reduced or Off the scene holds
-  still. Switch off **Animated backgrounds** for the plain box and plain portraits. The creature also moves as it does standing in
-  the world, a few seconds after you open the page while logged in; **Idle animation** switches that off.
+  still, and in the Field journal theme it is a still drawing. Switch off **Animated backgrounds** for the plain box
+  and plain portraits. The creature also moves as it does standing in the world, a few seconds after you open the page
+  while logged in; **Idle animation** switches that off.
 
 - **Bag, Storage, Collection, Tasks and Battle**
 
@@ -939,13 +940,20 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **Looks**
 
   **Theme** picks one of three, in the settings or in the intro: RuneLite dark is solid grey and orange, Glass silver
-  is tinted glass the game shows through, and Field journal is bright parchment with ink edges, a leather header and a
-  red lead row. **Animation** picks how windows open and close, in any theme: Smooth fades them, Tessellation builds
+  is tinted glass the game shows through, and Field journal is bright parchment, drawn and written by hand, with a
+  leather header and a red lead row. **Animation** picks how windows open and close, in any theme: Smooth fades them, Tessellation builds
   them up from small tiles and Sketch draws them line by line. A new player starts with Glass silver and Tessellation. A
   look you chose before stays as it was, except that Bronze glass is gone and becomes Field journal.
 
   In RuneLite dark every part of a page is slanted. In Glass silver panels, cards, menus, dialogs and creature pictures
-  are straight, and tabs, buttons, chips, bars and rows are slanted. In Field journal everything is straight.
+  are straight, and tabs, buttons, chips, bars and rows are slanted. In Field journal everything is drawn upright.
+
+  Field journal looks as if someone drew it: boxes are inked twice with a slightly unsteady hand, their colours are
+  scribbled in with a pencil that leaves slivers bare, the header is cross-hatched and the letters are handwritten. Every
+  page, menu, dialog and pop-up you open is drawn a little differently, some looser than others, and stays as it is
+  while you look at it. The window's edge, its header and its tabs change when you open the window again. On the Summary
+  the creature and its home biome are drawn in coloured pencil. That takes a few seconds the first time, and longer in a
+  large window; until then you see the usual picture. The biome holds still in this theme, and the creature still moves.
 
   In Sketch a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
   the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,

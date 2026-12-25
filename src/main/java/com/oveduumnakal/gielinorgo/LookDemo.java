@@ -127,7 +127,8 @@ final class LookDemo
 
 		opening = now;
 
-		WindowStyle st = ctx.style.animated(how);
+		WindowStyle st = ctx.style.animated(how)
+			.drawnBy(reveal.hand());
 		Rectangle box = window(st, room);
 		ShellMotion.Frame frame = at(ctx.mode, how, ctx.now - startMs);
 		if (box.isEmpty() || frame.alpha <= 0)
@@ -144,7 +145,8 @@ final class LookDemo
 		g.translate(-box.getCenterX(), -box.getCenterY());
 		g.setComposite(AlphaComposite.SrcOver.derive((float) (((AlphaComposite) saved).getAlpha() * frame.alpha)));
 		Point2D corner = new Point2D.Double(box.x, box.y + box.height);
-		reveal.paint(g, st, area, corner, frame.built, Arrays.asList(st.theme(), st.scale(), box), painter);
+		reveal.paint(g, st, area, corner, frame.built, Arrays.asList(st.theme(), st.scale(), box, reveal.hand()),
+			painter);
 		g.setTransform(savedTransform);
 		g.setComposite(saved);
 	}
@@ -161,6 +163,7 @@ final class LookDemo
 		g.clip(st.outline(WindowStyle.Kind.FRAME, box));
 		st.header(g, header);
 		g.setClip(clip);
+		st.rim(g, box);
 		int inset = Math.max(2, pad / 3);
 		int side = head - 2 * inset;
 		st.tab(g, new Rectangle2D.Double(box.x + pad, box.y + inset, st.px(TAB_UNITS), side), "Party", true, false, 0);

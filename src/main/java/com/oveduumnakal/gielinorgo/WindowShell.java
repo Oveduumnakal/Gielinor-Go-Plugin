@@ -100,6 +100,11 @@ final class WindowShell
 	private final ControlEase eases = new ControlEase();
 	private final StillLayers layers = new StillLayers();
 
+	/** The hand the page on screen is drawn by in the Field journal, and the page it was picked for. */
+	private Hand pageHand = Hand.steady();
+	private Hand leavingHand = pageHand;
+	private Object handedTo;
+
 	/** Picks the patterns of the window and of its pages, so a page never comes in the one just seen. */
 	private final ShardPicker picker = new ShardPicker();
 	private final UiReveal shellReveal = new UiReveal(picker);
@@ -370,6 +375,12 @@ final class WindowShell
 
 		/** @return how many pages deep the window is, 0 on a tab's own page */
 		int depth();
+
+		/** @return how many pages are open over the tab's own, which changes exactly when another page is shown */
+		default int level()
+		{
+			return depth();
+		}
 
 		/** Goes back one page. */
 		void back();
@@ -665,7 +676,19 @@ final class WindowShell
 			return;
 
 		shellReveal.renew();
+		handedTo = null;
 		pages.opened(nowMs);
+	}
+
+	/** Has another page, or a page opened from the one that was there, drawn by another hand. */
+	private void handPage()
+	{
+		Object page = Arrays.asList(tab, changelog, introShown, pages.level());
+		if (page.equals(handedTo))
+			return;
+
+		handedTo = page;
+		pageHand = Hand.next();
 	}
 
 	/** @return what picks the patterns the window and its pages are cut in */
@@ -1210,6 +1233,19 @@ final class WindowShell
 		if (!visible)
 			return false;
 
+		PaperPrints.frame();
+		try
+		{
+			return paintOpen(g, width, height, nowMs);
+		}
+		finally
+		{
+			PaperPrints.frameDone();
+		}
+	}
+
+	private boolean paintOpen(Graphics2D g, int width, int height, long nowMs)
+	{
 		MotionMode mode = host.motion();
 		long buildMs = host.animation().buildMs(width, height, width / (double) WindowFit.DESIGN_W);
 		ShellMotion.Frame frame = ShellMotion.built(mode, phase, nowMs - phaseMs, buildMs);
@@ -1220,6 +1256,7 @@ final class WindowShell
 		{
 			visible = false;
 			layers.clear();
+			PaperPrints.clear();
 			return false;
 		}
 
@@ -1228,7 +1265,8 @@ final class WindowShell
 
 		layout = introShown ? WindowLayout.bare(width, height) : WindowLayout.of(width, height);
 		WindowTheme preview = introShown ? intro.preview() : null;
-		style = WindowStyle.of(preview != null ? preview : host.theme(), host.animation(), layout.scale);
+		style = WindowStyle.of(preview != null ? preview : host.theme(), host.animation(), layout.scale)
+			.drawnBy(shellReveal.hand());
 		WindowSnapshot shown = snapshot;
 		if (tab.gated() && !shown.storageEnabled())
 			selectTab(WindowTab.PARTY, nowMs);
@@ -1236,6 +1274,7 @@ final class WindowShell
 		if (open)
 			seenDoneTasks = shown.doneTasks();
 
+		handPage();
 		pages.frame(style, mode, nowMs);
 		publishHits(shown);
 		RenderingHints savedHints = g.getRenderingHints();
@@ -1324,6 +1363,7 @@ final class WindowShell
 			close(nowMs, ShellMotion.Phase.CLOSE);
 			visible = false;
 			layers.clear();
+			PaperPrints.clear();
 			seenDoneTasks = seen;
 		}
 	}
@@ -1344,7 +1384,7 @@ final class WindowShell
 			return null;
 
 		return Arrays.asList(shown, style.theme(), style.animation(), tab, changelog, phase, sinceMs,
-			nowMs - sinceMs >= SETTLE_MS, washed, focus.highlight(), focus.focused(), pressedId, inputs);
+			nowMs - sinceMs >= SETTLE_MS, washed, focus.highlight(), focus.focused(), pressedId, inputs, pageHand);
 	}
 
 	/**
@@ -1383,7 +1423,7 @@ final class WindowShell
 			return null;
 
 		return Arrays.asList(shown, style.theme(), style.animation(), tab, changelog, modal, menu.isOpen(), washed, lit,
-			focus.focused(), phaseMs, nowMs / KEEP_MS);
+			focus.focused(), phaseMs, pageHand, nowMs / KEEP_MS);
 	}
 
 	/** Gives how far the window is built up at a moment, from 0 to 1. */
@@ -1400,9 +1440,9 @@ final class WindowShell
 		BufferedImage wash = st.washFor(g, "window", rect(lay.window));
 		st.washUnder(g, lay.window, wash);
 		boolean bare = introShown;
-		String key = bare ? "frame:bare" : "frame";
+		String key = (bare ? "frame:bare" : "frame") + (st.hand().inkOnly ? ":ink" : "");
 		layers.draw(g, -pad, -pad, key, lay.window.width + 2 * pad, lay.window.height + 2 * pad, lay.scale,
-			st.theme(), wash != null ? 1 : 0, layer ->
+			st.theme(), st.theme().paper() ? st.hand().seed : wash != null ? 1 : 0, layer ->
 			{
 				WindowStyle.prepare(layer);
 				layer.translate(pad, pad);
@@ -1414,6 +1454,7 @@ final class WindowShell
 				layer.clip(st.outline(WindowStyle.Kind.FRAME, rect(lay.window)));
 				st.header(layer, rect(lay.header));
 				layer.setClip(saved);
+				st.rim(layer, rect(lay.window));
 			});
 		if (!bare)
 			paintTabs(g, shown, mode, nowMs);
@@ -1433,9 +1474,12 @@ final class WindowShell
 				? ShellMotion.shake(mode, nowMs - shakeMs, style.px(WindowTimes.SHAKE_UNITS)) : 0.0;
 			Rectangle2D box = rect(layout.tabs[i]);
 			box.setRect(box.getX() + shake, box.getY(), box.getWidth(), box.getHeight());
+			style.hand().from(shake, 0);
 			style.tab(g, box, t.label(), t == tab, disabled, hoverOf(t.hitId(), mode, nowMs));
 			ringIf(g, t.hitId(), style.outline(WindowStyle.Kind.TAB, box));
 		}
+
+		style.hand().from(0, 0);
 
 		Rectangle active = layout.tabs[tab.ordinal()];
 		double barX = animations.value(TAB_BAR, nowMs, active.x);
@@ -1478,7 +1522,7 @@ final class WindowShell
 			pageReveal.paint(g, style, rect(body), source, built, content, (layer, st) ->
 			{
 				style = st;
-				paintPageNow(layer, tab, shown, mode, nowMs, 0);
+				paintPageNow(layer, tab, shown, mode, nowMs, 0, pageHand);
 			});
 			style = plain;
 			return;
@@ -1494,7 +1538,7 @@ final class WindowShell
 		Composite saved = g.getComposite();
 		float own = ((AlphaComposite) saved).getAlpha();
 		g.setComposite(AlphaComposite.SrcOver.derive((float) (own * eased)));
-		paintPageNow(g, tab, shown, mode, nowMs, lift);
+		paintPageNow(g, tab, shown, mode, nowMs, lift, pageHand);
 		g.setComposite(saved);
 	}
 
@@ -1514,7 +1558,7 @@ final class WindowShell
 			leavingReveal.hold(g, style, body, (layer, st) ->
 			{
 				style = st;
-				paintPageNow(layer, old, shown, mode, nowMs, 0);
+				paintPageNow(layer, old, shown, mode, nowMs, 0, leavingHand);
 			});
 			style = plain;
 			leavingHeld = true;
@@ -1552,10 +1596,10 @@ final class WindowShell
 	}
 
 	private void paintPageNow(Graphics2D g, WindowTab page, WindowSnapshot shown, MotionMode mode, long nowMs,
-		int lift)
+		int lift, Hand hand)
 	{
 		Rectangle body = layout.body;
-		WindowStyle st = style;
+		WindowStyle st = style.drawnBy(hand);
 		AffineTransform savedTransform = g.getTransform();
 		g.translate(0, lift);
 		String highlight = focus.highlight();
@@ -1582,8 +1626,8 @@ final class WindowShell
 		{
 			g.setTransform(savedTransform);
 			layers.draw(g, body.x, body.y + lift, "page:" + page.name(), body.width, body.height, layout.scale,
-				st.theme(), shown.version(), layer -> paintPlaceholder(layer, st, page, shown, body.width,
-					body.height));
+				st.theme(), shown.version() ^ hand.seed, layer -> paintPlaceholder(layer, st, page, shown,
+					body.width, body.height));
 		}
 
 		g.setTransform(savedTransform);
@@ -1700,6 +1744,8 @@ final class WindowShell
 		dropLeaving();
 		if (folds)
 			leaving = tab;
+
+		leavingHand = pageHand;
 
 		tab = next;
 		tabMs = nowMs;

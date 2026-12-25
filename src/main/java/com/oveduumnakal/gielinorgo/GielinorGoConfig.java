@@ -545,7 +545,8 @@ public interface GielinorGoConfig extends Config
 		name = "Animated backgrounds",
 		description = "Shows the creature's home biome behind it: moving on the Summary page, still behind\n"
 			+ "portraits in your party and Storage.\n"
-			+ "Window animations set to Reduced or Off holds the Summary page still.",
+			+ "Window animations set to Reduced or Off holds the Summary page still.\n"
+			+ "In the Field journal theme it is a still drawing.",
 		section = SECTION_WINDOW,
 		position = 2
 	)
@@ -785,7 +786,7 @@ public interface GielinorGoConfig extends Config
 		name = "Theme",
 		description = "How the windows, boxes and bubbles look.\nRuneLite dark: solid grey and orange."
 			+ "\nGlass silver: tinted glass the game shows through. The default."
-			+ "\nField journal: bright parchment and ink.",
+			+ "\nField journal: parchment, drawn and written by hand.",
 		section = SECTION_WINDOW,
 		position = 4
 	)

@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 
 /**
  * Finds the lines of parts for the Sketch animation on a thread of its own, and keeps the last few it found. A part
@@ -52,12 +53,14 @@ final class SketchBook
 	static final class Sheet
 	{
 		final SketchSpread spread;
-		private final Pattern pattern;
+		private volatile Pattern pattern;
 		private final boolean paper;
+		private final long hand;
 		private volatile SketchLines lines;
 
-		private Sheet(SketchSpread spread, Pattern pattern, boolean paper)
+		private Sheet(SketchSpread spread, Pattern pattern, boolean paper, long hand)
 		{
+			this.hand = hand;
 			this.spread = spread;
 			this.pattern = pattern;
 			this.paper = paper;
@@ -157,23 +160,25 @@ final class SketchBook
 	 * @param stride how many pixels one of its rows takes
 	 * @param spread when each pixel has its turn
 	 * @param style the style it was painted in
+	 * @param inked gives the same picture with only what is inked in it, or null to find the lines in the picture
 	 * @return the sheet its lines are on, or will be
 	 */
-	Sheet sheet(int[] argb, int stride, SketchSpread spread, WindowStyle style)
+	Sheet sheet(int[] argb, int stride, SketchSpread spread, WindowStyle style, Supplier<int[]> inked)
 	{
 		int w = spread.width;
 		int h = spread.height;
 		boolean paper = style.theme().paper();
 		Pattern pattern = new Pattern(argb, stride, w, h);
-		Sheet known = find(spread, pattern, paper);
+		long hand = paper ? style.hand().seed : 0;
+		Sheet known = find(spread, pattern, paper, hand);
 		if (known != null)
 			return known;
 
-		int[] copy = new int[w * h];
-		for (int y = 0; y < h; y++)
+		int[] copy = inked == null ? new int[w * h] : inked.get();
+		for (int y = 0; y < h && inked == null; y++)
 			System.arraycopy(argb, y * stride, copy, y * w, w);
 
-		Sheet sheet = new Sheet(spread, pattern, paper);
+		Sheet sheet = new Sheet(spread, pattern, paper, hand);
 		synchronized (sheets)
 		{
 			sheets.addFirst(sheet);
@@ -204,14 +209,43 @@ final class SketchBook
 		return wash;
 	}
 
-	private Sheet find(SketchSpread spread, Pattern pattern, boolean paper)
+	/**
+	 * Gives the sheet of a part that was shown before, without looking for lines.
+	 *
+	 * @param argb the picture
+	 * @param stride how many pixels a row of the picture has
+	 * @param spread how the part spreads
+	 * @param style the style it was painted in
+	 * @return the sheet, or null for a part that is new
+	 */
+	Sheet known(int[] argb, int stride, SketchSpread spread, WindowStyle style)
+	{
+		boolean paper = style.theme().paper();
+		return find(spread, new Pattern(argb, stride, spread.width, spread.height), paper,
+			paper ? style.hand().seed : 0);
+	}
+
+	/**
+	 * Remembers how a part looks now that all of it is drawn, so its lines are found again when it closes.
+	 *
+	 * @param sheet the part's sheet
+	 * @param argb the picture
+	 * @param stride how many pixels a row of the picture has
+	 */
+	static void looks(Sheet sheet, int[] argb, int stride)
+	{
+		sheet.pattern = new Pattern(argb, stride, sheet.spread.width, sheet.spread.height);
+	}
+
+	private Sheet find(SketchSpread spread, Pattern pattern, boolean paper, long hand)
 	{
 		synchronized (sheets)
 		{
 			for (Iterator<Sheet> each = sheets.iterator(); each.hasNext();)
 			{
 				Sheet sheet = each.next();
-				if (sheet.paper != paper || sheet.spread != spread || !sheet.pattern.alike(pattern))
+				if (sheet.paper != paper || sheet.hand != hand || sheet.spread != spread
+					|| !sheet.pattern.alike(pattern))
 					continue;
 
 				each.remove();

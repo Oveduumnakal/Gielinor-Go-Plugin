@@ -605,20 +605,22 @@ final class ContextMenu
 	 * Sketch it builds up from the click point instead.
 	 *
 	 * @param g the graphics
-	 * @param style the style
+	 * @param over the style of the window it opens over
 	 * @param canvas the canvas bounds
 	 * @param mode the motion mode
 	 * @param nowMs the time in milliseconds
 	 */
-	void paint(Graphics2D g, WindowStyle style, Rectangle canvas, MotionMode mode, long nowMs)
+	void paint(Graphics2D g, WindowStyle over, Rectangle canvas, MotionMode mode, long nowMs)
 	{
 		if (!open)
 			return;
 
 		lastMs = nowMs;
+		WindowStyle style = over.drawnBy(reveal.hand());
 		Font font = font(style);
 		FontMetrics fm = g.getFontMetrics(font);
 		layout(canvas, style, fm);
+		style.hand().from(bounds.x, bounds.y);
 		if (style.animation().builds() && mode.moves())
 		{
 			long buildMs = style.animation().buildMs(bounds.width, bounds.height, style.scale());
@@ -653,7 +655,7 @@ final class ContextMenu
 		}
 
 		if (child != null && child.open)
-			child.paint(g, style, canvas, mode, nowMs);
+			child.paint(g, over, canvas, mode, nowMs);
 	}
 
 	private void paintBody(Graphics2D g, WindowStyle style, Font font, FontMetrics fm)

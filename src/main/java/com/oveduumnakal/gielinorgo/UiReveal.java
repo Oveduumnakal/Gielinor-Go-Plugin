@@ -87,6 +87,7 @@ final class UiReveal
 
 	private final ShardPicker picker;
 	private ShardPattern pattern = ShardPattern.TRIANGLES;
+	private Hand hand = Hand.steady();
 	private BufferedImage image;
 	private Lattice lattice;
 	private Rectangle held;
@@ -110,12 +111,14 @@ final class UiReveal
 	}
 
 	/**
-	 * Picks a new pattern, and a new way to draw in Sketch, for a part that opens now. They stay until the next call,
-	 * so a part closes the way it opened. Before the first call it is the triangles, and lines and colours outward.
+	 * Picks a new pattern, a new way to draw in Sketch and a new hand to be drawn by, for a part that opens now.
+	 * They stay until the next call, so a part closes the way it opened. Before the first call it is the triangles,
+	 * and lines and colours outward.
 	 */
 	void renew()
 	{
 		pattern = picker.next();
+		hand = Hand.next();
 		sketch.renew(picker.nextMix());
 	}
 
@@ -131,7 +134,14 @@ final class UiReveal
 			return;
 
 		pattern = next;
+		hand = Hand.next();
 		sketch.renew(picker.nextMix());
+	}
+
+	/** @return the hand the part is drawn by in the Field journal, the same one until the next part opens */
+	Hand hand()
+	{
+		return hand;
 	}
 
 	/** @return how parts are drawn in Sketch now */
@@ -251,7 +261,8 @@ final class UiReveal
 		picture(g, style, onDevice, content, painter);
 		Point2D from = toDevice.transform(source, null);
 		if (style.animation() == WindowAnimation.SKETCH)
-			sketch.paint(g, image, onDevice, from, progress, style);
+			sketch.paint(g, image, onDevice, from, progress, style,
+				style.theme().paper() ? () -> inked(g, style, onDevice, painter) : null);
 		else
 			shatter(g, image, onDevice, from, progress, false);
 	}
@@ -302,8 +313,9 @@ final class UiReveal
 			return;
 
 		pictured = null;
+		long rough = PaperPrints.roughs();
 		render(g, style, onDevice, painter);
-		pictured = content;
+		pictured = PaperPrints.roughs() == rough ? content : null;
 		picturedSize = onDevice.getSize();
 	}
 
@@ -322,7 +334,7 @@ final class UiReveal
 		heldStyle = style;
 		held = toDevice.createTransformedShape(area).getBounds();
 		if (!held.isEmpty())
-			render(g, style, held, painter);
+			PaperPrints.whole(() -> render(g, style, held, painter));
 	}
 
 	/**
@@ -361,7 +373,22 @@ final class UiReveal
 	private void render(Graphics2D g, WindowStyle style, Rectangle onDevice,
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
-		BufferedImage picture = picture(onDevice.width, onDevice.height);
+		render(g, style, onDevice, painter, picture(onDevice.width, onDevice.height));
+	}
+
+	/** Paints a part without its pencil strokes, which the pen of the Sketch animation would take for lines. */
+	private static BufferedImage inked(Graphics2D g, WindowStyle style, Rectangle onDevice,
+		BiConsumer<Graphics2D, WindowStyle> painter)
+	{
+		BufferedImage out = new BufferedImage(onDevice.width, onDevice.height, BufferedImage.TYPE_INT_ARGB_PRE);
+		PaperPrints.whole(() -> render(g, style.inkOnly(), onDevice, painter, out));
+		PaperPrints.enough();
+		return out;
+	}
+
+	private static void render(Graphics2D g, WindowStyle style, Rectangle onDevice,
+		BiConsumer<Graphics2D, WindowStyle> painter, BufferedImage picture)
+	{
 		Graphics2D off = picture.createGraphics();
 		try
 		{

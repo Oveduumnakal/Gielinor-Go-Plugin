@@ -11,6 +11,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.util.function.Supplier;
 
 /**
  * Shows a part being drawn, for the Sketch animation. A bare sheet spreads from the place the part came from, the
@@ -46,6 +47,9 @@ final class SketchReveal
 
 	private SketchSpread spread;
 	private SketchBook.Sheet sheet;
+
+	/** Whether the lines are still to be asked for. */
+	private boolean waits;
 	private SketchLines lines;
 	private byte[] when;
 	private double linesFrom;
@@ -113,13 +117,18 @@ final class SketchReveal
 	 * @param from where it comes from, in device pixels
 	 * @param progress how far it is drawn, from 0 to 1
 	 * @param style the style it was painted in
+	 * @param inked paints the part again with only what is inked in it, for finding the lines, or null to find them in
+	 *     the picture itself
 	 */
-	void paint(Graphics2D g, BufferedImage picture, Rectangle at, Point2D from, double progress, WindowStyle style)
+	void paint(Graphics2D g, BufferedImage picture, Rectangle at, Point2D from, double progress, WindowStyle style,
+		Supplier<BufferedImage> inked)
 	{
 		int[] whole = pixels(picture);
 		int stride = picture.getWidth();
 		if (spread == null || spread.width != at.width || spread.height != at.height || progress < last - JUMP)
-			begin(whole, stride, at, from, style);
+			begin(whole, stride, at, from, style, inked);
+		else if (waits)
+			look(whole, stride, style, inked);
 
 		last = progress;
 		if (lines == null && sheet != null && sheet.lines() != null && progress < LATEST)
@@ -131,7 +140,11 @@ final class SketchReveal
 		int[] out = pixels(canvas(at));
 		double colourFrom = progress >= LATEST && lines == null ? LATEST : COLOUR_FROM;
 		if (colours == null && progress > colourFrom)
+		{
 			colours = pick();
+			if (sheet != null && inked != null)
+				SketchBook.looks(sheet, whole, stride);
+		}
 
 		compose(whole, stride, out, progress, colourFrom, style.theme());
 		show(g, at);
@@ -167,12 +180,27 @@ final class SketchReveal
 		show(g, at);
 	}
 
-	private void begin(int[] whole, int stride, Rectangle at, Point2D from, WindowStyle style)
+	/** Asks for the lines. Painting the part once more for them takes a while, so that is left to the second frame. */
+	private void look(int[] whole, int stride, WindowStyle style, Supplier<BufferedImage> inked)
 	{
+		waits = false;
 		SketchBook book = SketchBook.shared();
-		spread = spreadOf(at, from);
-		sheet = book == null ? null : book.sheet(whole, stride, spread, style);
+		sheet = book == null ? null : book.sheet(whole, stride, spread, style,
+			inked == null ? null : () -> pixels(inked.get()));
 		take(sheet == null ? null : sheet.lines());
+	}
+
+	private void begin(int[] whole, int stride, Rectangle at, Point2D from, WindowStyle style,
+		Supplier<BufferedImage> inked)
+	{
+		spread = spreadOf(at, from);
+		SketchBook book = SketchBook.shared();
+		sheet = book == null || inked == null ? null : book.known(whole, stride, spread, style);
+		take(sheet == null ? null : sheet.lines());
+		waits = inked != null && sheet == null;
+		if (inked == null)
+			look(whole, stride, style, null);
+
 		linesFrom = LINES_FROM;
 		colours = null;
 		if (mix.fill != SketchFill.SPREAD && !late && (wash == null || !wash.fits(at.width, at.height)))

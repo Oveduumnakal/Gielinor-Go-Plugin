@@ -59,6 +59,9 @@ final class WindowStyle
 	/** How much of the button's height an X takes. */
 	private static final double CROSS_SHARE = 0.46;
 
+	/** How far the resize grip is moved in on paper, at scale 1, so it stays on the sheet, whose edge wanders. */
+	private static final double PAPER_GRIP_IN = 6;
+
 	private static final Map<String, Long> FADES = new ConcurrentHashMap<>();
 
 	private final WindowTheme theme;
@@ -67,8 +70,9 @@ final class WindowStyle
 	private final Metrics metrics;
 	private final WashSource washes;
 	private final WindowDepth depth;
+	private final Hand hand;
 
-	private WindowStyle(WindowTheme theme, WindowAnimation animation, double scale, WashSource washes)
+	private WindowStyle(WindowTheme theme, WindowAnimation animation, double scale, WashSource washes, Hand hand)
 	{
 		this.theme = theme;
 		this.animation = animation;
@@ -76,6 +80,7 @@ final class WindowStyle
 		this.metrics = new Metrics(scale);
 		this.washes = washes;
 		this.depth = new WindowDepth(scale);
+		this.hand = hand;
 	}
 
 	/**
@@ -97,7 +102,7 @@ final class WindowStyle
 	 */
 	WindowStyle withWashes(WashSource source)
 	{
-		return new WindowStyle(theme, animation, scale, source);
+		return new WindowStyle(theme, animation, scale, source, hand);
 	}
 
 	/**
@@ -133,7 +138,7 @@ final class WindowStyle
 	 */
 	static WindowStyle of(WindowTheme theme, WindowAnimation animation, double scale)
 	{
-		return new WindowStyle(theme, animation, scale, shared);
+		return new WindowStyle(theme, animation, scale, shared, Hand.steady());
 	}
 
 	/**
@@ -142,7 +147,28 @@ final class WindowStyle
 	 */
 	WindowStyle animated(WindowAnimation how)
 	{
-		return new WindowStyle(theme, how, scale, washes);
+		return new WindowStyle(theme, how, scale, washes, hand);
+	}
+
+	/**
+	 * @param drawer the hand everything painted in it is drawn by, which only the Field journal shows
+	 * @return a style that is otherwise like this one, and leaves the pencil out when this one does
+	 */
+	WindowStyle drawnBy(Hand drawer)
+	{
+		return new WindowStyle(theme, animation, scale, washes, hand.inkOnly ? drawer.inkOnly() : drawer);
+	}
+
+	/** @return a style like this one that leaves the pencil strokes out, see {@link Hand#inkOnly()} */
+	WindowStyle inkOnly()
+	{
+		return drawnBy(hand.inkOnly());
+	}
+
+	/** @return the hand everything painted in this style is drawn by */
+	Hand hand()
+	{
+		return hand;
 	}
 
 	/** @return how the parts painted in this style come and go */
@@ -274,7 +300,7 @@ final class WindowStyle
 	 */
 	Font font(WindowFonts.Face face, double units)
 	{
-		return WindowFonts.font(face, units, scale);
+		return ofStep(face, WindowFonts.step(units, scale));
 	}
 
 	/**
@@ -292,12 +318,18 @@ final class WindowStyle
 	{
 		for (int step = WindowFonts.step(units, scale); step > 1; step--)
 		{
-			Font candidate = WindowFonts.ofStep(face, step);
+			Font candidate = ofStep(face, step);
 			if (g.getFontMetrics(candidate).stringWidth(text) <= maxWidth)
 				return candidate;
 		}
 
-		return WindowFonts.ofStep(face, 1);
+		Font smallest = ofStep(face, 1);
+		return theme.paper() ? HandLetters.fitted(g, smallest, text, maxWidth) : smallest;
+	}
+
+	private Font ofStep(WindowFonts.Face face, int step)
+	{
+		return theme.paper() ? HandLetters.ofStep(face, step) : WindowFonts.ofStep(face, step);
 	}
 
 	/**
@@ -450,7 +482,7 @@ final class WindowStyle
 	Shape slant(Rectangle2D box, double skew)
 	{
 		if (theme.paper())
-			return PaperStyle.shape(box, scale);
+			return PaperStyle.shape(box, scale, hand);
 
 		if (!theme.glass())
 			return Slant.shape(box, skew);
@@ -471,7 +503,7 @@ final class WindowStyle
 	Shape filled(Rectangle2D box, double skew, double fraction)
 	{
 		if (theme.paper())
-			return PaperStyle.filled(box, fraction, scale);
+			return PaperStyle.filled(box, fraction);
 
 		if (!theme.glass())
 			return Slant.filled(box, skew, fraction);
@@ -590,7 +622,7 @@ final class WindowStyle
 		Shape body = outline(kind, box);
 		if (theme.paper())
 		{
-			PaperStyle.sheet(g, body, scale);
+			PaperStyle.sheet(g, drawn(kind, box), scale, hand);
 			return;
 		}
 
@@ -622,12 +654,25 @@ final class WindowStyle
 
 		if (theme.paper())
 		{
-			PaperStyle.header(g, box, scale);
+			PaperStyle.header(g, box, scale, hand);
 			return;
 		}
 
 		g.setColor(color(ThemeColor.HEADER));
 		g.fill(box);
+	}
+
+	/**
+	 * Goes over the window's edge again after the header was painted on it. Only the Field journal needs it, whose
+	 * edge is a line of its own that the header would cover.
+	 *
+	 * @param g the graphics
+	 * @param box the window bounds
+	 */
+	void rim(Graphics2D g, Rectangle2D box)
+	{
+		if (theme.paper())
+			PaperStyle.rim(g, box, scale, hand);
 	}
 
 	/**
@@ -731,7 +776,7 @@ final class WindowStyle
 
 		if (theme.paper())
 		{
-			PaperStyle.sheet(g, outline(Kind.BODY, box), scale);
+			PaperStyle.sheet(g, box, scale, hand);
 			return;
 		}
 
@@ -785,7 +830,7 @@ final class WindowStyle
 		}
 		else if (theme.paper())
 		{
-			PaperStyle.part(g, panel, PaperStyle.Part.SLIP, scale);
+			PaperStyle.part(g, panel, PaperStyle.Part.SLIP, scale, hand);
 		}
 		else
 		{
@@ -824,7 +869,7 @@ final class WindowStyle
 		}
 		else if (theme.paper())
 		{
-			PaperStyle.part(g, shape, PaperStyle.Part.SLIP, scale);
+			PaperStyle.part(g, shape, PaperStyle.Part.SLIP, scale, hand);
 		}
 		else
 		{
@@ -890,9 +935,9 @@ final class WindowStyle
 		}
 		else if (theme.paper())
 		{
-			PaperStyle.part(g, shape, accent ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale);
+			PaperStyle.part(g, shape, accent ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale, hand);
 			if (!accent && !edge.equals(color(ThemeColor.PANEL_BORDER)))
-				PaperStyle.edge(g, shape, edge, scale);
+				PaperStyle.edge(g, shape, edge, scale, hand);
 		}
 		else
 		{
@@ -1103,7 +1148,7 @@ final class WindowStyle
 		}
 		else if (theme.paper())
 		{
-			PaperStyle.part(g, shape, lead ? PaperStyle.Part.WAX : PaperStyle.Part.ROW, scale);
+			PaperStyle.part(g, shape, lead ? PaperStyle.Part.WAX : PaperStyle.Part.ROW, scale, hand);
 			shade(g, shape, hover, press);
 		}
 		else
@@ -1144,6 +1189,10 @@ final class WindowStyle
 			return;
 		}
 
+		AffineTransform saved = g.getTransform();
+		if (theme.paper())
+			g.translate(-PAPER_GRIP_IN * scale, -PAPER_GRIP_IN * scale);
+
 		Color base = color(ThemeColor.SUBTEXT);
 		g.setColor(WindowTheme.mix(base, color(ThemeColor.ACCENT), active));
 		g.setStroke(new BasicStroke(Math.max(1f, metrics.border)));
@@ -1152,6 +1201,8 @@ final class WindowStyle
 		double bottom = box.getMaxY() - metrics.border;
 		for (int i = 1; i <= 3; i++)
 			g.draw(new Line2D.Double(right - i * step, bottom, right, bottom - i * step));
+
+		g.setTransform(saved);
 	}
 
 	/**
@@ -1260,7 +1311,8 @@ final class WindowStyle
 
 		if (theme.paper())
 		{
-			PaperStyle.bar(g, outline(Kind.BAR, box), filled(box, metrics.barSlant, fraction), color(fill), scale);
+			PaperStyle.bar(g, box, filled(box, metrics.barSlant, fraction), color(fill), scale,
+				hand);
 			return;
 		}
 
@@ -1342,7 +1394,7 @@ final class WindowStyle
 		else if (theme.paper())
 		{
 			PaperStyle.part(g, shape, disabled ? PaperStyle.Part.OFF
-				: active ? PaperStyle.Part.TAB_ON : PaperStyle.Part.TAB, scale);
+				: active ? PaperStyle.Part.TAB_ON : PaperStyle.Part.TAB, scale, hand);
 			if (!disabled)
 				shade(g, shape, active ? 0 : hover, 0);
 		}
@@ -1510,7 +1562,7 @@ final class WindowStyle
 		else if (theme.paper())
 		{
 			PaperStyle.part(g, shape, disabled ? PaperStyle.Part.OFF
-				: primary ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale);
+				: primary ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale, hand);
 			if (!disabled)
 				shade(g, shape, hover, press);
 		}
@@ -1578,7 +1630,7 @@ final class WindowStyle
 		}
 		else if (theme.paper())
 		{
-			PaperStyle.part(g, shape, accent ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale);
+			PaperStyle.part(g, shape, accent ? PaperStyle.Part.INKED : PaperStyle.Part.CHIP, scale, hand);
 		}
 		else
 		{
@@ -1633,7 +1685,7 @@ final class WindowStyle
 		}
 		else if (theme.paper())
 		{
-			PaperStyle.sheet(g, outline(Kind.BODY, box), scale);
+			PaperStyle.sheet(g, box, scale, hand);
 		}
 		else
 		{
@@ -1675,7 +1727,10 @@ final class WindowStyle
 	{
 		g.setFont(font);
 		g.setColor(colour);
-		g.drawString(s, x, baselineY);
+		if (theme.paper())
+			HandLetters.draw(g, s, x, baselineY, font, hand);
+		else
+			g.drawString(s, x, baselineY);
 	}
 
 	/**

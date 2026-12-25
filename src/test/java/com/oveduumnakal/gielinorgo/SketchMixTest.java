@@ -194,6 +194,7 @@ public class SketchMixTest
 			UiReveal reveal = drawnIn(new SketchMix(SketchOrder.OUTWARD, fill, 7));
 			double before = Double.MAX_VALUE;
 			BufferedImage whole = frame(drawnIn(SketchMix.PLAIN), 1.0);
+			frame(reveal, 0.01);
 			for (double progress = 0.6; progress < 1; progress += 0.04)
 			{
 				double left = apart(frame(reveal, progress), whole);
@@ -226,6 +227,7 @@ public class SketchMixTest
 		SketchBook.share(new SketchBook(jobs::add));
 		UiReveal plain = drawnIn(SketchMix.PLAIN);
 		frame(plain, 0.01);
+		frame(plain, 0.01);
 		jobs.remove(0).run();
 		frame(plain, 0.01);
 		BufferedImage spread = frame(plain, 0.75);
@@ -248,6 +250,7 @@ public class SketchMixTest
 		SketchBook.share(new SketchBook(jobs::add));
 		UiReveal reveal = drawnIn(new SketchMix(SketchOrder.OUTWARD, SketchFill.HATCHING, 7));
 		frame(reveal, 0.01);
+		frame(reveal, 0.01);
 		frame(reveal, 1.0, W + 40);
 		assertEquals("one at a time", 2, jobs.size());
 		jobs.remove(0).run();
@@ -256,6 +259,7 @@ public class SketchMixTest
 		frame(reveal, 1.0, W + 40);
 		assertEquals("asked for the new size once", 1, jobs.size());
 		jobs.remove(0).run();
+		frame(reveal, 0.75, W + 40);
 		BufferedImage closing = frame(reveal, 0.75, W + 40);
 		UiReveal spreads = drawnIn(SketchMix.PLAIN);
 		assertFalse(Arrays.equals(pixels(closing), pixels(frame(spreads, 0.75, W + 40))));

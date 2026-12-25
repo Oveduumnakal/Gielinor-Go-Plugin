@@ -74,14 +74,14 @@ final class PinnedBuild
 	 * Paints the box at (0, 0), built up as far as it has come since it came into view.
 	 *
 	 * @param g the graphics
-	 * @param style the style
+	 * @param plain the style
 	 * @param size the box's size
 	 * @param onCanvas where the box is on the canvas, or null before it was first drawn
 	 * @param canvasWidth the canvas width
 	 * @param canvasHeight the canvas height
 	 * @param painter paints the box, given the graphics and the style to paint in
 	 */
-	void paint(Graphics2D g, WindowStyle style, Dimension size, Rectangle onCanvas, int canvasWidth, int canvasHeight,
+	void paint(Graphics2D g, WindowStyle plain, Dimension size, Rectangle onCanvas, int canvasWidth, int canvasHeight,
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
 		long now = clock.getAsLong();
@@ -92,6 +92,7 @@ final class PinnedBuild
 			reveal.renew();
 		}
 
+		WindowStyle style = plain.drawnBy(reveal.hand());
 		WindowAnimation how = animation.get();
 		if (!how.builds() || !motion.get().moves() || onCanvas == null || onCanvas.isEmpty())
 		{

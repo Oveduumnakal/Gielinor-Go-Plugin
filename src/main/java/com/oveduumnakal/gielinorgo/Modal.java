@@ -472,19 +472,20 @@ final class Modal
 		g.setColor(style.color(ThemeColor.SCRIM));
 		g.fillRect(area.x, area.y, area.width, area.height);
 		g.setClip(savedClip);
+		WindowStyle drawn = style.drawnBy(reveal.hand());
 		if (builds)
 		{
 			g.setComposite(saved);
 			double built = Math.max(0.0, Math.min(1.0, (double) (nowMs - openedMs) / buildMs));
 			int shadow = style.bodyPad();
-			reveal.paint(g, style, new Rectangle2D.Double(dialog.x - shadow, dialog.y - shadow,
+			reveal.paint(g, drawn, new Rectangle2D.Double(dialog.x - shadow, dialog.y - shadow,
 				dialog.width + 2.0 * shadow, dialog.height + 2.0 * shadow),
 				new Point2D.Double(dialog.getCenterX(), dialog.getCenterY()), built,
 				(layer, st) -> paintDialog(layer, st, font, boldFont, mode, nowMs));
 		}
 		else
 		{
-			paintDialog(g, style, font, boldFont, mode, nowMs);
+			paintDialog(g, drawn, font, boldFont, mode, nowMs);
 		}
 
 		g.setComposite(saved);
