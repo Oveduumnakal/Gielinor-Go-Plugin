@@ -9,11 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The shards a creature breaks into as it goes into the jar in a Shard look, in place of shrinking. Each triangle of
- * the creature, as it stood posed when its second act began, comes away on its own: the ones nearest the jar set off
- * first, each flies on an arc into the jar's mouth, glowing in its own colour, shrinking, and fading as it goes in.
- * Positions are in local units, with x east, y north and height larger downward, as the game counts them. Holds no
- * RuneLite types, so where every shard is can be tested.
+ * The shards a creature breaks into as it goes into the jar in a Tessellation look, in place of shrinking. Each
+ * triangle of the creature, as it stood posed when its second act began, comes away on its own: the ones nearest the
+ * jar set off first, each flies on an arc into the jar's mouth, glowing in its own colour, shrinking, and fading as it
+ * goes in. Positions are in local units, with x east, y north and height larger downward, as the game counts them.
+ * Holds no RuneLite types, so where every shard is can be tested.
  */
 final class ShardStream
 {

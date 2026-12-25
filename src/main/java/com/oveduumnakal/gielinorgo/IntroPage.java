@@ -677,8 +677,8 @@ final class IntroPage
 	}
 
 	/**
-	 * @return how far the scene has come on, from 0 to 1. A new scene builds up as the window does in Shard and Sketch;
-	 *     the first one comes with the window, and in Smooth the speakers fade in on their own
+	 * @return how far the scene has come on, from 0 to 1. A new scene builds up as the window does in Tessellation and
+	 *     Sketch; the first one comes with the window, and in Smooth the speakers fade in on their own
 	 */
 	private double arrived(PageContext ctx, Rectangle room)
 	{
@@ -687,6 +687,7 @@ final class IntroPage
 		{
 			sceneMs = scene == null ? Long.MIN_VALUE / 2 : ctx.now;
 			scene = now;
+			sceneReveal.renew();
 		}
 
 		if (!IntroStage.builds(ctx))

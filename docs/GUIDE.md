@@ -86,13 +86,13 @@ Every feature and every number, in detail. For the short version, see the [READM
   over and roll, then dashes off in a trail of dust and fades. Each break and escape plays a little differently. The result text floats over the creature's copy. Only you see this, and no real monster is ever hidden or
   changed. You can switch it off in the settings: a caught or fled creature then just disappears.
 
-- **Shard build-up**
+- **Tessellation build-up**
 
-  With the Shard animation (see Looks), a wild creature builds itself up from the ground when it appears: its triangles grow
-  outward from where it stands, each one glowing in its own colour as it forms and settling as the growth moves on.
-  Loose parts such as wings or a tail start from the point nearest what has already grown. The triangles come in as
-  shards of mixed sizes, big plates and small chips, each a little early or late, so the growing edge is ragged. Your
-  lead follower builds up the same way when it comes out, changes or evolves, and so do the window's pictures of a
+  With the Tessellation animation (see Looks), a wild creature builds itself up from the ground when it appears: its
+  triangles grow outward from where it stands, each one glowing in its own colour as it forms and settling as the growth
+  moves on. Loose parts such as wings or a tail start from the point nearest what has already grown. The triangles come
+  in as shards of mixed sizes, big plates and small chips, each a little early or late, so the growing edge is ragged.
+  Your lead follower builds up the same way when it comes out, changes or evolves, and so do the window's pictures of a
   creature you just caught, hatched or evolved, and any picture the window draws for the first time. It takes 1.5
   seconds for a one-tile creature and about 1.1 seconds more for each extra tile, up to 6 seconds. In the fading looks
   creatures simply appear; with **Window animations** set to Off the window's pictures skip it.
@@ -940,9 +940,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   **Theme** picks one of three, in the settings or in the intro: RuneLite dark is solid grey and orange, Glass silver
   is tinted glass the game shows through, and Field journal is bright parchment with ink edges, a leather header and a
-  red lead row. **Animation** picks how windows open and close, in any theme: Smooth fades them, Shard builds them up
-  from shards and Sketch draws them line by line. A new player starts with Glass silver and Shard. A look you chose
-  before stays as it was, except that Bronze glass is gone and becomes Field journal.
+  red lead row. **Animation** picks how windows open and close, in any theme: Smooth fades them, Tessellation builds
+  them up from small tiles and Sketch draws them line by line. A new player starts with Glass silver and Tessellation. A
+  look you chose before stays as it was, except that Bronze glass is gone and becomes Field journal.
 
   In RuneLite dark every part of a page is slanted. In Glass silver panels, cards, menus, dialogs and creature pictures
   are straight, and tabs, buttons, chips, bars and rows are slanted. In Field journal everything is straight.
@@ -955,23 +955,27 @@ Every feature and every number, in detail. For the short version, see the [READM
   Creatures are drawn too: a creature appears as a paper figure, its lines are drawn from the feet up, then its colours
   wash in. On a catch its colours drain and its lines are pulled into the jar like threads. One that breaks free is
   drawn again by the lines flying back out, and one that runs off loses its colours and is rubbed out from the head
-  down. Each takes as long as it does in Shard. To a bubble a pen line runs from the creature and circles round into its
-  ring, then its picture is drawn and coloured. The lines are ink in Field journal and chalk in the dark themes.
+  down. Each takes as long as it does in Tessellation. To a bubble a pen line runs from the creature and circles round
+  into its ring, then its picture is drawn and coloured. The lines are ink in Field journal and chalk in the dark
+  themes.
 
-  In Shard creatures build themselves up as they appear (see Shard build-up), and the window, its pages, menus,
-  dialogs, the Info card, the catch notice and the pinned boxes build themselves up from triangles of mixed sizes,
-  each a little early or late and glowing in its own colour as it forms, like the creatures do. Each grows out of what
-  opened it: the window from the jar button, a page from the tab you clicked, a menu from the pointer, a submenu from
-  its row, the Info card from the Info bubble, a dialog or the notice from its middle and a pinned box from the screen
-  edge it sits nearest. The round bubbles over a wild creature and your follower, the jars beside the Catch bubble and
-  the bubbles round the jar button fly out as shards, one by one, and fly back when they go. On a tab switch the old
-  page clears away from the clicked tab first and the new one builds close behind it. A tab clicked while a page is
-  still on its way shows the next page with a short fade, and opening the window while it is still closing carries on
+  In Tessellation creatures build themselves up as they appear (see Tessellation build-up), and the window, its pages,
+  menus, dialogs, the Info card, the catch notice and the pinned boxes build themselves up from small tiles, each a
+  little early or late and glowing in its own colour as it forms, like the creatures do. The tiles come in five
+  patterns: triangles of mixed sizes, tilted squares with triangles, five-sided tiles, plain squares, and diamonds that
+  look like stacked cubes. Every time the window opens, you switch tab, or a menu, pop-up or set of bubbles comes out,
+  another pattern is picked at random, never the one just seen there; it closes in the pattern it opened in. Each grows
+  out of what opened it: the window from the jar button, a page from the tab you clicked, a menu from the pointer, a
+  submenu from its row, the Info card from the Info bubble, a dialog or the notice from its middle and a pinned box from
+  the screen edge it sits nearest. The round bubbles over a wild creature and your follower, the jars beside the Catch
+  bubble and the bubbles round the jar button fly out in pieces, one by one, and fly back when they go. On a tab switch
+  the old page clears away from the clicked tab first and the new one builds close behind it. A tab clicked while a page
+  is still on its way shows the next page with a short fade, and opening the window while it is still closing carries on
   from where it is. The window folds back into the jar button when it closes, and the notice folds away the same way.
-  Bigger parts use bigger triangles and take longer: the window takes about two thirds of a second, a small menu about
-  0.3 seconds, and closing is quicker than opening.
-  A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up needs **Window animations** on Full; on
-  Reduced or Off everything fades or is instant, as in the other looks, and closing for combat is always a quick fade.
+  Bigger parts use bigger tiles and take longer: the window takes about two thirds of a second, a small menu about 0.3
+  seconds, and closing is quicker than opening. A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up
+  needs **Window animations** on Full; on Reduced or Off everything fades or is instant, as in the other looks, and
+  closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set
   another key in RuneLite's own settings (Configuration, RuneLite, **Drag hotkey**; Shift or Ctrl work), or change

@@ -99,6 +99,7 @@ final class Modal
 	{
 		open = true;
 		openedMs = nowMs;
+		reveal.renew();
 		hovered = -1;
 		pressed = -1;
 		eases.clear();
@@ -437,8 +438,8 @@ final class Modal
 	}
 
 	/**
-	 * Paints the dim, the dialog, the text box and the buttons, fading in as the modal opens. In Shard and Sketch
-	 * the dialog builds up from its middle while the dim fades in.
+	 * Paints the dim, the dialog, the text box and the buttons, fading in as the modal opens. In Tessellation and
+	 * Sketch the dialog builds up from its middle while the dim fades in.
 	 *
 	 * @param g the graphics
 	 * @param style the style

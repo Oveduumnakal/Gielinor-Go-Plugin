@@ -175,7 +175,7 @@ final class PortraitCache
 	/**
 	 * Turns the build-up effect on or off.
 	 *
-	 * @param on whether a Shard look is selected, asked each time a picture would build up
+	 * @param on whether a Tessellation look is selected, asked each time a picture would build up
 	 */
 	void buildUp(BooleanSupplier on)
 	{

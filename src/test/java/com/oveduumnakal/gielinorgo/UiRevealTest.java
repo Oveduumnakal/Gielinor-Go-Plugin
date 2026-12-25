@@ -7,6 +7,7 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.Shape;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -63,39 +64,126 @@ public class UiRevealTest
 	}
 
 	@Test
-	public void theLatticeCoversThePartOnceAndGrowsAwayFromTheSource()
+	public void everyPatternCoversThePartOnceAndGrowsAwayFromTheSource()
 	{
-		UiReveal.Lattice cut = new UiReveal.Lattice(203, 117, 13, 0, 117);
-		double area = 0;
-		double least = 1;
-		double most = 0;
-		double reach = Math.hypot(203, 117);
-		for (int i = 0; i < cut.size(); i++)
+		for (ShardPattern pattern : ShardPattern.values())
 		{
-			int o = i * 6;
-			float[] p = cut.points;
-			double twice = (p[o + 2] - p[o]) * (p[o + 5] - p[o + 1]) - (p[o + 4] - p[o]) * (p[o + 3] - p[o + 1]);
-			assertTrue("same turn", twice > 0);
-			area += twice / 2;
-			assertTrue(cut.key[i] >= 0 && cut.key[i] <= 1);
-			double cx = (p[o] + p[o + 2] + p[o + 4]) / 3;
-			double cy = (p[o + 1] + p[o + 3] + p[o + 5]) / 3;
-			double d = Math.hypot(cx, cy - 117);
-			least = Math.min(least, cut.key[i]);
-			most = Math.max(most, cut.key[i]);
-			assertEquals("near its turn", d / reach, cut.key[i], ShardVariety.CHIP_SHIFT);
-		}
+			UiReveal.Lattice cut = new UiReveal.Lattice(pattern, 203, 117, 13, 0, 117);
+			String name = pattern.name();
+			double area = 0;
+			double least = 1;
+			double most = 0;
+			for (int i = 0; i < cut.size(); i++)
+			{
+				double own = area(cut, i);
+				assertTrue(name + ": same turn", own > 0);
+				area += own;
+				assertTrue(name, cut.key[i] >= 0 && cut.key[i] <= 1);
+				double d = Math.hypot(cut.sampleX(i, 203), cut.sampleY(i, 117) - 117);
+				least = Math.min(least, cut.key[i]);
+				most = Math.max(most, cut.key[i]);
+				assertEquals(name + ": near its turn", d / Math.hypot(203, 117), cut.key[i], ShardVariety.CHIP_SHIFT);
+			}
 
-		assertEquals(203.0 * 117.0, area, 0.5);
-		assertEquals(0.0, least, 1e-9);
-		assertEquals(1.0, most, 1e-9);
+			assertEquals(name, 203.0 * 117.0, area, 1.0);
+			assertEquals(name, 0.0, least, 1e-9);
+			assertEquals(name, 1.0, most, 1e-9);
+		}
+	}
+
+	@Test
+	public void noPatternLeavesAGapOrAnOverlapAtAnySize()
+	{
+		int[][] sizes = {{652, 428}, {1300, 860}, {151, 212}, {48, 48}, {600, 30}, {7, 5}};
+		for (ShardPattern pattern : ShardPattern.values())
+		{
+			for (int[] size : sizes)
+			{
+				UiReveal.Lattice cut = new UiReveal.Lattice(pattern, size[0], size[1],
+					UiReveal.cell(size[0], size[1]), 0, 0);
+				int[] hits = new int[size[0] * size[1]];
+				for (int i = 0; i < cut.size(); i++)
+					count(cut.shard(i), hits, size[0], size[1]);
+
+				for (int hit : hits)
+					assertEquals(pattern + " " + size[0] + "x" + size[1], 1, hit);
+			}
+		}
+	}
+
+	/** Adds one to every pixel whose middle, moved off any line a pattern is likely to have, lies in a shard. */
+	private static void count(Shape shard, int[] hits, int width, int height)
+	{
+		Rectangle box = shard.getBounds();
+		for (int y = Math.max(0, box.y); y < Math.min(height, box.y + box.height + 1); y++)
+		{
+			for (int x = Math.max(0, box.x); x < Math.min(width, box.x + box.width + 1); x++)
+			{
+				if (shard.contains(x + 0.5037, y + 0.4971))
+					hits[y * width + x]++;
+			}
+		}
+	}
+
+	@Test
+	public void theOtherPatternsHaveShardsTwiceAsBigAsTheTriangles()
+	{
+		double cell = UiReveal.cell(652, 428);
+		int triangles = new UiReveal.Lattice(ShardPattern.TRIANGLES, 652, 428, cell, 0, 0).size();
+		assertEquals(2.0, UiReveal.TILE_AREA * cell * cell / (652.0 * 428.0 / triangles), 0.05);
+		UiReveal.Lattice squares = new UiReveal.Lattice(ShardPattern.SQUARE_GRID, 652, 428, cell, 0, 0);
+		double biggest = 0;
+		for (int i = 0; i < squares.size(); i++)
+			biggest = Math.max(biggest, area(squares, i));
+
+		assertEquals(UiReveal.TILE_AREA * cell * cell, biggest, 1.5);
+	}
+
+	@Test
+	public void aPartKeepsItsPatternUntilItOpensAgain()
+	{
+		UiReveal reveal = new UiReveal();
+		assertEquals(ShardPattern.TRIANGLES, reveal.pattern());
+		for (int i = 0; i < 50; i++)
+		{
+			ShardPattern before = reveal.pattern();
+			BufferedImage image = canvas();
+			paint(image, reveal, 0.4);
+			paint(image, reveal, 1.0);
+			paint(image, reveal, 0.4);
+			assertEquals("through opening and closing", before, reveal.pattern());
+			reveal.renew();
+			assertTrue("another one next time", i == 0 || before != reveal.pattern());
+		}
+	}
+
+	@Test
+	public void everyPatternBuildsUpToTheWholePart()
+	{
+		for (ShardPattern pattern : ShardPattern.values())
+		{
+			UiReveal reveal = new UiReveal();
+			reveal.cutIn(pattern);
+			BufferedImage half = canvas();
+			paint(half, reveal, 0.5);
+			assertEquals(pattern + ": the corner at the source is in", FILL.getRGB(), half.getRGB(23, 23));
+			assertEquals(pattern + ": the far corner is not yet", 0, half.getRGB(175, 125) >>> 24);
+			BufferedImage late = canvas();
+			paint(late, reveal, 0.9999);
+			int bare = 0;
+			for (int y = 10; y < 150; y++)
+				for (int x = 10; x < 210; x++)
+					bare += late.getRGB(x, y) >>> 24 > 200 ? 0 : 1;
+
+			assertEquals(pattern + ": bare pixels", 0, bare);
+		}
 	}
 
 	@Test
 	public void theLatticeMixesThreeSizesOfTriangle()
 	{
 		double cell = 10;
-		UiReveal.Lattice cut = new UiReveal.Lattice(400, 300, cell, 0, 0);
+		UiReveal.Lattice cut = new UiReveal.Lattice(ShardPattern.TRIANGLES, 400, 300, cell, 0, 0);
 		int[] sizes = new int[3];
 		for (int i = 0; i < cut.size(); i++)
 		{
@@ -113,18 +201,24 @@ public class UiRevealTest
 	}
 
 	@Test
-	public void theTrianglesStayTheSameWhenOnlyTheSourceMoves()
+	public void theShardsStayTheSameWhenOnlyTheSourceMoves()
 	{
-		UiReveal.Lattice before = new UiReveal.Lattice(203, 117, 5, 0, 117);
-		UiReveal.Lattice after = new UiReveal.Lattice(203, 117, 5, 40, 90);
-		assertArrayEquals(before.points, after.points, 0f);
+		for (ShardPattern pattern : ShardPattern.values())
+		{
+			UiReveal.Lattice before = new UiReveal.Lattice(pattern, 203, 117, 5, 0, 117);
+			UiReveal.Lattice after = new UiReveal.Lattice(pattern, 203, 117, 5, 40, 90);
+			assertArrayEquals(before.points, after.points, 0f);
+			assertArrayEquals(before.starts, after.starts);
+		}
 	}
 
 	private static double area(UiReveal.Lattice cut, int i)
 	{
-		int o = i * 6;
-		float[] p = cut.points;
-		return ((p[o + 2] - p[o]) * (p[o + 5] - p[o + 1]) - (p[o + 4] - p[o]) * (p[o + 3] - p[o + 1])) / 2;
+		double[] corners = new double[cut.starts[i + 1] - cut.starts[i]];
+		for (int o = 0; o < corners.length; o++)
+			corners[o] = cut.points[cut.starts[i] + o];
+
+		return ShardSheet.area(corners, corners.length);
 	}
 
 	@Test
@@ -248,10 +342,15 @@ public class UiRevealTest
 
 	private static void paint(BufferedImage image, double progress)
 	{
+		paint(image, new UiReveal(), progress);
+	}
+
+	private static void paint(BufferedImage image, UiReveal reveal, double progress)
+	{
 		Graphics2D g = image.createGraphics();
 		g.translate(10, 10);
 		WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, WindowAnimation.SHARD, 1.0);
-		new UiReveal().paint(g, style, new Rectangle2D.Double(0, 0, 200, 140), new Point2D.Double(0, 0), progress,
+		reveal.paint(g, style, new Rectangle2D.Double(0, 0, 200, 140), new Point2D.Double(0, 0), progress,
 			(layer, st) ->
 			{
 				layer.setColor(FILL);

@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Checks the shards a creature breaks into as it streams into the jar in a Shard look. */
+/** Checks the shards a creature breaks into as it streams into the jar in a Tessellation look. */
 public class ShardStreamTest
 {
 	private static final int ZOOM = 700;

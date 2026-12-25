@@ -19,7 +19,6 @@ import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -27,13 +26,15 @@ import java.util.function.BiConsumer;
 
 /**
  * Shows a part of the window, a menu or a pop-up building up: from small triangles, the way creatures build up from
- * theirs, in the Shard animation, or line by line in the Sketch one ({@link SketchReveal}). In Shard the part is
- * painted as usual into a picture off screen, cut into a lattice of triangles of mixed sizes, and each triangle shows
- * once the growth, spreading out from the place the part came from (the jar button, the tab clicked, the pointer),
- * reaches it. A triangle eases in over the last fifth of the growth with a glow of its own colour on its edge. Run
- * backwards, the same growth folds the part back into its source. A part can also be held as a picture and cleared
- * away from the source outward, ahead of what takes its place. Triangles come in three sizes, each twice the one
- * below, and each sets off a little early or late ({@link ShardVariety}), so the growing edge is ragged. They are
+ * theirs, in the Tessellation animation, or line by line in the Sketch one ({@link SketchReveal}). In Tessellation the
+ * part is painted as usual into a picture off screen, cut into a lattice of triangles of mixed sizes, and each triangle
+ * shows once the growth, spreading out from the place the part came from (the jar button, the tab clicked, the
+ * pointer), reaches it. A triangle eases in over the last fifth of the growth with a glow of its own colour on its
+ * edge. Run backwards, the same growth folds the part back into its source. A part can also be held as a picture and
+ * cleared away from the source outward, ahead of what takes its place. Triangles come in three sizes, each twice the
+ * one below, and each sets off a little early or late ({@link ShardVariety}), so the growing edge is ragged. Each time
+ * a part opens it is cut in another of the patterns ({@link #renew}, {@link ShardPattern}), of which the triangles are
+ * one; what is said here of triangles goes for the shards of all of them, though not the three sizes. They are
  * sized to the part: the main window is about 45 of the smallest across, and smaller parts use smaller triangles in
  * proportion, as do their times ({@link WindowAnimation#buildMs}). What folds away starts {@link #HEAD_START} of the
  * way in, so it shows at once. One reveal is kept per place that uses it, holding its picture and lattice between
@@ -78,6 +79,14 @@ final class UiReveal
 	private static final int GLOW_STEPS = 6;
 	private static final double FAINTEST_GLOW = 0.1;
 
+	/**
+	 * How big a shard is on average in the patterns other than the triangles, as a multiple of {@link Lattice#cell}
+	 * squared: twice what the triangles are on average.
+	 */
+	static final double TILE_AREA = 1.45;
+
+	private final ShardPicker picker;
+	private ShardPattern pattern = ShardPattern.TRIANGLES;
 	private BufferedImage image;
 	private Lattice lattice;
 	private Rectangle held;
@@ -87,6 +96,39 @@ final class UiReveal
 	/** What the picture shows, as the caller told it apart, or null when the next frame must paint it again. */
 	private Object pictured;
 	private Dimension picturedSize;
+
+	/** Creates a reveal that picks its patterns by itself. */
+	UiReveal()
+	{
+		this(new ShardPicker());
+	}
+
+	/** @param picker picks the patterns; parts that show one after another in the same place share one */
+	UiReveal(ShardPicker picker)
+	{
+		this.picker = picker;
+	}
+
+	/**
+	 * Picks a new pattern, for a part that opens now. It stays until the next call, so a part closes in the pattern it
+	 * opened in. Before the first call it is the triangles.
+	 */
+	void renew()
+	{
+		pattern = picker.next();
+	}
+
+	/** @param next the pattern to cut in from now on */
+	void cutIn(ShardPattern next)
+	{
+		pattern = next;
+	}
+
+	/** @return the pattern parts are cut in now */
+	ShardPattern pattern()
+	{
+		return pattern;
+	}
 
 	/**
 	 * Gives the side of the smallest triangles a part is cut into; the others are two and four times as big.
@@ -353,8 +395,8 @@ final class UiReveal
 
 	private Lattice lattice(int width, int height, double fromX, double fromY)
 	{
-		if (lattice == null || !lattice.fits(width, height, fromX, fromY))
-			lattice = new Lattice(width, height, cell(width, height), fromX, fromY);
+		if (lattice == null || lattice.pattern != pattern || !lattice.fits(width, height, fromX, fromY))
+			lattice = new Lattice(pattern, width, height, cell(width, height), fromX, fromY);
 
 		return lattice;
 	}
@@ -436,15 +478,13 @@ final class UiReveal
 	/** Cuts big triangles into smaller ones by chance and keeps what comes out. */
 	private static final class Cutter
 	{
-		private final Random random = new Random(PATTERN);
-		private final float[] points;
-		private final int[] splits;
-		private int count;
+		private final Random random;
+		private final ShardSheet sheet;
 
-		private Cutter(int most)
+		private Cutter(Random random, int room)
 		{
-			points = new float[most * 6];
-			splits = new int[most];
+			this.random = random;
+			sheet = new ShardSheet(room);
 		}
 
 		/**
@@ -470,20 +510,25 @@ final class UiReveal
 				return;
 			}
 
-			double area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-			if (Math.abs(area) < 0.02)
-				return;
+			int steps = 1 << MOST_SPLITS - split;
+			double[] corners = new double[6 * steps];
+			side(corners, 0, a, b, steps);
+			side(corners, 2 * steps, b, c, steps);
+			side(corners, 4 * steps, c, a, steps);
+			sheet.add(corners, corners.length, 1.0 - split / (double) MOST_SPLITS);
+		}
 
-			double[] second = area > 0 ? b : c;
-			double[] third = area > 0 ? c : b;
-			int o = count * 6;
-			points[o] = (float) a[0];
-			points[o + 1] = (float) a[1];
-			points[o + 2] = (float) second[0];
-			points[o + 3] = (float) second[1];
-			points[o + 4] = (float) third[0];
-			points[o + 5] = (float) third[1];
-			splits[count++] = split;
+		/**
+		 * Puts a corner at every place along a side where a smaller neighbour may end, so both are drawn along the very
+		 * same lines and no pixel is left bare between them.
+		 */
+		private static void side(double[] corners, int at, double[] from, double[] to, int steps)
+		{
+			for (int i = 0; i < steps; i++)
+			{
+				corners[at + 2 * i] = from[0] + (to[0] - from[0]) * i / steps;
+				corners[at + 2 * i + 1] = from[1] + (to[1] - from[1]) * i / steps;
+			}
 		}
 
 		private static double[] middle(double[] a, double[] b)
@@ -493,33 +538,51 @@ final class UiReveal
 	}
 
 	/**
-	 * A part's area cut into triangles, each with the time it starts. Rows of big triangles alternate pointing up and
-	 * down; the outer ones are clipped to the area, and most are split in four, some of those once more. A triangle's
-	 * start is its distance from the source, moved a little early or late, a small one by more than a big one, then
-	 * scaled so the first starts at 0 and the last at 1.
+	 * A part's area cut into shards in one of the patterns, each with the time it starts. In {@link
+	 * ShardPattern#TRIANGLES} rows of big triangles alternate pointing up and down; the outer ones are clipped to the
+	 * area, and most are split in four, some of those once more. The other patterns repeat a few tiles ({@link
+	 * Tiling}). A shard's start is its distance from the source, moved a little early or late, a small one by more than
+	 * a big one, then scaled so the first starts at 0 and the last at 1.
 	 */
 	static final class Lattice
 	{
+		final ShardPattern pattern;
 		final int width;
 		final int height;
 		final double cell;
 		final double fromX;
 		final double fromY;
+
+		/** The corners of all shards, x and y in turn. */
 		final float[] points;
+
+		/** Where each shard's corners start in {@link #points}, and at the end where the last one's stop. */
+		final int[] starts;
 		final double[] key;
 
-		Lattice(int width, int height, double cell, double fromX, double fromY)
+		Lattice(ShardPattern pattern, int width, int height, double cell, double fromX, double fromY)
 		{
+			this.pattern = pattern;
 			this.width = width;
 			this.height = height;
 			this.cell = cell;
 			this.fromX = fromX;
 			this.fromY = fromY;
+			Random random = new Random(PATTERN);
+			ShardSheet sheet = pattern.tiling() == null ? triangles(random)
+				: pattern.tiling().cut(width, height, TILE_AREA * cell * cell);
+			points = sheet.points();
+			starts = sheet.starts();
+			key = keys(sheet, random);
+		}
+
+		private ShardSheet triangles(Random random)
+		{
 			double big = cell * (1 << MOST_SPLITS);
 			double rowHeight = big * ROW;
 			int rows = (int) Math.ceil(height / rowHeight);
 			int cols = (int) Math.ceil(width / big) + 2;
-			Cutter cutter = new Cutter(rows * (cols + 1) * 2 << 2 * MOST_SPLITS);
+			Cutter cutter = new Cutter(random, rows * (cols + 1) * 2 << 2 * MOST_SPLITS);
 			for (int r = 0; r < rows; r++)
 			{
 				for (int c = 0; c <= cols; c++)
@@ -541,14 +604,13 @@ final class UiReveal
 				}
 			}
 
-			points = Arrays.copyOf(cutter.points, cutter.count * 6);
-			key = keys(points, cutter.splits, cutter.random, fromX, fromY);
+			return cutter.sheet;
 		}
 
-		/** @return how many triangles there are */
+		/** @return how many shards there are */
 		int size()
 		{
-			return points.length / 6;
+			return starts.length - 1;
 		}
 
 		boolean fits(int w, int h, double x, double y)
@@ -560,21 +622,19 @@ final class UiReveal
 		{
 			double x = (col - 1) * side + (row % 2 == 1 ? side / 2 : 0);
 			double y = row * side * ROW;
-			return new double[]{Math.max(0, Math.min(width, x)), Math.max(0, Math.min(height, y))};
+			return new double[]{ShardSheet.halvable(Math.max(0, Math.min(width, x)), MOST_SPLITS),
+				ShardSheet.halvable(Math.max(0, Math.min(height, y)), MOST_SPLITS)};
 		}
 
-		private static double[] keys(float[] points, int[] splits, Random random, double fromX, double fromY)
+		private double[] keys(ShardSheet sheet, Random random)
 		{
-			int count = points.length / 6;
+			int count = size();
 			double[] out = new double[count];
 			double near = Double.MAX_VALUE;
 			double reach = 0;
 			for (int i = 0; i < count; i++)
 			{
-				int o = i * 6;
-				double cx = (points[o] + points[o + 2] + points[o + 4]) / 3.0;
-				double cy = (points[o + 1] + points[o + 3] + points[o + 5]) / 3.0;
-				out[i] = Math.hypot(cx - fromX, cy - fromY);
+				out[i] = Math.hypot(middle(i, 0) - fromX, middle(i, 1) - fromY);
 				near = Math.min(near, out[i]);
 				reach = Math.max(reach, out[i]);
 			}
@@ -584,7 +644,7 @@ final class UiReveal
 			double last = -Double.MAX_VALUE;
 			for (int i = 0; i < count; i++)
 			{
-				out[i] += reach * ShardVariety.shift(random, 1.0 - splits[i] / (double) MOST_SPLITS);
+				out[i] += reach * ShardVariety.shift(random, sheet.size(i));
 				first = Math.min(first, out[i]);
 				last = Math.max(last, out[i]);
 			}
@@ -598,14 +658,25 @@ final class UiReveal
 
 		void add(Path2D.Float path, int i)
 		{
-			int o = i * 6;
-			path.moveTo(points[o], points[o + 1]);
-			path.lineTo(points[o + 2], points[o + 3]);
-			path.lineTo(points[o + 4], points[o + 5]);
+			int first = starts[i];
+			path.moveTo(points[first], points[first + 1]);
+			for (int o = first + 2; o < starts[i + 1]; o += 2)
+				path.lineTo(points[o], points[o + 1]);
+
 			path.closePath();
 		}
 
-		Shape triangle(int i)
+		/** Gives the middle of a shard's corners, across for axis 0 and down for axis 1. */
+		private double middle(int i, int axis)
+		{
+			double sum = 0;
+			for (int o = starts[i]; o < starts[i + 1]; o += 2)
+				sum += points[o + axis];
+
+			return 2 * sum / (starts[i + 1] - starts[i]);
+		}
+
+		Shape shard(int i)
 		{
 			Path2D.Float path = new Path2D.Float();
 			add(path, i);
@@ -614,16 +685,12 @@ final class UiReveal
 
 		int sampleX(int i, int limit)
 		{
-			int o = i * 6;
-			int x = (int) ((points[o] + points[o + 2] + points[o + 4]) / 3.0);
-			return Math.max(0, Math.min(limit - 1, x));
+			return Math.max(0, Math.min(limit - 1, (int) middle(i, 0)));
 		}
 
 		int sampleY(int i, int limit)
 		{
-			int o = i * 6;
-			int y = (int) ((points[o + 1] + points[o + 3] + points[o + 5]) / 3.0);
-			return Math.max(0, Math.min(limit - 1, y));
+			return Math.max(0, Math.min(limit - 1, (int) middle(i, 1)));
 		}
 	}
 }

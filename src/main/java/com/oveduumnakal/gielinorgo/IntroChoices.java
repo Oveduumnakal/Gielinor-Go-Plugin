@@ -43,7 +43,7 @@ final class IntroChoices
 			.map(Object::toString)
 			.collect(Collectors.toList()));
 	private static final List<String> ANIMATION_TIPS = Arrays.asList("It fades in and out",
-		"It builds up from shards, and so do creatures", "It is drawn line by line, then coloured");
+		"It builds up from small tiles, in a new pattern each time", "It is drawn line by line, then coloured");
 	private static final double BUTTON_WIDTH_UNITS = 150;
 	private static final double BUTTON_HEIGHT_UNITS = 28;
 	private static final String PICK = "Pick a card, then press Confirm.";

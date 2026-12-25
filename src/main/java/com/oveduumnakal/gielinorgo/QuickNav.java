@@ -185,6 +185,8 @@ final class QuickNav
 	private long awaySince = -1;
 	private long lastNow;
 	private MotionMode mode = MotionMode.OFF;
+	private final ShardPicker picker = new ShardPicker();
+	private volatile ShardPattern pattern = ShardPattern.TRIANGLES;
 	private volatile Tween[] pop = new Tween[0];
 	private final Map<WindowTab, Smoothed> hovering = new EnumMap<>(WindowTab.class);
 
@@ -350,7 +352,10 @@ final class QuickNav
 			open = onJar && now - overSince >= OPEN_MS;
 			awaySince = -1;
 			if (open)
+			{
+				pattern = picker.next();
 				popOut(now, new Tween[0]);
+			}
 
 			return;
 		}
@@ -499,7 +504,8 @@ final class QuickNav
 			Point2D.Double resting = new Point2D.Double(dot.restX, dot.restY);
 			double bend = -1.4 * RADIUS;
 			Point2D.Double at = BubbleMotion.position(home, resting, bend, t, mode);
-			BubbleFlight flight = i < out.length ? BubbleFlight.of(home, resting, bend, out[i], now, mode) : null;
+			BubbleFlight flight = i < out.length
+				? BubbleFlight.of(home, resting, bend, out[i], now, mode, pattern) : null;
 			drawn.add(dot.moved(at.x, at.y - BubbleMotion.hoverLift(h, mode),
 				BubbleMotion.scale(t, mode) * BubbleMotion.hoverScale(h, mode), BubbleMotion.alpha(t, mode), h,
 				flight));

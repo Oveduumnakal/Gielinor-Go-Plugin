@@ -216,6 +216,7 @@ final class ContextMenu
 		open = !items.isEmpty();
 		anchor = new Point(x, y);
 		openedMs = nowMs;
+		reveal.renew();
 		lastMs = nowMs;
 		child = null;
 		childIndex = -1;
@@ -600,7 +601,7 @@ final class ContextMenu
 	}
 
 	/**
-	 * Paints the menu: scaled out from the click point and fading in while it opens, then plain. In Shard and
+	 * Paints the menu: scaled out from the click point and fading in while it opens, then plain. In Tessellation and
 	 * Sketch it builds up from the click point instead.
 	 *
 	 * @param g the graphics

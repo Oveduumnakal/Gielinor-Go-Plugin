@@ -15,8 +15,8 @@ import java.util.function.Supplier;
 
 /**
  * Builds a box pinned to the game screen (the tracker or the party box) up from the screen edge it sits nearest, each
- * time it comes into view, in Shard and Sketch with Full window animations. In Smooth it simply shows, as it always
- * has. Holds no RuneLite types.
+ * time it comes into view, in Tessellation and Sketch with Full window animations. In Smooth it simply shows, as it
+ * always has. Holds no RuneLite types.
  */
 final class PinnedBuild
 {
@@ -89,6 +89,7 @@ final class PinnedBuild
 		{
 			shown = true;
 			shownMs = now;
+			reveal.renew();
 		}
 
 		WindowAnimation how = animation.get();

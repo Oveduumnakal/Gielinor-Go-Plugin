@@ -99,11 +99,14 @@ final class WindowShell
 	private final Tooltip tooltip = new Tooltip();
 	private final ControlEase eases = new ControlEase();
 	private final StillLayers layers = new StillLayers();
-	private final UiReveal shellReveal = new UiReveal();
-	private final UiReveal pageReveal = new UiReveal();
+
+	/** Picks the patterns of the window and of its pages, so a page never comes in the one just seen. */
+	private final ShardPicker picker = new ShardPicker();
+	private final UiReveal shellReveal = new UiReveal(picker);
+	private final UiReveal pageReveal = new UiReveal(picker);
 	private final UiReveal leavingReveal = new UiReveal();
 
-	/** The page that is still making way after a tab switch in Shard and Sketch, or null. */
+	/** The page that is still making way after a tab switch in Tessellation and Sketch, or null. */
 	private WindowTab leaving;
 
 	/** Whether the leaving page's picture has been taken. */
@@ -658,8 +661,29 @@ final class WindowShell
 
 		focus.highlightKey(tab.hitId());
 		seenDoneTasks = snapshot.doneTasks();
-		if (!resumes)
-			pages.opened(nowMs);
+		if (resumes)
+			return;
+
+		shellReveal.renew();
+		pages.opened(nowMs);
+	}
+
+	/** @return what picks the patterns the window and its pages are cut in */
+	ShardPicker patterns()
+	{
+		return picker;
+	}
+
+	/** @return the pattern the window opened in */
+	ShardPattern windowPattern()
+	{
+		return shellReveal.pattern();
+	}
+
+	/** @return the pattern of the last tab switch, for the page that came and the one that made way */
+	ShardPattern pagePattern()
+	{
+		return pageReveal.pattern();
 	}
 
 	/**
@@ -1667,6 +1691,8 @@ final class WindowShell
 
 		tab = next;
 		tabMs = nowMs;
+		pageReveal.renew();
+		leavingReveal.cutIn(pageReveal.pattern());
 	}
 
 	private void activate(long nowMs)

@@ -20,11 +20,11 @@ import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 
 /**
- * Paints an action bubble as shards that fly over from its source, for the Shard looks: the bubble is painted whole
- * into a small picture, cut into triangles of mixed sizes, and each triangle flies along the bubble's path by itself,
- * the ones on the far side first, glowing in its own colour until it lands. Going back is the same run backwards. Only
- * the drawing differs from the other looks: the path, the timing and the places a click counts stay those of
- * {@link BubbleMotion}. Holds no RuneLite types.
+ * Paints an action bubble as shards that fly over from its source, for the Tessellation looks: the bubble is painted
+ * whole into a small picture, cut into shards in the pattern of its flight, and each shard flies along the bubble's
+ * path by itself, the ones on the far side first, glowing in its own colour until it lands. Going back is the same run
+ * backwards. Only the drawing differs from the other looks: the path, the timing and the places a click counts stay
+ * those of {@link BubbleMotion}. Holds no RuneLite types.
  */
 final class BubbleShards
 {
@@ -45,10 +45,10 @@ final class BubbleShards
 	private static final int GLOW_MIN_ALPHA = 40;
 	private static final BasicStroke EDGE = new BasicStroke(0.5f);
 
-	private final Cut[] cuts = new Cut[DIRECTIONS];
+	private final Cut[][] cuts = new Cut[ShardPattern.values().length][DIRECTIONS];
 	private final BubblePicture picture = new BubblePicture();
 
-	/** The square cut into triangles, for a bubble that comes from one direction. */
+	/** The square cut into shards in one pattern, for a bubble that comes from one direction. */
 	private static final class Cut
 	{
 		private final UiReveal.Lattice lattice;
@@ -56,17 +56,17 @@ final class BubbleShards
 		private final double[] middleX;
 		private final double[] middleY;
 
-		private Cut(double angle)
+		private Cut(ShardPattern pattern, double angle)
 		{
-			lattice = new UiReveal.Lattice(SIDE, SIDE, UiReveal.MIN_CELL, HALF - SOURCE_AWAY * Math.cos(angle),
-				HALF - SOURCE_AWAY * Math.sin(angle));
+			lattice = new UiReveal.Lattice(pattern, SIDE, SIDE, UiReveal.MIN_CELL,
+				HALF - SOURCE_AWAY * Math.cos(angle), HALF - SOURCE_AWAY * Math.sin(angle));
 			int count = lattice.size();
 			shapes = new Shape[count];
 			middleX = new double[count];
 			middleY = new double[count];
 			for (int i = 0; i < count; i++)
 			{
-				shapes[i] = lattice.triangle(i);
+				shapes[i] = lattice.shard(i);
 				Rectangle2D box = shapes[i].getBounds2D();
 				middleX[i] = box.getCenterX();
 				middleY[i] = box.getCenterY();
@@ -177,9 +177,10 @@ final class BubbleShards
 		Point2D rest = flight.rest();
 		double angle = Math.atan2(from.getY() - rest.getY(), from.getX() - rest.getX());
 		int direction = Math.floorMod((int) Math.round(angle * DIRECTIONS / (2 * Math.PI)), DIRECTIONS);
-		if (cuts[direction] == null)
-			cuts[direction] = new Cut(direction * 2 * Math.PI / DIRECTIONS);
+		Cut[] ready = cuts[flight.pattern().ordinal()];
+		if (ready[direction] == null)
+			ready[direction] = new Cut(flight.pattern(), direction * 2 * Math.PI / DIRECTIONS);
 
-		return cuts[direction];
+		return ready[direction];
 	}
 }

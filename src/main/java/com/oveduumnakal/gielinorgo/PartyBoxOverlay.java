@@ -132,7 +132,7 @@ final class PartyBoxOverlay extends Overlay
 	}
 
 	/**
-	 * Lets the box build up from the screen edge when it comes into view, in Shard and Sketch.
+	 * Lets the box build up from the screen edge when it comes into view, in Tessellation and Sketch.
 	 *
 	 * @param build times and paints the build
 	 */

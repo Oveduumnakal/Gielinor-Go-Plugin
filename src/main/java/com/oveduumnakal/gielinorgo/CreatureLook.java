@@ -51,7 +51,7 @@ final class CreatureLook
 		return animation;
 	}
 
-	/** @return whether creatures build up from their own triangles, as in Shard */
+	/** @return whether creatures build up from their own triangles, as in Tessellation */
 	boolean shards()
 	{
 		return animation == WindowAnimation.SHARD;

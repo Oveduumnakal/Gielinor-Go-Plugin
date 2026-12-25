@@ -124,8 +124,8 @@ final class JarFlightOverlay extends Overlay
 	}
 
 	/**
-	 * Starts a flight to a creature's feet, in a Shard look: the creature's shards stream into the jar once it has
-	 * landed ({@link ShardStream}).
+	 * Starts a flight to a creature's feet, in a Tessellation look: the creature's shards stream into the jar once it
+	 * has landed ({@link ShardStream}).
 	 *
 	 * @param thrown the jar that was thrown
 	 * @param result what the throw leads to, which says how the jar acts once it lands
@@ -342,8 +342,8 @@ final class JarFlightOverlay extends Overlay
 	}
 
 	/**
-	 * Draws the creature's shards streaming into the jar's mouth, in a Shard look, behind the jar so they go into it.
-	 * A failure ends the stream for this throw.
+	 * Draws the creature's shards streaming into the jar's mouth, in a Tessellation look, behind the jar so they go
+	 * into it. A failure ends the stream for this throw.
 	 *
 	 * @param graphics the canvas
 	 * @param spot the middle of the jar's base where it landed

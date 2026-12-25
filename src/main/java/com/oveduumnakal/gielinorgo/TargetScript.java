@@ -9,8 +9,8 @@ package com.oveduumnakal.gielinorgo;
  * from the throw. When the jar lands the creature flinches; after that it shrinks into the jar, as if caught. A caught
  * creature stays in. One that gets away stays in a moment, then pops back out: one that breaks free turns to the
  * player and attacks, and one that flees turns away, stands a moment as if startled, then dashes four tiles, speeding
- * up, and fades out at the end of its run. In a Shard look the creature's own triangles carry the scene instead: it
- * breaks into shards that stream into the jar, one that gets away rebuilds from the jar outward, and one that flees
+ * up, and fades out at the end of its run. In a Tessellation look the creature's own triangles carry the scene instead:
+ * it breaks into shards that stream into the jar, one that gets away rebuilds from the jar outward, and one that flees
  * unbuilds from the head down at the end of its run ({@link #shardSize}). Holds no RuneLite types, so the whole timing
  * can be tested without a client.
  */
@@ -68,32 +68,33 @@ final class TargetScript
 	static final double FADE_FROM = 0.6;
 
 	/**
-	 * In a Shard look, client ticks the shards take to stream into the jar: half as long again as the shrink, so the
-	 * shards can be seen.
+	 * In a Tessellation look, client ticks the shards take to stream into the jar: half as long again as the shrink, so
+	 * the shards can be seen.
 	 */
 	static final int STREAM_TICKS = (int) Math.round(SHRINK_TICKS * 1.5);
 
 	/**
-	 * In a Shard look, the client tick at which the creature breaks into shards that stream into the jar, in place of
-	 * the shrink: early enough that the last shard is in when the shrink would have ended ({@link #CAUGHT_END}).
+	 * In a Tessellation look, the client tick at which the creature breaks into shards that stream into the jar, in
+	 * place of the shrink: early enough that the last shard is in when the shrink would have ended
+	 * ({@link #CAUGHT_END}).
 	 */
 	static final int STREAM_TICK = CAUGHT_END - STREAM_TICKS;
 
 	/**
-	 * In a Shard look, client ticks a creature that gets away takes to rebuild itself from the jar outward, in place
-	 * of the pop: it overlaps the start of the attack or the run.
+	 * In a Tessellation look, client ticks a creature that gets away takes to rebuild itself from the jar outward, in
+	 * place of the pop: it overlaps the start of the attack or the run.
 	 */
 	static final int REBUILD_TICKS = 30;
 
 	/**
-	 * In a Shard look, client ticks a fleeing creature takes to unbuild: half as long again as the fade, so the
+	 * In a Tessellation look, client ticks a fleeing creature takes to unbuild: half as long again as the fade, so the
 	 * shards can be seen.
 	 */
 	static final int UNBUILD_TICKS = (int) Math.round(RUN_TICKS * (1.0 - FADE_FROM) * 1.5);
 
 	/**
-	 * In a Shard look, the client tick at which a fleeing creature starts to unbuild from the head down, in place of
-	 * the fade: early enough that it is gone at the end of its run ({@link #FLED_END}).
+	 * In a Tessellation look, the client tick at which a fleeing creature starts to unbuild from the head down, in
+	 * place of the fade: early enough that it is gone at the end of its run ({@link #FLED_END}).
 	 */
 	static final int UNBUILD_TICK = FLED_END - UNBUILD_TICKS;
 
@@ -288,8 +289,8 @@ final class TargetScript
 	}
 
 	/**
-	 * Gives how big the copy is in a Shard look, where the shards carry the scene. It keeps its size; it is out of
-	 * sight while its shards stream into the jar and while it is in it, and one that gets away is whole again as it
+	 * Gives how big the copy is in a Tessellation look, where the shards carry the scene. It keeps its size; it is out
+	 * of sight while its shards stream into the jar and while it is in it, and one that gets away is whole again as it
 	 * starts to rebuild ({@link #REBUILD_TICKS}).
 	 *
 	 * @param outcome what the throw led to
@@ -306,7 +307,7 @@ final class TargetScript
 	}
 
 	/**
-	 * Tells how far the shards have streamed into the jar in a Shard look.
+	 * Tells how far the shards have streamed into the jar in a Tessellation look.
 	 *
 	 * @param outcome what the throw led to
 	 * @param age client ticks since the throw
@@ -321,7 +322,7 @@ final class TargetScript
 	}
 
 	/**
-	 * Tells whether a creature that gets away starts to rebuild from the jar on a tick, in a Shard look.
+	 * Tells whether a creature that gets away starts to rebuild from the jar on a tick, in a Tessellation look.
 	 *
 	 * @param outcome what the throw led to
 	 * @param age client ticks since the throw
@@ -333,7 +334,7 @@ final class TargetScript
 	}
 
 	/**
-	 * Tells whether a fleeing creature starts to unbuild from the head down on a tick, in a Shard look.
+	 * Tells whether a fleeing creature starts to unbuild from the head down on a tick, in a Tessellation look.
 	 *
 	 * @param outcome what the throw led to
 	 * @param age client ticks since the throw

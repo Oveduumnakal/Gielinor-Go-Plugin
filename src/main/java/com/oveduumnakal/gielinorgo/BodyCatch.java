@@ -10,7 +10,7 @@ package com.oveduumnakal.gielinorgo;
  * knocked out: a lying creature does not get up to flinch (it stays down until its second act), and one that breaks
  * free or flees gets up first. A caught creature shrinks to nothing and its body is removed; one that flees fades out
  * and its body is removed; one that breaks free attacks and then stands again. A jar thrown far lands later, and the
- * whole scene waits for it. In a Shard look the creature breaks into shards that stream into the jar instead of
+ * whole scene waits for it. In a Tessellation look the creature breaks into shards that stream into the jar instead of
  * shrinking, rebuilds from the jar instead of popping out, and unbuilds instead of fading ({@link TargetScript}).
  * Holds no RuneLite types, so it can be tested tick by tick.
  */
@@ -60,8 +60,8 @@ final class BodyCatch
 	 * @param lying whether the body lay when the jar was thrown
 	 * @param beaten whether the creature was beaten in battle, so it does not get up when it breaks free
 	 * @param delay client ticks this jar lands later than a short throw
-	 * @param animation how creatures come and go: in Shard the creature's own triangles carry the scene, in Sketch
-	 *     its lines do
+	 * @param animation how creatures come and go: in Tessellation the creature's own triangles carry the scene, in
+	 *     Sketch its lines do
 	 */
 	BodyCatch(CatchOutcome outcome, boolean lying, boolean beaten, int delay, WindowAnimation animation)
 	{
@@ -164,10 +164,10 @@ final class BodyCatch
 	}
 
 	/**
-	 * @return how big the body is drawn, from 1 down to 0: a caught or fleeing creature shrinks into the jar. In Shard
-	 *     the body keeps its size and is out of sight while its shards stream in and while it is in the jar; a beaten
-	 *     creature that stays down still pops back out, as it cannot rebuild lying. In Sketch it keeps its size
-	 *     while it is drawn too, and is out of sight only while it is in the jar
+	 * @return how big the body is drawn, from 1 down to 0: a caught or fleeing creature shrinks into the jar. In
+	 *     Tessellation the body keeps its size and is out of sight while its shards stream in and while it is in the
+	 *     jar; a beaten creature that stays down still pops back out, as it cannot rebuild lying. In Sketch it keeps
+	 *     its size while it is drawn too, and is out of sight only while it is in the jar
 	 */
 	double size()
 	{
@@ -187,30 +187,30 @@ final class BodyCatch
 	}
 
 	/**
-	 * @return in Shard and Sketch, how far the creature has streamed into the jar, from 0 as it sets off to 1 once all
-	 *     of it is in; -1 when no stream plays now
+	 * @return in Tessellation and Sketch, how far the creature has streamed into the jar, from 0 as it sets off to 1
+	 *     once all of it is in; -1 when no stream plays now
 	 */
 	double stream()
 	{
 		return plain() ? -1.0 : TargetScript.stream(outcome, scriptAge());
 	}
 
-	/** @return true on the tick the creature sets off for the jar as shards or threads, in Shard and Sketch */
+	/** @return true on the tick the creature sets off for the jar as shards or threads, in Tessellation and Sketch */
 	boolean streams()
 	{
 		return !plain() && scriptAge() == TargetScript.STREAM_TICK;
 	}
 
 	/**
-	 * @return true on the tick a creature that gets away starts to come back out of the jar, in Shard and Sketch; in
-	 *     Shard never for a beaten one that stays down
+	 * @return true on the tick a creature that gets away starts to come back out of the jar, in Tessellation and
+	 *     Sketch; in Tessellation never for a beaten one that stays down
 	 */
 	boolean rebuilds()
 	{
 		return !plain() && (!staysDown || drawn()) && TargetScript.rebuildsAt(outcome, scriptAge());
 	}
 
-	/** @return true on the tick a fleeing creature starts to go from the head down, in Shard and Sketch */
+	/** @return true on the tick a fleeing creature starts to go from the head down, in Tessellation and Sketch */
 	boolean unbuilds()
 	{
 		return !plain() && TargetScript.unbuildsAt(outcome, scriptAge());

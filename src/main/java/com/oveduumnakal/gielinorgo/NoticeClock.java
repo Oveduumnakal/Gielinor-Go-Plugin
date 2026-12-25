@@ -55,8 +55,9 @@ final class NoticeClock
 	}
 
 	/**
-	 * Gives the look of a notice that builds up instead of popping and fading (Shard and Sketch): it builds up from
-	 * its middle, holds, and folds back into its middle over the time it would have faded. It is on screen as long.
+	 * Gives the look of a notice that builds up instead of popping and fading (Tessellation and Sketch): it builds up
+	 * from its middle, holds, and folds back into its middle over the time it would have faded. It is on screen as
+	 * long.
 	 *
 	 * @param mode the motion mode; the notice only builds up in {@link MotionMode#FULL}
 	 * @param elapsedMs the time since the notice appeared
@@ -80,8 +81,8 @@ final class NoticeClock
 	}
 
 	/**
-	 * Gives how long a notice takes to build up in Shard and Sketch. The time follows its width, so the shards spread
-	 * at the same speed over every notice and a long one takes clearly longer than a short one (#570). Timed by
+	 * Gives how long a notice takes to build up in Tessellation and Sketch. The time follows its width, so the shards
+	 * spread at the same speed over every notice and a long one takes clearly longer than a short one (#570). Timed by
 	 * {@link WindowAnimation#buildMs} as other parts are, all notices would take nearly the same time.
 	 *
 	 * @param width the notice's width in pixels, without its shadow

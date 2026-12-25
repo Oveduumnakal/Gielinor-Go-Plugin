@@ -18,11 +18,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Checks the Shard looks: how the window and the notice build up and fold away, where a pinned box grows from, and
- * that the intro offers all six looks.
+ * Checks the Tessellation looks: how the window and the notice build up and fold away, where a pinned box grows from,
+ * and that the intro offers all six looks.
  */
 public class ShardLookTest
 {
@@ -316,6 +317,7 @@ public class ShardLookTest
 			rig.animation = WindowAnimation.SHARD;
 			rig.motion = MotionMode.FULL;
 			rig.publish(PartyRig.state(PartyRig.team(6)), false);
+			rig.shell.patterns().only(ShardPattern.CAIRO);
 		}
 
 		rehearsed.shell.rehearse(rehearsed.width, rehearsed.height, rehearsed.now);
@@ -333,6 +335,40 @@ public class ShardLookTest
 		plain.now += 3_000;
 		rehearsed.now += 3_000;
 		assertEquals("whole", 0, changes(plain.paint(), rehearsed.paint()));
+	}
+
+	@Test
+	public void everyOpeningAndTabSwitchComesInAnotherPattern()
+	{
+		PartyRig rig = openOnParty();
+		for (int i = 0; i < 20; i++)
+		{
+			ShardPattern window = rig.shell.windowPattern();
+			rig.shell.showTab(WindowTab.BAG, rig.now);
+			ShardPattern bag = rig.shell.pagePattern();
+			assertNotEquals("the first page differs from the window", window, bag);
+			rig.now += 2_000;
+			rig.shell.showTab(WindowTab.PARTY, rig.now);
+			assertNotEquals("a page differs from the one before", bag, rig.shell.pagePattern());
+			assertEquals("a tab switch leaves the window's pattern", window, rig.shell.windowPattern());
+			ShardPattern page = rig.shell.pagePattern();
+			rig.now += 2_000;
+			rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+			rig.now += 100;
+			rig.paint();
+			assertEquals("closing keeps it", window, rig.shell.windowPattern());
+			rig.shell.open(rig.now);
+			assertEquals("opening again part way through keeps it", window, rig.shell.windowPattern());
+			rig.now += 2_000;
+			rig.paint();
+			rig.shell.close(rig.now, ShellMotion.Phase.CLOSE);
+			rig.now += 2_000;
+			rig.paint();
+			rig.shell.open(rig.now);
+			assertNotEquals("the next opening differs from the last page", page, rig.shell.windowPattern());
+			rig.now += 2_000;
+			rig.paint();
+		}
 	}
 
 	/** Paints some frames 10 ms apart and counts those the page itself was painted on. */
@@ -475,7 +511,8 @@ public class ShardLookTest
 	@Test
 	public void theIntroOffersEveryThemeAndEveryAnimation()
 	{
-		assertEquals(Arrays.asList("RuneLite dark", "Glass silver", "Field journal", "Smooth", "Shard", "Sketch"),
+		assertEquals(Arrays.asList("RuneLite dark", "Glass silver", "Field journal", "Smooth", "Tessellation",
+			"Sketch"),
 			IntroChoices.lookLabels());
 	}
 

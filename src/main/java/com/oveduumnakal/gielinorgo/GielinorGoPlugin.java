@@ -3648,7 +3648,7 @@ public class GielinorGoPlugin extends Plugin
 		action.accept(follower.body());
 	}
 
-	/** @return whether creatures build themselves up from shards, as the window does in the Shard animation */
+	/** @return whether creatures build themselves up from shards, as the window does in the Tessellation animation */
 	private boolean shards()
 	{
 		return config.animation() == WindowAnimation.SHARD;

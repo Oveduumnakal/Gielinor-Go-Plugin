@@ -21,7 +21,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/** Checks the action bubbles of the Shard looks: how their shards fly, and that only the drawing changes. */
+/** Checks the action bubbles of the Tessellation looks: how their shards fly, and that only the drawing changes. */
 public class BubbleShardsTest
 {
 	private static final Point2D ORIGIN = new Point2D.Double(100, 200);

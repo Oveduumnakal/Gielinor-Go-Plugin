@@ -804,8 +804,9 @@ public interface GielinorGoConfig extends Config
 		keyName = ANIMATION,
 		name = "Animation",
 		description = "How the window, menus and pop-ups open and close. They need Full window animations."
-			+ "\nSmooth: they fade in and out.\nShard: they build up from small glowing shards, and so do creatures"
-			+ " and bubbles. The default.\nSketch: their lines are drawn first, then the colours wash in."
+			+ "\nSmooth: they fade in and out.\nTessellation: they build up from small glowing tiles, in"
+			+ " a new pattern each time.\nCreatures build up from their own triangles. The default."
+			+ "\nSketch: their lines are drawn first, then the colours wash in."
 			+ "\nCreatures and bubbles are drawn too.",
 		section = SECTION_WINDOW,
 		position = 5
