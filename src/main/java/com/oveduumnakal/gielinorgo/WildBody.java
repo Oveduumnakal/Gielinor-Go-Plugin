@@ -385,10 +385,10 @@ final class WildBody
 	}
 
 	/**
-	 * Starts the catch scene on the body, as the animation picked plays it. In Shard the creature breaks into shards
-	 * that stream into the jar instead of shrinking ({@link #shards()}), one that gets away rebuilds from the jar
-	 * instead of popping out, and one that flees unbuilds from the head down instead of fading. In Sketch its lines do
-	 * the same as threads ({@link CreatureThreads}) once its colours have drained. A creature still
+	 * Starts the catch scene on the body, as the animation picked plays it. In Tessellation the creature breaks into
+	 * shards that stream into the jar instead of shrinking ({@link #shards()}), one that gets away rebuilds from the
+	 * jar instead of popping out, and one that flees unbuilds from the head down instead of fading. In Sketch its lines
+	 * do the same as threads ({@link CreatureThreads}) once its colours have drained. A creature still
 	 * building itself up when the jar is thrown rushes the rest of its build, so it is whole before the jar lands.
 	 *
 	 * @param outcome what the throw led to
@@ -561,7 +561,9 @@ final class WildBody
 		return Arrays.copyOf(values, Math.min(values.length, count));
 	}
 
-	/** @return the shards the body broke into as it went into the jar, in a Shard look; null while it has none */
+	/**
+	 * @return the shards the body broke into as it went into the jar, in a Tessellation look; null while it has none
+	 */
 	ShardStream shards()
 	{
 		return shards;

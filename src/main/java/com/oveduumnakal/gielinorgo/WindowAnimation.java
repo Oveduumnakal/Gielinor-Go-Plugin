@@ -13,8 +13,11 @@ public enum WindowAnimation
 	/** They fade in and out. */
 	SMOOTH("Smooth", 0, 0),
 
-	/** They build up from small triangles, and so do creatures and bubbles. What a new player starts with. */
-	SHARD("Shard", 200, 650),
+	/**
+	 * They build up from small shards, cut in another pattern each time, and so do creatures and bubbles. What a new
+	 * player starts with. The name in code is what older settings hold, from when it was called Shard (#800).
+	 */
+	SHARD("Tessellation", 200, 650),
 
 	/** Their lines are drawn first and the colours wash in behind them, and so it goes for creatures and bubbles. */
 	SKETCH("Sketch", 260, 800);

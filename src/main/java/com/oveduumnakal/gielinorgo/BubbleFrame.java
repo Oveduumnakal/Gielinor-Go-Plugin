@@ -218,6 +218,7 @@ final class BubbleFrame
 		private final Side side;
 		private final boolean clickable;
 		private final double built;
+		private final ShardPattern pattern;
 
 		/**
 		 * @param bounds the card's rectangle at scale 1; copied
@@ -231,7 +232,7 @@ final class BubbleFrame
 		Card(Rectangle bounds, WildCardContent content, boolean pinned, double scale, double alpha, Side side,
 			boolean clickable)
 		{
-			this(bounds, content, pinned, scale, alpha, side, clickable, 1.0);
+			this(bounds, content, pinned, scale, alpha, side, clickable, 1.0, ShardPattern.TRIANGLES);
 		}
 
 		/**
@@ -242,11 +243,13 @@ final class BubbleFrame
 		 * @param alpha how opaque, from 0 to 1
 		 * @param side the side of the bubbles it is on, which sets the edge it grows from
 		 * @param clickable whether a click on it counts yet
-		 * @param built how far it has built up in Shard and Sketch, from 0 to 1, instead of its size and opacity
+		 * @param built how far it has built up in Tessellation and Sketch, from 0 to 1, instead of its size and opacity
+		 * @param pattern the pattern it is cut in while it builds up
 		 */
 		Card(Rectangle bounds, WildCardContent content, boolean pinned, double scale, double alpha, Side side,
-			boolean clickable, double built)
+			boolean clickable, double built, ShardPattern pattern)
 		{
+			this.pattern = pattern;
 			this.built = built;
 			this.x = bounds.x;
 			this.y = bounds.y;
@@ -302,10 +305,18 @@ final class BubbleFrame
 			return clickable;
 		}
 
-		/** @return how far it has built up in Shard and Sketch, from 0 to 1; 1 when it scales and fades instead */
+		/**
+		 * @return how far it has built up in Tessellation and Sketch, from 0 to 1; 1 when it scales and fades instead
+		 */
 		double built()
 		{
 			return built;
+		}
+
+		/** @return the pattern it is cut in while it builds up */
+		ShardPattern pattern()
+		{
+			return pattern;
 		}
 	}
 

@@ -83,8 +83,9 @@ A Creature Log, daily tasks and daily events give you goals.
 - **One window.** The jar on the game screen, or a hotkey, opens Party, Bag, Storage, Collection, Tasks and Battle. Rest
   the mouse on the jar to go straight to a page. Drag the window's edge to resize it. (#223, #226, #271)
 - **Three themes.** RuneLite dark, Glass silver and Field journal. (#324, #333, #794)
-- **Three animations.** Windows, creatures and bubbles fade in, build up from shards, or are drawn line by line and
-  then coloured. Each works with every theme. (#566, #795)
+- **Three animations.** Windows, creatures and bubbles fade in, build up from small tiles, or are drawn line by line
+  and then coloured. The tiles come in five patterns, a new one each time. Each works with every theme. (#566, #795,
+  #800)
 - **Storage.** Room for 300 creatures, as a list, a grid or by species, with sorting, filters and release of several at
   once. (#92, #211, #212)
 - **Pinned boxes.** Pin your party, tasks and eggs to the game screen. (#216, #268)

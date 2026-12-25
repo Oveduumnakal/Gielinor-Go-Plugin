@@ -367,7 +367,7 @@ final class BubblePainter
 	}
 
 	/**
-	 * Paints a flying bubble of the quick-nav set, as shards in Shard and drawn by a pen in Sketch.
+	 * Paints a flying bubble of the quick-nav set, as shards in Tessellation and drawn by a pen in Sketch.
 	 *
 	 * @param g the graphics, already prepared; its state is restored
 	 * @param style the window's look
@@ -673,6 +673,7 @@ final class BubblePainter
 		if (style.animation().builds() && card.built() < 1.0)
 		{
 			int shadow = style.bodyPad();
+			cardReveal.cutIn(card.pattern());
 			cardReveal.paint(g, washed, new Rectangle2D.Double(box.x - shadow, box.y - shadow,
 				box.width + 2.0 * shadow, box.height + 2.0 * shadow), new Point2D.Double(ax, ay), card.built(),
 				(layer, st) -> cardBody(layer, card, st));

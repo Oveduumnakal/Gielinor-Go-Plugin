@@ -182,6 +182,7 @@ final class WildBubbles
 	{
 		private final int wildId;
 		private final int generation;
+		private final ShardPattern pattern;
 		private final Tween[] path = new Tween[3];
 		private final Smoothed[] hover = new Smoothed[3];
 		private final Map<JarType, Smoothed> clusterHover = new EnumMap<>(JarType.class);
@@ -193,12 +194,14 @@ final class WildBubbles
 		private long holdOffSince = -1;
 		private Tween glide;
 		private ClusterState cluster = ClusterState.CLOSED;
+		private ShardPattern clusterPattern = ShardPattern.TRIANGLES;
 		private Tween[] slots = new Tween[0];
 		private int[] ranks = new int[0];
 		private long jarHoverSince = -1;
 		private boolean armed = true;
 		private long clusterOutsideSince = -1;
 		private CardState card = CardState.NONE;
+		private ShardPattern cardPattern = ShardPattern.TRIANGLES;
 		private Tween cardTween = new Tween(0, 0, 0, 0, 0, Easing.LINEAR);
 		private BubbleFrame.Side cardSide;
 		private long infoHoverSince = -1;
@@ -206,8 +209,9 @@ final class WildBubbles
 		private List<Rectangle2D> zones = Collections.emptyList();
 		private BubbleHits hits = BubbleHits.EMPTY;
 
-		private Group(int wildId, int generation)
+		private Group(int wildId, int generation, ShardPattern pattern)
 		{
+			this.pattern = pattern;
 			this.wildId = wildId;
 			this.generation = generation;
 			for (int i = 0; i < 3; i++)
@@ -235,6 +239,9 @@ final class WildBubbles
 		}
 	}
 
+	private final ShardPicker arcs = new ShardPicker();
+	private final ShardPicker clusters = new ShardPicker();
+	private final ShardPicker cards = new ShardPicker();
 	private Group current;
 	private final List<Group> retiring = new ArrayList<>();
 	private int generation;
@@ -320,7 +327,7 @@ final class WildBubbles
 				return;
 
 			generation++;
-			g = new Group(offer.wildId(), generation);
+			g = new Group(offer.wildId(), generation, arcs.next());
 			current = g;
 			for (int i = 0; i < 3; i++)
 				g.path[i] = BubbleMotion.appear(0, now, i, mode);
@@ -881,7 +888,8 @@ final class WildBubbles
 			double pulse = jarBubble && offer.knockedOut() ? BubbleMotion.pulse(now, mode) : 0.0;
 			discs.add(new BubbleFrame.Disc(MAIN_KINDS[i], p.x, p.y - BubbleMotion.hoverLift(h, mode), r, scale,
 				BubbleMotion.alpha(t, mode), h, jar, count, disabled, false, pulse, live && t >= CLICKABLE_AT)
-				.flying(BubbleFlight.of(origin, geom.arc.rest(i), BubbleMotion.bend(i, r), g.path[i], now, mode)));
+				.flying(BubbleFlight.of(origin, geom.arc.rest(i), BubbleMotion.bend(i, r), g.path[i], now, mode,
+					g.pattern)));
 		}
 
 		if (geom.cluster == null)
@@ -900,7 +908,8 @@ final class WildBubbles
 			discs.add(new BubbleFrame.Disc(BubbleKind.CLUSTER_JAR, p.x, p.y - BubbleMotion.hoverLift(h, mode), rs,
 				scale, BubbleMotion.alpha(t, mode), h, choice.jar(), choice.owned(), false,
 				choice.jar() == offer.jar(), 0.0, live && g.cluster == ClusterState.OPEN && t >= CLICKABLE_AT)
-				.flying(BubbleFlight.of(from, geom.cluster.slots().get(j), -1.4 * rs, g.slots[j], now, mode)));
+				.flying(BubbleFlight.of(from, geom.cluster.slots().get(j), -1.4 * rs, g.slots[j], now, mode,
+					g.clusterPattern)));
 		}
 
 		return discs;
@@ -918,7 +927,7 @@ final class WildBubbles
 		boolean clickable = live && g.card != CardState.NONE && t >= CLICKABLE_AT;
 		return new BubbleFrame.Card(geom.card.bounds(), g.offer.card(), g.card == CardState.PINNED,
 			BubbleMotion.cardScale(t, mode), BubbleMotion.clamp(t), geom.card.side(), clickable,
-			mode.moves() ? BubbleMotion.clamp(t) : 1.0);
+			mode.moves() ? BubbleMotion.clamp(t) : 1.0, g.cardPattern);
 	}
 
 	private static boolean over(BubbleFrame.Disc disc, double px, double py)
@@ -1149,6 +1158,9 @@ final class WildBubbles
 		Tween[] before = g.slots;
 		g.cluster = ClusterState.OPEN;
 		g.slots = new Tween[choices.size()];
+		if (before.length != g.slots.length)
+			g.clusterPattern = clusters.next();
+
 		g.clusterOutsideSince = -1;
 		g.jarHoverSince = -1;
 		BubbleLayout.ClusterPlan plan = geom(g, placed(g, g.anchors, now), now).cluster;
@@ -1190,6 +1202,9 @@ final class WildBubbles
 		boolean wasHidden = g.card == CardState.NONE;
 		g.card = state;
 		g.cardOutsideSince = -1;
+		if (wasHidden && g.cardTween.value(now) <= 0)
+			g.cardPattern = cards.next();
+
 		if (wasHidden)
 			g.cardTween = BubbleMotion.cardShow(BubbleMotion.clamp(g.cardTween.value(now)), now, mode);
 	}

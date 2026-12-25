@@ -252,6 +252,10 @@ final class FollowerBubbles
 	private Rectangle viewport = new Rectangle();
 	private MotionMode mode = MotionMode.OFF;
 	private long lastNow;
+	private final ShardPicker mainPicker = new ShardPicker();
+	private final ShardPicker clusterPicker = new ShardPicker();
+	private volatile ShardPattern pattern = ShardPattern.TRIANGLES;
+	private volatile ShardPattern clusterPattern = ShardPattern.TRIANGLES;
 	private volatile Tween[] pop = new Tween[0];
 	private volatile List<Tween> clusterPop = Collections.emptyList();
 	private String clusterKey = "";
@@ -320,7 +324,10 @@ final class FollowerBubbles
 			open = onBody && now - overSince >= OPEN_MS;
 			awaySince = -1;
 			if (open)
+			{
+				pattern = mainPicker.next();
 				popOut(now, new Tween[0]);
+			}
 
 			return;
 		}
@@ -435,6 +442,9 @@ final class FollowerBubbles
 		List<Tween> out = new ArrayList<>();
 		for (int j = 0; j < clusterSize(); j++)
 			out.add(BubbleMotion.clusterAppear(0, now, j, mode));
+
+		if (!out.isEmpty())
+			clusterPattern = clusterPicker.next();
 
 		clusterPop = out;
 	}
@@ -674,7 +684,8 @@ final class FollowerBubbles
 			Point2D.Double resting = new Point2D.Double(dot.x, dot.y);
 			Point2D.Double at = BubbleMotion.position(origin, resting, bend, t, mode);
 			Tween tween = tweenOf(main ? out : null, cluster, slot);
-			BubbleFlight flight = tween == null ? null : BubbleFlight.of(origin, resting, bend, tween, now, mode);
+			BubbleFlight flight = tween == null ? null
+				: BubbleFlight.of(origin, resting, bend, tween, now, mode, main ? pattern : clusterPattern);
 			drawn.add(dot.moved(at.x, at.y, BubbleMotion.scale(t, mode), BubbleMotion.alpha(t, mode), flight));
 		}
 

@@ -220,7 +220,7 @@ final class GoWindow extends Overlay
 	}
 
 	/**
-	 * Says where the jar button is, which the window opens from and closes into in Shard and Sketch.
+	 * Says where the jar button is, which the window opens from and closes into in Tessellation and Sketch.
 	 *
 	 * @param button the button's bounds on the canvas, or null while it is not shown
 	 */

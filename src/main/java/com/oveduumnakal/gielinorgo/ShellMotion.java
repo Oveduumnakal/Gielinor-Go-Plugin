@@ -61,9 +61,9 @@ final class ShellMotion
 	}
 
 	/**
-	 * Gives the look of a shell that builds up instead of fading (Shard and Sketch): it grows from its source while
-	 * opening and folds back into it while closing, at full size and opacity. Closing takes {@link #FOLD_SHARE} of the
-	 * build time and starts {@link UiReveal#HEAD_START} of the way in. A combat close still fades.
+	 * Gives the look of a shell that builds up instead of fading (Tessellation and Sketch): it grows from its source
+	 * while opening and folds back into it while closing, at full size and opacity. Closing takes {@link #FOLD_SHARE}
+	 * of the build time and starts {@link UiReveal#HEAD_START} of the way in. A combat close still fades.
 	 *
 	 * @param mode the motion mode; the shell only builds up in {@link MotionMode#FULL}
 	 * @param phase what the shell is doing

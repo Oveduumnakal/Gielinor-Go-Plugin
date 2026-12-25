@@ -56,6 +56,8 @@ final class IntroStage
 
 	private final UiReveal manReveal = new UiReveal();
 	private final UiReveal creatureReveal = new UiReveal();
+	private boolean manComes;
+	private boolean creatureGoes;
 	private final IntroFlow flow;
 	private final IntroPage.Cast cast;
 	private final Map<IntroScript.Speaker, Long> entered = new EnumMap<>(IntroScript.Speaker.class);
@@ -215,7 +217,7 @@ final class IntroStage
 
 	/**
 	 * Draws the host with the player's creature beside them, which turns white and shrinks away as the intro ends, or
-	 * goes the way the window closes in Shard and Sketch.
+	 * goes the way the window closes in Tessellation and Sketch.
 	 *
 	 * @param g the graphics
 	 * @param ctx what the frame needs
@@ -238,11 +240,16 @@ final class IntroStage
 		if (gone <= 0.0)
 		{
 			CrispImages.draw(g, creature, spot.x, spot.y, spot.side);
+			creatureGoes = false;
 			return;
 		}
 
 		if (ctx.style.animation().builds())
 		{
+			if (!creatureGoes)
+				creatureReveal.renew();
+
+			creatureGoes = true;
 			Rectangle2D area = new Rectangle2D.Double(spot.x, spot.y, spot.side, spot.side);
 			creatureReveal.paint(g, ctx.style, area, new Point2D.Double(area.getCenterX(), floor), 1.0 - gone,
 				(layer, style) -> PortraitFrame.scaled(layer, creature, spot.x, spot.y, spot.side));
@@ -358,7 +365,7 @@ final class IntroStage
 
 	/**
 	 * The jar beside the Man: it shakes and flashes, he comes out of it, and he goes back in after his words. He grows
-	 * and shrinks in Smooth, and builds up and comes apart as the window does in Shard and Sketch.
+	 * and shrinks in Smooth, and builds up and comes apart as the window does in Tessellation and Sketch.
 	 */
 	private void jar(Graphics2D g, PageContext ctx, Rectangle stage, PageText text)
 	{
@@ -443,6 +450,9 @@ final class IntroStage
 		Rectangle room = right(stage);
 		Rectangle beside = new Rectangle(room.x + room.width / 2, room.y, room.width - room.width / 2, room.height);
 		IdleStrip standing = cast.speaker(IntroScript.Speaker.MAN, IntroScript.Emote.NONE);
+		if (out <= 0.0)
+			manComes = false;
+
 		if (standing == null || out <= 0.0)
 			return new Point2D.Double(beside.getCenterX(), jar.y);
 
@@ -454,6 +464,10 @@ final class IntroStage
 			remarksStart(ctx) + Math.max(0, said) * REMARK_MS);
 		if (out < 1.0 && ctx.style.animation().builds())
 		{
+			if (!manComes)
+				manReveal.renew();
+
+			manComes = true;
 			Rectangle2D area = new Rectangle2D.Double(spot.x, spot.y, spot.side, spot.side);
 			manReveal.paint(g, ctx.style, area, new Point2D.Double(jar.getCenterX(), jar.y + jar.height / 4.0), out,
 				(layer, style) -> PortraitFrame.scaled(layer, image, spot.x, spot.y, spot.side));

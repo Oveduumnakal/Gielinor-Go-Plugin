@@ -45,6 +45,9 @@ final class WindowNotice extends Overlay
 	private final IntSupplier canvasHeight;
 	private volatile NoticeSlot slot;
 
+	/** The notice painted last, to tell when another one comes. */
+	private NoticeSlot painted;
+
 	/**
 	 * Creates the overlay, showing nothing.
 	 *
@@ -101,6 +104,10 @@ final class WindowNotice extends Overlay
 			if (shown == null)
 				return null;
 
+			if (shown != painted)
+				reveal.renew();
+
+			painted = shown;
 			WindowStyle style = WindowStyle.of(theme.get(), animation.get(), SCALE);
 			RenderingHints savedHints = graphics.getRenderingHints();
 			Stroke savedStroke = graphics.getStroke();

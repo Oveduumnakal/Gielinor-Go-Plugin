@@ -40,6 +40,7 @@ final class LookDemo
 	private final UiReveal reveal = new UiReveal();
 	private WindowAnimation shown;
 	private long startMs;
+	private long opening;
 
 	/**
 	 * Gives how the example looks some time after it started.
@@ -56,12 +57,30 @@ final class LookDemo
 
 		long buildMs = how.slowestMs();
 		long opens = lasts(mode, ShellMotion.Phase.OPEN, buildMs);
-		long closes = lasts(mode, ShellMotion.Phase.CLOSE, buildMs);
-		long now = Math.max(0, elapsedMs) % (opens + REST_MS + closes + GAP_MS);
+		long now = Math.max(0, elapsedMs) % roundMs(mode, how);
 		if (now < opens + REST_MS)
 			return ShellMotion.built(mode, ShellMotion.Phase.OPEN, now, buildMs);
 
 		return ShellMotion.built(mode, ShellMotion.Phase.CLOSE, now - opens - REST_MS, buildMs);
+	}
+
+	/**
+	 * Gives which opening the example is at.
+	 *
+	 * @param mode the motion mode
+	 * @param how the animation it shows
+	 * @param elapsedMs the time since it started
+	 * @return how many times it has opened and closed again before
+	 */
+	static long opening(MotionMode mode, WindowAnimation how, long elapsedMs)
+	{
+		return Math.max(0, elapsedMs) / roundMs(mode, how);
+	}
+
+	private static long roundMs(MotionMode mode, WindowAnimation how)
+	{
+		return lasts(mode, ShellMotion.Phase.OPEN, how.slowestMs()) + REST_MS
+			+ lasts(mode, ShellMotion.Phase.CLOSE, how.slowestMs()) + GAP_MS;
 	}
 
 	private static long lasts(MotionMode mode, ShellMotion.Phase phase, long buildMs)
@@ -99,7 +118,14 @@ final class LookDemo
 		{
 			shown = how;
 			startMs = ctx.now;
+			opening = -1;
 		}
+
+		long now = opening(ctx.mode, how, ctx.now - startMs);
+		if (now != opening)
+			reveal.renew();
+
+		opening = now;
 
 		WindowStyle st = ctx.style.animated(how);
 		Rectangle box = window(st, room);

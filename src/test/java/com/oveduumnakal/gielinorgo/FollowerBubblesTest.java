@@ -265,7 +265,7 @@ public class FollowerBubblesTest
 		assertEquals(1.0, landed.alpha(), 1e-9);
 		assertEquals("lands on its resting place", dot(bubbles, FollowerBubbles.Kind.SWITCH).x(), landed.x(), 1e-9);
 		assertTrue("flies in from the follower", first.y() > landed.y());
-		assertNotNull("in shards in a Shard look", first.flight());
+		assertNotNull("in shards in a Tessellation look", first.flight());
 		assertNull("and whole once it is out", landed.flight());
 	}
 

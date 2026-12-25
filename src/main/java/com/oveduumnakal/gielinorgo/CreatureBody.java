@@ -348,8 +348,8 @@ final class CreatureBody extends RuneLiteObject
 	}
 
 	/**
-	 * Has the body come out as the animation picked does it: built up from its triangles in Shard, drawn in Sketch. In
-	 * Smooth nothing is done, as its opacity fades it in.
+	 * Has the body come out as the animation picked does it: built up from its triangles in Tessellation, drawn in
+	 * Sketch. In Smooth nothing is done, as its opacity fades it in.
 	 *
 	 * @param look how creatures come and go
 	 */
@@ -489,8 +489,8 @@ final class CreatureBody extends RuneLiteObject
 
 	/**
 	 * Rebuilds the body out of its own triangles outward from a jar at its feet ({@link ModelAssembly#outward}), as a
-	 * creature that gets out of a jar does in a Shard look. A body that is down, or whose model cannot be read, is
-	 * shown whole at once.
+	 * creature that gets out of a jar does in a Tessellation look. A body that is down, or whose model cannot be read,
+	 * is shown whole at once.
 	 *
 	 * @param ticks how long the rebuild takes, in client ticks
 	 */
@@ -519,8 +519,8 @@ final class CreatureBody extends RuneLiteObject
 
 	/**
 	 * Takes the body apart from the head down ({@link ModelAssembly#upward} played backward), each triangle glowing
-	 * in its own colour before it goes, as a fleeing creature does in a Shard look. Once it is done the body is out
-	 * of sight ({@link #visible()}). A body that is down, or whose model cannot be read, goes out of sight at once.
+	 * in its own colour before it goes, as a fleeing creature does in a Tessellation look. Once it is done the body is
+	 * out of sight ({@link #visible()}). A body that is down, or whose model cannot be read, goes out of sight at once.
 	 *
 	 * @param ticks how long it takes, in client ticks
 	 */

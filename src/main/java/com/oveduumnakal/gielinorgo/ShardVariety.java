@@ -7,10 +7,11 @@ package com.oveduumnakal.gielinorgo;
 import java.util.Random;
 
 /**
- * Keeps the Shard looks from growing too evenly. Shards come in mixed sizes, from small chips to big plates, and each
- * sets off a little early or late, a chip by more than a plate, so the growing edge is ragged but still moves the way
- * the growth goes. On a creature a plate is a patch of touching triangles that starts as one; on a part of the window
- * it is one larger triangle ({@link UiReveal}). The same seed always gives the same pattern. Holds no RuneLite types.
+ * Keeps the Tessellation looks from growing too evenly. Shards come in mixed sizes, from small chips to big plates, and
+ * each sets off a little early or late, a chip by more than a plate, so the growing edge is ragged but still moves the
+ * way the growth goes. On a creature a plate is a patch of touching triangles that starts as one; on a part of the
+ * window it is one larger triangle ({@link UiReveal}). The same seed always gives the same pattern. Holds no RuneLite
+ * types.
  */
 final class ShardVariety
 {

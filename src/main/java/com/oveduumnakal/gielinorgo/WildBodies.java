@@ -397,7 +397,7 @@ final class WildBodies
 	}
 
 	/**
-	 * Finds the shards a wild creature broke into as it went into a jar, in a Shard look.
+	 * Finds the shards a wild creature broke into as it went into a jar, in a Tessellation look.
 	 *
 	 * @param wildId the wild creature's id
 	 * @return its shards, or null while it has none
