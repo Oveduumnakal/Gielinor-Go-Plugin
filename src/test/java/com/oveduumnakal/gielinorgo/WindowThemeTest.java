@@ -5,6 +5,7 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -214,6 +215,14 @@ public class WindowThemeTest
 		}
 	}
 
+	/** Gives how high a line of the bold font is, which the handwriting has to keep. */
+	private static int line(WindowStyle style)
+	{
+		return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
+			.getFontMetrics(style.font(WindowFonts.Face.BOLD, 32))
+			.getHeight();
+	}
+
 	@Test
 	public void everyThemeGivesTheSameLayoutNumbers()
 	{
@@ -226,7 +235,10 @@ public class WindowThemeTest
 				String where = theme + " at " + scale;
 				assertEquals(where, dark.metrics(), other.metrics());
 				assertEquals(where, dark.px(40), other.px(40));
-				assertEquals(where, dark.font(WindowFonts.Face.BOLD, 32), other.font(WindowFonts.Face.BOLD, 32));
+				if (theme.paper())
+					assertEquals(where, line(dark), line(other));
+				else
+					assertEquals(where, dark.font(WindowFonts.Face.BOLD, 32), other.font(WindowFonts.Face.BOLD, 32));
 			}
 		}
 	}

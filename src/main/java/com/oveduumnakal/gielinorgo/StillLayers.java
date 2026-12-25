@@ -71,7 +71,7 @@ final class StillLayers
 		try
 		{
 			g.scale(pixelsPer, pixelsPer);
-			painter.accept(g);
+			PaperPrints.whole(() -> painter.accept(g));
 		}
 		finally
 		{

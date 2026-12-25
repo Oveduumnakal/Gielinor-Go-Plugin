@@ -65,6 +65,12 @@ public class FocusRingTest
 		}
 	}
 
+	/** Tells the ring's dark edge, soft where the hand-drawn outline runs between two pixels, from the paper. */
+	private static boolean dark(int argb)
+	{
+		return (argb >> 16 & 0xFF) < 0x80;
+	}
+
 	@Test
 	public void theLeadRowsRingIsNotCutAtTheTopOfThePage()
 	{
@@ -84,8 +90,15 @@ public class FocusRingTest
 				.bounds();
 			int x = (int) row.getCenterX();
 
-			assertEquals(theme + " white", 0xFFFFFFFF, image.getRGB(x, row.y));
-			assertEquals(theme + " dark", 0xFF101010, image.getRGB(x, row.y - 2));
+			int top = row.y;
+			while (theme.paper() && top < row.y + 4 && image.getRGB(x, top) != 0xFFFFFFFF)
+				top++;
+
+			assertEquals(theme + " white", 0xFFFFFFFF, image.getRGB(x, top));
+			if (theme.paper())
+				assertTrue(theme + " dark", dark(image.getRGB(x, top - 1)) || dark(image.getRGB(x, top - 2)));
+			else
+				assertEquals(theme + " dark", 0xFF101010, image.getRGB(x, row.y - 2));
 		}
 	}
 

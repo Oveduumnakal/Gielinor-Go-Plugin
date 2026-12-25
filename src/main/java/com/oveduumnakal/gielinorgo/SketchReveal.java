@@ -11,6 +11,7 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
+import java.util.function.Supplier;
 
 /**
  * Shows a part being drawn, for the Sketch animation. A bare sheet spreads from the place the part came from, the
@@ -113,13 +114,16 @@ final class SketchReveal
 	 * @param from where it comes from, in device pixels
 	 * @param progress how far it is drawn, from 0 to 1
 	 * @param style the style it was painted in
+	 * @param inked paints the part again with only what is inked in it, for finding the lines, or null to find them in
+	 *     the picture itself
 	 */
-	void paint(Graphics2D g, BufferedImage picture, Rectangle at, Point2D from, double progress, WindowStyle style)
+	void paint(Graphics2D g, BufferedImage picture, Rectangle at, Point2D from, double progress, WindowStyle style,
+		Supplier<BufferedImage> inked)
 	{
 		int[] whole = pixels(picture);
 		int stride = picture.getWidth();
 		if (spread == null || spread.width != at.width || spread.height != at.height || progress < last - JUMP)
-			begin(whole, stride, at, from, style);
+			begin(whole, stride, at, from, style, inked);
 
 		last = progress;
 		if (lines == null && sheet != null && sheet.lines() != null && progress < LATEST)
@@ -167,11 +171,13 @@ final class SketchReveal
 		show(g, at);
 	}
 
-	private void begin(int[] whole, int stride, Rectangle at, Point2D from, WindowStyle style)
+	private void begin(int[] whole, int stride, Rectangle at, Point2D from, WindowStyle style,
+		Supplier<BufferedImage> inked)
 	{
 		SketchBook book = SketchBook.shared();
 		spread = spreadOf(at, from);
-		sheet = book == null ? null : book.sheet(whole, stride, spread, style);
+		sheet = book == null ? null : book.sheet(whole, stride, spread, style,
+			inked == null ? null : () -> pixels(inked.get()));
 		take(sheet == null ? null : sheet.lines());
 		linesFrom = LINES_FROM;
 		colours = null;

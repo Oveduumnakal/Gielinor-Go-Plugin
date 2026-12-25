@@ -108,7 +108,8 @@ final class WindowNotice extends Overlay
 				reveal.renew();
 
 			painted = shown;
-			WindowStyle style = WindowStyle.of(theme.get(), animation.get(), SCALE);
+			WindowStyle style = WindowStyle.of(theme.get(), animation.get(), SCALE)
+				.drawnBy(reveal.hand());
 			RenderingHints savedHints = graphics.getRenderingHints();
 			Stroke savedStroke = graphics.getStroke();
 			Color savedColor = graphics.getColor();

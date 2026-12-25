@@ -179,10 +179,8 @@ final class SummaryPainter
 		g.setColor(HELD_PLATE);
 		g.fillRoundRect(plate.x, plate.y, plate.width, plate.height, size / 3, size / 3);
 		HeldIcons.draw(g, item, plate.x + pad / 2.0, plate.y + pad / 2.0, size);
-		g.setFont(small);
-		g.setColor(Color.WHITE);
-		g.drawString(item.label(), plate.x + size + pad,
-			plate.y + (plate.height + metrics.getAscent() - metrics.getDescent()) / 2);
+		st.text(g, item.label(), plate.x + size + pad,
+			plate.y + (plate.height + metrics.getAscent() - metrics.getDescent()) / 2, small, Color.WHITE);
 	}
 
 	private static Rectangle shrunk(Rectangle target)

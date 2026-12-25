@@ -199,9 +199,11 @@ final class Tooltip
 		Rectangle box = bounds(style, fm, canvas);
 		int pad = style.metrics().pad;
 		TextLayout layout = TextLayout.plain(text, fm, box.width - 2 * pad, 0);
+		style.hand().from(box.x, box.y);
 		style.popup(g, new Rectangle2D.Double(box.x, box.y, box.width, box.height), "tooltip", ThemeColor.TOOLTIP,
 			ThemeColor.PANEL_BORDER, true, Readability.TOOLTIP);
 		layout.paint(g, style, box.x + pad, box.y + pad / 2, ThemeColor.TOOLTIP_TEXT);
+		style.hand().from(0, 0);
 		return box;
 	}
 }

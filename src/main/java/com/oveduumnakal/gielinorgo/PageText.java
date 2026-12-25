@@ -105,13 +105,14 @@ final class PageText
 	 * @param g the graphics
 	 * @param text the text
 	 * @param box the box; the text is cut to its width
-	 * @param font the font
+	 * @param wanted the font; handwriting gets a little smaller before it is cut
 	 * @param colour the colour
 	 * @param align where in the box the text sits
 	 * @return the text that was drawn, after any ellipsis
 	 */
-	String draw(Graphics2D g, String text, Rectangle box, Font font, Color colour, Align align)
+	String draw(Graphics2D g, String text, Rectangle box, Font wanted, Color colour, Align align)
 	{
+		Font font = style.theme().paper() ? HandLetters.fitted(g, wanted, text, box.width) : wanted;
 		FontMetrics fm = g.getFontMetrics(font);
 		String whole = WindowStyle.ellipsize(text, fm, box.width);
 		int inset = inset(box);
@@ -169,12 +170,13 @@ final class PageText
 	 * @param g the graphics
 	 * @param text the text
 	 * @param box the box
-	 * @param font the font
+	 * @param wanted the font; handwriting gets a little smaller before it is cut
 	 * @param colour the colour name
 	 * @return how many lines were drawn
 	 */
-	int drawWrapped(Graphics2D g, String text, Rectangle box, Font font, ThemeColor colour)
+	int drawWrapped(Graphics2D g, String text, Rectangle box, Font wanted, ThemeColor colour)
 	{
+		Font font = style.theme().paper() ? HandLetters.fitted(g, wanted, text, box) : wanted;
 		FontMetrics fm = g.getFontMetrics(font);
 		int lines = Math.max(0, box.height / Math.max(1, fm.getHeight()));
 		if (lines == 0 || box.width <= 0)

@@ -21,6 +21,9 @@ import static org.junit.Assert.assertTrue;
 /** The lead row of the Party tab, which has the accent colour, is readable in every look (#722, #726). */
 public class LeadRowTest
 {
+	/** How far handwriting's pixels may be from the colour it is written in and still count as its strokes. */
+	private static final int SOFT = 90;
+
 	private static final int[][] SIZES = {{535, 348}, {1344, 874}};
 
 	/** A painted Party tab with a half-full experience bar on the lead, and where the lead row's parts are. */
@@ -29,9 +32,18 @@ public class LeadRowTest
 		private final BufferedImage image;
 		private final PartyLayout.Parts parts;
 
+		/** The health number's box, on paper without the row's edge, which is about as pale as the number. */
+		private final Rectangle number;
+
 		private Painted(WindowTheme theme, int width, int height)
 		{
+			this(theme, width, height, Hand.steady());
+		}
+
+		private Painted(WindowTheme theme, int width, int height, Hand hand)
+		{
 			PartyRig rig = new PartyRig();
+			Hand.only(hand);
 			rig.theme = theme;
 			rig.width = width;
 			rig.height = height;
@@ -45,24 +57,37 @@ public class LeadRowTest
 			double scale = WindowFit.scale(width, height);
 			parts = PartyLayout.of(row, WindowStyle.of(theme, scale).metrics(), scale)
 				.parts(row);
+			int edge = theme.paper() ? (int) Math.round(3 * scale) : 0;
+			number = parts.hpText.intersection(new Rectangle(row.x, row.y, row.width, row.height - edge));
 		}
+	}
+
+	/** Handwriting has soft edges, so few of its pixels are wholly the colour it is written in; a sign's are. */
+	private static boolean near(int argb, int mark, int soft)
+	{
+		int apart = 0;
+		for (int shift = 0; shift <= 16; shift += 8)
+			apart += Math.abs((argb >> shift & 0xFF) - (mark >> shift & 0xFF));
+
+		return apart <= soft;
 	}
 
 	/**
 	 * The lowest contrast between a mark and the row behind it, over the lines of a box that hold some of the mark.
 	 * The row is shaded from top to foot, so each line's own commonest colour but the mark's is what lies behind it.
+	 * A mark with soft edges in a narrow box needs some of the row beside it too, or its own edges are commonest.
 	 */
-	private static double weakest(BufferedImage image, Rectangle box, Color mark)
+	private static double weakest(BufferedImage image, Rectangle box, Color mark, int soft, int beside)
 	{
 		double weakest = Double.MAX_VALUE;
 		for (int y = box.y; y < box.y + box.height; y++)
 		{
 			Map<Integer, Integer> seen = new HashMap<>();
 			boolean marked = false;
-			for (int x = box.x; x < box.x + box.width; x++)
+			for (int x = box.x - beside; x < box.x + box.width + beside; x++)
 			{
-				if (image.getRGB(x, y) == mark.getRGB())
-					marked = true;
+				if (near(image.getRGB(x, y), mark.getRGB(), soft))
+					marked |= box.contains(x, y);
 				else
 					seen.merge(image.getRGB(x, y), 1, Integer::sum);
 			}
@@ -86,15 +111,23 @@ public class LeadRowTest
 		{
 			for (int[] size : SIZES)
 			{
-				Painted party = new Painted(theme, size[0], size[1]);
-				double number = weakest(party.image, party.parts.hpText, theme.color(ThemeColor.LEAD_TEXT));
-				double sign = weakest(party.image, party.parts.gender, GenderColors.of(Gender.FEMALE,
-					!theme.paper()));
-
-				assertTrue(theme + " " + size[0] + " number: " + number, number >= 4.5);
-				assertTrue(theme + " " + size[0] + " sign: " + sign, sign >= 3.0);
+				readsToTheFoot(theme, size[0], size[1], Hand.steady());
+				for (int seed = 0; seed < 5 && theme.paper(); seed++)
+					readsToTheFoot(theme, size[0], size[1], new Hand(seed % 2 == 0 ? 0.7 : 1.2, seed));
 			}
 		}
+	}
+
+	private static void readsToTheFoot(WindowTheme theme, int width, int height, Hand hand)
+	{
+		Painted party = new Painted(theme, width, height, hand);
+		double number = weakest(party.image, party.number, theme.color(ThemeColor.LEAD_TEXT),
+			theme.paper() ? SOFT : 0, 0);
+		double sign = weakest(party.image, party.parts.gender, GenderColors.of(Gender.FEMALE,
+			!theme.paper()), 0, theme.paper() ? party.parts.gender.width : 0);
+
+		assertTrue(theme + " " + width + " number: " + number, number >= 4.5);
+		assertTrue(theme + " " + width + " sign: " + sign, sign >= 3.0);
 	}
 
 	@Test

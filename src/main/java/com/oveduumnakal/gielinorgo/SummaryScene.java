@@ -14,6 +14,9 @@ import java.awt.Shape;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
@@ -21,7 +24,8 @@ import java.util.function.BooleanSupplier;
 /**
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
  * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints
- * its plain portrait instead. Holds no RuneLite types.
+ * its plain portrait instead. In the Field journal both are drawn in pencil ({@link PencilBox}), and the background
+ * then stands still. Holds no RuneLite types.
  */
 final class SummaryScene
 {
@@ -43,6 +47,7 @@ final class SummaryScene
 	private final BiomeTable biomes;
 	private final BiomePlayer player;
 	private final BooleanSupplier enabled;
+	private final PencilBox pencils;
 	private final Parallax parallax = new Parallax();
 	private long paintedAt;
 
@@ -52,9 +57,11 @@ final class SummaryScene
 	 * @param biomes which biome each species lives in
 	 * @param player plays the loops
 	 * @param enabled whether the "Animated backgrounds" setting is on
+	 * @param pencils draws the pictures for the Field journal, or null to show them as they are
 	 */
-	SummaryScene(BiomeTable biomes, BiomePlayer player, BooleanSupplier enabled)
+	SummaryScene(BiomeTable biomes, BiomePlayer player, BooleanSupplier enabled, PencilBox pencils)
 	{
+		this.pencils = pencils;
 		this.biomes = biomes;
 		this.player = player;
 		this.enabled = enabled;
@@ -80,7 +87,7 @@ final class SummaryScene
 			return false;
 
 		boolean moving = ctx.mode.loops();
-		BufferedImage background = player.frame(biome, ctx.now, moving);
+		BufferedImage background = player.frame(biome, ctx.now, moving && !ctx.style.theme().paper());
 		if (background == null)
 			return false;
 
@@ -93,8 +100,22 @@ final class SummaryScene
 		Object hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
 		g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 		Rectangle2D covered = cover(box, background.getWidth(), background.getHeight(), parallax.x(), parallax.y());
-		g.drawImage(background, (int) Math.floor(covered.getX()), (int) Math.floor(covered.getY()),
-			(int) Math.ceil(covered.getWidth()) + 1, (int) Math.ceil(covered.getHeight()) + 1, null);
+		int left = (int) Math.floor(covered.getX());
+		int up = (int) Math.floor(covered.getY());
+		int width = (int) Math.ceil(covered.getWidth()) + 1;
+		int height = (int) Math.ceil(covered.getHeight()) + 1;
+		PencilBox.Drawing drawing = draws(ctx) ? pencils.scene(biome, background, width, height) : null;
+		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
+		if (drawn < 1.0)
+			g.drawImage(background, left, up, width, height, null);
+
+		if (drawn > 0.0)
+		{
+			Composite under = PageContext.fade(g, drawn);
+			g.drawImage(drawing.at(0), left, up, null);
+			g.setComposite(under);
+		}
+
 		if (hint != null)
 			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint);
 
@@ -129,36 +150,104 @@ final class SummaryScene
 	private void creature(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D box,
 		double[] topAndBob, IdleStrip idle)
 	{
-		BufferedImage still = pictures.image(row.species(), row.view().npcId());
-		BufferedImage built = still == null ? null : pictures.buildFrame(row.species(), row.view().npcId(), ctx.now,
-			ctx.mode);
+		int npcId = row.view().npcId();
+		BufferedImage still = pictures.image(row.species(), npcId);
+		BufferedImage built = still == null ? null : pictures.buildFrame(row.species(), npcId, ctx.now, ctx.mode);
 		BufferedImage image = built != null ? built : idle == null ? still : idle.at(ctx.now);
 		if (image == null)
 			return;
 
+		double fade = built != null || idle != null ? 1.0 : pictures.alpha(row.species(), npcId, ctx.now, ctx.mode);
+		Composite saved = PageContext.fade(g, fade);
 		Rectangle shape = built != null ? trimmed(still) : idle == null ? trimmed(image) : idle.shape();
+		Placed at = placed(box, topAndBob, shape, image.getWidth());
+		PencilBox.Drawing drawing = drawing(ctx, row, still, idle, box, topAndBob[0]);
+		if (built != null && drawing != null)
+			drawing.hide(ctx.now);
+
+		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
+		if (drawn < 1.0)
+		{
+			shadow(g, at);
+			BufferedImage shown = row.desaturated() ? PortraitFrame.grey(image) : image;
+			if (built != null || idle != null)
+				PortraitFrame.scaled(g, shown, at.left, at.up, at.side);
+			else
+				CrispImages.draw(g, shown, at.left, at.up, at.side);
+		}
+
+		if (drawn > 0.0)
+		{
+			boolean moves = idle != null && drawing.size() == idle.size();
+			BufferedImage shown = drawing.at(moves ? idle.indexAt(ctx.now) : 0);
+			Composite under = PageContext.fade(g, drawn);
+			if (drawn >= 1.0)
+				shadow(g, at);
+
+			g.drawImage(row.desaturated() ? PortraitFrame.grey(shown) : shown, (int) Math.round(at.left),
+				(int) Math.round(at.up), null);
+			g.setComposite(under);
+		}
+
+		g.setComposite(saved);
+	}
+
+	/** Gives the creature drawn in pencil, or null where it is shown as it is. */
+	private PencilBox.Drawing drawing(PageContext ctx, RowModel row, BufferedImage still, IdleStrip idle,
+		Rectangle2D box, double top)
+	{
+		if (!draws(ctx) || still == null && idle == null)
+			return null;
+
+		List<BufferedImage> all = idle == null ? Collections.singletonList(still) : idle.pictures();
+		Rectangle shape = idle == null ? trimmed(still) : idle.shape();
+		double side = placed(box, new double[] {top, 0}, shape, all.get(0).getWidth()).side;
+		Object key = Arrays.asList(row.species(), row.view().npcId(), all.size());
+		return pencils.creature(key, all, (int) Math.round(side));
+	}
+
+	/** Tells whether the pictures are drawn: on the hand-drawn page, but not where only its ink is wanted. */
+	private boolean draws(PageContext ctx)
+	{
+		return pencils != null && ctx.style.theme().paper() && !ctx.style.hand().inkOnly;
+	}
+
+	/** Where a creature's picture goes. */
+	private static final class Placed
+	{
+		private final Rectangle2D stood;
+		private final double left;
+		private final double up;
+		private final double side;
+
+		private Placed(Rectangle2D stood, double left, double up, double side)
+		{
+			this.stood = stood;
+			this.left = left;
+			this.up = up;
+			this.side = side;
+		}
+	}
+
+	private Placed placed(Rectangle2D box, double[] topAndBob, Rectangle shape, int width)
+	{
 		double dx = parallax.x() * Parallax.BACKGROUND * Parallax.MODEL * box.getWidth();
 		double dy = parallax.y() * Parallax.BACKGROUND * Parallax.MODEL * box.getHeight();
 		Rectangle2D stood = place(box, topAndBob[0], shape);
-		g.setColor(SHADOW);
-		g.fill(new Ellipse2D.Double(stood.getCenterX() + dx - stood.getWidth() * 0.4,
-			stood.getMaxY() + dy - stood.getHeight() * 0.04, stood.getWidth() * 0.8,
-			Math.max(2, stood.getHeight() * 0.08)));
-
 		double scale = stood.getHeight() / shape.height;
-		double side = image.getWidth() * scale;
 		double left = stood.getX() + dx - shape.x * scale;
 		double up = stood.getY() + dy - shape.y * scale - topAndBob[1];
-		BufferedImage shown = row.desaturated() ? PortraitFrame.grey(image) : image;
-		if (built != null || idle != null)
-		{
-			PortraitFrame.scaled(g, shown, left, up, side);
-			return;
-		}
+		stood.setRect(stood.getX() + dx, stood.getY() + dy, stood.getWidth(), stood.getHeight());
+		return new Placed(stood, left, up, width * scale);
+	}
 
-		Composite saved = PageContext.fade(g, pictures.alpha(row.species(), row.view().npcId(), ctx.now, ctx.mode));
-		CrispImages.draw(g, shown, left, up, side);
-		g.setComposite(saved);
+	private static void shadow(Graphics2D g, Placed at)
+	{
+		Rectangle2D stood = at.stood;
+		g.setColor(SHADOW);
+		g.fill(new Ellipse2D.Double(stood.getCenterX() - stood.getWidth() * 0.4,
+			stood.getMaxY() - stood.getHeight() * 0.04, stood.getWidth() * 0.8,
+			Math.max(2, stood.getHeight() * 0.08)));
 	}
 
 	/**

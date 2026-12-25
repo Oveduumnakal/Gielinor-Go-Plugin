@@ -669,11 +669,13 @@ final class BubblePainter
 		double ax = card.side() == BubbleFrame.Side.LEFT ? box.x + box.width
 			: card.side() == BubbleFrame.Side.ABOVE ? box.x + box.width / 2.0 : box.x;
 		double ay = card.side() == BubbleFrame.Side.ABOVE ? box.y + box.height : box.y + box.height / 2.0;
-		WindowStyle washed = style.withWashes(washes);
+		cardReveal.cutIn(card.pattern());
+		WindowStyle washed = style.withWashes(washes)
+			.drawnBy(cardReveal.hand());
+		washed.hand().from(box.x, box.y);
 		if (style.animation().builds() && card.built() < 1.0)
 		{
 			int shadow = style.bodyPad();
-			cardReveal.cutIn(card.pattern());
 			cardReveal.paint(g, washed, new Rectangle2D.Double(box.x - shadow, box.y - shadow,
 				box.width + 2.0 * shadow, box.height + 2.0 * shadow), new Point2D.Double(ax, ay), card.built(),
 				(layer, st) -> cardBody(layer, card, st));
