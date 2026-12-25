@@ -18,7 +18,8 @@ import java.awt.image.DataBufferInt;
  * backwards, the colours drain, the lines are taken back and the sheet goes. The lines come from {@link SketchBook}
  * and may be a little late when the part is new: they then start late and are drawn faster. Later than
  * {@link #LATEST} they are left out and the colours come in early instead. Kept by {@link UiReveal}, one for each
- * place a part is shown. Holds no RuneLite types.
+ * place a part is shown. Each time a part opens it is drawn in another {@link SketchMix}, which it keeps until it has
+ * closed. Holds no RuneLite types.
  */
 final class SketchReveal
 {
@@ -30,7 +31,6 @@ final class SketchReveal
 	private static final double LINES_FROM = 0.05;
 	private static final double LINES_TO = 0.67;
 	private static final double COLOUR_FROM = 0.56;
-	private static final double COLOUR_EDGE = 0.2;
 
 	/** How long the pen takes over one spot, as a share of the drawing. */
 	private static final double WET = 0.02;
@@ -47,15 +47,60 @@ final class SketchReveal
 	private SketchSpread spread;
 	private SketchBook.Sheet sheet;
 	private SketchLines lines;
+	private byte[] when;
 	private double linesFrom;
+	private SketchMix mix = SketchMix.PLAIN;
+
+	/** How the colours of the mix come in, kept while the part is open so that it closes the same way. */
+	private SketchBook.Wash wash;
+
+	/** Whether the wash was late when the colours had to start: they spread instead, until the next opening. */
+	private boolean late;
+
+	/** Where the part came from when the wash was asked for, as shares of its size. */
+	private double wideFrom;
+	private double highFrom;
+
+	/** When each pixel takes its colour in this drawing, or null before the colours start. */
+	private byte[] colours;
 	private double last;
 	private BufferedImage canvas;
+
+	/** @param next how the part is drawn from now on, for one that opens now */
+	void renew(SketchMix next)
+	{
+		mix = next;
+		wash = null;
+		late = false;
+		rest();
+	}
+
+	/** @return how the part is drawn now */
+	SketchMix mix()
+	{
+		return mix;
+	}
+
+	/**
+	 * Gets ready for a part that is open to close, when its size has changed since it opened.
+	 *
+	 * @param at where it is, in device pixels
+	 * @param scale the window scale
+	 */
+	void ready(Rectangle at, double scale)
+	{
+		boolean busy = wash != null && wash.turns() == null;
+		if (!busy && wash != null && !wash.fits(at.width, at.height))
+			ask(at, wideFrom * at.width, highFrom * at.height, scale);
+	}
 
 	/** Says that the part is there in full or gone, so the next drawing starts afresh. */
 	void rest()
 	{
 		sheet = null;
 		lines = null;
+		when = null;
+		colours = null;
 		spread = null;
 	}
 
@@ -79,16 +124,16 @@ final class SketchReveal
 		last = progress;
 		if (lines == null && sheet != null && sheet.lines() != null && progress < LATEST)
 		{
-			lines = sheet.lines();
+			take(sheet.lines());
 			linesFrom = Math.max(LINES_FROM, progress);
 		}
 
 		int[] out = pixels(canvas(at));
-		if (progress >= LATEST && lines == null)
-			compose(whole, stride, out, progress, LATEST, style.theme());
-		else
-			compose(whole, stride, out, progress, COLOUR_FROM, style.theme());
+		double colourFrom = progress >= LATEST && lines == null ? LATEST : COLOUR_FROM;
+		if (colours == null && progress > colourFrom)
+			colours = pick();
 
+		compose(whole, stride, out, progress, colourFrom, style.theme());
 		show(g, at);
 	}
 
@@ -127,8 +172,33 @@ final class SketchReveal
 		SketchBook book = SketchBook.shared();
 		spread = spreadOf(at, from);
 		sheet = book == null ? null : book.sheet(whole, stride, spread, style);
-		lines = sheet == null ? null : sheet.lines();
+		take(sheet == null ? null : sheet.lines());
 		linesFrom = LINES_FROM;
+		colours = null;
+		if (mix.fill != SketchFill.SPREAD && !late && (wash == null || !wash.fits(at.width, at.height)))
+			ask(at, from.getX() - at.x, from.getY() - at.y, style.scale());
+	}
+
+	private void take(SketchLines found)
+	{
+		lines = found;
+		when = found == null ? null : found.when(mix.order, mix.seed);
+	}
+
+	private void ask(Rectangle at, double x, double y, double scale)
+	{
+		wideFrom = x / at.width;
+		highFrom = y / at.height;
+		SketchBook book = SketchBook.shared();
+		wash = book == null ? null : book.wash(mix, at.width, at.height, x, y, scale);
+	}
+
+	/** Gives when each pixel takes its colour, now that they start: by the mix, or spreading when that is late. */
+	private byte[] pick()
+	{
+		byte[] own = late || wash == null ? null : wash.turns();
+		late = own == null && mix.fill != SketchFill.SPREAD;
+		return own == null ? spread.turns : own;
 	}
 
 	private static SketchSpread spreadOf(Rectangle at, Point2D from)
@@ -144,12 +214,14 @@ final class SketchReveal
 	{
 		int[] laid = new int[SketchSpread.LAST + 1];
 		int[] coloured = new int[SketchSpread.LAST + 1];
-		double wash = (progress - colourFrom) / (1 - colourFrom) * (1 + COLOUR_EDGE);
+		byte[] taken = colours == null ? spread.turns : colours;
+		double edge = late ? SketchFill.SPREAD.edge() : mix.fill.edge();
+		double washed = (progress - colourFrom) / (1 - colourFrom) * (1 + edge);
 		for (int turn = 0; turn < laid.length; turn++)
 		{
 			double key = turn / (double) SketchSpread.LAST;
 			laid[turn] = share((progress / SHEET_BY - key) / SHEET_EDGE);
-			coloured[turn] = share((wash - key) / COLOUR_EDGE);
+			coloured[turn] = share((washed - key) / edge);
 		}
 
 		int[] drawn = new int[FULL];
@@ -165,7 +237,7 @@ final class SketchReveal
 			for (int i = y * w, from = y * stride; i < (y + 1) * w; i++, from++)
 			{
 				int turn = spread.turn(i);
-				int colour = coloured[turn];
+				int colour = coloured[taken[i] & 0xFF];
 				int done = whole[from];
 				if (colour >= FULL || done == 0)
 				{
@@ -175,7 +247,7 @@ final class SketchReveal
 
 				int base = sheets[laid[turn] * solid(done >>> 24) >> 8];
 				if (lines != null && lines.ink[i] != 0)
-					base = over(inks[(lines.ink[i] & 0xFF) * drawn[lines.when[i] & 0xFF] >> 8], base);
+					base = over(inks[(lines.ink[i] & 0xFF) * drawn[when[i] & 0xFF] >> 8], base);
 
 				out[i] = colour == 0 ? base : part(done, colour) + part(base, FULL - colour);
 			}

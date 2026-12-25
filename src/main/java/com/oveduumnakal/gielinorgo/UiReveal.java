@@ -110,18 +110,34 @@ final class UiReveal
 	}
 
 	/**
-	 * Picks a new pattern, for a part that opens now. It stays until the next call, so a part closes in the pattern it
-	 * opened in. Before the first call it is the triangles.
+	 * Picks a new pattern, and a new way to draw in Sketch, for a part that opens now. They stay until the next call,
+	 * so a part closes the way it opened. Before the first call it is the triangles, and lines and colours outward.
 	 */
 	void renew()
 	{
 		pattern = picker.next();
+		sketch.renew(picker.nextMix());
 	}
 
-	/** @param next the pattern to cut in from now on */
+	/**
+	 * Cuts in a pattern picked elsewhere. Another pattern than before means another part, which also gets a new way to
+	 * be drawn in Sketch.
+	 *
+	 * @param next the pattern to cut in from now on
+	 */
 	void cutIn(ShardPattern next)
 	{
+		if (next == pattern)
+			return;
+
 		pattern = next;
+		sketch.renew(picker.nextMix());
+	}
+
+	/** @return how parts are drawn in Sketch now */
+	SketchMix mix()
+	{
+		return sketch.mix();
 	}
 
 	/** @return the pattern parts are cut in now */
@@ -214,7 +230,8 @@ final class UiReveal
 		if (progress >= 1.0)
 		{
 			pictured = null;
-			sketch.rest();
+			Shape onDevice = g.getTransform().createTransformedShape(area);
+			rest(style, onDevice.getBounds());
 			painter.accept(g, style);
 			return;
 		}
@@ -252,9 +269,9 @@ final class UiReveal
 	void whole(Graphics2D g, WindowStyle style, Rectangle2D area, Object content,
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
-		sketch.rest();
 		AffineTransform toDevice = g.getTransform();
 		Rectangle onDevice = toDevice.createTransformedShape(area).getBounds();
+		rest(style, onDevice);
 		if (content == null || onDevice.isEmpty())
 		{
 			pictured = null;
@@ -268,6 +285,13 @@ final class UiReveal
 		g.drawImage(image, onDevice.x, onDevice.y, onDevice.x + onDevice.width, onDevice.y + onDevice.height, 0, 0,
 			onDevice.width, onDevice.height, null);
 		g.setTransform(toDevice);
+	}
+
+	private void rest(WindowStyle style, Rectangle onDevice)
+	{
+		sketch.rest();
+		if (style.animation() == WindowAnimation.SKETCH && !onDevice.isEmpty())
+			sketch.ready(onDevice, style.scale());
 	}
 
 	/** Makes the picture show a part, painting it only when its content or its size is not what it shows already. */

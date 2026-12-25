@@ -17,7 +17,7 @@ final class SketchSpread
 	private static final double ROUGH = 0.4;
 
 	/** How many pixels apart the unevenness is worked out; between them it is blended. */
-	private static final int STEP = 8;
+	static final int STEP = 8;
 
 	private static final double WIDE_SHARE = 0.68;
 	private static final double WIDE = 70.0;
@@ -44,7 +44,17 @@ final class SketchSpread
 		this.height = height;
 		this.fromX = fromX;
 		this.fromY = fromY;
-		float[] raw = raw();
+		turns = turns(raw());
+	}
+
+	/**
+	 * Turns any order of the pixels into turns, the first at 0 and the last at {@link #LAST}.
+	 *
+	 * @param raw a number for each pixel, lower for one that comes sooner
+	 * @return each pixel's turn
+	 */
+	static byte[] turns(float[] raw)
+	{
 		float low = Float.MAX_VALUE;
 		float high = -Float.MAX_VALUE;
 		for (float value : raw)
@@ -53,10 +63,74 @@ final class SketchSpread
 			high = Math.max(high, value);
 		}
 
-		turns = new byte[raw.length];
+		byte[] out = new byte[raw.length];
 		float span = high <= low ? 1 : high - low;
 		for (int i = 0; i < raw.length; i++)
-			turns[i] = (byte) Math.round(LAST * (raw[i] - low) / span);
+			out[i] = (byte) Math.round(LAST * (raw[i] - low) / span);
+
+		return out;
+	}
+
+	/** Unevenness over a part: a number from 0 to 1 for each pixel, worked out for a few and blended between them. */
+	static final class Uneven
+	{
+		private final int step;
+		private final int columns;
+		private final float[] grid;
+
+		/**
+		 * Makes the unevenness the plain spread has.
+		 *
+		 * @param width the part's width in pixels
+		 * @param height the part's height in pixels
+		 * @param seed picks another pattern
+		 */
+		Uneven(int width, int height, int seed)
+		{
+			step = STEP;
+			columns = width / STEP + 2;
+			grid = new float[columns * (height / STEP + 2)];
+			for (int i = 0; i < grid.length; i++)
+				grid[i] = (float) mixed(i % columns * STEP, i / columns * STEP, seed);
+		}
+
+		/**
+		 * Makes unevenness of one size.
+		 *
+		 * @param width the part's width in pixels
+		 * @param height the part's height in pixels
+		 * @param step how many pixels apart it is worked out
+		 * @param size how many pixels across its patches are
+		 * @param seed picks another pattern
+		 */
+		Uneven(int width, int height, int step, double size, int seed)
+		{
+			this.step = step;
+			columns = width / step + 2;
+			grid = new float[columns * (height / step + 2)];
+			for (int i = 0; i < grid.length; i++)
+				grid[i] = (float) noise(i % columns * step / size, i / columns * step / size, seed);
+		}
+
+		/**
+		 * @param x a pixel in the part
+		 * @param y the same
+		 * @return how it is there, from 0 to 1
+		 */
+		float at(int x, int y)
+		{
+			int i = y / step * columns + x / step;
+			float across = x % step / (float) step;
+			float top = grid[i] + (grid[i + 1] - grid[i]) * across;
+			float bottom = grid[i + columns] + (grid[i + columns + 1] - grid[i + columns]) * across;
+			return top + (bottom - top) * (y % step / (float) step);
+		}
+	}
+
+	private static double mixed(double x, double y, int seed)
+	{
+		return WIDE_SHARE * noise(x / WIDE, y / WIDE, seed)
+			+ (1 - WIDE_SHARE) * noise(x / NARROW, y / NARROW, seed + 1);
 	}
 
 	/**
@@ -88,8 +162,7 @@ final class SketchSpread
 		{
 			double x = i % columns * STEP;
 			double y = i / columns * STEP;
-			grid[i] = (float) (ROUGH * (WIDE_SHARE * noise(x / WIDE, y / WIDE, 1)
-				+ (1 - WIDE_SHARE) * noise(x / NARROW, y / NARROW, 2)));
+			grid[i] = (float) (ROUGH * mixed(x, y, 1));
 		}
 
 		float[] out = new float[width * height];
