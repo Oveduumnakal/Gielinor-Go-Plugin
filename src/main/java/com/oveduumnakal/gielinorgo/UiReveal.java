@@ -381,7 +381,8 @@ final class UiReveal
 		BiConsumer<Graphics2D, WindowStyle> painter)
 	{
 		BufferedImage out = new BufferedImage(onDevice.width, onDevice.height, BufferedImage.TYPE_INT_ARGB_PRE);
-		render(g, style.inkOnly(), onDevice, painter, out);
+		PaperPrints.whole(() -> render(g, style.inkOnly(), onDevice, painter, out));
+		PaperPrints.enough();
 		return out;
 	}
 

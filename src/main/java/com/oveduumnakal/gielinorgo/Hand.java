@@ -87,6 +87,17 @@ final class Hand
 		return out;
 	}
 
+	/** @return this hand with its pencil strokes, for what is drawn the same with and without them */
+	Hand whole()
+	{
+		if (!inkOnly)
+			return this;
+
+		Hand out = new Hand(loose, seed);
+		out.from(fromX, fromY);
+		return out;
+	}
+
 	/**
 	 * Says where the things drawn next are measured from. What moves as a whole, such as a list that scrolls or a tip
 	 * that follows the pointer, is measured from a point that moves with it, or it would be drawn anew at every step.

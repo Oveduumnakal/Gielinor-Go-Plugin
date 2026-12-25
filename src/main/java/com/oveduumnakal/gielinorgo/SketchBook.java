@@ -53,7 +53,7 @@ final class SketchBook
 	static final class Sheet
 	{
 		final SketchSpread spread;
-		private final Pattern pattern;
+		private volatile Pattern pattern;
 		private final boolean paper;
 		private final long hand;
 		private volatile SketchLines lines;
@@ -207,6 +207,34 @@ final class SketchBook
 		Wash wash = new Wash(width, height);
 		tracer.execute(() -> wash.turns = SketchWash.turns(mix, width, height, fromX, fromY, scale));
 		return wash;
+	}
+
+	/**
+	 * Gives the sheet of a part that was shown before, without looking for lines.
+	 *
+	 * @param argb the picture
+	 * @param stride how many pixels a row of the picture has
+	 * @param spread how the part spreads
+	 * @param style the style it was painted in
+	 * @return the sheet, or null for a part that is new
+	 */
+	Sheet known(int[] argb, int stride, SketchSpread spread, WindowStyle style)
+	{
+		boolean paper = style.theme().paper();
+		return find(spread, new Pattern(argb, stride, spread.width, spread.height), paper,
+			paper ? style.hand().seed : 0);
+	}
+
+	/**
+	 * Remembers how a part looks now that all of it is drawn, so its lines are found again when it closes.
+	 *
+	 * @param sheet the part's sheet
+	 * @param argb the picture
+	 * @param stride how many pixels a row of the picture has
+	 */
+	static void looks(Sheet sheet, int[] argb, int stride)
+	{
+		sheet.pattern = new Pattern(argb, stride, sheet.spread.width, sheet.spread.height);
 	}
 
 	private Sheet find(SketchSpread spread, Pattern pattern, boolean paper, long hand)

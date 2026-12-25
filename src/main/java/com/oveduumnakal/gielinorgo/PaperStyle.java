@@ -15,6 +15,7 @@ import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -86,6 +87,9 @@ final class PaperStyle
 	/** How far a box of this height, at scale 1, and higher ones stray in full; lower ones stray less. */
 	private static final double FULL_HEIGHT = 24;
 
+	/** How far a curve may be from the straight pieces it is measured by, in pixels. */
+	private static final double FLAT = 0.05;
+
 	/** How much a line strays the second time over, beside the first. */
 	private static final double AGAIN = 0.7;
 
@@ -155,6 +159,28 @@ final class PaperStyle
 	{
 		return new double[][] {{box.getX(), box.getY()}, {box.getMaxX(), box.getY()}, {box.getMaxX(), box.getMaxY()},
 			{box.getX(), box.getMaxY()}};
+	}
+
+	/** Gives the box a shape fills. Java 18 and older count the points that only bend a curve, which lie outside it. */
+	private static Rectangle2D bounds(Shape shape)
+	{
+		double[] at = new double[6];
+		double left = Double.MAX_VALUE;
+		double up = Double.MAX_VALUE;
+		double right = -Double.MAX_VALUE;
+		double down = -Double.MAX_VALUE;
+		for (PathIterator points = shape.getPathIterator(null, FLAT); !points.isDone(); points.next())
+		{
+			if (points.currentSegment(at) == PathIterator.SEG_CLOSE)
+				continue;
+
+			left = Math.min(left, at[0]);
+			up = Math.min(up, at[1]);
+			right = Math.max(right, at[0]);
+			down = Math.max(down, at[1]);
+		}
+
+		return right < left ? new Rectangle2D.Double() : new Rectangle2D.Double(left, up, right - left, down - up);
 	}
 
 	/** Gives a closed outline whose corners miss a little and whose sides bow. */
@@ -258,6 +284,14 @@ final class PaperStyle
 	static void sheet(Graphics2D g, Rectangle2D box, double scale, Hand hand)
 	{
 		Shape shape = shape(box, scale, hand);
+		if (hand.inkOnly)
+		{
+			g.setColor(Part.SHEET.top);
+			g.fill(shape);
+			rim(g, box, scale, hand);
+			return;
+		}
+
 		Stroke stroke = g.getStroke();
 		g.setColor(DROP);
 		for (int i = 1; i <= DROP_STEPS; i++)
@@ -297,7 +331,7 @@ final class PaperStyle
 		g.setColor(Part.SHEET.edge);
 		g.setStroke(round(1.7 * scale));
 		g.draw(shape);
-		Rectangle2D bounds = shape.getBounds2D();
+		Rectangle2D bounds = bounds(shape);
 		AffineTransform again = AffineTransform.getTranslateInstance(bounds.getCenterX(), bounds.getCenterY());
 		again.rotate(0.0011 * hand.loose);
 		again.scale(1 - 1.6 * scale / bounds.getWidth(), 1 - 2.2 * scale / bounds.getHeight());
@@ -318,7 +352,7 @@ final class PaperStyle
 	 */
 	static void part(Graphics2D g, Shape shape, Part part, double scale, Hand hand)
 	{
-		Rectangle2D box = shape.getBounds2D();
+		Rectangle2D box = bounds(shape);
 		PaperPrints.draw(g, around(box, scale), hand, Arrays.asList(part, scale, box.getWidth(), box.getHeight()),
 			own -> part(own, box, part, scale, hand), own -> rough(own, box, part.top, part.edge));
 	}
@@ -406,7 +440,7 @@ final class PaperStyle
 	 */
 	static void edge(Graphics2D g, Shape shape, Color color, double scale, Hand hand)
 	{
-		Rectangle2D box = shape.getBounds2D();
+		Rectangle2D box = bounds(shape);
 		PaperPrints.draw(g, around(box, scale), hand,
 			Arrays.asList("edge", scale, box.getWidth(), box.getHeight(), color),
 			own -> ink(own, box, color, Math.max(1.0, scale), scale, hand, 31, true), own ->
@@ -571,7 +605,7 @@ final class PaperStyle
 	/** Fills a sheet with its colours and the grain of the paper. */
 	private static void grained(Graphics2D g, Shape shape)
 	{
-		Rectangle2D box = shape.getBounds2D();
+		Rectangle2D box = bounds(shape);
 		Paint paint = g.getPaint();
 		g.setPaint(new GradientPaint(0, (float) box.getY(), Part.SHEET.top, 0, (float) box.getMaxY() + 1,
 			Part.SHEET.bottom));

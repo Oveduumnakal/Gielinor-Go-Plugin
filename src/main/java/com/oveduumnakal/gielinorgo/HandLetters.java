@@ -217,10 +217,11 @@ final class HandLetters
 	 * @param x the left edge
 	 * @param y the baseline
 	 * @param font the font, from {@link #ofStep}
-	 * @param hand whose writing it is
+	 * @param drawer whose writing it is
 	 */
-	static void draw(Graphics2D g, String text, int x, int y, Font font, Hand hand)
+	static void draw(Graphics2D g, String text, int x, int y, Font font, Hand drawer)
 	{
+		Hand hand = drawer.whole();
 		FontMetrics metrics = g.getFontMetrics(font);
 		int room = metrics.getHeight() / 2;
 		Color color = g.getColor();

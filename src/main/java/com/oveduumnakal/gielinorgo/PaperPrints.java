@@ -31,7 +31,7 @@ final class PaperPrints
 	private static final double PLACES = 32;
 
 	/** How much is drawn in one frame, in thousands of pixels, and what the smallest drawing counts for. */
-	private static final double SHARE = 260;
+	private static final double SHARE = 200;
 	private static final double LEAST = 12;
 
 	private static final Map<Object, BufferedImage> PRINTS = new LinkedHashMap<>(256, 0.75f, true);
@@ -107,6 +107,13 @@ final class PaperPrints
 	static synchronized void frame()
 	{
 		left = SHARE;
+	}
+
+	/** Leaves what is new for the next frames, after something in this one that took long already. */
+	static synchronized void enough()
+	{
+		if (left < Double.MAX_VALUE)
+			left = 0;
 	}
 
 	/** Ends a frame of the window. Outside of one everything is drawn at once. */

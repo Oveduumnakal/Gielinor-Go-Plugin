@@ -129,6 +129,8 @@ public class SketchRevealTest
 		UiReveal reveal = new UiReveal();
 		int sheet = WindowTheme.FIELD_JOURNAL.color(ThemeColor.WINDOW).getRGB();
 		frame(reveal, 0.02);
+		assertEquals("not in the first frame, which has enough to do", 0, jobs.size());
+		frame(reveal, 0.04);
 		assertEquals("asked for once", 1, jobs.size());
 		assertEquals(sheet, frame(reveal, 0.29).getRGB(150, 100));
 		frame(reveal, SketchReveal.LATEST);
