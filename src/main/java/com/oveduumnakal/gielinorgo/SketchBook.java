@@ -11,8 +11,9 @@ import java.util.concurrent.Executor;
 
 /**
  * Finds the lines of parts for the Sketch animation on a thread of its own, and keeps the last few it found. A part
- * that is shown again looks nearly the same, so its lines are there from the first frame; one shown for the first time
- * gets them a few frames late. Holds no RuneLite types.
+ * that is shown again looks nearly the same, so its lines are there from the first frame; one shown for the first
+ * time gets them a few frames late. It also works out how colours come in, which is only needed later in the drawing.
+ * Holds no RuneLite types.
  */
 final class SketchBook
 {
@@ -66,6 +67,36 @@ final class SketchBook
 		SketchLines lines()
 		{
 			return lines;
+		}
+	}
+
+	/** When each pixel of one part takes its colour, there once it is worked out. */
+	static final class Wash
+	{
+		private final int width;
+		private final int height;
+		private volatile byte[] turns;
+
+		private Wash(int width, int height)
+		{
+			this.width = width;
+			this.height = height;
+		}
+
+		/**
+		 * @param w a part's width in pixels
+		 * @param h its height
+		 * @return whether this is for a part of that size
+		 */
+		boolean fits(int w, int h)
+		{
+			return w == width && h == height;
+		}
+
+		/** @return the turns, or null while they are still being worked out */
+		byte[] turns()
+		{
+			return turns;
 		}
 	}
 
@@ -153,6 +184,24 @@ final class SketchBook
 		double scale = style.scale();
 		tracer.execute(() -> sheet.lines = SketchLines.trace(copy, spread, scale, paper));
 		return sheet;
+	}
+
+	/**
+	 * Starts working out when each pixel of a part takes its colour.
+	 *
+	 * @param mix how the part is drawn
+	 * @param width the part's width in pixels
+	 * @param height the part's height in pixels
+	 * @param fromX where it comes from, in its own pixels
+	 * @param fromY where it comes from, in its own pixels
+	 * @param scale the window scale
+	 * @return what the turns are on, or will be
+	 */
+	Wash wash(SketchMix mix, int width, int height, double fromX, double fromY, double scale)
+	{
+		Wash wash = new Wash(width, height);
+		tracer.execute(() -> wash.turns = SketchWash.turns(mix, width, height, fromX, fromY, scale));
+		return wash;
 	}
 
 	private Sheet find(SketchSpread spread, Pattern pattern, boolean paper)

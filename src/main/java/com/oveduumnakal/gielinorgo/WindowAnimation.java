@@ -19,7 +19,10 @@ public enum WindowAnimation
 	 */
 	SHARD("Tessellation", 200, 650),
 
-	/** Their lines are drawn first and the colours wash in behind them, and so it goes for creatures and bubbles. */
+	/**
+	 * Their lines are drawn first and the colours come in behind them, in another {@link SketchMix} each time.
+	 * Creatures and bubbles are drawn too, always the same way.
+	 */
 	SKETCH("Sketch", 260, 800);
 
 	private final String label;

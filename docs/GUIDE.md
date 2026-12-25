@@ -952,6 +952,11 @@ Every feature and every number, in detail. For the short version, see the [READM
   the Info card, notices and pinned boxes do the same in less. A part you see for the first time may start its lines a
   moment late.
 
+  Each opening and each tab switch is drawn another way. The lines go outward from the click, borders first, row by row
+  like handwriting, or from five pens at once. The colours spread from the click, grow out of ink blots, come as tight
+  hatching, or are scribbled in with a coloured pencil. Both are picked at random, and neither comes twice in a row. What
+  you open closes the way it opened. Colours that are not ready in time spread from the click.
+
   Creatures are drawn too: a creature appears as a paper figure, its lines are drawn from the feet up, then its colours
   wash in. On a catch its colours drain and its lines are pulled into the jar like threads. One that breaks free is
   drawn again by the lines flying back out, and one that runs off loses its colours and is rubbed out from the head

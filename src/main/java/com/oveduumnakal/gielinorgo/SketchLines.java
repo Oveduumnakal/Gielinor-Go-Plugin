@@ -4,14 +4,17 @@
  */
 package com.oveduumnakal.gielinorgo;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * The lines of a painted part, found in its picture, for the Sketch animation: how much ink each pixel takes and when
  * the pen gets to it. Letters, borders and other thin marks are kept in full, and the edge between two areas becomes
- * one thin line. Each line is drawn from the end nearest the place the part came from to its other end, a long one
- * over more time. Finding them takes far longer than a frame has, so {@link SketchBook} does it on a thread of its
- * own. Once made it never changes. Holds no RuneLite types.
+ * one thin line. Each line is drawn from the end that comes first to its other end, a long one over more time; which
+ * line comes when is up to the {@link SketchOrder}, and can be worked out again without finding the lines. Finding
+ * them takes far longer than a frame has, so {@link SketchBook} does it on a thread of its own. Once made it never
+ * changes. Holds no RuneLite types.
  */
 final class SketchLines
 {
@@ -56,16 +59,65 @@ final class SketchLines
 	private static final double LOOSE = 0.08;
 
 	private static final int SHORTEST_LINE = 3;
+
+	/** A line this long, in pixels at scale 1, is a border: those come first and take little of the time. */
+	private static final double BORDER = 87.5;
+	private static final double LONGEST_BORDER = 0.36;
+	private static final double BORDERS_BY = 0.3;
+	private static final double DETAILS_FROM = 0.42;
+	private static final double DETAIL_TIME = 0.6;
+
+	/** How high a row of writing is, in pixels at scale 1. */
+	private static final double ROW = 37.5;
+	private static final double WRITING_LOOSE = 0.01;
+
+	/** Where the pens of {@link SketchOrder#PENS} start, across and down, and how far each reaches. */
+	private static final double[][] PENS = {{0.12, 0.15}, {0.85, 0.1}, {0.5, 0.5}, {0.1, 0.9}, {0.88, 0.85}};
+	private static final double PEN_REACH = 0.3;
+	private static final double LONGEST_FOR_PENS = 0.4;
+
+	private static final int LOOSE_SEED = 3;
 	private static final int[] STEP_X = {1, 1, 0, -1, -1, -1, 0, 1};
 	private static final int[] STEP_Y = {0, 1, 1, 1, 0, -1, -1, -1};
 
+	/** When each pixel is inked with the lines drawn outward. */
 	final byte[] when;
 	final byte[] ink;
+	private final SketchSpread spread;
+	private final double scale;
 
-	private SketchLines(byte[] when, byte[] ink)
+	/** The lines, each as its first pixel, its last and how many it has. */
+	private final int[][] paths;
+
+	/** The inked pixels, the line each belongs to (-1 for none) and how far along it is, out of 255. */
+	private final int[] inked;
+	private final int[] owner;
+	private final byte[] along;
+
+	private SketchLines(Tracer tracer)
 	{
-		this.when = when;
-		this.ink = ink;
+		when = tracer.when;
+		ink = tracer.ink;
+		spread = tracer.spread;
+		scale = tracer.scale;
+		paths = tracer.paths.toArray(new int[0][]);
+		int count = 0;
+		for (byte each : ink)
+			count += each == 0 ? 0 : 1;
+
+		inked = new int[count];
+		owner = new int[count];
+		along = new byte[count];
+		int n = 0;
+		for (int i = 0; i < ink.length; i++)
+		{
+			if (ink[i] == 0)
+				continue;
+
+			inked[n] = i;
+			owner[n] = tracer.owner[i];
+			along[n++] = tracer.along[i];
+		}
 	}
 
 	/**
@@ -86,7 +138,89 @@ final class SketchLines
 		tracer.thin();
 		tracer.draw();
 		tracer.fillMarks();
-		return new SketchLines(tracer.when, tracer.ink);
+		return new SketchLines(tracer);
+	}
+
+	/**
+	 * Works out when each pixel is inked, for lines drawn in some order.
+	 *
+	 * @param order the order
+	 * @param seed picks which lines are a little early or late
+	 * @return each pixel's moment, from 0 to {@link #LAST}; it must not be changed
+	 */
+	byte[] when(SketchOrder order, int seed)
+	{
+		if (order == SketchOrder.OUTWARD)
+			return when;
+
+		double[][] plan = new double[paths.length][];
+		for (int i = 0; i < plan.length; i++)
+			plan[i] = plan(order, seed, paths[i]);
+
+		byte[] out = new byte[when.length];
+		Arrays.fill(out, (byte) LAST);
+		for (int n = 0; n < inked.length; n++)
+		{
+			double[] own = owner[n] < 0 ? null : plan[owner[n]];
+			double at = own == null ? 0.15 + 0.85 * place(order, inked[n])
+				: own[0] + own[1] * ((along[n] & 0xFF) / 255.0);
+			out[inked[n]] = (byte) Math.round(LAST * Math.max(0.0, Math.min(1.0, at)));
+		}
+
+		return out;
+	}
+
+	/** Gives when a line's first pixel is drawn and how long the rest takes, below 0 when it is drawn backwards. */
+	private double[] plan(SketchOrder order, int seed, int[] path)
+	{
+		int w = spread.width;
+		double first = place(order, path[0]);
+		double last = place(order, path[1]);
+		double sooner = Math.min(first, last);
+		double takes = Math.min(LONGEST_LINE, LINE_TIME + path[2] / (LINE_PIXELS * scale));
+		double early = SketchSpread.chance(path[0] % w, path[0] / w, seed * 10 + LOOSE_SEED);
+		double loose = order == SketchOrder.WRITING ? WRITING_LOOSE : LOOSE;
+		double from;
+		if (order == SketchOrder.BORDERS && path[2] >= BORDER * scale)
+		{
+			takes = Math.min(LONGEST_BORDER, takes);
+			from = (sooner * (1 - loose) + loose * early) * BORDERS_BY;
+		}
+		else if (order == SketchOrder.BORDERS)
+		{
+			takes *= DETAIL_TIME;
+			from = DETAILS_FROM + (1 - DETAILS_FROM - takes) * (sooner * (1 - loose) + loose * early);
+		}
+		else
+		{
+			if (order == SketchOrder.PENS)
+				takes = Math.min(LONGEST_FOR_PENS, takes);
+
+			from = (1 - takes) * (sooner * (1 - loose) + loose * early);
+		}
+
+		return last < first ? new double[] {from + takes, -takes} : new double[] {from, takes};
+	}
+
+	/** Gives how late a place comes in an order, from 0 to 1. */
+	private double place(SketchOrder order, int i)
+	{
+		double x = i % spread.width;
+		double y = i / spread.width;
+		switch (order)
+		{
+			case WRITING:
+				double row = ROW * scale;
+				return (Math.floor(y / row) + x / spread.width) / Math.ceil(spread.height / row);
+			case PENS:
+				double nearest = Double.MAX_VALUE;
+				for (double[] pen : PENS)
+					nearest = Math.min(nearest, Math.hypot(x - pen[0] * spread.width, y - pen[1] * spread.height));
+
+				return Math.min(1.0, nearest / (PEN_REACH * Math.hypot(spread.width, spread.height)));
+			default:
+				return spread.turn(i) / (double) SketchSpread.LAST;
+		}
 	}
 
 	/**
@@ -115,6 +249,9 @@ final class SketchLines
 		private final boolean[] line;
 		private final byte[] when;
 		private final byte[] ink;
+		private final int[] owner;
+		private final byte[] along;
+		private final List<int[]> paths = new ArrayList<>();
 
 		private Tracer(int[] argb, SketchSpread spread, double scale, boolean paper)
 		{
@@ -136,7 +273,10 @@ final class SketchLines
 			line = new boolean[argb.length];
 			when = new byte[argb.length];
 			ink = new byte[argb.length];
+			owner = new int[argb.length];
+			along = new byte[argb.length];
 			Arrays.fill(when, (byte) LAST);
+			Arrays.fill(owner, -1);
 		}
 
 		private boolean seen(int i)
@@ -437,35 +577,46 @@ final class SketchLines
 			double last = spread.turn(path[count - 1]) / (double) SketchSpread.LAST;
 			double takes = Math.min(LONGEST_LINE, LINE_TIME + count / (LINE_PIXELS * scale));
 			double from = Math.min(first, last) * (1 - takes) * (1 - LOOSE)
-				+ LOOSE * SketchSpread.chance(path[0] % w, path[0] / w, 3);
+				+ LOOSE * SketchSpread.chance(path[0] % w, path[0] / w, LOOSE_SEED);
+			paths.add(new int[] {path[0], path[count - 1], count});
 			for (int n = 0; n < count; n++)
 			{
-				int i = path[last < first ? count - 1 - n : n];
+				int at = last < first ? count - 1 - n : n;
+				int i = path[at];
 				int moment = (int) Math.round(LAST * Math.min(1.0, from + takes * n / count));
+				byte part = (byte) (255 * at / count);
 				if (mark[i])
-					when[i] = (byte) moment;
+					ink(i, moment, part);
 				else if (count >= SHORTEST_LINE)
-					dab(i, moment);
+					dab(i, moment, part);
 			}
 		}
 
 		/** Inks an edge line: solid in its middle and soft at its sides. */
-		private void dab(int i, int moment)
+		private void dab(int i, int moment, byte part)
 		{
-			put(i, moment, 255);
-			put(i + 1, moment, 107);
-			put(i + w, moment, 107);
-			put(i - 1, moment, 56);
-			put(i - w, moment, 56);
+			put(i, moment, part, 255);
+			put(i + 1, moment, part, 107);
+			put(i + w, moment, part, 107);
+			put(i - 1, moment, part, 56);
+			put(i - w, moment, part, 56);
 		}
 
-		private void put(int i, int moment, int strength)
+		/** Says when a pixel is inked and where on the line found last it is. */
+		private void ink(int i, int moment, byte part)
+		{
+			when[i] = (byte) moment;
+			owner[i] = paths.size() - 1;
+			along[i] = part;
+		}
+
+		private void put(int i, int moment, byte part, int strength)
 		{
 			if (mark[i] || strength <= (ink[i] & 0xFF))
 				return;
 
 			ink[i] = (byte) strength;
-			when[i] = (byte) moment;
+			ink(i, moment, part);
 		}
 
 		/** Has the pen ink a thin mark over its full width: each pixel with the nearest of the line through it. */
@@ -477,32 +628,50 @@ final class SketchLines
 				{
 					int i = y * w + x;
 					if (mark[i] && !line[i])
-						when[i] = (byte) nearestMoment(i);
+						inkWith(i, soonestNear(i));
 				}
 			}
 		}
 
-		private int nearestMoment(int i)
+		/** Inks a pixel together with one of a line, or by its place when there is none. */
+		private void inkWith(int i, int leader)
+		{
+			if (leader < 0)
+			{
+				when[i] = (byte) (LAST * (0.15 + 0.85 * spread.turn(i) / SketchSpread.LAST));
+				return;
+			}
+
+			when[i] = when[leader];
+			owner[i] = owner[leader];
+			along[i] = along[leader];
+		}
+
+		/** Gives the pixel that is drawn first of those nearest on a line, or -1 when none is near. */
+		private int soonestNear(int i)
 		{
 			for (int far = 1; far <= MARGIN; far++)
 			{
-				int soonest = LAST + 1;
+				int soonest = -1;
 				for (int d = -far; d <= reach; d++)
 				{
-					soonest = Math.min(soonest, Math.min(moment(i - far * w + d), moment(i + far * w + d)));
-					soonest = Math.min(soonest, Math.min(moment(i + d * w - far), moment(i + d * w + far)));
+					soonest = sooner(sooner(soonest, i - far * w + d), i + far * w + d);
+					soonest = sooner(sooner(soonest, i + d * w - far), i + d * w + far);
 				}
 
-				if (soonest <= LAST)
+				if (soonest >= 0)
 					return soonest;
 			}
 
-			return (int) (LAST * (0.15 + 0.85 * spread.turn(i) / SketchSpread.LAST));
+			return -1;
 		}
 
-		private int moment(int i)
+		private int sooner(int best, int i)
 		{
-			return mark[i] && line[i] ? when[i] & 0xFF : LAST + 1;
+			if (i >= mark.length || !mark[i] || !line[i])
+				return best;
+
+			return best < 0 || (when[i] & 0xFF) < (when[best] & 0xFF) ? i : best;
 		}
 	}
 }

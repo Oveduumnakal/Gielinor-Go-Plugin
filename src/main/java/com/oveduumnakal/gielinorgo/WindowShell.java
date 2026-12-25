@@ -680,6 +680,18 @@ final class WindowShell
 		return shellReveal.pattern();
 	}
 
+	/** @return how the window is drawn in Sketch since it opened */
+	SketchMix windowMix()
+	{
+		return shellReveal.mix();
+	}
+
+	/** @return how the page of the last tab switch is drawn in Sketch */
+	SketchMix pageMix()
+	{
+		return pageReveal.mix();
+	}
+
 	/** @return the pattern of the last tab switch, for the page that came and the one that made way */
 	ShardPattern pagePattern()
 	{

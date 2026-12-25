@@ -274,12 +274,28 @@ public class SketchRevealTest
 	}
 
 	@Test
+	public void marksAtTheVeryBottomCanBeTracedInABigWindow()
+	{
+		Random random = new Random(803);
+		for (double scale : new double[] {1.0, 1.5, 2.0, 3.0})
+		{
+			int[] picture = new int[60 * 60];
+			for (int i = 0; i < picture.length; i++)
+				picture[i] = random.nextInt(4) == 0 ? 0xFF000000 : 0xFFFFFFFF;
+
+			SketchLines lines = SketchLines.trace(picture, new SketchSpread(60, 60, 0, 60), scale, true);
+			assertEquals(picture.length, lines.ink.length);
+		}
+	}
+
+	@Test
 	public void aRehearsedWindowHasItsLinesTheFirstTimeItOpens()
 	{
 		SketchBook.share(new SketchBook(jobs::add));
 		PartyRig rig = new PartyRig();
 		rig.animation = WindowAnimation.SKETCH;
 		rig.motion = MotionMode.FULL;
+		rig.shell.patterns().only(new SketchMix(SketchOrder.PENS, SketchFill.SPREAD, 1));
 		rig.publish(PartyRig.state(PartyRig.team(6)), false);
 		rig.shell.rehearse(rig.width, rig.height, rig.now);
 		assertEquals("one job for the whole window", 1, jobs.size());
