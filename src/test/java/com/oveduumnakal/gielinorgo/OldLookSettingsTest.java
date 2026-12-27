@@ -53,18 +53,16 @@ public class OldLookSettingsTest
 	}
 
 	@Test
-	public void theShardLookBecomesAnAnimationWhicheverWayItWasSet()
+	public void theSettingsOfTheAnimationAreRemovedAndTheThemeStays()
 	{
-		for (String shard : new String[] {"true", "false"})
+		for (String gone : new String[] {OldLookSettings.SHARD_LOOK, OldLookSettings.ANIMATION})
 		{
 			ConfigManager settings = saved(null, null);
-			when(settings.getConfiguration(GROUP, OldLookSettings.SHARD_LOOK)).thenReturn(shard);
+			when(settings.getConfiguration(GROUP, gone)).thenReturn("SKETCH");
 
 			OldLookSettings.carryOver(settings);
 
-			WindowAnimation kept = "true".equals(shard) ? WindowAnimation.SHARD : WindowAnimation.SMOOTH;
-			verify(settings).setConfiguration(GROUP, GielinorGoConfig.ANIMATION, kept);
-			verify(settings).unsetConfiguration(GROUP, OldLookSettings.SHARD_LOOK);
+			verify(settings).unsetConfiguration(GROUP, gone);
 			verify(settings, never()).setConfiguration(anyString(), anyString(), any(WindowLook.class));
 		}
 	}
@@ -77,7 +75,6 @@ public class OldLookSettingsTest
 		OldLookSettings.carryOver(settings);
 
 		verify(settings, never()).setConfiguration(anyString(), anyString(), any(WindowLook.class));
-		verify(settings, never()).setConfiguration(anyString(), anyString(), any(WindowAnimation.class));
 		verify(settings, never()).unsetConfiguration(anyString(), anyString());
 	}
 }

@@ -11,19 +11,27 @@ package com.oveduumnakal.gielinorgo;
 public enum WindowLook
 {
 	/** RuneLite's own grey and orange, painted as solid fills with slanted sides. */
-	RUNELITE_DARK("RuneLite dark"),
+	RUNELITE_DARK("RuneLite dark", WindowAnimation.SMOOTH),
 
 	/** The same greys as frosted glass with steel blue edges and silver accents. What a new player starts with. */
-	GLASS_SILVER("Glass silver"),
+	GLASS_SILVER("Glass silver", WindowAnimation.SHARD),
 
 	/** Bright parchment with ink edges, a leather header and a wax-red lead row. */
-	FIELD_JOURNAL("Field journal");
+	FIELD_JOURNAL("Field journal", WindowAnimation.SKETCH);
 
 	private final String label;
+	private final WindowAnimation animation;
 
-	WindowLook(String label)
+	WindowLook(String label, WindowAnimation animation)
 	{
 		this.label = label;
+		this.animation = animation;
+	}
+
+	/** @return how the window, its parts and the creatures come and go in this theme; each theme has its own (#812) */
+	WindowAnimation animation()
+	{
+		return animation;
 	}
 
 	/**

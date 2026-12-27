@@ -13,12 +13,13 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
- * What the intro asks the player to pick: the battle type, the window's look, how it opens and the first creature. It
+ * What the intro asks the player to pick: the battle type, the window's look and the first creature. It
  * says where each button and card sits and paints them. Holds no RuneLite types.
  */
 final class IntroChoices
@@ -32,18 +33,16 @@ final class IntroChoices
 	/** The themes offered, in the order shown. */
 	static final List<WindowLook> THEMES = Collections.unmodifiableList(Arrays.asList(WindowLook.values()));
 
-	/** The animations offered, in the order shown. */
-	static final List<WindowAnimation> ANIMATIONS = Collections.unmodifiableList(
-		Arrays.asList(WindowAnimation.values()));
-
 	private static final List<String> BATTLE_TIPS = Arrays.asList("A battle is one click and plays itself",
 		"You choose each turn: Attack, Switch, Catch or Run");
 	private static final List<String> LOOK_LABELS = Collections.unmodifiableList(
-		Stream.concat(THEMES.stream(), ANIMATIONS.stream())
+		THEMES.stream()
 			.map(Object::toString)
 			.collect(Collectors.toList()));
-	private static final List<String> ANIMATION_TIPS = Arrays.asList("It fades in and out",
-		"It builds up from small tiles, in a new pattern each time", "It is drawn line by line, then coloured");
+	private static final Map<WindowAnimation, String> MOVEMENT = new EnumMap<>(Map.of(
+		WindowAnimation.SMOOTH, "It fades in and out",
+		WindowAnimation.SHARD, "It builds up from small tiles, in a new pattern each time",
+		WindowAnimation.SKETCH, "It is drawn line by line, then coloured"));
 	private static final double BUTTON_WIDTH_UNITS = 150;
 	private static final double BUTTON_HEIGHT_UNITS = 28;
 	private static final String PICK = "Pick a card, then press Confirm.";
@@ -52,7 +51,7 @@ final class IntroChoices
 	{
 	}
 
-	/** @return the names on the look buttons: the themes, then the animations */
+	/** @return the names on the theme buttons */
 	static List<String> lookLabels()
 	{
 		return LOOK_LABELS;
@@ -68,51 +67,26 @@ final class IntroChoices
 		if (kind == IntroScript.Kind.BATTLE_TYPE)
 			return BATTLE_TIPS.get(option);
 
-		int animation = option - THEMES.size();
-		return animation < 0 ? "Look at the window in " + LOOK_LABELS.get(option) : ANIMATION_TIPS.get(animation);
-	}
-
-	/**
-	 * @param highlight the id of the hit the pointer or the keys are on, or null
-	 * @param picked the animation picked
-	 * @return the animation the example shows: the one under the pointer, or the one picked
-	 */
-	static WindowAnimation lit(String highlight, WindowAnimation picked)
-	{
-		for (int i = 0; i < ANIMATIONS.size(); i++)
-		{
-			if (IntroPage.optionId(THEMES.size() + i)
-				.equals(highlight))
-				return ANIMATIONS.get(i);
-		}
-
-		return picked;
+		return "Look at the window in " + LOOK_LABELS.get(option);
 	}
 
 	/**
 	 * @param st the style
 	 * @param stage the room above the dialog box
-	 * @return one box per look button, in a column at the left: the themes under their heading, then the animations
-	 *     under theirs
+	 * @return one box per theme button, in a column at the left under their heading
 	 */
 	static List<Rectangle> looks(WindowStyle st, Rectangle stage)
 	{
 		int count = LOOK_LABELS.size();
 		int gap = Math.max(2, st.metrics().pad / 3);
 		int head = smallLine(st);
-		int between = st.metrics().pad;
-		int rest = 2 * head + (count - 1) * gap + between + 2 * gap;
+		int rest = head + (count - 1) * gap + 2 * gap;
 		int height = Math.max(1, Math.min(st.px(BUTTON_HEIGHT_UNITS), (stage.height - rest) / count));
 		int width = Math.min(stage.width / 2, Math.max(st.px(BUTTON_WIDTH_UNITS), lookWidth(st)));
-		int y = stage.y + gap + Math.max(0, (stage.height - rest - count * height) / 2);
+		int y = stage.y + gap + head + Math.max(0, (stage.height - rest - count * height) / 2);
 		List<Rectangle> boxes = new ArrayList<>();
 		for (int i = 0; i < count; i++)
 		{
-			if (i == 0)
-				y += head;
-			else if (i == THEMES.size())
-				y += head + between;
-
 			boxes.add(new Rectangle(stage.x + st.metrics().pad, y, width, height));
 			y += height + gap;
 		}
@@ -179,7 +153,8 @@ final class IntroChoices
 	}
 
 	/**
-	 * Paints the theme and animation buttons, the picked ones standing out, and the example beside them.
+	 * Paints the theme buttons, the picked one standing out, and the example beside them, which opens and
+	 * closes the way that theme does.
 	 *
 	 * @param g the graphics
 	 * @param ctx what the frame needs
@@ -195,27 +170,27 @@ final class IntroChoices
 		Font small = st.font(WindowFonts.Face.SMALL, SMALL_UNITS);
 		int line = smallLine(st);
 		List<Rectangle> boxes = looks(st, stage);
-		int animation = THEMES.size() + ANIMATIONS.indexOf(flow.animation());
 		for (int i = 0; i < boxes.size(); i++)
 		{
 			Rectangle at = boxes.get(i);
-			if (i == 0 || i == THEMES.size())
-				text.draw(g, i == 0 ? "Theme" : "Animation", new Rectangle(at.x, at.y - line, at.width, line), small,
+			if (i == 0)
+				text.draw(g, "Theme", new Rectangle(at.x, at.y - line, at.width, line), small,
 					ThemeColor.SUBTEXT, PageText.Align.LEFT);
 
 			String id = IntroPage.optionId(i);
 			Rectangle2D box = rect(at);
-			boolean picked = i == animation || i == THEMES.indexOf(flow.theme());
+			boolean picked = THEMES.get(i) == flow.theme();
 			st.button(g, box, LOOK_LABELS.get(i), picked, false, ctx.buttonHover(id), ctx.buttonPress(id));
 			if (ctx.focused && id.equals(ctx.highlight))
 				st.focusRing(g, st.outline(WindowStyle.Kind.BUTTON, box));
 		}
 
-		WindowAnimation shown = lit(ctx.highlight, flow.animation());
+		WindowAnimation shown = flow.theme()
+			.animation();
 		Rectangle room = lookRoom(st, stage);
 		int words = line + st.metrics().pad / 2;
 		demo.paint(g, ctx, new Rectangle(room.x, room.y, room.width, Math.max(0, room.height - words)), shown);
-		text.draw(g, ANIMATION_TIPS.get(ANIMATIONS.indexOf(shown)),
+		text.draw(g, MOVEMENT.get(shown),
 			new Rectangle(room.x, room.y + room.height - words, room.width, line), small, ThemeColor.SUBTEXT,
 			PageText.Align.CENTER);
 	}

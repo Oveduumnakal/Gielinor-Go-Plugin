@@ -88,19 +88,19 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Tessellation build-up**
 
-  With the Tessellation animation (see Looks), a wild creature builds itself up from the ground when it appears: its
+  In Glass silver (see Looks), a wild creature builds itself up from the ground when it appears: its
   triangles grow outward from where it stands, each one glowing in its own colour as it forms and settling as the growth
   moves on. Loose parts such as wings or a tail start from the point nearest what has already grown. The triangles come
   in as shards of mixed sizes, big plates and small chips, each a little early or late, so the growing edge is ragged.
   Your lead follower builds up the same way when it comes out, changes or evolves, and so do the window's pictures of a
   creature you just caught, hatched or evolved, and any picture the window draws for the first time. It takes 1.5
-  seconds for a one-tile creature and about 1.1 seconds more for each extra tile, up to 6 seconds. In the fading looks
+  seconds for a one-tile creature and about 1.1 seconds more for each extra tile, up to 6 seconds. In RuneLite dark
   creatures simply appear; with **Window animations** set to Off the window's pictures skip it.
 
   The catch plays in shards too. Instead of shrinking into the jar, the creature breaks into shards that stream into
   its mouth, the nearest first, each glowing in its own colour. One that breaks free rebuilds itself outward from the
   shattered jar, and one that runs away rebuilds the same way, then comes apart from the head down as it runs instead
-  of fading. The timing is the same as in the fading looks, which keep the shrink, pop and fade. A jar thrown at a
+  of fading. The timing is the same as in RuneLite dark, which keeps the shrink, pop and fade. A jar thrown at a
   creature that is still building hurries the rest of its build into 0.4 seconds, so it is whole before
   the jar lands.
 
@@ -841,13 +841,13 @@ Every feature and every number, in detail. For the short version, see the [READM
 - **First-run intro**
 
   The first time you open the window, a short intro plays instead of the Party page. It starts with how things look: you
-  pick a theme and an animation, and a small window beside the buttons keeps opening and closing the way you picked. From
-  **Confirm** on the whole intro uses them. The Wise Old Man then introduces the game, a Man in a jar demonstrates
+  pick a theme, and a small window beside the buttons keeps opening and closing the way that theme does. From
+  **Confirm** on the whole intro uses it. The Wise Old Man then introduces the game, a Man in a jar demonstrates
   catching, and the style chart shows what each style beats. You pick **Automatic** or **Turn based** battles and your
   first creature (an Imp, Gnome Archer, Wizard, Bat or Frog), and meet Bryn, your rival, who takes the style that beats
   yours. Your choices save only when you press **Confirm**, and **Skip** or the X at the top right leaves at any time.
   **Replay intro** in the More menu plays the explanation again from its first line, with the choices you have now
-  picked. You can change the battle type, theme and animation later in the settings.
+  picked. You can change the battle type and the theme later in the settings.
 
 - **Opening it**
 
@@ -943,9 +943,10 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   **Theme** picks one of three, in the settings or in the intro: RuneLite dark is solid grey and orange, Glass silver
   is tinted glass the game shows through, and Field journal is bright parchment, drawn and written by hand, with a
-  leather header and a red lead row. **Animation** picks how windows open and close, in any theme: Smooth fades them, Tessellation builds
-  them up from small tiles and Sketch draws them line by line. A new player starts with Glass silver and Tessellation. A
-  look you chose before stays as it was, except that Bronze glass is gone and becomes Field journal.
+  leather header and a red lead row. Each theme also has its own animation: RuneLite dark is Smooth and fades windows in
+  and out, Glass silver is Tessellation and builds them up from small tiles, and Field journal is Sketch and draws them
+  line by line. A new player starts with Glass silver. A theme you chose before stays as it was, except that Bronze glass
+  is gone and becomes Field journal. The Animation setting is gone: the theme decides.
 
   In RuneLite dark every part of a page is slanted. In Glass silver panels, cards, menus, dialogs and creature pictures
   are straight, and tabs, buttons, chips, bars and rows are slanted. In Field journal everything is drawn upright.
@@ -957,7 +958,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   the creature and its home biome are drawn in coloured pencil. That takes a few seconds the first time, and longer in a
   large window; until then you see the usual picture. The biome holds still in this theme, and the creature still moves.
 
-  In Sketch a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
+  In Field journal a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
   the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,
   the Info card, notices and pinned boxes do the same in less. A part you see for the first time may start its lines a
   moment late.
@@ -970,11 +971,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   Creatures are drawn too: a creature appears as a paper figure, its lines are drawn from the feet up, then its colours
   wash in. On a catch its colours drain and its lines are pulled into the jar like threads. One that breaks free is
   drawn again by the lines flying back out, and one that runs off loses its colours and is rubbed out from the head
-  down. Each takes as long as it does in Tessellation. To a bubble a pen line runs from the creature and circles round
-  into its ring, then its picture is drawn and coloured. The lines are ink in Field journal and chalk in the dark
-  themes.
+  down. Each takes as long as it does in Glass silver. To a bubble a pen line runs from the creature and circles round
+  into its ring, then its picture is drawn and coloured. The lines are ink.
 
-  In Tessellation creatures build themselves up as they appear (see Tessellation build-up), and the window, its pages,
+  In Glass silver creatures build themselves up as they appear (see Tessellation build-up), and the window, its pages,
   menus, dialogs, the Info card, the catch notice and the pinned boxes build themselves up from small tiles, each a
   little early or late and glowing in its own colour as it forms, like the creatures do. The tiles come in five
   patterns: triangles of mixed sizes, tilted squares with triangles, five-sided tiles, plain squares, and diamonds that
@@ -989,7 +989,7 @@ Every feature and every number, in detail. For the short version, see the [READM
   from where it is. The window folds back into the jar button when it closes, and the notice folds away the same way.
   Bigger parts use bigger tiles and take longer: the window takes about two thirds of a second, a small menu about 0.3
   seconds, and closing is quicker than opening. A notice takes 0.3 to 0.5 seconds, by its width. The window's build-up
-  needs **Window animations** on Full; on Reduced or Off everything fades or is instant, as in the other looks, and
+  needs **Window animations** on Full; on Reduced or Off everything fades or is instant, as in RuneLite dark, and
   closing for combat is always a quick fade.
 
   On a Steam Deck in KDE desktop mode, Alt+drag moves the whole RuneLite window instead. To change that, either set

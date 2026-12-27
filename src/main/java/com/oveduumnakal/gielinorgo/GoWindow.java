@@ -92,12 +92,6 @@ final class GoWindow extends Overlay
 			}
 
 			@Override
-			public WindowAnimation animation()
-			{
-				return config.animation();
-			}
-
-			@Override
 			public MotionMode motion()
 			{
 				return config.windowAnimations();

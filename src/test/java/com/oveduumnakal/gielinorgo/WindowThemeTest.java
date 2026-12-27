@@ -101,13 +101,20 @@ public class WindowThemeTest
 	}
 
 	@Test
-	public void aNewPlayerStartsWithGlassSilverAndShard()
+	public void aNewPlayerStartsWithGlassSilver()
 	{
 		GielinorGoConfig defaults = new GielinorGoConfig()
 		{
 		};
 		assertEquals(WindowTheme.RUNELITE_GLASS, WindowTheme.of(defaults.theme()));
-		assertEquals(WindowAnimation.SHARD, defaults.animation());
+	}
+
+	@Test
+	public void eachThemeHasItsOwnAnimation()
+	{
+		assertEquals(WindowAnimation.SMOOTH, WindowTheme.RUNELITE_DARK.animation());
+		assertEquals(WindowAnimation.SHARD, WindowTheme.RUNELITE_GLASS.animation());
+		assertEquals(WindowAnimation.SKETCH, WindowTheme.FIELD_JOURNAL.animation());
 	}
 
 	@Test

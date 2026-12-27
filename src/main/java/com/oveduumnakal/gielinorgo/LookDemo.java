@@ -18,9 +18,9 @@ import java.util.Arrays;
 import java.util.function.BiConsumer;
 
 /**
- * The example beside the theme and animation buttons of the intro: a small window that opens, rests and closes over
- * and over in the look picked, with the code and the timing of the real window. It starts over when another animation
- * is shown. When things may not move it just stands there. Holds no RuneLite types.
+ * The example beside the theme buttons of the intro: a small window that opens, rests and closes over
+ * and over in the look picked, with the code and the timing of the real window. It starts over when another theme
+ * is picked. When things may not move it just stands there. Holds no RuneLite types.
  */
 final class LookDemo
 {

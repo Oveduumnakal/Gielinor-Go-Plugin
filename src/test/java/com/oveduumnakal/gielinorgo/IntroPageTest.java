@@ -57,7 +57,7 @@ public class IntroPageTest
 		public IntroFlow start(boolean replay, long nowMs)
 		{
 			started++;
-			return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, WindowAnimation.SHARD, nowMs);
+			return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, nowMs);
 		}
 
 		@Override
@@ -83,12 +83,6 @@ public class IntroPageTest
 		public void writeLook(WindowLook look)
 		{
 			written.add("look " + look);
-		}
-
-		@Override
-		public void writeAnimation(WindowAnimation animation)
-		{
-			written.add("animation " + animation);
 		}
 
 		@Override
@@ -234,12 +228,9 @@ public class IntroPageTest
 		rig.click(IntroPage.optionId(2));
 		assertEquals(WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
 			.preview());
-		rig.click(IntroPage.optionId(5));
-		assertEquals("picking an animation keeps the theme", WindowTheme.FIELD_JOURNAL, rig.shell.introPage()
-			.preview());
 		assertEquals(Collections.emptyList(), written);
 		rig.click(IntroPage.ID_CONFIRM);
-		List<String> look = Arrays.asList("look " + WindowLook.FIELD_JOURNAL, "animation " + WindowAnimation.SKETCH);
+		List<String> look = Collections.singletonList("look " + WindowLook.FIELD_JOURNAL);
 		assertEquals(look, written);
 		assertNull(rig.shell.introPage()
 			.preview());
@@ -248,7 +239,7 @@ public class IntroPageTest
 		rig.click(IntroPage.optionId(1));
 		assertEquals(look, written);
 		rig.click(IntroPage.ID_CONFIRM);
-		assertEquals("turnBased true", written.get(2));
+		assertEquals("turnBased true", written.get(1));
 	}
 
 	private int[] stage()
@@ -260,7 +251,7 @@ public class IntroPageTest
 	}
 
 	@Test
-	public void afterTheLookIsConfirmedEachNewSceneComesInTheAnimationPicked()
+	public void afterTheLookIsConfirmedEachNewSceneComesInTheThemesAnimation()
 	{
 		for (WindowAnimation how : new WindowAnimation[] {WindowAnimation.SHARD, WindowAnimation.SKETCH})
 		{
@@ -324,7 +315,7 @@ public class IntroPageTest
 	}
 
 	@Test
-	public void theCreatureGoesInTheAnimationPickedBeforeTheWindowCloses()
+	public void theCreatureGoesInTheThemesAnimationBeforeTheWindowCloses()
 	{
 		rig.animation = WindowAnimation.SKETCH;
 		sendOff();

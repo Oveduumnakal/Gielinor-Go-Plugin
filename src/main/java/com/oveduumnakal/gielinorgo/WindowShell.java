@@ -174,10 +174,10 @@ final class WindowShell
 		/** @return the style to paint in */
 		WindowTheme theme();
 
-		/** @return how the window and its parts come and go */
+		/** @return how the window and its parts come and go: as the theme says */
 		default WindowAnimation animation()
 		{
-			return WindowAnimation.SMOOTH;
+			return theme().animation();
 		}
 
 		/** @return how much the window moves */
@@ -1265,7 +1265,8 @@ final class WindowShell
 
 		layout = introShown ? WindowLayout.bare(width, height) : WindowLayout.of(width, height);
 		WindowTheme preview = introShown ? intro.preview() : null;
-		style = WindowStyle.of(preview != null ? preview : host.theme(), host.animation(), layout.scale)
+		style = WindowStyle.of(preview != null ? preview : host.theme(),
+			preview != null ? preview.animation() : host.animation(), layout.scale)
 			.drawnBy(shellReveal.hand());
 		WindowSnapshot shown = snapshot;
 		if (tab.gated() && !shown.storageEnabled())

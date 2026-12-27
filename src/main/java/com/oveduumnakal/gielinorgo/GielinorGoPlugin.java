@@ -1214,7 +1214,7 @@ public class GielinorGoPlugin extends Plugin
 		bubblesFailed = false;
 		bubbles = new WildBubbles();
 		bubbleOverlay = new WildBubbleOverlay(client, bodies, bubbles, new BubblePainter(() -> combatSprite,
-			WashSource.NONE), this::windowStyle, config::animation, config::windowAnimations,
+			WashSource.NONE), this::windowStyle, this::windowAnimation, config::windowAnimations,
 			config::windowFraction, () -> loaded && bubblesOn(),
 			System::currentTimeMillis, this::bubblesBroke);
 		bubbleInput = new BubbleInput(bubbleOverlay::hits, dragKey, bubbleSink());
@@ -3644,10 +3644,16 @@ public class GielinorGoPlugin extends Plugin
 		return WindowTheme.of(config.theme());
 	}
 
-	/** @return how creatures come and go: the window's animation, drawn in the theme's colours */
+	/** @return how the window and its overlays come and go in that style */
+	private WindowAnimation windowAnimation()
+	{
+		return windowStyle().animation();
+	}
+
+	/** @return how creatures come and go: as the window does, in the theme's colours */
 	private CreatureLook creatureLook()
 	{
-		return CreatureLook.of(windowStyle(), config.animation());
+		return CreatureLook.of(windowStyle(), windowAnimation());
 	}
 
 	private void eachCreature(Consumer<CreatureBody> action)
@@ -3658,16 +3664,16 @@ public class GielinorGoPlugin extends Plugin
 		action.accept(follower.body());
 	}
 
-	/** @return whether creatures build themselves up from shards, as the window does in the Tessellation animation */
+	/** @return whether creatures build themselves up from shards, as the window does in Glass silver */
 	private boolean shards()
 	{
-		return config.animation() == WindowAnimation.SHARD;
+		return windowAnimation() == WindowAnimation.SHARD;
 	}
 
 	/** Creates the painted window, its toggle, its notice and their input, and registers them. */
 	private void startWindow(AnimationTable animations)
 	{
-		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, config::animation,
+		windowNotice = new WindowNotice(config::windowAnimations, this::windowStyle, this::windowAnimation,
 			System::currentTimeMillis, client::getCanvasWidth, client::getCanvasHeight);
 		window = new GoWindow(config, configManager, overlayManager, System::currentTimeMillis,
 			client::getCanvasWidth, client::getCanvasHeight, this::showNotice);
@@ -3742,8 +3748,7 @@ public class GielinorGoPlugin extends Plugin
 					return null;
 
 				askForSpeakers(script, replay);
-				return new IntroFlow(script, replay, config.chooseBattleActions(), config.theme(),
-					config.animation(), nowMs);
+				return new IntroFlow(script, replay, config.chooseBattleActions(), config.theme(), nowMs);
 			}
 
 			@Override
@@ -3784,12 +3789,6 @@ public class GielinorGoPlugin extends Plugin
 			public void writeLook(WindowLook look)
 			{
 				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.THEME, look);
-			}
-
-			@Override
-			public void writeAnimation(WindowAnimation animation)
-			{
-				configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.ANIMATION, animation);
 			}
 
 			@Override
@@ -3878,7 +3877,7 @@ public class GielinorGoPlugin extends Plugin
 	{
 		TrackerOverlay box = new TrackerOverlay(kind, this::windowStyle, config::windowFraction,
 			client::getCanvasWidth, client::getCanvasHeight, config::showTracker, () -> loaded, clear);
-		box.builds(new PinnedBuild(config::windowAnimations, config::animation,
+		box.builds(new PinnedBuild(config::windowAnimations, this::windowAnimation,
 			System::currentTimeMillis));
 		return box;
 	}
@@ -3893,7 +3892,7 @@ public class GielinorGoPlugin extends Plugin
 			point -> bubbleOverlay != null && bubbleOverlay.hits().at(point.x, point.y) != null,
 			(from, onto) -> onGameThread(() -> swapTeam(from, onto)));
 		partyBoxOverlay.reorder(this::mayReorderParty, partyBoxInput);
-		partyBoxOverlay.builds(new PinnedBuild(config::windowAnimations, config::animation,
+		partyBoxOverlay.builds(new PinnedBuild(config::windowAnimations, this::windowAnimation,
 			System::currentTimeMillis));
 		partyBoxOverlay.scenery(biomeStills);
 		overlayManager.add(partyBoxOverlay);
