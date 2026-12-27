@@ -370,7 +370,7 @@ final class PencilBox
 		boolean grey)
 	{
 		Drawing before = drawings.get(key);
-		Drawing have = kept(key, CrystalCreature.pictures(side), side, side);
+		Drawing have = kept(key, CrystalCreature.pictures(side, shapes.get(0)), side, side);
 		if (before != null && before != have)
 		{
 			have.done = before.done;

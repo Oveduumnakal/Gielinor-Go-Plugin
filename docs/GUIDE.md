@@ -965,8 +965,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   In Glass silver the Summary shows the creature's home biome as a stained glass window. The lead follows the shapes in
   the scene and stays still, while what moves in the scene shows through the glass and slow sunlight drifts across it.
   Like the rest of the window, the glass lets a little of what is behind it through. The creature is cut crystal: each
-  face of it is a polished facet in its own colours, and as the light moves, facets flash one after another. A fainted
-  creature is clear crystal without its colours. The rating and traits over the picture stand on dark frosted glass. The
+  face of it is a polished facet in its own colours, and as the light moves, facets flash one after another. See-through
+  parts, such as a block of jelly round a creature, are clear crystal with the creature showing inside. A fainted
+  creature is crystal without its colours. The rating and traits over the picture stand on dark frosted glass. The
   crystal and the stained glass fade in within about a second after you open a Summary. With **Window animations** set
   to Reduced or Off both stand still.
 

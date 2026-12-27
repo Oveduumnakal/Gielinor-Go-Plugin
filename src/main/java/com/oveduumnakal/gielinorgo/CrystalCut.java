@@ -22,8 +22,11 @@ final class CrystalCut
 	/** The facet of a triangle that is left out. */
 	static final int NONE = -1;
 
-	/** Triangles less solid than this are left out, such as a glow round the creature. */
+	/** Triangles less solid than this are clear, such as jelly round the creature. */
 	private static final double LEAST_SOLID = 1 / 3.0;
+
+	/** Triangles fainter than this are left out: a glow that is hardly there, which as crystal would show its edges. */
+	private static final double LEAST_SEEN = 0.08;
 
 	/** How far apart in colour two faces may be and still become one facet, so that small eyes stay. */
 	private static final double ALIKE = 0.12;
@@ -52,6 +55,9 @@ final class CrystalCut
 
 	/** The colour of each facet in {@link Oklab}, three numbers each. */
 	final float[] lab;
+
+	/** How solid each facet is: 1, or less for clear crystal, which shows what is behind it. */
+	final float[] solid;
 
 	/** A number from 0 to 1 for each facet, which makes neighbours catch the light at different moments. */
 	final float[] own;
@@ -85,6 +91,7 @@ final class CrystalCut
 		int triangles = mesh.triangles();
 		int[] places = places(mesh);
 		boolean[] kept = kept(mesh, places, triangles);
+		boolean[] clear = clear(mesh, kept, places, at);
 		float[] colors = new float[triangles * 3];
 		double[][] facing = new double[triangles][];
 		double[] area = new double[triangles];
@@ -105,7 +112,7 @@ final class CrystalCut
 		{
 			int a = root(join, edge.first);
 			int b = root(join, edge.second);
-			if (a == b || edge.color > ALIKE || Math.min(sizes[a], sizes[b]) >= least)
+			if (a == b || clear[a] != clear[b] || edge.color > ALIKE || Math.min(sizes[a], sizes[b]) >= least)
 				continue;
 
 			join[b] = a;
@@ -128,14 +135,15 @@ final class CrystalCut
 		count = next;
 		lab = new float[count * 3];
 		own = new float[count];
-		mix(colors, area);
+		solid = new float[count];
+		mix(mesh, colors, area, clear);
 		Random random = new Random(SEED);
 		for (int k = 0; k < count; k++)
 			own[k] = random.nextFloat();
 	}
 
-	/** Gives each facet the mean colour of its triangles, each counting for its size. */
-	private void mix(float[] colors, double[] area)
+	/** Gives each facet the mean colour and solidness of its triangles, each counting for its size. */
+	private void mix(PortraitPainter.Mesh mesh, float[] colors, double[] area, boolean[] clear)
 	{
 		double[] sums = new double[count];
 		for (int t = 0; t < facet.length; t++)
@@ -145,32 +153,107 @@ final class CrystalCut
 
 			double weight = area[t] + 1e-6;
 			sums[facet[t]] += weight;
+			solid[facet[t]] += clear[t] ? (float) (mesh.opacity(t) * weight) : 0;
 			for (int c = 0; c < 3; c++)
 				lab[facet[t] * 3 + c] += (float) (colors[t * 3 + c] * weight);
 		}
 
 		for (int i = 0; i < lab.length; i++)
 			lab[i] /= (float) sums[i / 3];
+
+		for (int k = 0; k < count; k++)
+			solid[k] = solid[k] == 0 ? 1 : solid[k] / (float) sums[k];
 	}
 
-	/** Finds the triangles that are cut: all that are solid enough, without the shadow some models have under them. */
+	/** Tells whether a facet is clear crystal. */
+	boolean clear(int facet)
+	{
+		return solid[facet] < 1;
+	}
+
+	/**
+	 * Tells whether a model may have clear facets, without cutting it.
+	 *
+	 * @param mesh the model
+	 * @return whether any of its triangles is see-through enough
+	 */
+	static boolean mayBeClear(PortraitPainter.Mesh mesh)
+	{
+		for (int t = 0; t < mesh.triangles(); t++)
+		{
+			if (seen(mesh, t) && mesh.opacity(t) < LEAST_SOLID)
+				return true;
+		}
+
+		return false;
+	}
+
+	private static boolean seen(PortraitPainter.Mesh mesh, int triangle)
+	{
+		return PortraitPainter.shown(mesh, triangle) && mesh.opacity(triangle) >= LEAST_SEEN;
+	}
+
+	/**
+	 * Finds the triangles that become clear crystal: the see-through ones, and with them the less see-through ones of a
+	 * loose piece that is mostly so, as a block of jelly is not solid on one side. When that leaves nothing solid only
+	 * the first are clear, and a creature with nothing solid at all stays solid, or it would be lost before its scene.
+	 */
+	private static boolean[] clear(PortraitPainter.Mesh mesh, boolean[] kept, int[] places, double[][] at)
+	{
+		int[] pieces = pieces(mesh, places, kept);
+		double[] more = new double[pieces.length];
+		boolean[] single = new boolean[kept.length];
+		for (int t = 0; t < kept.length; t++)
+		{
+			if (!kept[t])
+				continue;
+
+			single[t] = mesh.opacity(t) < LEAST_SOLID;
+			more[pieces[mesh.corners[0][t]]] += length(facing(mesh, at, t)) * (single[t] ? 1 : -1);
+		}
+
+		boolean[] whole = single.clone();
+		for (int t = 0; t < kept.length; t++)
+			whole[t] |= kept[t] && mesh.opacity(t) < 1 && more[pieces[mesh.corners[0][t]]] > 0;
+
+		return solidLeft(kept, whole) ? whole : solidLeft(kept, single) ? single : new boolean[kept.length];
+	}
+
+	private static boolean solidLeft(boolean[] kept, boolean[] clear)
+	{
+		for (int t = 0; t < kept.length; t++)
+		{
+			if (kept[t] && !clear[t])
+				return true;
+		}
+
+		return false;
+	}
+
+	/** Finds the triangles that are cut: all that are shown, without the shadow some models have under them. */
 	private static boolean[] kept(PortraitPainter.Mesh mesh, int[] places, int triangles)
 	{
 		boolean[] shown = new boolean[triangles];
 		boolean[] kept = new boolean[triangles];
 		for (int t = 0; t < triangles; t++)
-			shown[t] = PortraitPainter.shown(mesh, t);
+			shown[t] = seen(mesh, t);
 
 		int[] pieces = pieces(mesh, places, shown);
 		boolean[] shadow = shadow(mesh, pieces, shown);
 		boolean any = false;
 		for (int t = 0; t < triangles; t++)
 		{
-			kept[t] = shown[t] && mesh.opacity(t) >= LEAST_SOLID && !shadow[pieces[mesh.corners[0][t]]];
+			kept[t] = shown[t] && !shadow[pieces[mesh.corners[0][t]]];
 			any |= kept[t];
 		}
 
-		return any ? kept : shown;
+		if (any)
+			return kept;
+
+		for (int t = 0; t < triangles; t++)
+			shown[t] = PortraitPainter.shown(mesh, t);
+
+		return shown;
 	}
 
 	/** Tells for each vertex which loose piece of the model it is on, by the number of one vertex of that piece. */
