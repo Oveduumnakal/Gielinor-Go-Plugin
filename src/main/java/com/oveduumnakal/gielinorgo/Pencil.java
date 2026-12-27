@@ -512,39 +512,7 @@ final class Pencil
 		for (int reach : reaches)
 		{
 			for (int k = 0; k < out.length; k++)
-				out[k] = blurred(blurred(out[k], w, h, 1, w, reach), h, w, w, 1, reach);
-		}
-
-		return out;
-	}
-
-	/** Gives the mean of so many pixels on both sides along each line, by keeping a running sum. */
-	private static float[] blurred(float[] from, int length, int lines, int step, int next, int reach)
-	{
-		float[] out = new float[from.length];
-		for (int line = 0; line < lines; line++)
-		{
-			double sum = 0;
-			int count = 0;
-			for (int i = 0; i < Math.min(reach, length); i++, count++)
-				sum += from[line * next + i * step];
-
-			for (int i = 0; i < length; i++)
-			{
-				if (i + reach < length)
-				{
-					sum += from[line * next + (i + reach) * step];
-					count++;
-				}
-
-				if (i - reach > 0)
-				{
-					sum -= from[line * next + (i - reach - 1) * step];
-					count--;
-				}
-
-				out[line * next + i * step] = (float) (sum / count);
-			}
+				out[k] = Blur.soft(out[k], w, h, reach);
 		}
 
 		return out;

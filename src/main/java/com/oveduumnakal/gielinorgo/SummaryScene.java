@@ -24,8 +24,8 @@ import java.util.function.BooleanSupplier;
 /**
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
  * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints
- * its plain portrait instead. In the Field journal both are drawn in pencil ({@link PencilBox}), and the background
- * then stands still. Holds no RuneLite types.
+ * its plain portrait instead. In the Field journal both are drawn in pencil, and the background then stands still; in
+ * Glass silver both are cut glass ({@link GlassCut}). {@link PencilBox} makes and keeps them. Holds no RuneLite types.
  */
 final class SummaryScene
 {
@@ -57,7 +57,7 @@ final class SummaryScene
 	 * @param biomes which biome each species lives in
 	 * @param player plays the loops
 	 * @param enabled whether the "Animated backgrounds" setting is on
-	 * @param pencils draws the pictures for the Field journal, or null to show them as they are
+	 * @param pencils makes the pictures for the Field journal and Glass silver, or null to show them as they are
 	 */
 	SummaryScene(BiomeTable biomes, BiomePlayer player, BooleanSupplier enabled, PencilBox pencils)
 	{
@@ -104,7 +104,8 @@ final class SummaryScene
 		int up = (int) Math.floor(covered.getY());
 		int width = (int) Math.ceil(covered.getWidth()) + 1;
 		int height = (int) Math.ceil(covered.getHeight()) + 1;
-		PencilBox.Drawing drawing = draws(ctx) ? pencils.scene(biome, background, width, height) : null;
+		PencilBox.Drawing drawing = !draws(ctx) ? null : st.theme().glass()
+			? pencils.pane(biome, background, width, height) : pencils.scene(biome, background, width, height);
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
 			g.drawImage(background, left, up, width, height, null);
@@ -192,7 +193,7 @@ final class SummaryScene
 		g.setComposite(saved);
 	}
 
-	/** Gives the creature drawn in pencil, or null where it is shown as it is. */
+	/** Gives the creature drawn in pencil or cut in glass, or null where it is shown as it is. */
 	private PencilBox.Drawing drawing(PageContext ctx, RowModel row, BufferedImage still, IdleStrip idle,
 		Rectangle2D box, double top)
 	{
@@ -203,13 +204,16 @@ final class SummaryScene
 		Rectangle shape = idle == null ? trimmed(still) : idle.shape();
 		double side = placed(box, new double[] {top, 0}, shape, all.get(0).getWidth()).side;
 		Object key = Arrays.asList(row.species(), row.view().npcId(), all.size());
-		return pencils.creature(key, all, (int) Math.round(side));
+		int shown = (int) Math.round(side);
+		return ctx.style.theme()
+			.glass() ? pencils.glassCreature(key, all, shown) : pencils.creature(key, all, shown);
 	}
 
-	/** Tells whether the pictures are drawn: on the hand-drawn page, but not where only its ink is wanted. */
+	/** Tells whether the pictures are made over: in two of the themes, but not where only the page's ink is wanted. */
 	private boolean draws(PageContext ctx)
 	{
-		return pencils != null && ctx.style.theme().paper() && !ctx.style.hand().inkOnly;
+		WindowTheme theme = ctx.style.theme();
+		return pencils != null && (theme.paper() || theme.glass()) && !ctx.style.hand().inkOnly;
 	}
 
 	/** Where a creature's picture goes. */

@@ -801,22 +801,31 @@ public final class FeaturePictures
 		for (String biome : all)
 		{
 			jobs.put("biome/" + biome + "-drawn", () -> drawn(biome));
-			jobs.put("biome/" + biome, () ->
-			{
-				BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
-				BufferedImage first = loop.decode(0);
-				int width = first.getWidth() / 2 * 2;
-				int height = first.getHeight() / 2 * 2;
-				long round = 0;
-				while (loop.frameAt(round) < loop.frames() - 1 && round < 20_000)
-					round += FRAME_MS;
+			jobs.put("biome/" + biome + "-glass", () -> biome(biome, true));
+			jobs.put("biome/" + biome + "-plain", () -> biome(biome, false));
+		}
+	}
 
-				try (Clip clip = new Clip(file("biome/" + biome + ".mp4"), width, height, 0))
-				{
-					for (long t = 0; t <= round; t += FRAME_MS)
-						clip.add(loop.decode(loop.frameAt(t)));
-				}
-			});
+	/** Plays a biome's loop once, as it is or behind glass. */
+	private void biome(String biome, boolean behindGlass) throws IOException
+	{
+		BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
+		BufferedImage first = loop.decode(0);
+		int width = first.getWidth() / 2 * 2;
+		int height = first.getHeight() / 2 * 2;
+		long round = 0;
+		while (loop.frameAt(round) < loop.frames() - 1 && round < 20_000)
+			round += FRAME_MS;
+
+		GlassCut glass = behindGlass ? GlassCut.scene(first, width, height) : null;
+		try (Clip clip = new Clip(file("biome/" + biome + (behindGlass ? "-glass" : "-plain") + ".mp4"), width, height,
+			0))
+		{
+			for (long t = 0; t <= round; t += FRAME_MS)
+			{
+				BufferedImage picture = loop.decode(loop.frameAt(t));
+				clip.add(glass == null ? picture : glass.show(picture, null));
+			}
 		}
 	}
 

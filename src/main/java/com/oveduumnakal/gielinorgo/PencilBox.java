@@ -8,15 +8,18 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.function.UnaryOperator;
 
 /**
- * Has pictures drawn in coloured pencil ({@link Pencil}) on a thread of its own, and keeps the last few drawings.
+ * Has pictures drawn in coloured pencil ({@link Pencil}) or cut in glass ({@link GlassCut}) on a thread of its own,
+ * and keeps the last few.
  * Painting asks and never waits: until a drawing is there the picture itself is shown, and the drawing then fades in
  * over it. The pictures of a creature that moves are drawn one after another; the first can be shown at once, and it
  * moves when all are done. Holds no RuneLite types.
@@ -34,6 +37,12 @@ final class PencilBox
 
 	/** Picks where strokes lie; the same for everything, so a drawing that is made again comes out the same. */
 	private static final long SEED = 802;
+
+	/** Tells what is made in glass from what is drawn of the same thing. */
+	private static final String GLASS = "glass";
+
+	/** How many pictures' room a pane takes: the two it swaps, and its facets. */
+	private static final int PANE_PICTURES = 5;
 
 	private final Executor executor;
 	private final Map<Object, Drawing> drawings = new LinkedHashMap<>(16, 0.75f, true);
@@ -86,6 +95,14 @@ final class PencilBox
 		private volatile boolean dropped;
 		private boolean asked;
 		private long since;
+
+		/** The glass its pictures are shown through; only the drawing thread touches it. */
+		private GlassCut glass;
+
+		/** For a pane: the picture it was last asked to show, the one not on screen, and whether it is at work. */
+		private BufferedImage behind;
+		private BufferedImage spare;
+		private volatile boolean busy;
 
 		private Drawing(int width, int height, int count)
 		{
@@ -150,7 +167,7 @@ final class PencilBox
 	 */
 	Drawing scene(Object key, BufferedImage picture, int width, int height)
 	{
-		return drawing(key, Collections.singletonList(picture), width, height, false);
+		return drawing(key, Collections.singletonList(picture), width, height, large -> Pencil.scene(large, SEED));
 	}
 
 	/**
@@ -163,11 +180,85 @@ final class PencilBox
 	 */
 	Drawing creature(Object key, List<BufferedImage> pictures, int side)
 	{
-		return drawing(key, pictures, side, side, true);
+		return drawing(key, pictures, side, side, large -> Pencil.creature(large, SEED));
+	}
+
+	/**
+	 * Gives a creature in glass, and has it made when there is none.
+	 *
+	 * @param key tells the creature from others, and standing from moving
+	 * @param pictures its pictures, square, in order
+	 * @param side how large they are shown
+	 * @return its pictures in glass, which may not all be there yet
+	 */
+	Drawing glassCreature(Object key, List<BufferedImage> pictures, int side)
+	{
+		return drawing(Arrays.asList(GLASS, key), pictures, side, side, null);
+	}
+
+	/**
+	 * Gives a scene behind glass, and has it made when there is none. Unlike a drawing it moves: when another picture
+	 * is given, the same facets take on its colours a moment later.
+	 *
+	 * @param key tells the scene from others
+	 * @param picture the scene as it is now
+	 * @param width how wide it is shown
+	 * @param height how high it is shown
+	 * @return the pane, which may have no picture yet
+	 */
+	synchronized Drawing pane(Object key, BufferedImage picture, int width, int height)
+	{
+		Drawing pane = kept(Arrays.asList(GLASS, key), PANE_PICTURES, width, height);
+		if (pane.behind != picture && !pane.busy)
+		{
+			pane.behind = picture;
+			pane.busy = true;
+			executor.execute(() -> look(pane, picture));
+		}
+
+		return pane;
+	}
+
+	/**
+	 * Shows the newest picture through a pane. It is made in the picture that is not on screen, and the next one is
+	 * only asked for once this one has been handed in, so nobody is painting the one being written.
+	 */
+	private void look(Drawing pane, BufferedImage picture)
+	{
+		if (pane.dropped)
+			return;
+
+		try
+		{
+			if (pane.glass == null)
+				pane.glass = GlassCut.scene(picture, pane.width, pane.height);
+
+			BufferedImage shown = pane.done.isEmpty() ? null : pane.done.get(0);
+			BufferedImage next = pane.glass.show(picture, pane.spare);
+			pane.spare = shown;
+			pane.done = Collections.singletonList(next);
+		}
+		finally
+		{
+			pane.busy = false;
+		}
 	}
 
 	private synchronized Drawing drawing(Object key, List<BufferedImage> pictures, int width, int height,
-		boolean creature)
+		UnaryOperator<BufferedImage> pencil)
+	{
+		Drawing have = kept(key, pictures.size(), width, height);
+		if (!have.busy && have.done.isEmpty())
+		{
+			have.busy = true;
+			draw(have, new ArrayList<>(pictures), pencil);
+		}
+
+		return have;
+	}
+
+	/** Gives the drawing kept under a key at a size, or a new one with no picture yet in the place of another size. */
+	private Drawing kept(Object key, int count, int width, int height)
 	{
 		asked = true;
 		int w = Math.max(1, width);
@@ -179,10 +270,9 @@ final class PencilBox
 		if (have != null)
 			have.dropped = true;
 
-		Drawing next = new Drawing(w, h, pictures.size());
+		Drawing next = new Drawing(w, h, count);
 		drawings.put(key, next);
 		trim();
-		draw(next, new ArrayList<>(pictures), creature);
 		return next;
 	}
 
@@ -205,7 +295,7 @@ final class PencilBox
 	}
 
 	/** Draws the next picture and hands in the one after it, so other work on the thread gets its turn between. */
-	private void draw(Drawing drawing, List<BufferedImage> pictures, boolean creature)
+	private void draw(Drawing drawing, List<BufferedImage> pictures, UnaryOperator<BufferedImage> pencil)
 	{
 		executor.execute(() ->
 		{
@@ -213,12 +303,15 @@ final class PencilBox
 				return;
 
 			List<BufferedImage> done = new ArrayList<>(drawing.done);
-			BufferedImage large = large(pictures.get(done.size()), drawing.width * Pencil.FINE,
-				drawing.height * Pencil.FINE);
-			done.add(creature ? Pencil.creature(large, SEED) : Pencil.scene(large, SEED));
+			BufferedImage picture = pictures.get(done.size());
+			if (pencil == null && drawing.glass == null)
+				drawing.glass = GlassCut.creature(pictures, drawing.width);
+
+			done.add(pencil == null ? drawing.glass.show(picture, null)
+				: pencil.apply(large(picture, drawing.width * Pencil.FINE, drawing.height * Pencil.FINE)));
 			drawing.done = done;
 			if (done.size() < pictures.size())
-				draw(drawing, pictures, creature);
+				draw(drawing, pictures, pencil);
 		});
 	}
 
