@@ -24,8 +24,9 @@ import java.util.function.BooleanSupplier;
 /**
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
  * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints
- * its plain portrait instead. In the Field journal both are drawn in pencil ({@link PencilBox}), and the background
- * then stands still. Holds no RuneLite types.
+ * its plain portrait instead. In the Field journal both are drawn in pencil, and the background then stands still; in
+ * Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind. {@link PencilBox} makes
+ * and keeps them. Holds no RuneLite types.
  */
 final class SummaryScene
 {
@@ -51,13 +52,17 @@ final class SummaryScene
 	private final Parallax parallax = new Parallax();
 	private long paintedAt;
 
+	/** What the last call painted behind the creature and where, or null for nothing that needs frosting. */
+	private BufferedImage behind;
+	private Rectangle behindAt;
+
 	/**
 	 * Creates the scene.
 	 *
 	 * @param biomes which biome each species lives in
 	 * @param player plays the loops
 	 * @param enabled whether the "Animated backgrounds" setting is on
-	 * @param pencils draws the pictures for the Field journal, or null to show them as they are
+	 * @param pencils makes the pictures for the Field journal and Glass silver, or null to show them as they are
 	 */
 	SummaryScene(BiomeTable biomes, BiomePlayer player, BooleanSupplier enabled, PencilBox pencils)
 	{
@@ -82,6 +87,7 @@ final class SummaryScene
 	boolean paint(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D box, double top,
 		double bob, IdleStrip idle)
 	{
+		behind = null;
 		String biome = enabled.getAsBoolean() ? biomes.of(row.species()) : null;
 		if (biome == null)
 			return false;
@@ -104,16 +110,28 @@ final class SummaryScene
 		int up = (int) Math.floor(covered.getY());
 		int width = (int) Math.ceil(covered.getWidth()) + 1;
 		int height = (int) Math.ceil(covered.getHeight()) + 1;
-		PencilBox.Drawing drawing = draws(ctx) ? pencils.scene(biome, background, width, height) : null;
+		PencilBox.Drawing drawing = !draws(ctx) ? null : st.theme().glass()
+			? pencils.pane(biome, background, width, height, moving ? ctx.now : 0)
+			: pencils.scene(biome, background, width, height);
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
+		{
+			Composite under = PageContext.fade(g, st.theme().glass() ? 1.0 - drawn : 1.0);
 			g.drawImage(background, left, up, width, height, null);
+			g.setComposite(under);
+		}
 
 		if (drawn > 0.0)
 		{
 			Composite under = PageContext.fade(g, drawn);
 			g.drawImage(drawing.at(0), left, up, null);
 			g.setComposite(under);
+		}
+
+		if (st.theme().glass())
+		{
+			behind = drawn > 0.5 ? drawing.at(0) : background;
+			behindAt = new Rectangle(left, up, width, height);
 		}
 
 		if (hint != null)
@@ -123,6 +141,19 @@ final class SummaryScene
 		g.setClip(saved);
 		PortraitFrame.border(g, st, row, box, clip, skew, ctx.now, ctx.mode);
 		return true;
+	}
+
+	/**
+	 * Darkens and blurs the scene where a clear label goes, or its white text would be lost on a bright one. Only in
+	 * Glass silver, whose labels are clear, and only when the last call to {@link #paint} showed a scene.
+	 *
+	 * @param g the graphics
+	 * @param label the label's outline
+	 */
+	void frost(Graphics2D g, Shape label)
+	{
+		if (behind != null)
+			FrostedPatch.paint(g, label, behind, behindAt);
 	}
 
 	/** Glides the layers toward the mouse, from the middle again after the page was away. */
@@ -196,7 +227,7 @@ final class SummaryScene
 	private PencilBox.Drawing drawing(PageContext ctx, RowModel row, BufferedImage still, IdleStrip idle,
 		Rectangle2D box, double top)
 	{
-		if (!draws(ctx) || still == null && idle == null)
+		if (!draws(ctx) || !ctx.style.theme().paper() || still == null && idle == null)
 			return null;
 
 		List<BufferedImage> all = idle == null ? Collections.singletonList(still) : idle.pictures();
@@ -206,10 +237,11 @@ final class SummaryScene
 		return pencils.creature(key, all, (int) Math.round(side));
 	}
 
-	/** Tells whether the pictures are drawn: on the hand-drawn page, but not where only its ink is wanted. */
+	/** Tells whether the pictures are made over: in two of the themes, but not where only the page's ink is wanted. */
 	private boolean draws(PageContext ctx)
 	{
-		return pencils != null && ctx.style.theme().paper() && !ctx.style.hand().inkOnly;
+		WindowTheme theme = ctx.style.theme();
+		return pencils != null && (theme.paper() || theme.glass()) && !ctx.style.hand().inkOnly;
 	}
 
 	/** Where a creature's picture goes. */

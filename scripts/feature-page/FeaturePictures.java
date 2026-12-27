@@ -41,6 +41,10 @@ public final class FeaturePictures
 	private static final int WINDOW_W = 880;
 	private static final int MARGIN = 28;
 	private static final int THREADS = 4;
+
+	/** What the window looks like behind its glass, about, where a scene is shown without one. */
+	private static final Color TINT = new Color(0x33392F);
+
 	private static final long FRAME_MS = 1000 / Clip.RATE;
 	private static final int[] TREES = {1276, 1278, 1118};
 	private static final int[] DEAD_TREES = {1282, 1285, 1289};
@@ -801,22 +805,42 @@ public final class FeaturePictures
 		for (String biome : all)
 		{
 			jobs.put("biome/" + biome + "-drawn", () -> drawn(biome));
-			jobs.put("biome/" + biome, () ->
-			{
-				BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
-				BufferedImage first = loop.decode(0);
-				int width = first.getWidth() / 2 * 2;
-				int height = first.getHeight() / 2 * 2;
-				long round = 0;
-				while (loop.frameAt(round) < loop.frames() - 1 && round < 20_000)
-					round += FRAME_MS;
+			jobs.put("biome/" + biome + "-glass", () -> biome(biome, true));
+			jobs.put("biome/" + biome + "-plain", () -> biome(biome, false));
+		}
+	}
 
-				try (Clip clip = new Clip(file("biome/" + biome + ".mp4"), width, height, 0))
+	/** Plays a biome's loop once, as it is or behind glass; the sunlight crosses once in that time, so it loops. */
+	private void biome(String biome, boolean behindGlass) throws IOException
+	{
+		BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
+		BufferedImage first = loop.decode(0);
+		int width = first.getWidth() / 2 * 2;
+		int height = first.getHeight() / 2 * 2;
+		long round = 0;
+		while (loop.frameAt(round) < loop.frames() - 1 && round < 20_000)
+			round += FRAME_MS;
+
+		StainedGlass glass = behindGlass ? StainedGlass.load(biome, width, height) : null;
+		try (Clip clip = new Clip(file("biome/" + biome + (behindGlass ? "-glass" : "-plain") + ".mp4"), width, height,
+			0))
+		{
+			for (long t = 0; t <= round; t += FRAME_MS)
+			{
+				BufferedImage picture = loop.decode(loop.frameAt(t));
+				if (glass != null)
 				{
-					for (long t = 0; t <= round; t += FRAME_MS)
-						clip.add(loop.decode(loop.frameAt(t)));
+					BufferedImage pane = glass.show(picture, t * StainedGlass.SUN_MS / (round + FRAME_MS), null);
+					picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+					Graphics2D g = picture.createGraphics();
+					g.setColor(TINT);
+					g.fillRect(0, 0, width, height);
+					g.drawImage(pane, 0, 0, null);
+					g.dispose();
 				}
-			});
+
+				clip.add(picture);
+			}
 		}
 	}
 

@@ -7,16 +7,23 @@ package com.oveduumnakal.gielinorgo;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
+import java.util.function.UnaryOperator;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Has pictures drawn in coloured pencil ({@link Pencil}) on a thread of its own, and keeps the last few drawings.
+ * Has pictures drawn in coloured pencil ({@link Pencil}) and scenes made into stained glass ({@link StainedGlass}) on
+ * a thread of its own, and keeps the last few.
  * Painting asks and never waits: until a drawing is there the picture itself is shown, and the drawing then fades in
  * over it. The pictures of a creature that moves are drawn one after another; the first can be shown at once, and it
  * moves when all are done. Holds no RuneLite types.
@@ -35,7 +42,29 @@ final class PencilBox
 	/** Picks where strokes lie; the same for everything, so a drawing that is made again comes out the same. */
 	private static final long SEED = 802;
 
+	/** Tells what is made in glass from what is drawn of the same thing. */
+	private static final String GLASS = "glass";
+
+	/** How many pictures' room a pane takes: the two it swaps, and what is kept of its glass. */
+	private static final int PANE_PICTURES = 8;
+
+	private static final Logger log = LoggerFactory.getLogger(PencilBox.class);
+
+	/** Makes the glass of a scene. */
+	interface Glazier
+	{
+		/**
+		 * @param biome the scene's folder name
+		 * @param width how wide it is shown
+		 * @param height how high it is shown
+		 * @return its window
+		 * @throws IOException when it cannot be read
+		 */
+		StainedGlass glaze(String biome, int width, int height) throws IOException;
+	}
+
 	private final Executor executor;
+	private final Glazier glazier;
 	private final Map<Object, Drawing> drawings = new LinkedHashMap<>(16, 0.75f, true);
 	private boolean asked;
 	private long askedAt;
@@ -43,7 +72,17 @@ final class PencilBox
 	/** @param executor where pictures are drawn; not the game thread */
 	PencilBox(Executor executor)
 	{
+		this(executor, StainedGlass::load);
+	}
+
+	/**
+	 * @param executor where pictures are drawn
+	 * @param glazier makes the glass of a scene
+	 */
+	PencilBox(Executor executor, Glazier glazier)
+	{
 		this.executor = executor;
+		this.glazier = glazier;
 	}
 
 	/**
@@ -86,6 +125,14 @@ final class PencilBox
 		private volatile boolean dropped;
 		private boolean asked;
 		private long since;
+
+		/** The glass its scene is shown through; only the drawing thread touches it. */
+		private StainedGlass glass;
+
+		/** For a pane: the picture it was last asked to show, the one not on screen, and whether it is at work. */
+		private volatile BufferedImage behind;
+		private BufferedImage spare;
+		private volatile boolean busy;
 
 		private Drawing(int width, int height, int count)
 		{
@@ -150,7 +197,7 @@ final class PencilBox
 	 */
 	Drawing scene(Object key, BufferedImage picture, int width, int height)
 	{
-		return drawing(key, Collections.singletonList(picture), width, height, false);
+		return drawing(key, Collections.singletonList(picture), width, height, large -> Pencil.scene(large, SEED));
 	}
 
 	/**
@@ -163,11 +210,75 @@ final class PencilBox
 	 */
 	Drawing creature(Object key, List<BufferedImage> pictures, int side)
 	{
-		return drawing(key, pictures, side, side, true);
+		return drawing(key, pictures, side, side, large -> Pencil.creature(large, SEED));
+	}
+
+	/**
+	 * Gives a scene as stained glass, and has it made when there is none. Unlike a drawing it moves: when another
+	 * picture is given, the light behind the same glass follows a moment later. Glass that cannot be made has no
+	 * picture, and is not tried again while it is kept.
+	 *
+	 * @param biome the scene's folder name
+	 * @param picture the scene as it is now
+	 * @param width how wide it is shown
+	 * @param height how high it is shown
+	 * @param sunMs the time in milliseconds, for where the sunlight is
+	 * @return the pane, which may have no picture yet
+	 */
+	synchronized Drawing pane(String biome, BufferedImage picture, int width, int height, long sunMs)
+	{
+		Drawing pane = kept(Arrays.asList(GLASS, biome), PANE_PICTURES, width, height);
+		if (pane.behind != picture && !pane.busy)
+		{
+			pane.behind = picture;
+			pane.busy = true;
+			executor.execute(() -> look(pane, biome, sunMs));
+		}
+
+		return pane;
+	}
+
+	/**
+	 * Shows the newest picture through a pane. It is made in the picture that is not on screen, and the next one is
+	 * only asked for once this one has been handed in, so nobody is painting the one being written.
+	 */
+	private void look(Drawing pane, String biome, long sunMs)
+	{
+		if (pane.dropped)
+			return;
+
+		try
+		{
+			if (pane.glass == null)
+				pane.glass = glazier.glaze(biome, pane.width, pane.height);
+
+			BufferedImage shown = pane.done.isEmpty() ? null : pane.done.get(0);
+			BufferedImage next = pane.glass.show(pane.behind, sunMs, pane.spare);
+			pane.spare = shown;
+			pane.done = Collections.singletonList(next);
+			pane.busy = false;
+		}
+		catch (IOException | RuntimeException e)
+		{
+			log.debug("Gielinor Go: could not make the glass of {}", biome, e);
+		}
 	}
 
 	private synchronized Drawing drawing(Object key, List<BufferedImage> pictures, int width, int height,
-		boolean creature)
+		UnaryOperator<BufferedImage> pencil)
+	{
+		Drawing have = kept(key, pictures.size(), width, height);
+		if (!have.busy && have.done.isEmpty())
+		{
+			have.busy = true;
+			draw(have, new ArrayList<>(pictures), pencil);
+		}
+
+		return have;
+	}
+
+	/** Gives the drawing kept under a key at a size, or a new one with no picture yet in the place of another size. */
+	private Drawing kept(Object key, int count, int width, int height)
 	{
 		asked = true;
 		int w = Math.max(1, width);
@@ -179,10 +290,9 @@ final class PencilBox
 		if (have != null)
 			have.dropped = true;
 
-		Drawing next = new Drawing(w, h, pictures.size());
+		Drawing next = new Drawing(w, h, count);
 		drawings.put(key, next);
 		trim();
-		draw(next, new ArrayList<>(pictures), creature);
 		return next;
 	}
 
@@ -205,7 +315,7 @@ final class PencilBox
 	}
 
 	/** Draws the next picture and hands in the one after it, so other work on the thread gets its turn between. */
-	private void draw(Drawing drawing, List<BufferedImage> pictures, boolean creature)
+	private void draw(Drawing drawing, List<BufferedImage> pictures, UnaryOperator<BufferedImage> pencil)
 	{
 		executor.execute(() ->
 		{
@@ -213,12 +323,11 @@ final class PencilBox
 				return;
 
 			List<BufferedImage> done = new ArrayList<>(drawing.done);
-			BufferedImage large = large(pictures.get(done.size()), drawing.width * Pencil.FINE,
-				drawing.height * Pencil.FINE);
-			done.add(creature ? Pencil.creature(large, SEED) : Pencil.scene(large, SEED));
+			BufferedImage picture = pictures.get(done.size());
+			done.add(pencil.apply(large(picture, drawing.width * Pencil.FINE, drawing.height * Pencil.FINE)));
 			drawing.done = done;
 			if (done.size() < pictures.size())
-				draw(drawing, pictures, creature);
+				draw(drawing, pictures, pencil);
 		});
 	}
 
