@@ -39,6 +39,9 @@ public final class FeaturePictures
 	private static final int SCENE_W = 720;
 	private static final int SCENE_H = 440;
 	private static final int WINDOW_W = 880;
+
+	/** The time from one picture to the next in the clips of a window opening, which is quick. */
+	private static final long REVEAL_MS = 20;
 	private static final int MARGIN = 28;
 	private static final int THREADS = 4;
 
@@ -594,15 +597,20 @@ public final class FeaturePictures
 			Rectangle area = new Rectangle(box.x - 10, box.y - 10, box.width + 20, box.height + 20);
 			Point2D corner = new Point2D.Double(box.x, box.getMaxY());
 			Image behind = backdrop.getScaledInstance(width, -1, Image.SCALE_AREA_AVERAGING);
-			int build = mix != null ? 40 : 30;
-			int hold = 30;
-			int still = 4 + build * (mix == null ? 60 : name.startsWith("order") ? 38 : 82) / 100;
-			try (Clip clip = new Clip(file("window/" + name + ".mp4"), width, height, still))
+			long build = style.animation().slowestMs();
+			long hold = 1200;
+			long closes = build + hold;
+			double shown = mix == null ? 0.60 : name.startsWith("order") ? 0.38 : 0.82;
+			int still = 0;
+			while (built(still * REVEAL_MS, closes, build) < shown)
+				still++;
+
+			try (Clip clip = new Clip(file("window/" + name + ".mp4"), width, height, still + 4,
+				(int) (1000 / REVEAL_MS)))
 			{
-				for (int frame = -4; frame < 2 * build + hold + 6; frame++)
+				for (long ms = -4 * REVEAL_MS; ms < closes + build + 200; ms += REVEAL_MS)
 				{
-					double done = frame < build ? frame / (double) build
-						: 1 - Math.max(0, frame - build - hold) / (double) build;
+					double done = built(ms, closes, build);
 					BufferedImage picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 					Graphics2D g = picture.createGraphics();
 					WindowStyle.prepare(g);
@@ -616,6 +624,16 @@ public final class FeaturePictures
 				}
 			}
 		});
+	}
+
+	/** Gives how far the main window is built at a time, opening at 0 and closing later, as it does in the game. */
+	private static double built(long ms, long closes, long buildMs)
+	{
+		if (ms < 0)
+			return 0;
+
+		return ms < closes ? ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.OPEN, ms, buildMs).built
+			: ShellMotion.built(MotionMode.FULL, ShellMotion.Phase.CLOSE, ms - closes, buildMs).built;
 	}
 
 	/** Paints a small stand-in for the window, with three creatures in it. */

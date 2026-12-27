@@ -69,6 +69,8 @@ dt { font-weight: 700; }
 .stage { max-width: 936px; }
 :root[data-look="glass"] .ways-of:not(.for-glass), :root[data-look="journal"] .ways-of:not(.for-journal), :root[data-look="dark"] .ways-of:not(.for-dark) { display: none; }
 .ways-of { display: grid; gap: 14px; }
+.switch.speed { margin-top: 20px; }
+.speed[hidden], :root[data-look="dark"] .speed { display: none; }
 .ways-of h3:not(:first-child) { margin-top: 24px; }
 .scenes, .duo.even { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .duo { display: grid; gap: 24px; }
@@ -637,7 +639,8 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 <div><dt>Field journal</dt><dd>Parchment, drawn and written by hand. Everything is inked line by line, then coloured.</dd></div>
 </dl>
 </div>
-</div><div class="ways-of for-glass"><h3>Glass silver builds up in five patterns</h3>
+</div><fieldset class="switch speed" hidden><legend>Clip speed</legend><label><input type="radio" name="speed" value="1" autocomplete="off" checked><span>Game speed</span></label><label><input type="radio" name="speed" value="0.5" autocomplete="off"><span>Half speed</span></label></fieldset>
+<div class="ways-of for-glass"><h3>Glass silver builds up in five patterns</h3>
 <p class="note">Another one is picked each time something opens.</p>
 <ul class="ways"><li><video class="clip" src="media/window/pattern-triangles.mp4" poster="media/window/pattern-triangles.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, triangles"></video>
 <span>Triangles</span></li>
@@ -767,6 +770,16 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 			follow();
 		});
 	}
+	// The clips of windows opening are at game speed. A clip that loads goes back to its default speed, so both are set.
+	const speeds = document.querySelector('.speed');
+	function pace() {
+		const speed = Number(speeds.querySelector('input:checked').value);
+		for (const clip of document.querySelectorAll('.ways-of video')) clip.defaultPlaybackRate = clip.playbackRate = speed;
+	}
+	speeds.addEventListener('change', pace);
+	speeds.hidden = false;
+	pace();
+
 	settings.hidden = document.querySelector('.follow').hidden = false;
 	follow();
 })();
