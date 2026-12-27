@@ -8,6 +8,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -78,6 +79,15 @@ final class PencilBox
 	private boolean asked;
 	private long askedAt;
 
+	/** Whether a flip-book was asked for since the last sweep. */
+	private boolean leafed;
+
+	/**
+	 * The one flip-book that is being drawn. What it is drawn with takes far more room than its finished pages, and is
+	 * not counted, so no second one may have it too. Only the thread that draws the pages changes this.
+	 */
+	private volatile WeakReference<FlipBook> onDesk = new WeakReference<>(null);
+
 	/**
 	 * @param executor where pictures are drawn; not the game thread
 	 * @param pages where the pages of flip-books are drawn; not the game thread either
@@ -103,7 +113,8 @@ final class PencilBox
 	}
 
 	/**
-	 * Lets the drawings go when nobody has asked for one lately.
+	 * Lets the drawings go when nobody has asked for one lately, and puts a flip-book that is not looked at any more
+	 * aside with the pages it has.
 	 *
 	 * @param nowMs the time in milliseconds
 	 */
@@ -113,8 +124,35 @@ final class PencilBox
 			askedAt = nowMs;
 
 		asked = false;
+		if (!leafed && onDesk.get() != null)
+			pages.execute(() -> onDesk(null));
+
+		leafed = false;
 		if (nowMs - askedAt > IDLE_MS)
 			clear();
+	}
+
+	/** @return how many flip-books have what they are drawn with at hand, for tests */
+	synchronized int atWork()
+	{
+		int count = 0;
+		for (Drawing drawing : drawings.values())
+			count += drawing.book != null && drawing.book.atWork() ? 1 : 0;
+
+		return count;
+	}
+
+	/** Takes up a flip-book to draw in, or none, and puts the one before it aside. */
+	private void onDesk(FlipBook book)
+	{
+		FlipBook before = onDesk.get();
+		if (before == book)
+			return;
+
+		if (before != null)
+			before.rest();
+
+		onDesk = new WeakReference<>(book);
 	}
 
 	/** Lets every drawing go, for when the plugin stops. */
@@ -249,6 +287,7 @@ final class PencilBox
 	 */
 	synchronized Drawing book(String biome, int width, int height, boolean moving)
 	{
+		leafed = true;
 		Drawing have = kept(biome, BOOK_PICTURES, width, height);
 		if (!have.busy && (have.book == null || moving && !have.book.done()))
 		{
@@ -269,12 +308,15 @@ final class PencilBox
 			FlipBook book = drawing.book;
 			if (book == null)
 			{
+				onDesk(null);
 				book = new FlipBook(loops.load(biome), drawing.width, drawing.height, SEED);
 				drawing.done = Collections.singletonList(book.page(-1, null));
 				drawing.book = book;
+				onDesk(book);
 			}
 			else
 			{
+				onDesk(book);
 				book.drawNext();
 			}
 
@@ -393,7 +435,10 @@ final class PencilBox
 		return have;
 	}
 
-	/** Shows a crystal as it was last asked for, cutting it first when shapes are given; see {@link #look}. */
+	/**
+	 * Shows a crystal as it was last asked for, cutting it first when shapes are given; see {@link #look}. A crystal
+	 * only writes where its own creature reaches, so pictures of the one before it are not written over.
+	 */
 	private void polish(Drawing drawing, List<PortraitPainter.Mesh> shapes, boolean grey)
 	{
 		if (drawing.dropped)
@@ -401,12 +446,16 @@ final class PencilBox
 
 		try
 		{
-			if (shapes != null)
+			boolean cutAnew = shapes != null;
+			if (cutAnew)
+			{
 				drawing.crystal = new CrystalCreature(shapes, drawing.width, grey);
+				drawing.spare = null;
+			}
 
 			BufferedImage shown = drawing.done.isEmpty() ? null : drawing.done.get(0);
 			BufferedImage next = drawing.crystal.show(drawing.pose, drawing.lit * LIT_MS, drawing.spare);
-			drawing.spare = shown;
+			drawing.spare = cutAnew ? null : shown;
 			drawing.done = Collections.singletonList(next);
 			drawing.busy = false;
 		}

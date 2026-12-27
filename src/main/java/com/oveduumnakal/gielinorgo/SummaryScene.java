@@ -83,14 +83,16 @@ final class SummaryScene
 	 * @param ctx the frame's facts
 	 * @param pictures where creature pictures are
 	 * @param row the creature
-	 * @param box the portrait box
+	 * @param boxes the portrait box now, and the one it grows into; pictures are made for that one and shown smaller
+	 *     meanwhile, as making them takes long
 	 * @param top how far down the box the chips reach, which the creature stays under
 	 * @param bob how far up the creature is drawn
 	 * @return false when nothing was painted, so the plain portrait is wanted
 	 */
-	boolean paint(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D box, double top,
-		double bob, IdleStrip idle)
+	boolean paint(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D[] boxes,
+		double top, double bob, IdleStrip idle)
 	{
+		Rectangle2D box = boxes[0];
 		behind = null;
 		String biome = enabled.getAsBoolean() ? biomes.of(row.species()) : null;
 		if (biome == null)
@@ -114,9 +116,12 @@ final class SummaryScene
 		int up = (int) Math.floor(covered.getY());
 		int width = (int) Math.ceil(covered.getWidth()) + 1;
 		int height = (int) Math.ceil(covered.getHeight()) + 1;
+		Rectangle2D full = cover(boxes[1], background.getWidth(), background.getHeight(), 0, 0);
+		int fullWidth = (int) Math.ceil(full.getWidth()) + 1;
+		int fullHeight = (int) Math.ceil(full.getHeight()) + 1;
 		PencilBox.Drawing drawing = !draws(ctx) ? null : st.theme().glass()
-			? pencils.pane(biome, background, width, height, moving ? ctx.now : 0)
-			: pencils.book(biome, width, height, moving);
+			? pencils.pane(biome, background, fullWidth, fullHeight, moving ? ctx.now : 0)
+			: pencils.book(biome, fullWidth, fullHeight, moving);
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
 		{
@@ -128,7 +133,7 @@ final class SummaryScene
 		if (drawn > 0.0)
 		{
 			Composite under = PageContext.fade(g, drawn);
-			g.drawImage(drawing.now(ctx.now, moving), left, up, null);
+			g.drawImage(drawing.now(ctx.now, moving), left, up, width, height, null);
 			g.setComposite(under);
 		}
 
@@ -141,7 +146,7 @@ final class SummaryScene
 		if (hint != null)
 			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint);
 
-		creature(g, ctx, pictures, row, box, new double[] {top, bob}, idle);
+		creature(g, ctx, pictures, row, boxes, new double[] {top, bob}, idle);
 		g.setClip(saved);
 		PortraitFrame.border(g, st, row, box, clip, skew, ctx.now, ctx.mode);
 		return true;
@@ -182,7 +187,7 @@ final class SummaryScene
 		parallax.toward(2.0 * (mouse.x - body.x) / body.width - 1, 2.0 * (mouse.y - body.y) / body.height - 1, ctx.now);
 	}
 
-	private void creature(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D box,
+	private void creature(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D[] boxes,
 		double[] topAndBob, IdleStrip idle)
 	{
 		int npcId = row.view().npcId();
@@ -195,10 +200,11 @@ final class SummaryScene
 		double fade = built != null || idle != null ? 1.0 : pictures.alpha(row.species(), npcId, ctx.now, ctx.mode);
 		Composite saved = PageContext.fade(g, fade);
 		Rectangle shape = built != null ? trimmed(still) : idle == null ? trimmed(image) : idle.shape();
-		Placed at = placed(box, topAndBob, shape, image.getWidth());
+		Placed at = placed(boxes[0], topAndBob, shape, image.getWidth());
 		boolean glass = ctx.style.theme().glass();
-		PencilBox.Drawing drawing = glass ? crystal(ctx, pictures, row, idle, at.side)
-			: drawing(ctx, row, still, idle, box, topAndBob[0]);
+		PencilBox.Drawing drawing = glass ? crystal(ctx, pictures, row, idle,
+			placed(boxes[1], topAndBob, shape, image.getWidth()).side)
+			: drawing(ctx, row, still, idle, boxes[1], topAndBob[0]);
 		if (built != null && drawing != null)
 			drawing.hide(ctx.now);
 

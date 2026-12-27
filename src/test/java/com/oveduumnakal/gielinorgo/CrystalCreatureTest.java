@@ -329,6 +329,32 @@ public class CrystalCreatureTest
 		assertEquals(SIDE + 40, larger.at(0).getWidth());
 	}
 
+	/** Makes a small model with a face as wide as told in front of another. */
+	private static PortraitPainter.Mesh reaching(float wide)
+	{
+		float[] x = {-20, 20, 0, -wide, wide, 0};
+		float[] y = {-100, -100, 0, -100, -100, 0};
+		float[] z = {0, 0, 0, 5, 5, 5};
+		int[][] corners = {{0, 3}, {1, 4}, {2, 5}};
+		int[][] colors = {{RED, RED}, {RED, RED}, {PortraitPainter.FLAT, PortraitPainter.FLAT}};
+		return new PortraitPainter.Mesh(x, y, z, corners, colors, null);
+	}
+
+	@Test
+	public void nothingOfTheOldPosesStaysWhenACreatureStopsMoving()
+	{
+		PencilBox box = new PencilBox(Runnable::run, Runnable::run, null);
+		List<PortraitPainter.Mesh> still = one(reaching(20));
+		for (int i = 0; i < 4; i++)
+			box.crystal("a", Arrays.asList(reaching(20), reaching(48)), SIDE, 1, i * 400, false);
+
+		for (int i = 4; i < 9; i++)
+		{
+			int[] shown = pixels(box.crystal("a", still, SIDE, 0, i * 400, false).at(0));
+			assertArrayEquals("at " + i, pixels(new CrystalCreature(still, SIDE, false).show(0, i * 400, null)), shown);
+		}
+	}
+
 	/** Paints the Summary once everything on it has come to rest. */
 	private static int[] summary(WindowTheme theme, PortraitPainter.Mesh shape, IdleStrip moving)
 	{
