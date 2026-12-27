@@ -135,7 +135,7 @@ public final class FeaturePictures
 				CreatureScenes.Actor actor = actor(name);
 				float[][] posed = actor.model.posed(actor.idle, 0);
 				return PortraitPainter.paint(new PortraitPainter.Mesh(posed[0], posed[1], posed[2],
-					actor.model.corners, actor.model.lit(actor.model.colors), actor.model.transparencies), 256);
+					actor.model.corners, actor.model.lit(actor.model.colors), actor.model.faded(actor.idle, 0)), 256);
 			}
 			catch (IOException e)
 			{
@@ -307,7 +307,7 @@ public final class FeaturePictures
 		for (ProjectileLook look : ProjectileLook.values())
 			casters.put(look, "Dark wizard");
 
-		casters.put(ProjectileLook.ARROW, "Goblin");
+		casters.put(ProjectileLook.ARROW, "Gnome Archer");
 		casters.put(ProjectileLook.FIRE, "Green dragon");
 		casters.put(ProjectileLook.ICE, "Skeletal Wyvern");
 		casters.forEach((look, species) -> jobs.put("shot/" + look.name().toLowerCase(), () -> shot(look, species)));
@@ -367,37 +367,43 @@ public final class FeaturePictures
 		int height = 270;
 		CreatureScenes.Actor caster = actor(species);
 		CreatureScenes.Actor target = actor("Goblin");
+		boolean breath = look == ProjectileLook.FIRE || look == ProjectileLook.ICE;
 		SceneModel flying;
 		CacheModels.Motion spin;
+		CacheModels.Motion strike;
 		synchronized (this)
 		{
 			flying = cache.projectile(look);
 			spin = cache.motion(look.animationId());
+			strike = breath ? cache.motion(animations.secondAttack(npcs.get(species))) : caster.attack;
 		}
 
 		boolean large = caster.model.tiles > 1;
 		boolean flies = look == ProjectileLook.ICE;
-		double gap = flies ? 330 : large ? 210 : 150;
-		ScenePainter scene = scene(width, height, look == ProjectileLook.ICE ? ScenePainter.Ground.SNOW
-			: ScenePainter.Ground.GRASS, flies ? 1000 : large ? 640 : 470, flies ? 230 : large ? 120 : 90);
+		double gap = flies ? 290 : large ? 300 : 150;
+		ScenePainter scene = scene(width, height, flies ? ScenePainter.Ground.ASH
+			: ScenePainter.Ground.GRASS, flies ? 860 : large ? 900 : 470, flies ? 190 : large ? 190 : 90);
 		double aim = Math.atan2(-1, 0);
 		double from = Math.min(caster.model.height() * 0.6, 150);
-		ProjectilePath path = new ProjectilePath(-gap + 30, 0, from, gap, 0, target.model.height() * 0.6);
+		double lead = flies ? 230 : 0;
+		double lift = flies ? 70 : 0;
+		ProjectilePath path = new ProjectilePath(breath ? -gap : -gap + 30, 0, from - lift, gap - lead, 0,
+			target.model.height() * 0.6 - lift);
 		short[] own = flying.colors;
 		try (Clip clip = new Clip(file("shot/" + look.name().toLowerCase() + ".mp4"), width, height, 16))
 		{
 			for (int tick = -10; tick < 80; tick += 2)
 			{
 				scene.clear();
-				boolean strikes = tick >= 0 && caster.attack != null && tick < caster.attack.ticks();
+				boolean strikes = tick >= 0 && strike != null && tick < strike.ticks();
 				boolean hurt = tick >= TurnMotion.IMPACT_TICK && target.defend != null
 					&& tick - TurnMotion.IMPACT_TICK < target.defend.ticks();
-				stand(scene, caster, strikes ? caster.attack : caster.idle, strikes ? tick : tick + 10, -gap, aim);
+				stand(scene, caster, strikes ? strike : caster.idle, strikes ? tick : tick + 10, -gap, aim);
 				stand(scene, target, hurt ? target.defend : target.idle,
 					hurt ? tick - TurnMotion.IMPACT_TICK : tick + 10, gap, -aim);
 				if (ProjectilePath.visible(tick))
 					scene.add(flying, sized(flying.posed(spin, tick), look.size() / 128.0), flying.lit(own),
-						flying.transparencies, new double[] {path.x(tick), path.y(tick), -path.height(tick)}, aim);
+						flying.faded(spin, tick), new double[] {path.x(tick), path.y(tick), -path.height(tick)}, aim);
 
 				clip.add(scene.picture());
 			}
@@ -408,7 +414,7 @@ public final class FeaturePictures
 		double east, double turn)
 	{
 		scene.add(actor.model, actor.model.posed(motion, tick), actor.model.lit(actor.model.colors),
-			actor.model.transparencies, new double[] {east, 0, 0}, turn);
+			actor.model.faded(motion, tick), new double[] {east, 0, 0}, turn);
 	}
 
 	private static float[][] sized(float[][] vertices, double size)

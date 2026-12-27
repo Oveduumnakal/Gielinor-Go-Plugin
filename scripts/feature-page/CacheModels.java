@@ -199,6 +199,7 @@ final class CacheModels implements AutoCloseable
 		all.vertexY = new int[all.vertexCount];
 		all.vertexZ = new int[all.vertexCount];
 		all.packedVertexGroups = new int[all.vertexCount];
+		all.packedTransparencyVertexGroups = new int[all.faceCount];
 		all.faceIndices1 = new int[all.faceCount];
 		all.faceIndices2 = new int[all.faceCount];
 		all.faceIndices3 = new int[all.faceCount];
@@ -213,8 +214,12 @@ final class CacheModels implements AutoCloseable
 			System.arraycopy(part.vertexX, 0, all.vertexX, vertices, part.vertexCount);
 			System.arraycopy(part.vertexY, 0, all.vertexY, vertices, part.vertexCount);
 			System.arraycopy(part.vertexZ, 0, all.vertexZ, vertices, part.vertexCount);
-			if (part.packedVertexGroups != null)
-				System.arraycopy(part.packedVertexGroups, 0, all.packedVertexGroups, vertices, part.vertexCount);
+			int[][] groups = part.getVertexGroups();
+			for (int group = 0; groups != null && group < groups.length; group++)
+			{
+				for (int vertex : groups[group])
+					all.packedVertexGroups[vertices + vertex] = group;
+			}
 
 			for (int face = 0; face < part.faceCount; face++)
 			{
@@ -225,6 +230,8 @@ final class CacheModels implements AutoCloseable
 				boolean textured = part.faceTextures != null && part.faceTextures[face] != -1;
 				all.faceColors[at] = textured ? LEAVES : part.faceColors[face];
 				all.faceTransparencies[at] = part.faceTransparencies == null ? 0 : part.faceTransparencies[face];
+				all.packedTransparencyVertexGroups[at] = part.packedTransparencyVertexGroups == null ? SceneModel.STEADY
+					: part.packedTransparencyVertexGroups[face];
 				all.faceRenderTypes[at] = part.faceRenderTypes == null ? 0 : part.faceRenderTypes[face];
 				all.faceRenderPriorities[at] = part.faceRenderPriorities == null ? part.priority
 					: part.faceRenderPriorities[face];

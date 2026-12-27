@@ -163,7 +163,7 @@ final class CreatureScenes
 		}
 
 		short[] colours = model.colors.clone();
-		byte[] clear = model.transparencies.clone();
+		byte[] clear = model.faded(motion, age);
 		if (build != null && build.done(tick) < 1)
 		{
 			double done = build.done(tick);

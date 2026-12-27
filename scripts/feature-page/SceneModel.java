@@ -15,6 +15,13 @@ final class SceneModel
 	private static final int DARKEST = 2;
 	private static final int BRIGHTEST = 126;
 
+	/** The fading group of a face that no animation fades. */
+	static final int STEADY = -1;
+
+	/** The kind of bone that makes faces more or less see-through, and how much one step of it is. */
+	private static final int FADES = 5;
+	private static final int FADE_STEP = 8;
+
 	final String name;
 	final int tiles;
 	final int[][] corners;
@@ -106,6 +113,35 @@ final class SceneModel
 		{
 			return pose(frame);
 		}
+	}
+
+	/**
+	 * @param motion an animation, or null for none
+	 * @param tick client ticks since it started
+	 * @return how see-through each face is then, from 0 for solid to 255 for unseen; the caller may change it
+	 */
+	byte[] faded(CacheModels.Motion motion, int tick)
+	{
+		byte[] clear = transparencies.clone();
+		FrameDefinition frame = motion == null ? null : motion.at(tick);
+		for (int i = 0; frame != null && i < frame.translatorCount; i++)
+		{
+			int bone = frame.indexFrameIds[i];
+			if (frame.framemap.types[bone] != FADES)
+				continue;
+
+			for (int group : frame.framemap.frameMaps[bone])
+			{
+				for (int face = 0; face < clear.length; face++)
+				{
+					if (source.packedTransparencyVertexGroups[face] == group)
+						clear[face] = (byte) Math.max(0, Math.min(255,
+							(clear[face] & 255) + frame.translator_x[i] * FADE_STEP));
+				}
+			}
+		}
+
+		return clear;
 	}
 
 	private float[][] pose(FrameDefinition frame)
