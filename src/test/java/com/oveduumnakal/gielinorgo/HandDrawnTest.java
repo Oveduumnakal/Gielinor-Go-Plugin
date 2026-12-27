@@ -175,7 +175,7 @@ public class HandDrawnTest
 	public void picturesAreDrawnOneByOneOffTheThreadThatAsks()
 	{
 		List<Runnable> jobs = new ArrayList<>();
-		PencilBox box = new PencilBox(jobs::add);
+		PencilBox box = new PencilBox(jobs::add, jobs::add, null);
 		BufferedImage creature = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = creature.createGraphics();
 		g.setColor(new Color(0x406030));
@@ -209,9 +209,9 @@ public class HandDrawnTest
 	public void aDrawingNobodyWantsAnyMoreIsNotMade()
 	{
 		List<Runnable> jobs = new ArrayList<>();
-		PencilBox box = new PencilBox(jobs::add);
+		PencilBox box = new PencilBox(jobs::add, jobs::add, null);
 		BufferedImage scene = new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB);
-		PencilBox.Drawing drawing = box.scene("cave", scene, 30, 20);
+		PencilBox.Drawing drawing = box.creature("frog", Arrays.asList(scene), 30);
 		box.clear();
 		jobs.get(0).run();
 		assertEquals(0, drawing.size());

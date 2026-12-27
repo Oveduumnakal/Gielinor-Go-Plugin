@@ -24,9 +24,9 @@ import java.util.function.BooleanSupplier;
 /**
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
  * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints
- * its plain portrait instead. In the Field journal both are drawn in pencil, and the background then stands still; in
- * Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind. {@link PencilBox} makes
- * and keeps them. Holds no RuneLite types.
+ * its plain portrait instead. In the Field journal both are drawn in pencil, and the background moves like a
+ * {@link FlipBook}; in Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind.
+ * {@link PencilBox} makes and keeps them. Holds no RuneLite types.
  */
 final class SummaryScene
 {
@@ -112,7 +112,7 @@ final class SummaryScene
 		int height = (int) Math.ceil(covered.getHeight()) + 1;
 		PencilBox.Drawing drawing = !draws(ctx) ? null : st.theme().glass()
 			? pencils.pane(biome, background, width, height, moving ? ctx.now : 0)
-			: pencils.scene(biome, background, width, height);
+			: pencils.book(biome, width, height, moving);
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
 		{
@@ -124,7 +124,7 @@ final class SummaryScene
 		if (drawn > 0.0)
 		{
 			Composite under = PageContext.fade(g, drawn);
-			g.drawImage(drawing.at(0), left, up, null);
+			g.drawImage(drawing.now(ctx.now, moving), left, up, null);
 			g.setComposite(under);
 		}
 

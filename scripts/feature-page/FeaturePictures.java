@@ -844,17 +844,21 @@ public final class FeaturePictures
 		}
 	}
 
-	/** The Field journal shows a biome as a pencil drawing, which stands still. */
+	/** The Field journal shows a biome as a flip-book in pencil. Plays it once. */
 	private void drawn(String biome) throws IOException
 	{
-		BufferedImage first = BiomeLoop.load(PageGame.GSON, biome).decode(0);
+		BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
+		BufferedImage first = loop.still();
 		int width = first.getWidth() / 2 * 2;
 		int height = first.getHeight() / 2 * 2;
-		BufferedImage drawing = new PencilBox(Runnable::run).scene(biome, first, width, height).at(0);
+		FlipBook book = new FlipBook(loop, width, height, PencilBox.SEED);
+		while (!book.done())
+			book.drawNext();
+
 		try (Clip clip = new Clip(file("biome/" + biome + "-drawn.mp4"), width, height, 0))
 		{
-			for (int frame = 0; frame < Clip.RATE; frame++)
-				clip.add(drawing);
+			for (long t = 0; t < Math.round(loop.frames() * 1000 / loop.fps()); t += FRAME_MS)
+				clip.add(book.page(book.pageAt(t), null));
 		}
 	}
 }
