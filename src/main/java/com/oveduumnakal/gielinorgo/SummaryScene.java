@@ -23,10 +23,11 @@ import java.util.function.BooleanSupplier;
 
 /**
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
- * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints
- * its plain portrait instead. In the Field journal both are drawn in pencil, and the background moves like a
- * {@link FlipBook}; in Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind.
- * {@link PencilBox} makes and keeps them. Holds no RuneLite types.
+ * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints its
+ * plain portrait instead. In the Field journal both are drawn in pencil, and the background moves like a
+ * {@link FlipBook}; in Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind, and
+ * the creature is cut crystal ({@link CrystalCreature}). {@link PencilBox} makes and keeps them. Holds no RuneLite
+ * types.
  */
 final class SummaryScene
 {
@@ -41,6 +42,9 @@ final class SummaryScene
 
 	/** How much larger than the box the background is drawn, so a shifted one shows no edge. */
 	private static final double OVERSCAN = 1.0 + 2 * Parallax.BACKGROUND + 0.01;
+
+	/** Tells a creature cut in crystal from the same creature drawn in pencil. */
+	private static final String CRYSTAL = "crystal";
 
 	private static final Color SHADOW = new Color(0, 0, 0, 90);
 	private static final Map<BufferedImage, Rectangle> TRIMMED = new WeakHashMap<>();
@@ -192,7 +196,9 @@ final class SummaryScene
 		Composite saved = PageContext.fade(g, fade);
 		Rectangle shape = built != null ? trimmed(still) : idle == null ? trimmed(image) : idle.shape();
 		Placed at = placed(box, topAndBob, shape, image.getWidth());
-		PencilBox.Drawing drawing = drawing(ctx, row, still, idle, box, topAndBob[0]);
+		boolean glass = ctx.style.theme().glass();
+		PencilBox.Drawing drawing = glass ? crystal(ctx, pictures, row, idle, at.side)
+			: drawing(ctx, row, still, idle, box, topAndBob[0]);
 		if (built != null && drawing != null)
 			drawing.hide(ctx.now);
 
@@ -200,27 +206,51 @@ final class SummaryScene
 		if (drawn < 1.0)
 		{
 			shadow(g, at);
+			Composite under = PageContext.fade(g, glass ? 1.0 - drawn : 1.0);
 			BufferedImage shown = row.desaturated() ? PortraitFrame.grey(image) : image;
 			if (built != null || idle != null)
 				PortraitFrame.scaled(g, shown, at.left, at.up, at.side);
 			else
 				CrispImages.draw(g, shown, at.left, at.up, at.side);
+
+			g.setComposite(under);
 		}
 
 		if (drawn > 0.0)
 		{
-			boolean moves = idle != null && drawing.size() == idle.size();
+			boolean moves = !glass && idle != null && drawing.size() == idle.size();
 			BufferedImage shown = drawing.at(moves ? idle.indexAt(ctx.now) : 0);
 			Composite under = PageContext.fade(g, drawn);
 			if (drawn >= 1.0)
 				shadow(g, at);
 
-			g.drawImage(row.desaturated() ? PortraitFrame.grey(shown) : shown, (int) Math.round(at.left),
-				(int) Math.round(at.up), null);
+			int side = (int) Math.round(at.side);
+			g.drawImage(row.desaturated() && !glass ? PortraitFrame.grey(shown) : shown, (int) Math.round(at.left),
+				(int) Math.round(at.up), side, side, null);
 			g.setComposite(under);
 		}
 
 		g.setComposite(saved);
+	}
+
+	/** Gives the creature cut in crystal, or null while its shape is not known. */
+	private PencilBox.Drawing crystal(PageContext ctx, PortraitCache pictures, RowModel row, IdleStrip idle,
+		double side)
+	{
+		if (!draws(ctx))
+			return null;
+
+		String species = row.species();
+		int npcId = row.view().npcId();
+		boolean moves = idle != null && !idle.poses().isEmpty();
+		List<PortraitPainter.Mesh> shapes = moves ? idle.poses()
+			: Collections.singletonList(pictures.shape(species, npcId));
+		if (shapes.get(0) == null)
+			return null;
+
+		Object key = Arrays.asList(CRYSTAL, species, npcId, row.desaturated());
+		return pencils.crystal(key, shapes, (int) Math.round(side), moves ? idle.indexAt(ctx.now) : 0,
+			ctx.mode.loops() ? ctx.now : 0, row.desaturated());
 	}
 
 	/** Gives the creature drawn in pencil, or null where it is shown as it is. */

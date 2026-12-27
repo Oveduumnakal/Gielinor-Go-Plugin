@@ -6,6 +6,7 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Proxy;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** The plugin's real window with its real pages, painted onto a picture and clicked from code. */
@@ -22,8 +23,10 @@ final class PageWindow
 	 * @param motion whether things move
 	 * @param width the window's width
 	 * @param portraits gives the picture of a creature by its name
+	 * @param shapes gives the shape it was painted from
 	 */
-	PageWindow(WindowTheme theme, MotionMode motion, int width, Function<String, BufferedImage> portraits)
+	PageWindow(WindowTheme theme, MotionMode motion, int width, Function<String, BufferedImage> portraits,
+		Function<String, PortraitPainter.Mesh> shapes)
 	{
 		this.width = width;
 		this.height = (int) Math.round(width * 520.0 / 800);
@@ -71,7 +74,20 @@ final class PageWindow
 				return new Point2D.Double(width * 0.06, height * 1.02);
 			}
 		});
-		pictures = new PortraitCache((name, ready) -> ready.accept(portraits.apply(name)), () -> now);
+		pictures = new PortraitCache(new PortraitSource()
+		{
+			@Override
+			public void request(String name, Consumer<BufferedImage> ready)
+			{
+				ready.accept(portraits.apply(name));
+			}
+
+			@Override
+			public PortraitPainter.Mesh shape(String name, int npcId)
+			{
+				return shapes.apply(name);
+			}
+		}, () -> now);
 		PanelActions none = (PanelActions) Proxy.newProxyInstance(PanelActions.class.getClassLoader(),
 			new Class<?>[] {PanelActions.class}, (proxy, method, args) -> null);
 		WindowPages pages = new WindowPages(shell, none, pictures, () -> now, PageText.Sink.NONE);

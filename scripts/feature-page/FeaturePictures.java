@@ -61,6 +61,7 @@ public final class FeaturePictures
 	private final PageGame game = new PageGame();
 	private final Map<String, Integer> npcs = new HashMap<>();
 	private final Map<String, BufferedImage> portraits = new HashMap<>();
+	private final Map<String, PortraitPainter.Mesh> shapes = new HashMap<>();
 	private final Map<String, Job> jobs = new LinkedHashMap<>();
 	private PanelState state;
 	private BufferedImage backdrop;
@@ -130,16 +131,36 @@ public final class FeaturePictures
 			cache.motion(animations.defend(npc)));
 	}
 
+	private PortraitPainter.Mesh standing(String species) throws IOException
+	{
+		CreatureScenes.Actor actor = actor(species);
+		float[][] posed = actor.model.posed(actor.idle, 0);
+		return new PortraitPainter.Mesh(posed[0], posed[1], posed[2], actor.model.corners,
+			actor.model.lit(actor.model.colors), actor.model.faded(actor.idle, 0));
+	}
+
+	private synchronized PortraitPainter.Mesh shape(String species)
+	{
+		return shapes.computeIfAbsent(species, name ->
+		{
+			try
+			{
+				return standing(name);
+			}
+			catch (IOException e)
+			{
+				throw new IllegalStateException(e);
+			}
+		});
+	}
+
 	private synchronized BufferedImage portrait(String species)
 	{
 		return portraits.computeIfAbsent(species, name ->
 		{
 			try
 			{
-				CreatureScenes.Actor actor = actor(name);
-				float[][] posed = actor.model.posed(actor.idle, 0);
-				return PortraitPainter.paint(new PortraitPainter.Mesh(posed[0], posed[1], posed[2],
-					actor.model.corners, actor.model.lit(actor.model.colors), actor.model.faded(actor.idle, 0)), 256);
+				return PortraitPainter.paint(standing(name), 256);
 			}
 			catch (IOException e)
 			{
@@ -485,7 +506,7 @@ public final class FeaturePictures
 
 	private PageWindow window(WindowTheme theme, MotionMode motion)
 	{
-		PageWindow window = new PageWindow(theme, motion, WINDOW_W, this::portrait);
+		PageWindow window = new PageWindow(theme, motion, WINDOW_W, this::portrait, this::shape);
 		window.publish(state);
 		return window;
 	}
