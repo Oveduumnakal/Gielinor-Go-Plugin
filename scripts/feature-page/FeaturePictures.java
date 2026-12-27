@@ -806,7 +806,7 @@ public final class FeaturePictures
 		}
 	}
 
-	/** Plays a biome's loop once, as it is or behind glass. */
+	/** Plays a biome's loop once, as it is or behind glass; the sunlight crosses once in that time, so it loops. */
 	private void biome(String biome, boolean behindGlass) throws IOException
 	{
 		BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
@@ -817,14 +817,15 @@ public final class FeaturePictures
 		while (loop.frameAt(round) < loop.frames() - 1 && round < 20_000)
 			round += FRAME_MS;
 
-		GlassCut glass = behindGlass ? GlassCut.scene(first, width, height) : null;
+		StainedGlass glass = behindGlass ? StainedGlass.load(biome, width, height) : null;
 		try (Clip clip = new Clip(file("biome/" + biome + (behindGlass ? "-glass" : "-plain") + ".mp4"), width, height,
 			0))
 		{
 			for (long t = 0; t <= round; t += FRAME_MS)
 			{
 				BufferedImage picture = loop.decode(loop.frameAt(t));
-				clip.add(glass == null ? picture : glass.show(picture, null));
+				clip.add(glass == null ? picture
+					: glass.show(picture, t * StainedGlass.SUN_MS / (round + FRAME_MS), null));
 			}
 		}
 	}

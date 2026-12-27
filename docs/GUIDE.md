@@ -961,9 +961,10 @@ Every feature and every number, in detail. For the short version, see the [READM
   the creature and its home biome are drawn in coloured pencil. That takes a few seconds the first time, and longer in a
   large window; until then you see the usual picture. The biome holds still in this theme, and the creature still moves.
 
-  In Glass silver the Summary shows the creature and its home biome as cut glass: facets that each catch the light their
-  own way, close together where there is much to see. Both keep moving behind the same facets. The glass fades in a
-  moment after you open a Summary.
+  In Glass silver the Summary shows the creature's home biome as a stained glass window. The lead follows the shapes in
+  the scene and stays still, while what moves in the scene shows through the glass and slow sunlight drifts across it.
+  The creature itself looks as usual. The glass fades in about a second after you open a Summary. With **Window
+  animations** set to Reduced or Off the window stands still.
 
   In Field journal a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
   the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,
