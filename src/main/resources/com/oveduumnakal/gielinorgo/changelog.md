@@ -12,9 +12,9 @@ A Creature Log, daily tasks and daily events give you goals.
 
 ### Getting started
 
-- **First-run intro.** The jar on the game screen rings until you open it. You pick a theme and an animation
-  first, and the rest of the intro plays in them. The Wise Old Man then explains the basics, and you pick how battles
-  play and your first creature. **Replay intro** is in the More menu. (#473, #525, #795, #797)
+- **First-run intro.** The jar on the game screen rings until you open it. You pick a theme first, and the
+  rest of the intro plays in it. The Wise Old Man then explains the basics, and you pick how battles play and your
+  first creature. **Replay intro** is in the More menu. (#473, #525, #797, #812)
 - **Five starters.** Imp, Gnome Archer, Wizard, Bat or Frog, one for each combat style. Nothing counts until you pick
   one. (#83, #476)
 - **Start over.** It is in the More menu and asks first; your old save is kept aside. (#84)
@@ -84,9 +84,9 @@ A Creature Log, daily tasks and daily events give you goals.
   the mouse on the jar to go straight to a page. Drag the window's edge to resize it. (#223, #226, #271)
 - **Three themes.** RuneLite dark, Glass silver and Field journal, which looks drawn and written by hand, a little
   differently each time you open something. (#324, #333, #794, #802)
-- **Three animations.** Windows, creatures and bubbles fade in, build up from small tiles, or are drawn line by line
-  and then coloured. The tiles come in five patterns, and windows are drawn in one of 16 ways, a new one each time. Each
-  works with every theme. (#566, #795, #800, #803)
+- **Each theme moves its own way.** In RuneLite dark windows, creatures and bubbles fade in, in Glass silver they build
+  up from small tiles, and in Field journal they are drawn line by line and then coloured. The tiles come in five
+  patterns, and windows are drawn in one of 16 ways, a new one each time. (#566, #795, #800, #803, #812)
 - **Storage.** Room for 300 creatures, as a list, a grid or by species, with sorting, filters and release of several at
   once. (#92, #211, #212)
 - **Pinned boxes.** Pin your party, tasks and eggs to the game screen. (#216, #268)

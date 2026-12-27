@@ -183,30 +183,16 @@ public final class FeaturePictures
 		return theme.paper() ? "journal" : theme.glass() ? "glass" : "dark";
 	}
 
-	private static String called(WindowAnimation animation)
-	{
-		return animation.name().toLowerCase();
-	}
-
-	/** Every look a creature can have. Only Sketch looks at the theme: chalk on the dark ones and ink on paper. */
-	private static Map<String, CreatureLook> looks()
-	{
-		Map<String, CreatureLook> looks = new LinkedHashMap<>();
-		looks.put("shard", CreatureLook.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD));
-		looks.put("smooth", CreatureLook.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SMOOTH));
-		looks.put("chalk", CreatureLook.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SKETCH));
-		looks.put("ink", CreatureLook.of(WindowTheme.FIELD_JOURNAL, WindowAnimation.SKETCH));
-		return looks;
-	}
-
 	private void creatures()
 	{
 		Map<CatchOutcome, String> names = new EnumMap<>(CatchOutcome.class);
 		names.put(CatchOutcome.CAUGHT, "caught");
 		names.put(CatchOutcome.BROKE_FREE, "free");
 		names.put(CatchOutcome.FLED, "fled");
-		looks().forEach((style, look) ->
+		for (WindowTheme theme : WindowTheme.values())
 		{
+			String style = called(theme);
+			CreatureLook look = CreatureLook.of(theme, theme.animation());
 			jobs.put("scene/appear-" + style, () ->
 			{
 				CreatureScenes.Actor dragon = actor("Green dragon");
@@ -228,7 +214,7 @@ public final class FeaturePictures
 					scenes.thrown(clip, JarType.RUNE, CatchOutcome.CAUGHT, 5);
 				}
 			});
-		});
+		}
 	}
 
 	private void thrown(CreatureLook look, CatchOutcome outcome, String name) throws IOException
@@ -311,13 +297,10 @@ public final class FeaturePictures
 	{
 		for (WindowTheme theme : WindowTheme.values())
 		{
-			for (WindowAnimation how : WindowAnimation.values())
+			for (String kind : new String[] {"automatic", "turns"})
 			{
-				for (String kind : new String[] {"automatic", "turns"})
-				{
-					String name = "battle/" + kind + "-" + called(theme) + "-" + called(how);
-					jobs.put(name, () -> demo(name, WindowStyle.of(theme, how, 1), kind.equals("turns")));
-				}
+				String name = "battle/" + kind + "-" + called(theme);
+				jobs.put(name, () -> demo(name, WindowStyle.of(theme, theme.animation(), 1), kind.equals("turns")));
 			}
 
 			jobs.put("battle/chart-" + called(theme), () -> chart(theme));
@@ -496,9 +479,9 @@ public final class FeaturePictures
 		return picture;
 	}
 
-	private PageWindow window(WindowTheme theme, WindowAnimation animation, MotionMode motion)
+	private PageWindow window(WindowTheme theme, MotionMode motion)
 	{
-		PageWindow window = new PageWindow(theme, animation, motion, WINDOW_W, this::portrait);
+		PageWindow window = new PageWindow(theme, motion, WINDOW_W, this::portrait);
 		window.publish(state);
 		return window;
 	}
@@ -510,23 +493,22 @@ public final class FeaturePictures
 			for (String page : new String[] {"party", "summary", "bag", "storage", "collection", "tasks", "battle"})
 				jobs.put("window/" + page + "-" + called(theme), () -> page(theme, page));
 
-			for (WindowAnimation animation : WindowAnimation.values())
-				jobs.put("window/tour-" + called(theme) + "-" + called(animation), () -> tour(theme, animation));
-
-			for (ShardPattern pattern : ShardPattern.values())
-				reveal("pattern-" + pattern.name().toLowerCase().replace('_', '-'), theme, pattern, null);
-
-			for (SketchOrder order : SketchOrder.values())
-				reveal("order-" + order.name().toLowerCase(), theme, null, new SketchMix(order, SketchFill.SPREAD, 3));
-
-			for (SketchFill fill : SketchFill.values())
-				reveal("fill-" + fill.name().toLowerCase(), theme, null, new SketchMix(SketchOrder.OUTWARD, fill, 3));
+			jobs.put("window/tour-" + called(theme), () -> tour(theme));
 		}
+
+		for (ShardPattern pattern : ShardPattern.values())
+			reveal("pattern-" + pattern.name().toLowerCase().replace('_', '-'), pattern, null);
+
+		for (SketchOrder order : SketchOrder.values())
+			reveal("order-" + order.name().toLowerCase(), null, new SketchMix(order, SketchFill.SPREAD, 3));
+
+		for (SketchFill fill : SketchFill.values())
+			reveal("fill-" + fill.name().toLowerCase(), null, new SketchMix(SketchOrder.OUTWARD, fill, 3));
 	}
 
 	private void page(WindowTheme theme, String page) throws IOException
 	{
-		PageWindow window = window(theme, WindowAnimation.SMOOTH, MotionMode.OFF);
+		PageWindow window = window(theme, MotionMode.OFF);
 		window.openAtOnce();
 		if (page.equals("summary"))
 			window.click(WindowPages.rowId(0));
@@ -538,14 +520,14 @@ public final class FeaturePictures
 	}
 
 	/** Opens the window, goes round some of its pages and closes it again. */
-	private void tour(WindowTheme theme, WindowAnimation animation) throws IOException
+	private void tour(WindowTheme theme) throws IOException
 	{
-		PageWindow window = window(theme, animation, MotionMode.FULL);
+		PageWindow window = window(theme, MotionMode.FULL);
 		String[] stops = {WindowTab.BAG.hitId(), WindowTab.BATTLE.hitId(), WindowTab.PARTY.hitId()};
 		int start = 10;
 		int stay = 48;
 		int close = start + stay * (stops.length + 1);
-		try (Clip clip = new Clip(file("window/tour-" + called(theme) + "-" + called(animation) + ".mp4"),
+		try (Clip clip = new Clip(file("window/tour-" + called(theme) + ".mp4"),
 			backdrop.getWidth(), backdrop.getHeight(), 52))
 		{
 			for (int frame = 0; frame < close + 34; frame++, window.now += FRAME_MS)
@@ -569,9 +551,9 @@ public final class FeaturePictures
 	}
 
 	/** Builds a small window up in one particular way, holds it and takes it apart again. */
-	private void reveal(String name, WindowTheme theme, ShardPattern pattern, SketchMix mix)
+	private void reveal(String name, ShardPattern pattern, SketchMix mix)
 	{
-		jobs.put("window/" + name + "-" + called(theme), () ->
+		jobs.put("window/" + name, () ->
 		{
 			int width = 400;
 			int height = 260;
@@ -581,8 +563,8 @@ public final class FeaturePictures
 			UiReveal reveal = new UiReveal(picker);
 			reveal.renew();
 			WindowStyle style = mix != null
-				? WindowStyle.of(theme, WindowAnimation.SKETCH, 1).drawnBy(reveal.hand())
-				: WindowStyle.of(theme, WindowAnimation.SHARD, 1);
+				? WindowStyle.of(WindowTheme.FIELD_JOURNAL, WindowAnimation.SKETCH, 1).drawnBy(reveal.hand())
+				: WindowStyle.of(WindowTheme.RUNELITE_GLASS, WindowAnimation.SHARD, 1);
 			Rectangle box = new Rectangle(30, 24, width - 60, height - 48);
 			Rectangle area = new Rectangle(box.x - 10, box.y - 10, box.width + 20, box.height + 20);
 			Point2D corner = new Point2D.Double(box.x, box.getMaxY());
@@ -590,7 +572,7 @@ public final class FeaturePictures
 			int build = mix != null ? 40 : 30;
 			int hold = 30;
 			int still = 4 + build * (mix == null ? 60 : name.startsWith("order") ? 38 : 82) / 100;
-			try (Clip clip = new Clip(file("window/" + name + "-" + called(theme) + ".mp4"), width, height, still))
+			try (Clip clip = new Clip(file("window/" + name + ".mp4"), width, height, still))
 			{
 				for (int frame = -4; frame < 2 * build + hold + 6; frame++)
 				{
@@ -662,8 +644,7 @@ public final class FeaturePictures
 		for (WindowTheme theme : WindowTheme.values())
 		{
 			boxes(WindowStyle.of(theme, 1.6), "-" + called(theme) + ".webp");
-			for (WindowAnimation how : WindowAnimation.values())
-				jobs.put("box/bubbles-" + called(theme) + "-" + called(how), () -> bubbles(theme, how));
+			jobs.put("box/bubbles-" + called(theme), () -> bubbles(theme));
 		}
 	}
 
@@ -724,7 +705,7 @@ public final class FeaturePictures
 	}
 
 	/** Moves the pointer onto a wild creature, over its jar bubble and over its info bubble. */
-	private void bubbles(WindowTheme theme, WindowAnimation how) throws IOException
+	private void bubbles(WindowTheme theme) throws IOException
 	{
 		int width = 640;
 		int height = 440;
@@ -732,7 +713,7 @@ public final class FeaturePictures
 		Species species = game.species.find("Goblin");
 		CreatureScenes.Actor actor = actor("Goblin");
 		ScenePainter scene = scene(width, height, ScenePainter.Ground.GRASS, 560, 20);
-		WindowStyle style = WindowStyle.of(theme, how, 1);
+		WindowStyle style = WindowStyle.of(theme, theme.animation(), 1);
 		WildEntry entry = new WildEntry(7, species, 5, species.level(), false, false);
 		entry.record(WildRecord.of(2, false));
 		List<JarSuggest.JarChoice> jars = Arrays.asList(new JarSuggest.JarChoice(JarType.BRONZE, 31, 0.52, false),
@@ -748,7 +729,7 @@ public final class FeaturePictures
 		WildBubbles bubbles = new WildBubbles();
 		BubblePainter painter = new BubblePainter();
 		double[] pointer = {20, view.height - 20};
-		String name = "box/bubbles-" + called(theme) + "-" + called(how) + ".mp4";
+		String name = "box/bubbles-" + called(theme) + ".mp4";
 		try (Clip clip = new Clip(file(name), width, height, 150))
 		{
 			for (int frame = 0; frame < 230; frame++)

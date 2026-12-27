@@ -22,25 +22,27 @@ final class OldLookSettings
 	/** The key of the setting that switched the build-up from shards on and off. */
 	static final String SHARD_LOOK = "shardLook";
 
+	/** The key of the setting that picked the animation, before each theme had its own (#812). */
+	static final String ANIMATION = "animation";
+
 	private OldLookSettings()
 	{
 	}
 
 	/**
-	 * Writes the theme and the animation the old settings stand for and removes them. Does nothing when there are none.
+	 * Writes the theme the old settings stand for and removes them, and those of the animation, which comes with the
+	 * theme. Does nothing when there are none.
 	 *
 	 * @param configManager the settings
 	 */
 	static void carryOver(ConfigManager configManager)
 	{
 		carryTheme(configManager);
-		String shard = configManager.getConfiguration(GielinorGoConfig.GROUP, SHARD_LOOK);
-		if (shard == null)
-			return;
-
-		configManager.setConfiguration(GielinorGoConfig.GROUP, GielinorGoConfig.ANIMATION,
-			WindowAnimation.ofOldSetting(shard));
-		configManager.unsetConfiguration(GielinorGoConfig.GROUP, SHARD_LOOK);
+		for (String gone : new String[] {SHARD_LOOK, ANIMATION})
+		{
+			if (configManager.getConfiguration(GielinorGoConfig.GROUP, gone) != null)
+				configManager.unsetConfiguration(GielinorGoConfig.GROUP, gone);
+		}
 	}
 
 	private static void carryTheme(ConfigManager configManager)

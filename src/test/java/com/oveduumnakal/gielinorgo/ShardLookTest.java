@@ -509,11 +509,9 @@ public class ShardLookTest
 	}
 
 	@Test
-	public void theIntroOffersEveryThemeAndEveryAnimation()
+	public void theIntroOffersEveryTheme()
 	{
-		assertEquals(Arrays.asList("RuneLite dark", "Glass silver", "Field journal", "Smooth", "Tessellation",
-			"Sketch"),
-			IntroChoices.lookLabels());
+		assertEquals(Arrays.asList("RuneLite dark", "Glass silver", "Field journal"), IntroChoices.lookLabels());
 	}
 
 	/** A page that paints nothing at all, to tell an empty page from a painted one. */

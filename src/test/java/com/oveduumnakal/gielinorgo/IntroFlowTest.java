@@ -21,7 +21,7 @@ public class IntroFlowTest
 
 	private IntroFlow flow(boolean replay)
 	{
-		return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, WindowAnimation.SHARD, 0L);
+		return new IntroFlow(script, replay, false, WindowLook.RUNELITE_DARK, 0L);
 	}
 
 	/** The intro with the look confirmed, on the first line that is only said. */
@@ -142,14 +142,12 @@ public class IntroFlowTest
 		assertEquals("the look comes before anything is said", IntroScript.Kind.LOOK, readOn(flow));
 		assertEquals(IntroFlow.Step.NOTHING, flow.advance(LATER, false));
 
-		assertEquals("the setting in use is preselected", WindowAnimation.SHARD, flow.animation());
+		assertEquals("the setting in use is preselected", WindowLook.RUNELITE_DARK, flow.theme());
 		flow.chooseTurnBased(true);
 		assertFalse("only the choice on screen can be made", flow.turnBased());
 		flow.chooseTheme(WindowLook.GLASS_SILVER);
-		flow.chooseAnimation(WindowAnimation.SKETCH);
 		assertEquals(IntroScript.Kind.LOOK, flow.confirm(LATER));
 		assertEquals(WindowLook.GLASS_SILVER, flow.theme());
-		assertEquals(WindowAnimation.SKETCH, flow.animation());
 		assertNull("nothing to confirm on a plain line", flow.confirm(LATER));
 
 		assertEquals(IntroScript.Kind.BATTLE_TYPE, readOn(flow));

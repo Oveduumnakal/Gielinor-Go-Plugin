@@ -66,6 +66,12 @@ public enum WindowTheme
 		return look;
 	}
 
+	/** @return how the window, its parts and the creatures come and go in this theme */
+	WindowAnimation animation()
+	{
+		return look.animation();
+	}
+
 	/** @return true when the window is painted as tinted glass */
 	public boolean glass()
 	{

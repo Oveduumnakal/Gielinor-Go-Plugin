@@ -5,8 +5,8 @@
 package com.oveduumnakal.gielinorgo;
 
 /**
- * How the window, its pages and the pop-ups come and go, picked with the Animation setting in any theme. How much
- * they move at all is {@link MotionMode}'s. Holds no RuneLite types.
+ * How the window, its pages and the pop-ups come and go, which each theme has its own of
+ * ({@link WindowLook#animation}). How much they move at all is {@link MotionMode}'s. Holds no RuneLite types.
  */
 public enum WindowAnimation
 {
@@ -14,8 +14,7 @@ public enum WindowAnimation
 	SMOOTH("Smooth", 0, 0),
 
 	/**
-	 * They build up from small shards, cut in another pattern each time, and so do creatures and bubbles. What a new
-	 * player starts with. The name in code is what older settings hold, from when it was called Shard (#800).
+	 * They build up from small shards, cut in another pattern each time, and so do creatures and bubbles.
 	 */
 	SHARD("Tessellation", 200, 650),
 
@@ -34,17 +33,6 @@ public enum WindowAnimation
 		this.label = label;
 		this.fastestMs = fastestMs;
 		this.slowestMs = slowestMs;
-	}
-
-	/**
-	 * Gives the animation that stands for the setting that came before the list, "Shard look" (#795).
-	 *
-	 * @param shardLook what "Shard look" was saved as
-	 * @return the animation
-	 */
-	static WindowAnimation ofOldSetting(String shardLook)
-	{
-		return "false".equals(shardLook) ? SMOOTH : SHARD;
 	}
 
 	/** @return true when a part builds up through {@link UiReveal} instead of fading */

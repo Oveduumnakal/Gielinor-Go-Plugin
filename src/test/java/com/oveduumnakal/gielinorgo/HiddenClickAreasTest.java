@@ -43,7 +43,7 @@ public class HiddenClickAreasTest
 	{
 		GielinorGoConfig config = mock(GielinorGoConfig.class);
 		when(config.windowAnimations()).thenReturn(MotionMode.OFF);
-		when(config.animation()).thenReturn(WindowAnimation.SHARD);
+		when(config.theme()).thenReturn(WindowLook.GLASS_SILVER);
 		when(config.windowFraction()).thenReturn(WindowFit.DEFAULT_FRACTION);
 		GoWindow window = new GoWindow(config, mock(ConfigManager.class), mock(OverlayManager.class), () -> 1_000L,
 			() -> 800, () -> 600, (message, x, y) ->
@@ -63,7 +63,7 @@ public class HiddenClickAreasTest
 	{
 		GielinorGoConfig config = mock(GielinorGoConfig.class);
 		when(config.windowAnimations()).thenReturn(MotionMode.OFF);
-		when(config.animation()).thenReturn(WindowAnimation.SHARD);
+		when(config.theme()).thenReturn(WindowLook.GLASS_SILVER);
 		when(config.windowFraction()).thenReturn(WindowFit.DEFAULT_FRACTION);
 		boolean[] broken = {false};
 		GoWindow window = new GoWindow(config, mock(ConfigManager.class), mock(OverlayManager.class), () -> 1_000L,

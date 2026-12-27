@@ -36,7 +36,6 @@ final class IntroFlow
 	private final boolean replay;
 	private boolean turnBased;
 	private WindowLook theme;
-	private WindowAnimation animation;
 	private int index;
 	private long since;
 	private boolean typedAll;
@@ -50,11 +49,9 @@ final class IntroFlow
 	 * @param replay whether this is a replay
 	 * @param turnBased the battle type in use now, which is preselected
 	 * @param theme the theme in use now, which is preselected
-	 * @param animation the animation in use now, which is preselected
 	 * @param nowMs the time
 	 */
-	IntroFlow(IntroScript script, boolean replay, boolean turnBased, WindowLook theme, WindowAnimation animation,
-		long nowMs)
+	IntroFlow(IntroScript script, boolean replay, boolean turnBased, WindowLook theme, long nowMs)
 	{
 		this.lines = script.lines(replay);
 		if (lines.isEmpty())
@@ -63,7 +60,6 @@ final class IntroFlow
 		this.replay = replay;
 		this.turnBased = turnBased;
 		this.theme = theme;
-		this.animation = animation;
 		this.since = nowMs;
 	}
 
@@ -215,12 +211,6 @@ final class IntroFlow
 		return theme;
 	}
 
-	/** @return the animation picked */
-	WindowAnimation animation()
-	{
-		return animation;
-	}
-
 	/**
 	 * Picks a battle type, without writing it.
 	 *
@@ -241,17 +231,6 @@ final class IntroFlow
 	{
 		if (line().kind() == IntroScript.Kind.LOOK)
 			theme = chosen;
-	}
-
-	/**
-	 * Picks an animation, without writing it.
-	 *
-	 * @param chosen the animation
-	 */
-	void chooseAnimation(WindowAnimation chosen)
-	{
-		if (line().kind() == IntroScript.Kind.LOOK)
-			animation = chosen;
 	}
 
 	/**

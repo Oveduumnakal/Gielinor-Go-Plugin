@@ -99,12 +99,6 @@ final class IntroPage
 			}
 
 			@Override
-			public void writeAnimation(WindowAnimation animation)
-			{
-				return;
-			}
-
-			@Override
 			public void pickStarter(int index)
 			{
 				return;
@@ -162,13 +156,6 @@ final class IntroPage
 		 * @param look the theme
 		 */
 		void writeLook(WindowLook look);
-
-		/**
-		 * Writes the animation the player confirmed.
-		 *
-		 * @param animation the animation
-		 */
-		void writeAnimation(WindowAnimation animation);
 
 		/**
 		 * Takes the starter the player confirmed.
@@ -373,11 +360,8 @@ final class IntroPage
 	private void choose(int option)
 	{
 		flow.chooseTurnBased(option == 1);
-		int animation = option - IntroChoices.THEMES.size();
-		if (option >= 0 && animation < 0)
+		if (option >= 0 && option < IntroChoices.THEMES.size())
 			flow.chooseTheme(IntroChoices.THEMES.get(option));
-		else if (animation >= 0 && animation < IntroChoices.ANIMATIONS.size())
-			flow.chooseAnimation(IntroChoices.ANIMATIONS.get(animation));
 	}
 
 	/**
@@ -404,10 +388,7 @@ final class IntroPage
 			cast.writeBattleType(flow.turnBased());
 
 		if (written == IntroScript.Kind.LOOK)
-		{
 			cast.writeLook(flow.theme());
-			cast.writeAnimation(flow.animation());
-		}
 
 		return written == null ? IntroFlow.Step.NOTHING : IntroFlow.Step.MOVED;
 	}

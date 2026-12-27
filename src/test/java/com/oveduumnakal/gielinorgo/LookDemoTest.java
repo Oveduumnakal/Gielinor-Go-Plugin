@@ -12,7 +12,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-/** Checks the example window beside the theme and animation buttons of the intro, and where they all sit. */
+/** Checks the example window beside the theme buttons of the intro, and where they all sit. */
 public class LookDemoTest
 {
 	@Test
@@ -50,14 +50,6 @@ public class LookDemoTest
 	}
 
 	@Test
-	public void thePointerShowsAnAnimationWithoutPickingIt()
-	{
-		assertEquals(WindowAnimation.SKETCH, IntroChoices.lit(IntroPage.optionId(5), WindowAnimation.SHARD));
-		assertEquals(WindowAnimation.SHARD, IntroChoices.lit(IntroPage.optionId(2), WindowAnimation.SHARD));
-		assertEquals(WindowAnimation.SHARD, IntroChoices.lit(null, WindowAnimation.SHARD));
-	}
-
-	@Test
 	public void theButtonsAndTheExampleFitTheStageWithoutTouching()
 	{
 		for (int[] size : new int[][] {{500, 190}, {620, 250}, {720, 318}, {1300, 620}})
@@ -65,7 +57,7 @@ public class LookDemoTest
 			Rectangle stage = new Rectangle(10, 40, size[0], size[1]);
 			WindowStyle style = WindowStyle.of(WindowTheme.RUNELITE_DARK, size[0] / 620.0);
 			List<Rectangle> boxes = IntroChoices.looks(style, stage);
-			assertEquals(6, boxes.size());
+			assertEquals(3, boxes.size());
 			for (int i = 0; i < boxes.size(); i++)
 			{
 				assertTrue("button " + i + " at " + size[0], stage.contains(boxes.get(i)));

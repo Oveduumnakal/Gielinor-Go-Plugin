@@ -27,9 +27,6 @@ public interface GielinorGoConfig extends Config
 	/** The key of the theme, which the intro writes. */
 	String THEME = "windowTheme";
 
-	/** The key of the animation, which the intro writes. */
-	String ANIMATION = "animation";
-
 	/** Config group key, shared with the plugin so both agree on where settings and progress are stored. */
 	String GROUP = "gielinorgo";
 
@@ -777,44 +774,25 @@ public interface GielinorGoConfig extends Config
 	}
 
 	/**
-	 * The colours and the material of the plugin's windows, boxes and bubbles.
+	 * The colours and the material of the plugin's windows, boxes and bubbles, and how they and the creatures come and
+	 * go.
 	 *
 	 * @return the theme, Glass silver by default
 	 */
 	@ConfigItem(
 		keyName = THEME,
 		name = "Theme",
-		description = "How the windows, boxes and bubbles look.\nRuneLite dark: solid grey and orange."
-			+ "\nGlass silver: tinted glass the game shows through. The default."
-			+ "\nField journal: parchment, drawn and written by hand.",
+		description = "How windows, boxes, bubbles and creatures look, and how they come and go."
+			+ "\nRuneLite dark: solid grey and orange. Things fade in and out."
+			+ "\nGlass silver: tinted glass the game shows through. Things build up from small tiles. The default."
+			+ "\nField journal: parchment, drawn and written by hand. Things are drawn line by line."
+			+ "\nThe movement needs Full window animations.",
 		section = SECTION_WINDOW,
 		position = 4
 	)
 	default WindowLook theme()
 	{
 		return WindowLook.GLASS_SILVER;
-	}
-
-	/**
-	 * How the window, its menus and the pop-ups come and go: they fade, build up from small triangles, or have their
-	 * lines drawn before their colours.
-	 *
-	 * @return the animation
-	 */
-	@ConfigItem(
-		keyName = ANIMATION,
-		name = "Animation",
-		description = "How the window, menus and pop-ups open and close. They need Full window animations."
-			+ "\nSmooth: they fade in and out.\nTessellation: they build up from small glowing tiles, in"
-			+ " a new pattern each time.\nCreatures build up from their own triangles. The default."
-			+ "\nSketch: their lines are drawn first, then the colours come in, another way each time."
-			+ "\nCreatures and bubbles are drawn too.",
-		section = SECTION_WINDOW,
-		position = 5
-	)
-	default WindowAnimation animation()
-	{
-		return WindowAnimation.SHARD;
 	}
 
 	/**

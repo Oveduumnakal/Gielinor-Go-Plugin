@@ -68,7 +68,7 @@ public class IntroPictureMemoryTest
 		public IntroFlow start(boolean replay, long nowMs)
 		{
 			return new IntroFlow(IntroScript.load(new Gson()), replay, false, WindowLook.GLASS_SILVER,
-				WindowAnimation.SHARD, nowMs);
+				nowMs);
 		}
 
 		@Override
@@ -101,12 +101,6 @@ public class IntroPictureMemoryTest
 		@Override
 		public void pickStarter(int index)
 		{
-		}
-
-		@Override
-		public void writeAnimation(WindowAnimation animation)
-		{
-			return;
 		}
 	}
 

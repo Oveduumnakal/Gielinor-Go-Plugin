@@ -67,7 +67,7 @@ dt { font-weight: 700; }
 .switch legend { padding: 0 0 8px; font-weight: 700; }
 .open { display: block; }
 .stage { max-width: 936px; }
-:root[data-anim="shard"] .ways-of:not(.for-shard), :root[data-anim="sketch"] .ways-of:not(.for-sketch), :root[data-anim="smooth"] .ways-of:not(.for-smooth) { display: none; }
+:root[data-look="glass"] .ways-of:not(.for-glass), :root[data-look="journal"] .ways-of:not(.for-journal), :root[data-look="dark"] .ways-of:not(.for-dark) { display: none; }
 .ways-of { display: grid; gap: 14px; }
 .ways-of h3:not(:first-child) { margin-top: 24px; }
 .scenes, .duo.even { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
@@ -130,12 +130,11 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 <header class="top wrap">
 <h1>Every feature of Gielinor Go</h1>
 <p>A RuneLite plugin that lets you catch, raise and battle the monsters of Old School RuneScape. <a href="https://github.com/Oveduumnakal/Gielinor-Go-Plugin">Read the short version</a> or <a href="https://github.com/Oveduumnakal/Gielinor-Go-Plugin/blob/main/docs/GUIDE.md">the full guide</a>.</p>
-<p class="follow" hidden>Pick a theme and an animation and the pictures follow. Jars, items, badges and spells look the same in all of them.</p>
+<p class="follow" hidden>Pick a theme and the pictures follow. Jars, items, badges and spells look the same in all three.</p>
 </header>
 <div class="settings" hidden><div class="wrap"><div class="choice" role="radiogroup" aria-labelledby="theme-label"><span class="label" id="theme-label">Theme</span><label><input type="radio" name="theme" value="glass" autocomplete="off" checked><span>Glass silver</span></label><label><input type="radio" name="theme" value="dark" autocomplete="off"><span>RuneLite dark</span></label><label><input type="radio" name="theme" value="journal" autocomplete="off"><span>Field journal</span></label></div>
-<div class="choice" role="radiogroup" aria-labelledby="anim-label"><span class="label" id="anim-label">Animation</span><label><input type="radio" name="anim" value="shard" autocomplete="off" checked><span>Tessellation</span></label><label><input type="radio" name="anim" value="sketch" autocomplete="off"><span>Sketch</span></label><label><input type="radio" name="anim" value="smooth" autocomplete="off"><span>Smooth</span></label></div>
 </div></div>
-<video class="clip hero" data-name="scene/hero-{creature}" src="media/scene/hero-shard.mp4" poster="media/scene/hero-shard.webp" width="1280" height="600" muted loop playsinline controls preload="none" aria-label="A wild Unicorn appears in a field, then is caught in a Rune jar"></video>
+<video class="clip hero" data-name="scene/hero-{theme}" src="media/scene/hero-glass.mp4" poster="media/scene/hero-glass.webp" width="1280" height="600" muted loop playsinline controls preload="none" aria-label="A wild Unicorn appears in a field, then is caught in a Rune jar"></video>
 <nav aria-label="Feature groups"><div class="wrap"><ul><li><a href="#wild">Wild creatures</a></li>
 <li><a href="#catching">Catching</a></li>
 <li><a href="#animations">Catch animations</a></li>
@@ -156,7 +155,7 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 <main class="wrap">
 <section id="wild"><h2>Wild creatures</h2>
 <p class="lead">Monsters near you sometimes turn wild. A smaller copy appears beside the real one, and the real one is never touched.</p>
-<div class="split"><div><video class="clip" data-name="box/bubbles-{theme}-{anim}" src="media/box/bubbles-glass-shard.mp4" poster="media/box/bubbles-glass-shard.webp" width="640" height="440" muted loop playsinline controls preload="none" aria-label="Moving the mouse near a wild goblin opens three bubbles, the jar picker and the info card"></video>
+<div class="split"><div><video class="clip" data-name="box/bubbles-{theme}" src="media/box/bubbles-glass.mp4" poster="media/box/bubbles-glass.webp" width="640" height="440" muted loop playsinline controls preload="none" aria-label="Moving the mouse near a wild goblin opens three bubbles, the jar picker and the info card"></video>
 <p class="cap">Move the mouse close and three bubbles come out: throw a jar, battle, or read the card. Rest on the jar bubble and every jar you own comes out beside it.</p>
 </div>
 <div class="side"><div class="scroll"><table class=""><caption>How often each rarity turns wild, and its eggs</caption><thead><tr><th scope="col">Rarity</th><th scope="col">Turns wild</th><th scope="col">Egg steps</th><th scope="col">Hatches at</th></tr>
@@ -263,19 +262,19 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 </dl>
 </section>
 <section id="animations"><h2>Catch animations</h2>
-<p class="lead">Creatures appear, get caught, break free and flee in the animation you picked. In Sketch they are chalk on the dark themes and ink on the Field journal.</p>
-<div class="scenes"><figure><video class="clip" data-name="scene/appear-{creature}" src="media/scene/appear-shard.mp4" poster="media/scene/appear-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It appears: A Green dragon turns wild."></video>
+<p class="lead">Creatures appear, get caught, break free and flee the way your theme moves: from shards in Glass silver, in ink in Field journal, and with a fade in RuneLite dark.</p>
+<div class="scenes"><figure><video class="clip" data-name="scene/appear-{theme}" src="media/scene/appear-glass.mp4" poster="media/scene/appear-glass.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It appears: A Green dragon turns wild."></video>
 <figcaption><b>It appears.</b> A Green dragon turns wild.</figcaption></figure>
-<figure><video class="clip" data-name="scene/caught-{creature}" src="media/scene/caught-shard.mp4" poster="media/scene/caught-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="Caught: It goes into the jar, the jar rocks and settles, then bursts."></video>
+<figure><video class="clip" data-name="scene/caught-{theme}" src="media/scene/caught-glass.mp4" poster="media/scene/caught-glass.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="Caught: It goes into the jar, the jar rocks and settles, then bursts."></video>
 <figcaption><b>Caught.</b> It goes into the jar, the jar rocks and settles, then bursts.</figcaption></figure>
-<figure><video class="clip" data-name="scene/free-{creature}" src="media/scene/free-shard.mp4" poster="media/scene/free-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It breaks free: Cracks spread, the jar shatters, and the Hellhound is back and angry."></video>
+<figure><video class="clip" data-name="scene/free-{theme}" src="media/scene/free-glass.mp4" poster="media/scene/free-glass.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It breaks free: Cracks spread, the jar shatters, and the Hellhound is back and angry."></video>
 <figcaption><b>It breaks free.</b> Cracks spread, the jar shatters, and the Hellhound is back and angry.</figcaption></figure>
-<figure><video class="clip" data-name="scene/fled-{creature}" src="media/scene/fled-shard.mp4" poster="media/scene/fled-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It flees: The cork pops, a “!” shows, and the Penguin runs off. The empty jar rolls away."></video>
+<figure><video class="clip" data-name="scene/fled-{theme}" src="media/scene/fled-glass.mp4" poster="media/scene/fled-glass.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It flees: The cork pops, a “!” shows, and the Penguin runs off. The empty jar rolls away."></video>
 <figcaption><b>It flees.</b> The cork pops, a “!” shows, and the Penguin runs off. The empty jar rolls away.</figcaption></figure>
 </div>
-<dl class="feats"><div><dt>Tessellation</dt><dd>The creature is built from shards that grow from the ground up. A catch streams them into the jar.</dd></div>
-<div><dt>Sketch</dt><dd>A pen draws the creature, then its colours wash in. A catch pulls the lines into the jar like threads.</dd></div>
-<div><dt>Smooth</dt><dd>The creature shrinks into the jar, pops back out, or fades as it runs.</dd></div>
+<dl class="feats"><div><dt>Glass silver: Tessellation</dt><dd>The creature is built from shards that grow from the ground up. A catch streams them into the jar.</dd></div>
+<div><dt>Field journal: Sketch</dt><dd>A pen draws the creature, then its colours wash in. A catch pulls the lines into the jar like threads.</dd></div>
+<div><dt>RuneLite dark: Smooth</dt><dd>The creature shrinks into the jar, pops back out, or fades as it runs.</dd></div>
 <div><dt>You act it out too</dt><dd>Your character throws, then cheers for a catch, stamps when it breaks free and cries when it flees.</dd></div>
 <div><dt>The throw</dt><dd>The jar flies in an arc from your hand and tumbles. A long throw goes higher and takes longer.</dd></div>
 <div><dt>Never quite the same</dt><dd>Each break and each escape plays a little differently.</dd></div>
@@ -347,9 +346,9 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 </section>
 <section id="battles"><h2>Battles</h2>
 <p class="lead">Battles play themselves while you keep skilling, or you can choose every turn.</p>
-<div class="duo"><figure><video class="clip" data-name="battle/automatic-{theme}-{anim}" src="media/battle/automatic-glass-shard.mp4" poster="media/battle/automatic-glass-shard.webp" width="740" height="420" muted loop playsinline controls preload="none" aria-label="An Imp battles a Chicken on its own, with the bubbles over the Imp opening"></video>
+<div class="duo"><figure><video class="clip" data-name="battle/automatic-{theme}" src="media/battle/automatic-glass.mp4" poster="media/battle/automatic-glass.webp" width="740" height="420" muted loop playsinline controls preload="none" aria-label="An Imp battles a Chicken on its own, with the bubbles over the Imp opening"></video>
 <figcaption><b>Automatic.</b> Your team fights on its own. Step in with a jar, an item, a switch or a run when you like.</figcaption></figure>
-<figure><video class="clip" data-name="battle/turns-{theme}-{anim}" src="media/battle/turns-glass-shard.mp4" poster="media/battle/turns-glass-shard.webp" width="1240" height="420" muted loop playsinline controls preload="none" aria-label="An Imp battles a Chicken while the player picks moves from the controls box"></video>
+<figure><video class="clip" data-name="battle/turns-{theme}" src="media/battle/turns-glass.mp4" poster="media/battle/turns-glass.webp" width="1240" height="420" muted loop playsinline controls preload="none" aria-label="An Imp battles a Chicken while the player picks moves from the controls box"></video>
 <figcaption><b>Turn-based.</b> The battle waits for you, 5 to 30 seconds a turn.</figcaption></figure>
 </div>
 <div class="split chart"><div><video class="clip" data-name="battle/chart-{theme}" src="media/battle/chart-glass.mp4" poster="media/battle/chart-glass.webp" width="560" height="560" muted loop playsinline controls preload="none" aria-label="A chart of the five styles with arrows showing which beats which"></video>
@@ -610,7 +609,7 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 </section>
 <section id="window"><h2>Window and on-screen tools</h2>
 <p class="lead">One window, six pages, drawn inside the game.</p>
-<div class="stage"><figure><video class="clip" data-name="window/tour-{theme}-{anim}" src="media/window/tour-glass-shard.mp4" poster="media/window/tour-glass-shard.webp" width="936" height="628" muted loop playsinline controls preload="none" aria-label="The window opens on Party, goes to Bag and Battle, and closes"></video>
+<div class="stage"><figure><video class="clip" data-name="window/tour-{theme}" src="media/window/tour-glass.mp4" poster="media/window/tour-glass.webp" width="936" height="628" muted loop playsinline controls preload="none" aria-label="The window opens on Party, goes to Bag and Battle, and closes"></video>
 <figcaption>Open, change page and close</figcaption></figure>
 </div>
 <div class="duo even"><figure><a class="open" href="media/window/bag-glass.webp"><img data-name="window/bag-{theme}" src="media/window/bag-glass.webp" alt="The Bag page with jars, healing items, held items and three eggs" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>Bag</figcaption></figure>
@@ -630,52 +629,52 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 </dl>
 </section>
 <section id="looks"><h2>Looks, sound and safety</h2>
-<p class="lead">Three themes and three animations, in any mix.</p>
+<p class="lead">Three themes, each with its own way to move.</p>
 <div class="split"><figure><a class="open" href="media/window/party-glass.webp"><img data-name="window/party-{theme}" src="media/window/party-glass.webp" alt="The Party page: six creatures with their health and levels, three eggs and three tasks" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>The Party page in the theme you picked</figcaption></figure>
 <div><h3>Three themes</h3>
-<dl class="feats one"><div><dt>Glass silver</dt><dd>Tinted glass that the game shows through. The default.</dd></div>
-<div><dt>RuneLite dark</dt><dd>Solid grey and orange.</dd></div>
-<div><dt>Field journal</dt><dd>Parchment, drawn and written by hand.</dd></div>
+<dl class="feats one"><div><dt>Glass silver</dt><dd>Tinted glass that the game shows through. Everything builds up from small tiles. The default.</dd></div>
+<div><dt>RuneLite dark</dt><dd>Solid grey and orange. Everything fades in and out.</dd></div>
+<div><dt>Field journal</dt><dd>Parchment, drawn and written by hand. Everything is inked line by line, then coloured.</dd></div>
 </dl>
 </div>
-</div><div class="ways-of for-shard"><h3>Tessellation has five patterns</h3>
-<p class="note">Another one is picked each time something opens. Sketch has 16 ways of its own: pick it at the top to see them.</p>
-<ul class="ways"><li><video class="clip" data-name="window/pattern-triangles-{theme}" src="media/window/pattern-triangles-glass.mp4" poster="media/window/pattern-triangles-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, triangles"></video>
+</div><div class="ways-of for-glass"><h3>Glass silver builds up in five patterns</h3>
+<p class="note">Another one is picked each time something opens.</p>
+<ul class="ways"><li><video class="clip" src="media/window/pattern-triangles.mp4" poster="media/window/pattern-triangles.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, triangles"></video>
 <span>Triangles</span></li>
-<li><video class="clip" data-name="window/pattern-snub-square-{theme}" src="media/window/pattern-snub-square-glass.mp4" poster="media/window/pattern-snub-square-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, squares and triangles"></video>
+<li><video class="clip" src="media/window/pattern-snub-square.mp4" poster="media/window/pattern-snub-square.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, squares and triangles"></video>
 <span>Squares and triangles</span></li>
-<li><video class="clip" data-name="window/pattern-cairo-{theme}" src="media/window/pattern-cairo-glass.mp4" poster="media/window/pattern-cairo-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, five-sided"></video>
+<li><video class="clip" src="media/window/pattern-cairo.mp4" poster="media/window/pattern-cairo.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, five-sided"></video>
 <span>Five-sided</span></li>
-<li><video class="clip" data-name="window/pattern-square-grid-{theme}" src="media/window/pattern-square-grid-glass.mp4" poster="media/window/pattern-square-grid-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, squares"></video>
+<li><video class="clip" src="media/window/pattern-square-grid.mp4" poster="media/window/pattern-square-grid.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, squares"></video>
 <span>Squares</span></li>
-<li><video class="clip" data-name="window/pattern-rhombille-{theme}" src="media/window/pattern-rhombille-glass.mp4" poster="media/window/pattern-rhombille-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, stacked cubes"></video>
+<li><video class="clip" src="media/window/pattern-rhombille.mp4" poster="media/window/pattern-rhombille.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, stacked cubes"></video>
 <span>Stacked cubes</span></li>
 </ul>
 </div>
-<div class="ways-of for-sketch"><h3>Sketch draws in four orders</h3>
-<ul class="ways"><li><video class="clip" data-name="window/order-outward-{theme}" src="media/window/order-outward-glass.mp4" poster="media/window/order-outward-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, outward from the click"></video>
+<div class="ways-of for-journal"><h3>Field journal is drawn in four orders</h3>
+<ul class="ways"><li><video class="clip" src="media/window/order-outward.mp4" poster="media/window/order-outward.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, outward from the click"></video>
 <span>Outward from the click</span></li>
-<li><video class="clip" data-name="window/order-borders-{theme}" src="media/window/order-borders-glass.mp4" poster="media/window/order-borders-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, borders first"></video>
+<li><video class="clip" src="media/window/order-borders.mp4" poster="media/window/order-borders.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, borders first"></video>
 <span>Borders first</span></li>
-<li><video class="clip" data-name="window/order-writing-{theme}" src="media/window/order-writing-glass.mp4" poster="media/window/order-writing-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, like handwriting"></video>
+<li><video class="clip" src="media/window/order-writing.mp4" poster="media/window/order-writing.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, like handwriting"></video>
 <span>Like handwriting</span></li>
-<li><video class="clip" data-name="window/order-pens-{theme}" src="media/window/order-pens-glass.mp4" poster="media/window/order-pens-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, five pens at once"></video>
+<li><video class="clip" src="media/window/order-pens.mp4" poster="media/window/order-pens.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, five pens at once"></video>
 <span>Five pens at once</span></li>
 </ul>
-<h3>and colours in four ways</h3>
-<p class="note">That makes 16 combinations, and neither half comes twice in a row. Tessellation has five patterns: pick it at the top to see them.</p>
-<ul class="ways"><li><video class="clip" data-name="window/fill-spread-{theme}" src="media/window/fill-spread-glass.mp4" poster="media/window/fill-spread-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, spreading from the click"></video>
+<h3>and coloured in four ways</h3>
+<p class="note">That makes 16 combinations, and neither half comes twice in a row.</p>
+<ul class="ways"><li><video class="clip" src="media/window/fill-spread.mp4" poster="media/window/fill-spread.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, spreading from the click"></video>
 <span>Spreading from the click</span></li>
-<li><video class="clip" data-name="window/fill-blots-{theme}" src="media/window/fill-blots-glass.mp4" poster="media/window/fill-blots-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, ink blots"></video>
+<li><video class="clip" src="media/window/fill-blots.mp4" poster="media/window/fill-blots.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, ink blots"></video>
 <span>Ink blots</span></li>
-<li><video class="clip" data-name="window/fill-hatching-{theme}" src="media/window/fill-hatching-glass.mp4" poster="media/window/fill-hatching-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, hatching"></video>
+<li><video class="clip" src="media/window/fill-hatching.mp4" poster="media/window/fill-hatching.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, hatching"></video>
 <span>Hatching</span></li>
-<li><video class="clip" data-name="window/fill-pencil-{theme}" src="media/window/fill-pencil-glass.mp4" poster="media/window/fill-pencil-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, coloured pencil"></video>
+<li><video class="clip" src="media/window/fill-pencil.mp4" poster="media/window/fill-pencil.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, coloured pencil"></video>
 <span>Coloured pencil</span></li>
 </ul>
 </div>
-<div class="ways-of for-smooth"><h3>Smooth fades things in and out</h3>
-<p class="note">Tessellation has five patterns and Sketch has 16 ways to draw: pick one at the top to see them.</p>
+<div class="ways-of for-dark"><h3>RuneLite dark fades</h3>
+<p class="note">Glass silver builds up in five patterns and Field journal is drawn in 16 ways: pick one at the top to see them.</p>
 </div>
 <dl class="feats"><div><dt>Less motion</dt><dd>Set window animations to Full, Reduced or Off.</dd></div>
 <div><dt>Eight sounds</dt><dd>For a catch, a break-out, a level, an evolution, a hatch, a gilded creature, a sigil and a milestone. All are the game’s own.</dd></div>
@@ -690,8 +689,8 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 </footer>
 <script>
 (() => {
-	// Without this script every picture shows the plugin's first theme and animation, and every clip is a still with its
-	// own player controls. With it, the two settings at the top change them all, clips play while they are on
+	// Without this script every picture shows the plugin's first theme, and every clip is a still with its
+	// own player controls. With it, the setting at the top changes them all, clips play while they are on
 	// screen, one button stops them all, and a click stops or starts one. Readers who asked for less motion start paused.
 	const calm = matchMedia('(prefers-reduced-motion: reduce)');
 	const clips = [...document.querySelectorAll('video.clip')];
@@ -734,17 +733,15 @@ footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size:
 	}
 	all();
 
-	// A picture that follows the settings carries its name with {places} for them, such as window/tour-{theme}-{anim}.
+	// A picture that follows the setting carries its name with a {place} for it, such as window/tour-{theme}.
 	const root = document.documentElement;
 	const settings = document.querySelector('.settings');
 	const picked = name => settings.querySelector(`input[name="${name}"]:checked`).value;
 
 	function follow() {
 		const theme = picked('theme');
-		const anim = picked('anim');
-		const paper = theme === 'journal';
-		const now = { theme, anim, creature: anim !== 'sketch' ? anim : paper ? 'ink' : 'chalk', drawn: paper ? '-drawn' : '' };
-		root.dataset.anim = anim;
+		const now = { theme, drawn: theme === 'journal' ? '-drawn' : '' };
+		root.dataset.look = theme;
 		for (const each of document.querySelectorAll('[data-name]')) {
 			const file = 'media/' + each.dataset.name.replace(/{(\w+)}/g, (_, place) => now[place]);
 			if (each.tagName === 'IMG') {

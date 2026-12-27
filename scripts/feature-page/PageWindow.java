@@ -19,13 +19,11 @@ final class PageWindow
 
 	/**
 	 * @param theme the theme
-	 * @param animation how the window and its parts come and go
 	 * @param motion whether things move
 	 * @param width the window's width
 	 * @param portraits gives the picture of a creature by its name
 	 */
-	PageWindow(WindowTheme theme, WindowAnimation animation, MotionMode motion, int width,
-		Function<String, BufferedImage> portraits)
+	PageWindow(WindowTheme theme, MotionMode motion, int width, Function<String, BufferedImage> portraits)
 	{
 		this.width = width;
 		this.height = (int) Math.round(width * 520.0 / 800);
@@ -35,12 +33,6 @@ final class PageWindow
 			public WindowTheme theme()
 			{
 				return theme;
-			}
-
-			@Override
-			public WindowAnimation animation()
-			{
-				return animation;
 			}
 
 			@Override
