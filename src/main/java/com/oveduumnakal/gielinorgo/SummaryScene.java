@@ -25,7 +25,8 @@ import java.util.function.BooleanSupplier;
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
  * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints
  * its plain portrait instead. In the Field journal both are drawn in pencil, and the background then stands still; in
- * Glass silver both are cut glass ({@link GlassCut}). {@link PencilBox} makes and keeps them. Holds no RuneLite types.
+ * Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind. {@link PencilBox} makes
+ * and keeps them. Holds no RuneLite types.
  */
 final class SummaryScene
 {
@@ -105,7 +106,8 @@ final class SummaryScene
 		int width = (int) Math.ceil(covered.getWidth()) + 1;
 		int height = (int) Math.ceil(covered.getHeight()) + 1;
 		PencilBox.Drawing drawing = !draws(ctx) ? null : st.theme().glass()
-			? pencils.pane(biome, background, width, height) : pencils.scene(biome, background, width, height);
+			? pencils.pane(biome, background, width, height, moving ? ctx.now : 0)
+			: pencils.scene(biome, background, width, height);
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
 			g.drawImage(background, left, up, width, height, null);
@@ -193,20 +195,18 @@ final class SummaryScene
 		g.setComposite(saved);
 	}
 
-	/** Gives the creature drawn in pencil or cut in glass, or null where it is shown as it is. */
+	/** Gives the creature drawn in pencil, or null where it is shown as it is. */
 	private PencilBox.Drawing drawing(PageContext ctx, RowModel row, BufferedImage still, IdleStrip idle,
 		Rectangle2D box, double top)
 	{
-		if (!draws(ctx) || still == null && idle == null)
+		if (!draws(ctx) || !ctx.style.theme().paper() || still == null && idle == null)
 			return null;
 
 		List<BufferedImage> all = idle == null ? Collections.singletonList(still) : idle.pictures();
 		Rectangle shape = idle == null ? trimmed(still) : idle.shape();
 		double side = placed(box, new double[] {top, 0}, shape, all.get(0).getWidth()).side;
 		Object key = Arrays.asList(row.species(), row.view().npcId(), all.size());
-		int shown = (int) Math.round(side);
-		return ctx.style.theme()
-			.glass() ? pencils.glassCreature(key, all, shown) : pencils.creature(key, all, shown);
+		return pencils.creature(key, all, (int) Math.round(side));
 	}
 
 	/** Tells whether the pictures are made over: in two of the themes, but not where only the page's ink is wanted. */
