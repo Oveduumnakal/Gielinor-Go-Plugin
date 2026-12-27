@@ -28,6 +28,9 @@ final class PopupIcons
 	/** The side of a picture on a bubble, as a multiple of the bubble's radius: it fills the inner circle. */
 	static final double FACE = 1.75;
 
+	/** The same on a bubble of the Field journal, whose rim is wider. */
+	static final double PENCILLED_FACE = 1.32;
+
 	/** The share of its full opacity a greyed picture keeps. */
 	private static final float DISABLED = 0.55f;
 
@@ -143,19 +146,22 @@ final class PopupIcons
 	 * @param cy the bubble's centre down
 	 * @param r the bubble's radius
 	 * @param disabled whether the bubble is greyed, which fades the picture
+	 * @param pencilled whether it is drawn in pencil, as the Field journal has it
 	 * @return whether it was drawn; false when the picture cannot be read
 	 */
-	static boolean draw(Graphics2D g, Icon icon, double cx, double cy, double r, boolean disabled)
+	static boolean draw(Graphics2D g, Icon icon, double cx, double cy, double r, boolean disabled, boolean pencilled)
 	{
-		BufferedImage image = image(icon);
-		if (image == null)
+		BufferedImage read = image(icon);
+		if (read == null)
 			return false;
+
+		BufferedImage image = pencilled ? PencilIcons.of(icon, read) : read;
 
 		Composite saved = g.getComposite();
 		if (disabled && saved instanceof AlphaComposite)
 			g.setComposite(AlphaComposite.SrcOver.derive(((AlphaComposite) saved).getAlpha() * DISABLED));
 
-		double side = r * FACE;
+		double side = r * (pencilled ? PENCILLED_FACE : FACE);
 		CrispImages.draw(g, image, cx - side / 2.0, cy - side / 2.0, side);
 		g.setComposite(saved);
 		return true;

@@ -39,6 +39,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   - **Right bubble: Info** (light blue ring, an "i"). Hover it for a short summary card of the creature next to it;
     click it to pin the card until you click elsewhere or move the mouse away from the creature.
 
+  In the Field journal theme every bubble, these and those over your creature and round the jar button, is a scrap of
+  paper with its rim coloured in pencil, a pencil drawing on it and handwritten numbers.
+
   The bubbles close a moment after the mouse leaves. They do not show during a battle (except on the creature you
   are fighting in a wild battle that plays itself, to throw a jar), while the game menu is open or over the Gielinor
   Go window. Right-clicking the creature's body still opens the game's own menu with
