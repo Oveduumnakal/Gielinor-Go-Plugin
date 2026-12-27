@@ -17,7 +17,8 @@ import javax.imageio.ImageIO;
  * A scene as a stained glass window, for Glass silver's Summary. {@link GlassPaint} makes the window once; the lead
  * and the pieces then stay where they are while the light behind them changes. What moves in the scene lights whole
  * pieces, and slow sunlight crosses the window: every piece is tilted a little differently, so they light up one by
- * one and their edges glint. Holds no RuneLite types.
+ * one and their edges glint. Like the rest of the theme's glass it can be seen through a little, least where the sun
+ * is on it and hardly at all on the lead. Holds no RuneLite types.
  */
 final class StainedGlass
 {
@@ -29,6 +30,11 @@ final class StainedGlass
 
 	/** How strong the sunlight is. */
 	private static final double SUN = 0.85;
+
+	/** How solid the glass is, how much more the sunlight makes it, and how solid the lead is. */
+	private static final float SOLID = 0.78f;
+	private static final float SOLID_IN_SUN = 0.18f;
+	private static final float SOLID_LEAD = 0.95f;
 
 	/** Changes in the scene below the first are shown by whole pieces, above the second as they are. */
 	private static final double SMALL = 0.06;
@@ -201,12 +207,12 @@ final class StainedGlass
 	 *
 	 * @param scene the scene, at the size it was given in at first
 	 * @param nowMs the time in milliseconds, for where the sunlight is
-	 * @param into the picture to write, or null for a new one
-	 * @return the window
+	 * @param into the picture to write, one from an earlier call, or null for a new one
+	 * @return the window, which can be seen through a little
 	 */
 	BufferedImage show(BufferedImage scene, long nowMs, BufferedImage into)
 	{
-		BufferedImage out = into != null ? into : new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+		BufferedImage out = into != null ? into : new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 		changes(scene);
 		shine(Math.floorMod(nowMs, SUN_MS) / (double) SUN_MS);
 		int[] pixels = pixels(out);
@@ -229,7 +235,9 @@ final class StainedGlass
 					+ (1 - open) * 0.1f * b;
 				float red = (window[i * 3 + 1] + open * c[1]) * more + open * 0.004f * b;
 				float yellow = (window[i * 3 + 2] + open * c[2]) * more + open * 0.01f * b;
-				pixels[i] = Oklab.rgb(Math.max(0, Math.min(0.99f, light)), red, yellow);
+				float solid = open * Math.min(1, SOLID + SOLID_IN_SUN * b) + (1 - open) * SOLID_LEAD;
+				int rgb = Oklab.rgb(Math.max(0, Math.min(0.99f, light)), red, yellow) & 0xFFFFFF;
+				pixels[i] = Math.round(solid * 255) << 24 | rgb;
 			}
 		}
 
@@ -343,7 +351,7 @@ final class StainedGlass
 	/** Gives a picture's own pixels where it keeps them as numbers, or else a copy. */
 	private static int[] pixels(BufferedImage picture)
 	{
-		if (picture.getType() == BufferedImage.TYPE_INT_RGB)
+		if (picture.getType() == BufferedImage.TYPE_INT_RGB || picture.getType() == BufferedImage.TYPE_INT_ARGB)
 		{
 			DataBufferInt data = (DataBufferInt) picture.getRaster().getDataBuffer();
 			return data.getData();

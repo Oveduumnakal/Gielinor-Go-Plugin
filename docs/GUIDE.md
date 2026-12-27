@@ -960,8 +960,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
   In Glass silver the Summary shows the creature's home biome as a stained glass window. The lead follows the shapes in
   the scene and stays still, while what moves in the scene shows through the glass and slow sunlight drifts across it.
-  The creature itself looks as usual. The glass fades in about a second after you open a Summary. With **Window
-  animations** set to Reduced or Off the window stands still.
+  Like the rest of the window, the glass lets a little of what is behind it through. The creature itself looks as usual,
+  and the rating and traits over the picture stand on dark frosted glass. The stained glass fades in about a second
+  after you open a Summary. With **Window animations** set to Reduced or Off the window stands still.
 
   In Field journal a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
   the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,
