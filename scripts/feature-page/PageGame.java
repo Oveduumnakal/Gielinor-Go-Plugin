@@ -77,7 +77,16 @@ final class PageGame
 		Temperament[] kinds = Temperament.values();
 		c.setRolls(new StatRolls(random.nextInt(11) - 5, random.nextInt(11) - 5, random.nextInt(11) - 5,
 			random.nextInt(11) - 5, kinds[random.nextInt(kinds.length)]));
+		c.gender = SpeciesGender.roll(c.species, random);
 		return c;
+	}
+
+	/** @return what the window shows somebody who has not begun yet */
+	static PanelState newPlayer()
+	{
+		PageGame fresh = new PageGame();
+		fresh.game.load(SaveData.fresh());
+		return fresh.game.snapshot();
 	}
 
 	/** @return what the window shows that player */

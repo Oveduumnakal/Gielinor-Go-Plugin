@@ -524,6 +524,13 @@ public final class FeaturePictures
 			jobs.put("window/tour-" + called(theme), () -> tour(theme));
 		}
 
+		jobs.put("window/starter-glass", () ->
+		{
+			PageWindow window = window(WindowTheme.RUNELITE_GLASS, MotionMode.OFF);
+			window.introAtStarter(PageGame.newPlayer(), WindowLook.GLASS_SILVER, 2);
+			Clip.still(framed(window), file("window/starter-glass.webp"), 84);
+		});
+
 		for (ShardPattern pattern : ShardPattern.values())
 			reveal("pattern-" + pattern.name().toLowerCase().replace('_', '-'), pattern, null);
 
