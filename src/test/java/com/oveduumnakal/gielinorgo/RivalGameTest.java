@@ -188,11 +188,14 @@ public class RivalGameTest
 		assertFalse(battle.wild());
 		BattleLine opening = battle.opening();
 		assertTrue(opening.text().startsWith("Bryn: \""));
+		assertEquals(BattleLine.Kind.SPEECH, opening.kind());
 		TurnResult end = fightOut(battle);
 		List<BattleLine> closing = game.closingLines(battle, end);
 		assertEquals(TurnResult.Status.WON, end.status());
 		assertEquals("You beat Bryn!", closing.get(0).text());
 		assertEquals(2, closing.size());
+		assertEquals("the verdict is not Bryn's to say", BattleLine.Kind.OTHER, closing.get(0).kind());
+		assertEquals(BattleLine.Kind.SPEECH, closing.get(1).kind());
 		assertEquals(1, game.data().rival.won);
 		assertEquals(1, game.data().eggs.size());
 	}

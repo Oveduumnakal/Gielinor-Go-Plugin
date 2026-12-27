@@ -287,6 +287,17 @@ public class TeamScriptTest
 	}
 
 	@Test
+	public void whatTheRivalSaysFloatsOverThem()
+	{
+		BattleLine said = new BattleLine("Bryn: \"Fine.\"", Tone.INFO, true, BattleLine.Kind.SPEECH);
+
+		assertEquals(Notice.Anchor.STAGE_RIVAL, TeamScript.noticeOf(said).anchor());
+		assertEquals(Notice.Anchor.STAGE_RIVAL, Notice.ofText(said).anchor());
+		assertTrue("with no rival drawn it falls back to the player", Notice.ofText(said).overPlayer());
+		assertEquals(Notice.Anchor.HEAD, Notice.ofText(knockOut()).anchor());
+	}
+
+	@Test
 	public void aSupportMoveIsActedOutAndItsLineFloatsOverItsUser()
 	{
 		BattleLine mine = new BattleLine("Imp uses Heal", Tone.GOOD, true, BattleLine.Kind.SUPPORT);

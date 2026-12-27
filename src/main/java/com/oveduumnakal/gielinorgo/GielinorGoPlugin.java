@@ -2653,14 +2653,15 @@ public class GielinorGoPlugin extends Plugin
 	/**
 	 * Moves a battle that is acted out on screen on by one game tick, and lets its text start once the lead creature
 	 * has walked up to the wild one. Called before the floating text moves on, so the first line and the first blow
-	 * come on the same tick. A battle that ends early, or is switched off, lets its text out at once.
+	 * come on the same tick. A battle that ends early, or is switched off, lets its text out at once. The rival
+	 * leaves once their last line has faded.
 	 */
 	private void battleScene()
 	{
 		if (stage.active() && !config.battleAnimations())
 			stage.clear();
 
-		if (arena.active() && !config.battleAnimations())
+		if ((arena.active() || arena.rivalStays()) && !config.battleAnimations())
 			arena.clear();
 
 		stage.gameTick();
@@ -2684,6 +2685,9 @@ public class GielinorGoPlugin extends Plugin
 
 		if (noticeBoard.holding() && (stage.linesDue() || (!stage.active() && !arena.active())))
 			noticeBoard.release();
+
+		if (arena.rivalStays() && !noticeBoard.pending(Notice.Anchor.STAGE_RIVAL, now))
+			arena.clear();
 	}
 
 	/** @return whether a battle is on that a new one must wait for: one the player steers, or one still playing */
@@ -2819,7 +2823,7 @@ public class GielinorGoPlugin extends Plugin
 		for (BattleLine line : result.leadIn())
 		{
 			if (config.showResults())
-				noticeBoard.show(Notice.player(line.text(), line.tone()), now);
+				noticeBoard.show(Notice.ofText(line), now);
 		}
 
 		playBack(result.leadOut(), Notice.PLAYER, true);
@@ -2866,7 +2870,7 @@ public class GielinorGoPlugin extends Plugin
 			else if (staged && wildId != Notice.PLAYER)
 				notice = Notice.stageFoe(wildId, line.text(), line.tone());
 			else if (line.overPlayer() || wildId == Notice.PLAYER)
-				notice = Notice.player(line.text(), line.tone());
+				notice = Notice.ofText(line);
 			else
 				notice = Notice.creature(wildId, line.text(), line.tone());
 
@@ -3346,7 +3350,7 @@ public class GielinorGoPlugin extends Plugin
 	private static Notice noticeOf(BattleLine line, int wildId, boolean staged)
 	{
 		if (wildId == Notice.PLAYER)
-			return staged ? TeamScript.noticeOf(line) : Notice.player(line.text(), line.tone());
+			return staged ? TeamScript.noticeOf(line) : Notice.ofText(line);
 
 		if (staged && line.overPlayer())
 			return Notice.stageLead(line.text(), line.tone());

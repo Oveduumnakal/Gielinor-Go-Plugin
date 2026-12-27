@@ -62,7 +62,7 @@ A Creature Log, daily tasks and daily events give you goals.
 - **City Champions.** Six leagues of eight champions. In a champion's city, the Battle tab starts with their Challenge
   button. Each city has its own badge, and each league ends in an Elite challenge. (#1, #541, #542, #705)
 - **Rematches and a rival.** Once you win a league, its champions fight again for a gold sigil. Bryn, your rival,
-  challenges you five times. (#95, #97)
+  challenges you five times and stands there to say what she thinks of it. (#95, #97, #807)
 
 ### Goals
 

@@ -147,6 +147,36 @@ final class NoticeBoard
 		return queued.isEmpty() && held.isEmpty();
 	}
 
+	/**
+	 * Tells whether a line over one place is still to come or still on screen, so a body can stay under its text.
+	 *
+	 * @param anchor the place
+	 * @param nowMs the current wall-clock time in milliseconds
+	 * @return whether such a line is held back, queued or shown
+	 */
+	boolean pending(Notice.Anchor anchor, long nowMs)
+	{
+		for (Notice notice : held)
+		{
+			if (notice.anchor() == anchor)
+				return true;
+		}
+
+		for (Notice notice : queued)
+		{
+			if (notice.anchor() == anchor)
+				return true;
+		}
+
+		for (Shown line : shown)
+		{
+			if (line.notice.anchor() == anchor && nowMs - line.bornMs < LIFE_MS)
+				return true;
+		}
+
+		return false;
+	}
+
 	/** @return whether lines are being held back for a battle that is acted out on screen */
 	boolean holding()
 	{
