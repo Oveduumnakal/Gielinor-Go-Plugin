@@ -379,6 +379,8 @@ public class GielinorGoPlugin extends Plugin
 		biomePlayer.clear();
 		pencils.clear();
 		PaperPrints.clear();
+		PencilRing.clear();
+		PencilIcons.drawOn(Runnable::run);
 		idleStrips.clear();
 		introStrips.clear();
 		pictureThread.shutdownNow();
@@ -3689,6 +3691,7 @@ public class GielinorGoPlugin extends Plugin
 		BiomeTable biomes = BiomeTable.bundled(gson);
 		pencilThread = PictureThread.start();
 		pencilThread.execute(HandLetters::load);
+		PencilIcons.drawOn(pencilThread);
 		pencils = new PencilBox(pencilThread);
 		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds, pencils));
 		biomeStills = BiomeStills.bundled(biomes, pictureThread, config::animatedBackgrounds);

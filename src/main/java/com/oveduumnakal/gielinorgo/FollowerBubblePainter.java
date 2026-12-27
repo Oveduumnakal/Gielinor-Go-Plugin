@@ -21,9 +21,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Paints the bubbles over the follower in the same look as the wild creature bubbles: glass or a coloured band round a
- * dark outline. A creature shows its portrait with its health round the rim, an item its picture. Holds no RuneLite
- * types.
+ * Paints the bubbles over the follower in the same look as the wild creature bubbles: glass, a coloured band round a
+ * dark outline, or paper with a pencilled rim ({@link PencilRing}). A creature shows its portrait with its health round
+ * the rim, an item its picture. Holds no RuneLite types.
  */
 final class FollowerBubblePainter
 {
@@ -38,6 +38,9 @@ final class FollowerBubblePainter
 	private static final Color HURT = new Color(0xE0B030);
 	private static final Color LOW = new Color(0xD8463A);
 	private static final double INNER = 0.8;
+
+	/** How large numbers are written by hand, in pixels. */
+	private static final double HAND_SIZE = 13;
 
 	private final PortraitCache portraits;
 	private final BubbleShards shards = new BubbleShards();
@@ -100,7 +103,7 @@ final class FollowerBubblePainter
 		Color base = base(dot.kind());
 		Color fill = dot.enabled() ? base : WindowTheme.mix(base, GREY, 0.75);
 		double seen = dot.alpha() * (dot.enabled() ? 1.0 : BubblePainter.DISABLED_ALPHA);
-		bubble(g, style, cx, cy, r, fill, seen, hovered, () -> face(g, dot, cx, cy, r));
+		bubble(g, style, cx, cy, r, fill, seen, hovered, () -> face(g, dot, cx, cy, r, style.theme().paper()));
 	}
 
 	/** @return what the bubble shows, the same for bubbles that look alike */
@@ -145,6 +148,10 @@ final class FollowerBubblePainter
 		{
 			GlassStyle.disc(g, style, cx, cy, r, fill, null);
 		}
+		else if (style.theme().paper())
+		{
+			PencilRing.body(g, cx, cy, r, fill);
+		}
 		else
 		{
 			Area band = new Area(circle(cx, cy, r));
@@ -163,7 +170,11 @@ final class FollowerBubblePainter
 
 		face.run();
 		g.setComposite(saved);
-		if (hovered)
+		if (hovered && style.theme().paper())
+		{
+			PencilRing.ring(g, cx, cy, r, PencilRing.PAPER);
+		}
+		else if (hovered)
 		{
 			g.setColor(new Color(255, 255, 255, 180));
 			g.setStroke(new BasicStroke(2f));
@@ -183,36 +194,51 @@ final class FollowerBubblePainter
 		}
 	}
 
-	private void face(Graphics2D g, FollowerBubbles.Dot dot, double cx, double cy, double r)
+	private void face(Graphics2D g, FollowerBubbles.Dot dot, double cx, double cy, double r, boolean paper)
 	{
 		switch (dot.kind())
 		{
 			case SWITCH:
-				if (!PopupIcons.draw(g, PopupIcons.Icon.SWITCH, cx, cy, r, !dot.enabled()))
+				if (!PopupIcons.draw(g, PopupIcons.Icon.SWITCH, cx, cy, r, !dot.enabled(), paper))
 					arrows(g, cx, cy, r);
 
 				break;
 			case ITEM:
-				if (!PopupIcons.draw(g, PopupIcons.Icon.ITEM, cx, cy, r, !dot.enabled()))
+				if (!PopupIcons.draw(g, PopupIcons.Icon.ITEM, cx, cy, r, !dot.enabled(), paper))
 					backpack(g, cx, cy, r);
 
 				break;
 			case RUN:
-				if (!PopupIcons.draw(g, PopupIcons.Icon.RUN, cx, cy, r, !dot.enabled()))
+				if (!PopupIcons.draw(g, PopupIcons.Icon.RUN, cx, cy, r, !dot.enabled(), paper))
 					runner(g, cx, cy, r);
 
 				break;
 			case POTION:
-				ItemIcons.draw(g, dot.item().type(), cx - r * 0.75, cy - r * 0.75, r * 1.5);
-				label(g, Integer.toString(dot.item().count()), cx + r * 0.55, cy + r * 0.85);
+				potion(g, dot.item(), cx, cy, r, paper);
 				break;
 			default:
-				member(g, dot.member(), cx, cy, r);
+				member(g, dot.member(), cx, cy, r, paper);
 				break;
 		}
 	}
 
-	private void member(Graphics2D g, FollowerOffer.Member member, double cx, double cy, double r)
+	private static void potion(Graphics2D g, FollowerOffer.Item item, double cx, double cy, double r, boolean paper)
+	{
+		String count = Integer.toString(item.count());
+		BufferedImage bottle = paper ? ItemIcons.source(item.type(), 2 * PencilIcons.SIDE) : null;
+		if (bottle == null)
+		{
+			ItemIcons.draw(g, item.type(), cx - r * 0.75, cy - r * 0.75, r * 1.5);
+			label(g, count, cx + r * 0.55, cy + r * 0.85, paper);
+			return;
+		}
+
+		double side = r * PopupIcons.PENCILLED_FACE;
+		CrispImages.draw(g, PencilIcons.of(item.type(), bottle), cx - side / 2, cy - side / 2, side);
+		label(g, count, cx + r * 0.62, cy + r, true);
+	}
+
+	private void member(Graphics2D g, FollowerOffer.Member member, double cx, double cy, double r, boolean paper)
 	{
 		BufferedImage picture = portraits == null ? null : portraits.image(member.species(), member.npcId());
 		if (picture != null)
@@ -224,14 +250,14 @@ final class FollowerBubblePainter
 		}
 		else
 		{
-			label(g, member.name().substring(0, Math.min(2, member.name().length())), cx, cy + 4);
+			label(g, member.name().substring(0, Math.min(2, member.name().length())), cx, cy + 4, paper);
 		}
 
 		double health = Math.max(0, Math.min(1, member.health()));
 		g.setColor(health > 0.5 ? HEALTHY : health > 0.2 ? HURT : LOW);
 		g.setStroke(new BasicStroke(2.5f));
 		g.draw(new Arc2D.Double(cx - r + 1.5, cy - r + 1.5, 2 * r - 3, 2 * r - 3, 90, -360 * health, Arc2D.OPEN));
-		label(g, Integer.toString(member.level()), cx, cy + r + 3);
+		label(g, Integer.toString(member.level()), cx, cy + r + 3, paper);
 	}
 
 	/** Two arrows going round: one to the right on top, one to the left below. */
@@ -309,8 +335,14 @@ final class FollowerBubblePainter
 		g.draw(path);
 	}
 
-	private static void label(Graphics2D g, String text, double centre, double baseline)
+	private static void label(Graphics2D g, String text, double centre, double baseline, boolean paper)
 	{
+		if (paper)
+		{
+			PencilRing.write(g, text, centre, baseline, HAND_SIZE);
+			return;
+		}
+
 		g.setFont(g.getFont().deriveFont(Font.BOLD, 10f));
 		int x = (int) Math.round(centre - g.getFontMetrics().stringWidth(text) / 2.0);
 		int y = (int) Math.round(baseline);

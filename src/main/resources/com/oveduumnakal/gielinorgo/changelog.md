@@ -84,7 +84,8 @@ A Creature Log, daily tasks and daily events give you goals.
   the mouse on the jar to go straight to a page. Drag the window's edge to resize it. (#223, #226, #271)
 - **Three themes.** RuneLite dark, Glass silver and Field journal, which looks drawn and written by hand, a little
   differently each time you open something. On a Summary, Glass silver shows the creature and its home as cut glass,
-  and Field journal draws them in pencil. (#324, #333, #794, #802, #813)
+  and Field journal draws them in pencil. Field journal has paper bubbles with pencilled rims too. (#324, #333, #794,
+  #802, #813, #814)
 - **Each theme moves its own way.** In RuneLite dark windows, creatures and bubbles fade in, in Glass silver they build
   up from small tiles, and in Field journal they are drawn line by line and then coloured. The tiles come in five
   patterns, and windows are drawn in one of 16 ways, a new one each time. (#566, #795, #800, #803, #812)

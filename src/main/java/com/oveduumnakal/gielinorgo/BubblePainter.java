@@ -34,6 +34,7 @@ import java.util.function.Supplier;
 
 /**
  * Paints a {@link BubbleFrame}: the round action bubbles above a wild creature and the abbreviated card beside them.
+ * In the Field journal theme the bubbles are drawn by hand ({@link PencilRing}).
  * It draws exactly what the frame says, in its position, size and opacity; the only state it keeps between frames is
  * the card's glass background ({@link GlassPanel}, cached). The bubbles are world objects and have their own fixed
  * colours ({@link JarPalette}); the card follows the window theme of the {@link WindowStyle} it is given, on tinted
@@ -62,6 +63,9 @@ final class BubblePainter
 
 	private static final double INNER_RATIO = 0.8;
 	private static final double JAR_PX = 22.0;
+
+	/** The same on a bubble of the Field journal, whose rim is wider. */
+	private static final double PAPER_JAR_PX = 20.0;
 	private static final double INNER_OPACITY = 0.1;
 	private static final double SPRITE_SHRINK = 0.85;
 	private static final double SPRITE_BOX = 1.6;
@@ -301,13 +305,20 @@ final class BubblePainter
 			: d.kind() == BubbleKind.INFO ? JarPalette.INFO_BASE : JarPalette.of(d.jar());
 		Color fill = d.disabled() ? WindowTheme.mix(base, GREY, 0.75) : base;
 		double opacity = d.alpha() * (d.disabled() ? DISABLED_ALPHA : 1.0);
+		boolean paper = style.theme().paper();
 		body(g, style, cx, cy, r, fill, opacity, d.disabled(), d.pulse(), () -> discWash(g, d, cx, cy, r, style));
 		if (jar)
 			jarFace(g, d, fill, opacity, style);
 		else if (d.kind() == BubbleKind.BATTLE)
-			battleFace(g, cx, cy, r, d.disabled());
+			battleFace(g, cx, cy, r, d.disabled(), paper);
 		else
-			infoFace(g, cx, cy, r, d.disabled());
+			infoFace(g, cx, cy, r, d.disabled(), paper);
+
+		if (paper)
+		{
+			paperRings(g, d, fill, cx, cy, r);
+			return;
+		}
 
 		g.setStroke(new BasicStroke(2f));
 		double ring = r + 2.5;
@@ -326,6 +337,29 @@ final class BubblePainter
 
 		if (jar && d.count() > 0)
 			badge(g, d);
+	}
+
+	/** Paints what goes over a bubble of the Field journal: the rings when it is picked or hovered, and its count. */
+	private static void paperRings(Graphics2D g, BubbleFrame.Disc d, Color fill, double cx, double cy, double r)
+	{
+		double round = r;
+		if (d.selected())
+		{
+			PencilRing.ring(g, cx, cy, round, WindowTheme.mix(fill, Color.WHITE, 0.25));
+			round += 2.5;
+		}
+
+		if (d.hover() > 0)
+		{
+			alpha(g, d.hover() * d.alpha());
+			PencilRing.ring(g, cx, cy, round, PencilRing.PAPER);
+		}
+
+		if (d.count() <= 0 || d.jar() == null)
+			return;
+
+		alpha(g, d.alpha());
+		PencilRing.write(g, d.count() > 99 ? "99+" : String.valueOf(d.count()), cx + 0.62 * r, cy + r, 0.95 * r);
 	}
 
 	/**
@@ -415,10 +449,15 @@ final class BubblePainter
 			double opacity = alpha * (disabled ? DISABLED_ALPHA : 1.0);
 			body(g, style, cx, cy, r, fill, opacity, disabled, 0, () -> navWash(g, tab, cx, cy, r, style));
 			PopupIcons.Icon icon = PopupIcons.of(tab);
-			if (icon == null || !PopupIcons.draw(g, icon, cx, cy, r, disabled))
+			if (icon == null || !PopupIcons.draw(g, icon, cx, cy, r, disabled, style.theme().paper()))
 				TabGlyphs.draw(g, tab, cx, cy, glyphUnit(1.2 * r), disabled);
 
-			if (hover > 0)
+			if (hover > 0 && style.theme().paper())
+			{
+				alpha(g, hover * alpha);
+				PencilRing.ring(g, cx, cy, r, PencilRing.PAPER);
+			}
+			else if (hover > 0)
 			{
 				g.setStroke(new BasicStroke(2f));
 				g.setColor(withAlpha(Color.WHITE, 0.7 * clamp(hover)));
@@ -442,7 +481,8 @@ final class BubblePainter
 	{
 		alpha(g, opacity);
 		boolean glass = style.theme().glass();
-		if (!glass)
+		boolean paper = style.theme().paper();
+		if (!glass && !paper)
 		{
 			Area shadow = new Area(circle(cx, cy + 2, r));
 			shadow.subtract(new Area(circle(cx, cy, r)));
@@ -466,6 +506,10 @@ final class BubblePainter
 		if (glass)
 		{
 			GlassStyle.disc(g, style, cx, cy, r, fill, wash.get());
+		}
+		else if (paper)
+		{
+			PencilRing.body(g, cx, cy, r, fill);
 		}
 		else
 		{
@@ -508,8 +552,10 @@ final class BubblePainter
 		double r = d.painted();
 		double cx = Math.round(d.x());
 		double cy = Math.round(d.y());
-		double side = JAR_PX * r / NATURAL_RADIUS;
-		BufferedImage image = JarIcons.source(d.jar(), JarIcons.pixels(g, side));
+		boolean paper = style.theme().paper();
+		double side = (paper ? PAPER_JAR_PX : JAR_PX) * r / NATURAL_RADIUS;
+		BufferedImage jar = JarIcons.source(d.jar(), paper ? 2 * PencilIcons.SIDE : JarIcons.pixels(g, side));
+		BufferedImage image = paper && jar != null ? PencilIcons.of(d.jar(), jar) : jar;
 		if (image != null)
 		{
 			if (d.disabled())
@@ -574,9 +620,9 @@ final class BubblePainter
 			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint);
 	}
 
-	private void battleFace(Graphics2D g, double cx, double cy, double r, boolean disabled)
+	private void battleFace(Graphics2D g, double cx, double cy, double r, boolean disabled, boolean paper)
 	{
-		if (PopupIcons.draw(g, PopupIcons.Icon.COMBAT, cx, cy, r, disabled))
+		if (PopupIcons.draw(g, PopupIcons.Icon.COMBAT, cx, cy, r, disabled, paper))
 			return;
 
 		BufferedImage sprite = combatSprite.get();
@@ -597,9 +643,9 @@ final class BubblePainter
 		g.setTransform(saved);
 	}
 
-	private void infoFace(Graphics2D g, double cx, double cy, double r, boolean disabled)
+	private void infoFace(Graphics2D g, double cx, double cy, double r, boolean disabled, boolean paper)
 	{
-		if (PopupIcons.draw(g, PopupIcons.Icon.INFO, cx, cy, r, disabled))
+		if (PopupIcons.draw(g, PopupIcons.Icon.INFO, cx, cy, r, disabled, paper))
 			return;
 
 		double unit = glyphUnit(1.1 * r);
