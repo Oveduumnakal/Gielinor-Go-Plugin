@@ -158,6 +158,30 @@ public class FlipBookTest
 	}
 
 	@Test
+	public void onlyTheBookThatIsLookedAtKeepsWhatItIsDrawnWith()
+	{
+		PencilBox box = new PencilBox(null, Runnable::run, biome -> coast());
+		for (String biome : new String[] {"one", "two", "three"})
+		{
+			PencilBox.Drawing left = box.book(biome, 60, 33, true);
+			box.book(biome, 60, 33, true);
+			assertEquals(biome, 1, box.atWork());
+			assertEquals("its picture stays", 1, left.size());
+		}
+
+		box.sweep(1_000);
+		assertEquals("still looked at", 1, box.atWork());
+		box.sweep(1_600);
+		assertEquals("the Summary was closed", 0, box.atWork());
+		assertEquals("what is drawn is kept", 3, box.size());
+
+		for (int i = 0; i < 16; i++)
+			box.book("two", 60, 33, true);
+
+		assertEquals("taken up again and finished", 0, box.atWork());
+	}
+
+	@Test
 	public void aSceneThatStandsStillGetsNoPagesAndABrokenOneIsNotTriedAgain()
 	{
 		List<Runnable> jobs = new ArrayList<>();

@@ -112,6 +112,12 @@ final class FlipBook
 		return count == pages.length();
 	}
 
+	/** @return whether it has what it is drawn with at hand, which takes far more room than its pages */
+	boolean atWork()
+	{
+		return pencil != null;
+	}
+
 	/** @return whether enough pages are drawn to turn them */
 	boolean opens()
 	{

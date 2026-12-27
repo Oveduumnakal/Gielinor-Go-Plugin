@@ -91,13 +91,14 @@ final class PortraitService implements PortraitSource
 	private final Function<String, Species> speciesLookup;
 	private final AnimationTable animations;
 	private final Map<String, BufferedImage> drawn = new ConcurrentHashMap<>();
-	private final Map<String, PortraitPainter.Mesh> shapes = new ConcurrentHashMap<>();
+	private final ShapeShelf shapes = new ShapeShelf();
 	private final Set<String> undrawable = ConcurrentHashMap.newKeySet();
 	private final ModelPatience patience = new ModelPatience();
 	private final List<Request> again = new ArrayList<>();
 	private final Deque<Request> waiting = new ArrayDeque<>();
 	private final Deque<Request> ahead = new ArrayDeque<>();
 	private final Deque<BuildRequest> builds = new ArrayDeque<>();
+	private final Deque<Request> shapeless = new ArrayDeque<>();
 	private volatile Executor painting;
 
 	/**
@@ -145,7 +146,12 @@ final class PortraitService implements PortraitSource
 	@Override
 	public PortraitPainter.Mesh shape(String speciesName, int npcId)
 	{
-		return shapes.get(PortraitSource.cacheKey(speciesName, npcId));
+		String key = PortraitSource.cacheKey(speciesName, npcId);
+		PortraitPainter.Mesh shape = shapes.get(key);
+		if (shape == null && drawn.containsKey(key) && shapes.miss(key))
+			clientThread.invokeLater(() -> shapeless.add(new Request(key, Species.keyFor(speciesName), npcId, null)));
+
+		return shape;
 	}
 
 	/**
@@ -175,7 +181,8 @@ final class PortraitService implements PortraitSource
 	/**
 	 * Draws a few of the waiting portraits. Called once per game tick, on the game thread. A request for a picture
 	 * that is already drawn is answered without using up the tick's drawing. One build-up's shape is taken as well;
-	 * that is quick, and its pictures are painted off the game thread.
+	 * that is quick, and its pictures are painted off the game thread. So is one shape that was let go and is wanted
+	 * again.
 	 */
 	void tick()
 	{
@@ -184,6 +191,10 @@ final class PortraitService implements PortraitSource
 
 		if (!builds.isEmpty())
 			build(builds.poll());
+
+		Request shapeOnly = shapeless.poll();
+		if (shapeOnly != null)
+			takeShape(speciesLookup.apply(shapeOnly.speciesKey), shapeOnly);
 
 		int left = PER_TICK;
 		while (left > 0)
@@ -212,6 +223,7 @@ final class PortraitService implements PortraitSource
 			waiting.clear();
 			ahead.clear();
 			builds.clear();
+			shapeless.clear();
 			again.clear();
 		});
 	}
@@ -284,6 +296,29 @@ final class PortraitService implements PortraitSource
 		}
 
 		return null;
+	}
+
+	/** Takes the shape of a creature again whose picture is there already, from the same NPC id. */
+	private void takeShape(Species species, Request request)
+	{
+		for (int npcId : species == null ? new int[0] : tryOrder(species, request.npcId))
+		{
+			try
+			{
+				Model model = build(npcId);
+				if (model == null)
+					continue;
+
+				shapes.put(request.key, standing(model, npcId));
+				return;
+			}
+			catch (RuntimeException | AssertionError e)
+			{
+				log.debug("Gielinor Go: could not take the shape of NPC {}", npcId, e);
+			}
+		}
+
+		shapes.unanswered(request.key);
 	}
 
 	/**
