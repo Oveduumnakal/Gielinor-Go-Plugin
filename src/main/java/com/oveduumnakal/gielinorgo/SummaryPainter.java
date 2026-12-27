@@ -248,6 +248,10 @@ final class SummaryPainter
 			if (box.height < st.metrics().chipHeight || x + w > box.x + box.width)
 				return;
 
+			if (scene != null && !chip.style())
+				scene.frost(g, st.outline(WindowStyle.Kind.CHIP, new Rectangle2D.Double(x, box.y, w,
+					st.metrics().chipHeight)));
+
 			st.chip(g, x, box.y, chip.label(), chip.style(), WindowDepth.Pane.SUMMARY_TYPE_BADGES);
 			x += w + gap + st.metrics().chipSlant;
 		}

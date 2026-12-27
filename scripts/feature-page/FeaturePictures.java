@@ -41,6 +41,10 @@ public final class FeaturePictures
 	private static final int WINDOW_W = 880;
 	private static final int MARGIN = 28;
 	private static final int THREADS = 4;
+
+	/** What the window looks like behind its glass, about, where a scene is shown without one. */
+	private static final Color TINT = new Color(0x33392F);
+
 	private static final long FRAME_MS = 1000 / Clip.RATE;
 	private static final int[] TREES = {1276, 1278, 1118};
 	private static final int[] DEAD_TREES = {1282, 1285, 1289};
@@ -824,8 +828,18 @@ public final class FeaturePictures
 			for (long t = 0; t <= round; t += FRAME_MS)
 			{
 				BufferedImage picture = loop.decode(loop.frameAt(t));
-				clip.add(glass == null ? picture
-					: glass.show(picture, t * StainedGlass.SUN_MS / (round + FRAME_MS), null));
+				if (glass != null)
+				{
+					BufferedImage pane = glass.show(picture, t * StainedGlass.SUN_MS / (round + FRAME_MS), null);
+					picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+					Graphics2D g = picture.createGraphics();
+					g.setColor(TINT);
+					g.fillRect(0, 0, width, height);
+					g.drawImage(pane, 0, 0, null);
+					g.dispose();
+				}
+
+				clip.add(picture);
 			}
 		}
 	}

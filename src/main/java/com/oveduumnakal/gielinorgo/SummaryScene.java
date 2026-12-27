@@ -52,6 +52,10 @@ final class SummaryScene
 	private final Parallax parallax = new Parallax();
 	private long paintedAt;
 
+	/** What the last call painted behind the creature and where, or null for nothing that needs frosting. */
+	private BufferedImage behind;
+	private Rectangle behindAt;
+
 	/**
 	 * Creates the scene.
 	 *
@@ -83,6 +87,7 @@ final class SummaryScene
 	boolean paint(Graphics2D g, PageContext ctx, PortraitCache pictures, RowModel row, Rectangle2D box, double top,
 		double bob, IdleStrip idle)
 	{
+		behind = null;
 		String biome = enabled.getAsBoolean() ? biomes.of(row.species()) : null;
 		if (biome == null)
 			return false;
@@ -110,13 +115,23 @@ final class SummaryScene
 			: pencils.book(biome, width, height, moving);
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
+		{
+			Composite under = PageContext.fade(g, st.theme().glass() ? 1.0 - drawn : 1.0);
 			g.drawImage(background, left, up, width, height, null);
+			g.setComposite(under);
+		}
 
 		if (drawn > 0.0)
 		{
 			Composite under = PageContext.fade(g, drawn);
 			g.drawImage(drawing.now(ctx.now, moving), left, up, null);
 			g.setComposite(under);
+		}
+
+		if (st.theme().glass())
+		{
+			behind = drawn > 0.5 ? drawing.at(0) : background;
+			behindAt = new Rectangle(left, up, width, height);
 		}
 
 		if (hint != null)
@@ -126,6 +141,19 @@ final class SummaryScene
 		g.setClip(saved);
 		PortraitFrame.border(g, st, row, box, clip, skew, ctx.now, ctx.mode);
 		return true;
+	}
+
+	/**
+	 * Darkens and blurs the scene where a clear label goes, or its white text would be lost on a bright one. Only in
+	 * Glass silver, whose labels are clear, and only when the last call to {@link #paint} showed a scene.
+	 *
+	 * @param g the graphics
+	 * @param label the label's outline
+	 */
+	void frost(Graphics2D g, Shape label)
+	{
+		if (behind != null)
+			FrostedPatch.paint(g, label, behind, behindAt);
 	}
 
 	/** Glides the layers toward the mouse, from the middle again after the page was away. */

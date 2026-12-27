@@ -139,6 +139,29 @@ public class StainedGlassTest
 	}
 
 	@Test
+	public void theGlassCanBeSeenThroughALittleAndTheLeadHardly()
+	{
+		StainedGlass window = new StainedGlass(scene(SKY), quarters(), WIDTH * 2, HEIGHT * 2);
+		int least = 255;
+		int most = 0;
+		for (long t = 0; t < StainedGlass.SUN_MS; t += 500)
+		{
+			BufferedImage shown = window.show(scene(SKY), t, null);
+			int glass = shown.getRGB(100, 60) >>> 24;
+			least = Math.min(least, glass);
+			most = Math.max(most, glass);
+			int lead = 0;
+			for (int y = HEIGHT - 3; y <= HEIGHT + 3; y++)
+				lead = Math.max(lead, shown.getRGB(100, y) >>> 24);
+
+			assertTrue("lead " + lead, lead >= 230);
+		}
+
+		assertTrue("about a quarter: " + least, least >= 195 && least < 215);
+		assertTrue("less in the sun: " + most, most > least + 10 && most < 250);
+	}
+
+	@Test
 	public void whatMovesShowsThroughWhileTheLeadStays()
 	{
 		StainedGlass window = new StainedGlass(scene(SKY), quarters(), WIDTH * 2, HEIGHT * 2);
