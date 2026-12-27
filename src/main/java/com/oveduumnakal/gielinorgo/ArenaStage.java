@@ -24,7 +24,8 @@ import net.runelite.api.coords.LocalPoint;
  * it fades out and the next one of the team takes its place on the follower; when an opposing creature is beaten
  * the next one fades in. Both sides are drawn pet-sized ({@link CreatureBody#petSized}), and the turns are acted out
  * by the same code as a battle with a wild creature ({@link DuelActing}). In a battle with the rival, the rival
- * stands full size behind the opposing creature, facing the player, until the scene ends ({@link RivalFigure}).
+ * stands full size behind the opposing creature, facing the player ({@link RivalFigure}). They stay when the
+ * battle has played to its end, to say their last line, until {@link #clear()} takes them away.
  * The result was decided before the scene starts; the order and pace come from {@link TeamScript}. The scene ends
  * at once, and the lead goes back to the player, when it is cleared, when the follower leaves its errand, or when
  * the game is no longer fully logged in on the same plane. Nothing is sent to the game or the party, and other
@@ -66,7 +67,7 @@ final class ArenaStage implements StageAnchors
 	private int facing;
 	private int foeHeight;
 	private volatile Spot foeSpot;
-	private RivalFigure figure;
+	private volatile RivalFigure figure;
 
 	/**
 	 * Creates the stage with nothing playing.
@@ -272,6 +273,7 @@ final class ArenaStage implements StageAnchors
 			|| client.getGameState() != GameState.LOGGED_IN || !follower.shown())
 			return false;
 
+		dismissRival();
 		CreatureBody body = null;
 		try
 		{
@@ -305,6 +307,9 @@ final class ArenaStage implements StageAnchors
 			figure = rival
 				? RivalFigure.stand(client, animations, follower, playerX, playerY, centerX, centerY)
 				: null;
+			if (figure != null)
+				figure.show(view, plane);
+
 			run = script;
 			return true;
 		}
@@ -375,6 +380,12 @@ final class ArenaStage implements StageAnchors
 		return run != null;
 	}
 
+	/** @return whether the battle is over and the rival is still there, to say their last line */
+	boolean rivalStays()
+	{
+		return run == null && figure != null;
+	}
+
 	/**
 	 * Moves the scene on by one game tick. Called once per game tick.
 	 *
@@ -386,7 +397,12 @@ final class ArenaStage implements StageAnchors
 		List<Notice> due = new ArrayList<>();
 		TeamScript.Run current = run;
 		if (current == null)
+		{
+			if (figure != null && !sameScene())
+				dismissRival();
+
 			return due;
+		}
 
 		try
 		{
@@ -403,7 +419,7 @@ final class ArenaStage implements StageAnchors
 			TeamScript.Tick tick = current.tick(acting.settled());
 			if (tick.done())
 			{
-				finish();
+				finish(true);
 				return due;
 			}
 
@@ -524,9 +540,18 @@ final class ArenaStage implements StageAnchors
 		return found == null ? null : CreatureBody.petSized(client, animations, found, false);
 	}
 
-	/** Turns the opposing body, moves it and fades both sides for one client tick. Called once per client tick. */
+	/**
+	 * Turns the opposing body, moves it and fades both sides for one client tick, and keeps a rival who stays after
+	 * the battle in their place. Called once per client tick.
+	 */
 	void clientTick()
 	{
+		if (rivalStays())
+		{
+			keepRival();
+			return;
+		}
+
 		if (run == null || foe == null)
 			return;
 
@@ -538,6 +563,21 @@ final class ArenaStage implements StageAnchors
 		{
 			log.debug("Gielinor Go: the team battle scene failed, ending it", e);
 			finish();
+		}
+	}
+
+	private void keepRival()
+	{
+		try
+		{
+			WorldView view = client.getTopLevelWorldView();
+			if (view != null && client.getGameState() == GameState.LOGGED_IN)
+				figure.show(view, plane);
+		}
+		catch (RuntimeException | AssertionError e)
+		{
+			log.debug("Gielinor Go: could not keep the rival in the scene", e);
+			dismissRival();
 		}
 	}
 
@@ -590,16 +630,21 @@ final class ArenaStage implements StageAnchors
 
 	private boolean stillValid()
 	{
+		return sameScene() && follower.onErrand();
+	}
+
+	private boolean sameScene()
+	{
 		WorldView view = client.getTopLevelWorldView();
 		return view != null
 			&& client.getGameState() == GameState.LOGGED_IN
-			&& view.getPlane() == plane
-			&& follower.onErrand();
+			&& view.getPlane() == plane;
 	}
 
 	/**
 	 * Finds where battle text floats while a team battle is on stage: over the opposing creature, pushed with its
-	 * lunge and recoil, or over the lead's body.
+	 * lunge and recoil, or over the lead's body. The rival has a place for as long as they are drawn, also once the
+	 * battle is over.
 	 *
 	 * @param anchor which body
 	 * @return its place, or null when no scene is on stage or that body is not drawn
@@ -607,6 +652,12 @@ final class ArenaStage implements StageAnchors
 	@Override
 	public Spot spotOf(Notice.Anchor anchor)
 	{
+		if (anchor == Notice.Anchor.STAGE_RIVAL)
+		{
+			RivalFigure rival = figure;
+			return rival == null ? null : rival.spot();
+		}
+
 		if (run == null)
 			return null;
 
@@ -657,23 +708,40 @@ final class ArenaStage implements StageAnchors
 		return acting.healthOf(anchor == Notice.Anchor.STAGE_LEAD);
 	}
 
-	/** Ends the scene, if any: the opposing body goes, the lead is itself again and walks back to the player. */
+	/**
+	 * Ends the scene, if any: the opposing body and the rival go, the lead is itself again and walks back to the
+	 * player.
+	 */
 	void clear()
 	{
 		finish();
 	}
 
+	private void finish()
+	{
+		finish(false);
+	}
+
+	/** Takes the rival out of the scene, if they are in it. */
+	private void dismissRival()
+	{
+		RivalFigure leaving = figure;
+		figure = null;
+		if (leaving != null)
+			leaving.remove();
+	}
+
 	/**
 	 * Ends the scene. Safe to call at any time, any number of times, and it never throws: the state is cleared first,
 	 * and each client call is guarded on its own.
+	 *
+	 * @param rivalStays whether the rival stays in their place, to say their last line
 	 */
-	private void finish()
+	private void finish(boolean rivalStays)
 	{
 		boolean touched = run != null || errandOpen;
 		boolean sendBack = errandOpen;
 		CreatureBody body = foe;
-		RivalFigure rivalFigure = figure;
-		figure = null;
 		run = null;
 		foe = null;
 		foeFresh = false;
@@ -684,8 +752,8 @@ final class ArenaStage implements StageAnchors
 		if (body != null)
 			release(body);
 
-		if (rivalFigure != null)
-			rivalFigure.remove();
+		if (!rivalStays)
+			dismissRival();
 
 		if (!touched)
 			return;

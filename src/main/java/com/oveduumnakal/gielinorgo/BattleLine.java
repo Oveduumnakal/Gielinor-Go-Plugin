@@ -37,6 +37,9 @@ final class BattleLine
 		 */
 		SUPPORT,
 
+		/** Something the rival says, which floats over their own figure while they stand in the scene. */
+		SPEECH,
+
 		/** Any other line, which is only text. */
 		OTHER
 	}

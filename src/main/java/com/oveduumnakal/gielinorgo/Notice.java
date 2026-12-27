@@ -41,7 +41,10 @@ final class Notice
 		STAGE_FOE,
 
 		/** Over the lead creature's body while a battle is on stage; falls back to the player. */
-		STAGE_LEAD
+		STAGE_LEAD,
+
+		/** Over the rival's figure while they stand in the scene; falls back to the player. */
+		STAGE_RIVAL
 	}
 
 	private Notice(String text, Tone tone, int wildId, Anchor anchor, JarType jar)
@@ -149,6 +152,32 @@ final class Notice
 	static Notice stageLead(String text, Tone tone)
 	{
 		return new Notice(text, tone, PLAYER, Anchor.STAGE_LEAD, null);
+	}
+
+	/**
+	 * Makes a notice for something the rival says. It floats over their figure; when they are not drawn, it floats
+	 * over the player's head.
+	 *
+	 * @param text the line
+	 * @param tone its mood
+	 * @return the notice
+	 */
+	static Notice stageRival(String text, Tone tone)
+	{
+		return new Notice(text, tone, PLAYER, Anchor.STAGE_RIVAL, null);
+	}
+
+	/**
+	 * Makes the notice for a line of a battle that is about no body on a stage: it floats over the player's head,
+	 * unless the rival says it.
+	 *
+	 * @param line the line
+	 * @return the notice
+	 */
+	static Notice ofText(BattleLine line)
+	{
+		return line.kind() == BattleLine.Kind.SPEECH ? stageRival(line.text(), line.tone())
+			: player(line.text(), line.tone());
 	}
 
 	/** @return the line */

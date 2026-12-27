@@ -3348,7 +3348,7 @@ final class GoGame
 	{
 		if (champion.rival())
 			return new BattleLine(champion.title() + ": \"" + rivals.before(champion.rivalBattle()) + "\"",
-				Tone.INFO, true);
+				Tone.INFO, true, BattleLine.Kind.SPEECH);
 
 		return new BattleLine((rematch ? "Rematch with the " : "Challenging the ") + champion.title() + "!",
 			Tone.INFO, true);
@@ -3363,7 +3363,8 @@ final class GoGame
 				return Collections.singletonList(new BattleLine(title + " won. Rest and try again", Tone.BAD, true));
 
 			return Arrays.asList(new BattleLine("You beat " + title + "!", Tone.GOOD, true),
-				new BattleLine(title + ": \"" + rivals.after(champion.rivalBattle()) + "\"", Tone.INFO, true));
+				new BattleLine(title + ": \"" + rivals.after(champion.rivalBattle()) + "\"", Tone.INFO, true,
+					BattleLine.Kind.SPEECH));
 		}
 
 		if (won)

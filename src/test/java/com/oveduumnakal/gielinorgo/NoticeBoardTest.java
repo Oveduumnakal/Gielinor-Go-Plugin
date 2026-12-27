@@ -298,4 +298,20 @@ public class NoticeBoardTest
 		assertFalse(board.holding());
 		assertTrue(board.visible(0).isEmpty());
 	}
+
+	@Test
+	public void aPlaceIsPendingUntilItsLastLineHasFaded()
+	{
+		NoticeBoard board = new NoticeBoard();
+		assertFalse(board.pending(Notice.Anchor.STAGE_RIVAL, 0));
+		board.enqueue(Arrays.asList(Notice.stageRival("Bryn: \"Fine.\"", Tone.INFO)), true);
+
+		assertTrue("held back", board.pending(Notice.Anchor.STAGE_RIVAL, 0));
+		board.release();
+		assertTrue("queued", board.pending(Notice.Anchor.STAGE_RIVAL, 0));
+		board.tick(1_000);
+		assertTrue("on screen", board.pending(Notice.Anchor.STAGE_RIVAL, 1_000 + NoticeBoard.LIFE_MS - 1));
+		assertFalse("faded", board.pending(Notice.Anchor.STAGE_RIVAL, 1_000 + NoticeBoard.LIFE_MS));
+		assertFalse("another place", board.pending(Notice.Anchor.HEAD, 1_000));
+	}
 }

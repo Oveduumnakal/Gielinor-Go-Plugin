@@ -723,8 +723,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   after your first Elite clear. Bryn brings 2 creatures, then 3, 4, 5 and 6, from level 12 up to levels 59 to 77, and the starter
   evolves along the way. The teams are fixed for each starter and are picked to answer its weak style. You can fight
   anywhere, with your whole team, and the battle plays like a City Champion battle: automatic, or turn by turn with
-  **Turn-based battles**. It cannot be started during an Elite run. Bryn speaks before and after each battle,
-  and the lines float up with the result.
+  **Turn-based battles**. It cannot be started during an Elite run. Bryn speaks before each battle
+  and after you beat her, and her words float over her. She stays until her last line has faded. When she is not
+  drawn, they float over you.
 
 - **Rewards**
 

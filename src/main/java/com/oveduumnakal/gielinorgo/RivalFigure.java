@@ -34,6 +34,7 @@ final class RivalFigure
 	private final double x;
 	private final double y;
 	private final int facing;
+	private volatile StageAnchors.Spot spot;
 
 	private RivalFigure(CreatureBody body, double x, double y, int facing)
 	{
@@ -123,21 +124,31 @@ final class RivalFigure
 			&& sceneY < view.getSizeY() * TILE;
 		if (!inScene)
 		{
+			spot = null;
 			if (body.isActive())
 				body.setActive(false);
 
 			return;
 		}
 
-		body.setLocation(new LocalPoint(sceneX, sceneY, view), plane);
+		LocalPoint at = new LocalPoint(sceneX, sceneY, view);
+		spot = new StageAnchors.Spot(at, plane, body.drawnHeight());
+		body.setLocation(at, plane);
 		body.setOrientation(facing);
 		if (!body.isActive())
 			body.setActive(true);
 	}
 
+	/** @return where the rival is drawn, or null while they are not; may be called from the render thread */
+	StageAnchors.Spot spot()
+	{
+		return spot;
+	}
+
 	/** Takes the rival out of the scene. Safe to call at any time, any number of times; it never throws. */
 	void remove()
 	{
+		spot = null;
 		try
 		{
 			if (body.isActive())

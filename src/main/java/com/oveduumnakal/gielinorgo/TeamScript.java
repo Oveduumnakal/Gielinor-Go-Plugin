@@ -451,8 +451,8 @@ final class TeamScript
 	}
 
 	/**
-	 * Makes the notice that floats for a line: a hit floats over the creature that was hit, anything else over the
-	 * player.
+	 * Makes the notice that floats for a line: a hit floats over the creature that was hit, what the rival says over
+	 * them, and anything else over the player.
 	 *
 	 * @param line the line
 	 * @return the notice
@@ -460,7 +460,7 @@ final class TeamScript
 	static Notice noticeOf(BattleLine line)
 	{
 		if (!line.blow())
-			return Notice.player(line.text(), line.tone());
+			return Notice.ofText(line);
 
 		return line.overPlayer() ? Notice.stageLead(line.text(), line.tone())
 			: Notice.stageFoe(line.text(), line.tone());
