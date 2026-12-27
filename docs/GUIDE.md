@@ -709,8 +709,9 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Bryn, from the Battle tab**
 
-  A rival trainer named Bryn has a card above the City Champions on the Battle tab. Nothing is drawn in the game
-  world: the card shows what Bryn says, the team for the next battle, and what a win pays. When you pick a starter,
+  A rival trainer named Bryn has a card above the City Champions on the Battle tab. It shows what Bryn says, the
+  team for the next battle, and what a win pays. While a battle against Bryn is acted out (**Battle animations** on),
+  she stands behind her creature, facing you, when there is a free tile for her. When you pick a starter,
   Bryn takes the one that beats it: the Frog against your Bat, the Imp against your Frog, the Wizard against your
   Imp, the Gnome Archer against your Wizard and the Bat against your Gnome Archer. A save that never picked a
   starter gets the one that beats the style of your lead, or
@@ -1031,7 +1032,7 @@ Every feature and every number, in detail. For the short version, see the [READM
 
 - **Starting over**
 
-  **Reset progress...** is a button in the banner of the Party page. It asks once, listing what you would lose
+  **Start over** is in the Party tab's **More** menu. It asks once, listing what you would lose
   (team, Storage, Log species, sigils, eggs), and only **Yes, reset** goes ahead; **No** is the default. A reset puts
   your whole save back to a new player's, with 10 Bronze jars. Settings and hotkeys are kept, and other accounts are
   not touched. It is refused with a reason while a battle, a trade or an Elite run is on, and while you are logged
