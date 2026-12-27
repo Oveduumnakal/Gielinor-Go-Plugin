@@ -34,11 +34,23 @@ final class Clip implements AutoCloseable
 	 */
 	Clip(File file, int width, int height, int posterFrame) throws IOException
 	{
+		this(file, width, height, posterFrame, RATE);
+	}
+
+	/**
+	 * @param file the clip to write; a still is saved beside it with the same name
+	 * @param width the width, which must be even
+	 * @param height the height, which must be even
+	 * @param posterFrame the frame that is saved as the still
+	 * @param rate how many frames are shown a second
+	 */
+	Clip(File file, int width, int height, int posterFrame, int rate) throws IOException
+	{
 		this.width = width;
 		this.height = height;
 		this.posterFrame = posterFrame;
 		poster = new File(file.getParentFile(), file.getName().replace(".mp4", ".webp"));
-		process = run("-f", "rawvideo", "-pix_fmt", "bgra", "-s", width + "x" + height, "-r", String.valueOf(RATE),
+		process = run("-f", "rawvideo", "-pix_fmt", "bgra", "-s", width + "x" + height, "-r", String.valueOf(rate),
 			"-i", "-", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", QUALITY, "-pix_fmt", "yuv420p",
 			"-threads", "2", "-movflags", "+faststart", file.getPath());
 		out = process.getOutputStream();
