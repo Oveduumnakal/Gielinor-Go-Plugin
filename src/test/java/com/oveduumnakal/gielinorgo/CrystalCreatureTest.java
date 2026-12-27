@@ -140,6 +140,95 @@ public class CrystalCreatureTest
 		assertEquals(t, cut.count);
 	}
 
+	/** Puts a red ball in a larger blue one whose faces are as solid as told, its walls and its floor. */
+	private static PortraitPainter.Mesh wrapped(double inside, double walls, double floor)
+	{
+		PortraitPainter.Mesh inner = ball(RED, 0);
+		PortraitPainter.Mesh outer = ball(BLUE, 0);
+		int v = inner.vertices();
+		int t = inner.triangles();
+		float[] x = Arrays.copyOf(inner.x, 2 * v);
+		float[] y = Arrays.copyOf(inner.y, 2 * v);
+		float[] z = Arrays.copyOf(inner.z, 2 * v);
+		for (int i = 0; i < v; i++)
+		{
+			x[v + i] = outer.x[i] * 2;
+			y[v + i] = (outer.y[i] + 50) * 2 - 50;
+			z[v + i] = outer.z[i] * 2;
+		}
+
+		int[][] corners = new int[3][];
+		int[][] colors = new int[3][];
+		byte[] missing = new byte[2 * t];
+		for (int c = 0; c < 3; c++)
+		{
+			corners[c] = Arrays.copyOf(inner.corners[c], 2 * t);
+			colors[c] = Arrays.copyOf(inner.colors[c], 2 * t);
+			for (int i = 0; i < t; i++)
+				corners[c][t + i] = outer.corners[c][i] + v;
+		}
+
+		for (int i = 0; i < t; i++)
+		{
+			face(corners, colors, t + i, new int[] {corners[0][t + i], corners[1][t + i], corners[2][t + i]}, BLUE);
+			missing[i] = (byte) Math.round(255 * (1 - inside));
+			missing[t + i] = (byte) Math.round(255 * (1 - (outer.y[outer.corners[0][i]] < -20 ? walls : floor)));
+		}
+
+		return new PortraitPainter.Mesh(x, y, z, corners, colors, missing);
+	}
+
+	@Test
+	public void whatIsInASeeThroughPartShowsThroughIt()
+	{
+		BufferedImage bare = new CrystalCreature(one(wrapped(1, 0, 0)), SIDE, false).show(0, 0, null);
+		BufferedImage shown = new CrystalCreature(one(wrapped(1, 0.2, 0.2)), SIDE, false).show(0, 0, null);
+		int middle = shown.getRGB(SIDE / 2, SIDE / 2);
+		assertTrue("the red ball is seen", (middle >> 16 & 0xFF) > (middle & 0xFF));
+		assertTrue("and is as solid as ever", middle >>> 24 > 200);
+
+		int clear = 0;
+		for (int argb : pixels(shown))
+			clear += argb >>> 24 > 40 && argb >>> 24 < 200 && (argb & 0xFF) > (argb >> 16 & 0xFF) ? 1 : 0;
+
+		assertTrue("clear blue round it: " + clear, clear > SIDE * SIDE / 5);
+		assertFalse(Arrays.equals(pixels(bare), pixels(shown)));
+	}
+
+	@Test
+	public void aBlockOfJellyIsClearOnAllSides()
+	{
+		CrystalCut cut = cut(wrapped(1, 0.2, 0.2), 0);
+		CrystalCut floored = cut(wrapped(1, 0.2, 0.5), 0);
+		int half = cut.facet.length / 2;
+		for (int t = 0; t < cut.facet.length; t++)
+		{
+			assertEquals("face " + t, t >= half, cut.clear(cut.facet[t]));
+			assertEquals("the thicker floor too, face " + t, t >= half, floored.clear(floored.facet[t]));
+		}
+	}
+
+	@Test
+	public void aCreatureWithNothingSolidStaysSolidCrystal()
+	{
+		CrystalCut cut = cut(wrapped(0.25, 0.2, 0.2), 0);
+		for (int k = 0; k < cut.count; k++)
+			assertFalse(cut.clear(k));
+	}
+
+	@Test
+	public void solidFacesAreNeverClearAndAFaintGlowIsLeftOut()
+	{
+		CrystalCut joined = cut(ball(RED, 0), 2_000);
+		for (int k = 0; k < joined.count; k++)
+			assertEquals(1f, joined.solid[k], 0);
+
+		CrystalCut glowing = cut(wrapped(1, 0.05, 0.05), 0);
+		assertEquals(CrystalCut.NONE, glowing.facet[glowing.facet.length - 1]);
+		assertFalse(CrystalCut.mayBeClear(wrapped(1, 0.05, 0.05)));
+		assertTrue(CrystalCut.mayBeClear(wrapped(1, 0.2, 0.2)));
+	}
+
 	@Test
 	public void itStandsWhereThePlainPictureStands()
 	{

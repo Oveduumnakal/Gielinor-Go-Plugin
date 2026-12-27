@@ -12,9 +12,9 @@ import java.util.List;
 /**
  * A creature as cut crystal, at one size. Every facet of its {@link CrystalCut} is polished flat and has one colour of
  * its own, lit by the way it faces; its edges are that colour, a little lighter. As the light moves, facets flash one
- * after another. Which facet each spot shows is worked out once for a pose, so moving only the light is quick. Its
- * pictures are framed like {@link PortraitPainter}'s of the same poses. One thread at a time may use it. Holds no
- * RuneLite types.
+ * after another. Clear facets lie over the others, and what is behind them shows through. Which facet each spot shows
+ * is worked out once for a pose, so moving only the light is quick. Its pictures are framed like
+ * {@link PortraitPainter}'s of the same poses. One thread at a time may use it. Holds no RuneLite types.
  */
 final class CrystalCreature
 {
@@ -49,6 +49,14 @@ final class CrystalCreature
 	private static final double[] LIGHT = {-0.45, 0.6, 0.66};
 	private static final double[] INSIDE = {0.62, -0.45, 0.64};
 
+	/** How much more solid than on the model a clear facet is, and how much its edges and a flash of light add. */
+	private static final double CLEAR = 0.08;
+	private static final double CLEAR_EDGE = 0.32;
+	private static final double CLEAR_FLASH = 0.45;
+
+	/** How solid a clear facet is on the model from which on it gets all of that; a fainter one gets less. */
+	private static final double CLEAR_FULL = 0.22;
+
 	private static final int OUTSIDE = -1;
 
 	private final int side;
@@ -64,6 +72,11 @@ final class CrystalCreature
 	private final int[] cells;
 	private final int[] facets;
 	private final float[] depth;
+
+	/** The same for the clear facets in front of those, or null for a creature without any. */
+	private final int[] veilCells;
+	private final int[] veilFacets;
+	private final float[] veilDepth;
 	private final int[] shades;
 	private final int[] solid;
 	private final double[][] facing;
@@ -95,10 +108,23 @@ final class CrystalCreature
 		facets = new int[wide * wide];
 		depth = new float[wide * wide];
 		shades = new int[cut.count * SHADES * 2];
-		solid = new int[cut.count];
+		solid = new int[cut.count * 2];
+		boolean clear = clear();
+		veilCells = clear ? new int[wide * wide] : null;
+		veilFacets = clear ? new int[wide * wide] : null;
+		veilDepth = clear ? new float[wide * wide] : null;
 		facing = new double[cut.count][3];
 		middle = new double[cut.count][2];
 		reach = reach();
+	}
+
+	private boolean clear()
+	{
+		boolean clear = false;
+		for (int k = 0; k < cut.count; k++)
+			clear |= cut.clear(k);
+
+		return clear;
 	}
 
 	private int[] reach()
@@ -137,11 +163,12 @@ final class CrystalCreature
 
 	/**
 	 * @param side how wide and high a picture is
+	 * @param shape the creature
 	 * @return how many such pictures' room a creature takes: the two it is shown in, and what is known of its samples
 	 */
-	static int pictures(int side)
+	static int pictures(int side, PortraitPainter.Mesh shape)
 	{
-		return 3 + 3 * samples(side) * samples(side);
+		return 3 + (CrystalCut.mayBeClear(shape) ? 6 : 3) * samples(side) * samples(side);
 	}
 
 	/** @return how high the first pose is, in samples */
@@ -198,11 +225,24 @@ final class CrystalCreature
 			int row = (y * samples + sy) * wide + x * samples;
 			for (int i = row; i < row + samples; i++)
 			{
+				int left = 255;
+				int veil = veilCells == null ? OUTSIDE : veilCells[i];
+				if (veil != OUTSIDE)
+				{
+					int alpha = solid[veil / SHADES];
+					int rgb = shades[veil];
+					red += (rgb >> 16 & 0xFF) * alpha;
+					green += (rgb >> 8 & 0xFF) * alpha;
+					blue += (rgb & 0xFF) * alpha;
+					covered += alpha;
+					left -= alpha;
+				}
+
 				int cell = cells[i];
 				if (cell == OUTSIDE)
 					continue;
 
-				int alpha = solid[cell / (SHADES * 2)];
+				int alpha = solid[cell / SHADES] * left / 255;
 				int rgb = shades[cell];
 				red += (rgb >> 16 & 0xFF) * alpha;
 				green += (rgb >> 8 & 0xFF) * alpha;
@@ -243,7 +283,12 @@ final class CrystalCreature
 			double red = cut.lab[k * 3 + 1] * rich;
 			double yellow = cut.lab[k * 3 + 2] * rich - (grey ? 0 : 0.018 * (1 - lit));
 			double edge = EDGE * (0.10 + 0.10 * lit + 0.25 * flash);
-			solid[k] = (int) (255 * Math.min(1, 0.86 + 0.14 * flash + 0.1 * lit));
+			boolean clear = cut.clear(k);
+			double much = Math.min(1, cut.solid[k] / CLEAR_FULL);
+			double alpha = clear ? cut.solid[k] + much * much * (CLEAR + CLEAR_FLASH * flash)
+				: 0.86 + 0.14 * flash + 0.1 * lit;
+			solid[k * 2] = (int) (255 * Math.min(1, alpha));
+			solid[k * 2 + 1] = (int) (255 * Math.min(1, clear ? alpha + much * much * CLEAR_EDGE : alpha));
 			for (int s = 0; s < SHADES; s++)
 			{
 				double l = light + SLOPE * (2.0 * s / (SHADES - 1) - 1);
@@ -270,6 +315,12 @@ final class CrystalCreature
 		double[][] at = framed.get(pose);
 		Arrays.fill(facets, OUTSIDE);
 		Arrays.fill(depth, Float.NEGATIVE_INFINITY);
+		if (veilFacets != null)
+		{
+			Arrays.fill(veilFacets, OUTSIDE);
+			Arrays.fill(veilDepth, Float.NEGATIVE_INFINITY);
+		}
+
 		double[] sizes = new double[cut.count];
 		for (int k = 0; k < cut.count; k++)
 		{
@@ -293,7 +344,14 @@ final class CrystalCreature
 				middle[k][1] += at[1][mesh.corners[c][t]] * size / 3;
 			}
 
-			fill(mesh, at, t, k);
+			if (!cut.clear(k))
+				fill(mesh, at, t, facets, depth);
+		}
+
+		for (int t = 0; veilFacets != null && t < cut.facet.length; t++)
+		{
+			if (cut.facet[t] != CrystalCut.NONE && cut.clear(cut.facet[t]))
+				fill(mesh, at, t, veilFacets, veilDepth);
 		}
 
 		for (int k = 0; k < cut.count; k++)
@@ -310,8 +368,8 @@ final class CrystalCreature
 		posed = pose;
 	}
 
-	/** Gives the samples of one triangle that nothing nearer covers to its facet. */
-	private void fill(PortraitPainter.Mesh mesh, double[][] at, int triangle, int facet)
+	/** Gives the samples of one triangle that nothing nearer covers to its facet, on one of the two layers. */
+	private void fill(PortraitPainter.Mesh mesh, double[][] at, int triangle, int[] shown, float[] nearest)
 	{
 		int a = mesh.corners[0][triangle];
 		int b = mesh.corners[1][triangle];
@@ -348,11 +406,11 @@ final class CrystalCreature
 					continue;
 
 				float nearness = (float) (near + ofB * toB + ofC * toC);
-				if (nearness <= depth[i])
+				if (nearness <= depth[i] || nearness <= nearest[i])
 					continue;
 
-				depth[i] = nearness;
-				facets[i] = facet;
+				nearest[i] = nearness;
+				shown[i] = cut.facet[triangle];
 			}
 		}
 	}
@@ -367,16 +425,15 @@ final class CrystalCreature
 			for (int x = reach[0] * samples; x < reach[2] * samples; x++)
 			{
 				int i = y * wide + x;
-				int k = facets[i];
-				cells[i] = OUTSIDE;
-				if (k == OUTSIDE)
-					continue;
+				float open = 1;
+				if (veilCells != null)
+				{
+					veilCells[i] = cell(veilFacets, x, y);
+					open = veilCells[i] == OUTSIDE ? 1 : 1 - cut.solid[veilFacets[i]];
+				}
 
-				double across = (x / unit - middle[k][0]) * 0.6 - (y / unit - middle[k][1]) * 0.8;
-				double slope = across * (cut.own[k] > 0.5 ? SLOPING : -SLOPING) / SLOPE;
-				int shade = (int) Math.round((Math.max(-1, Math.min(1, slope)) + 1) / 2 * (SHADES - 1));
-				cells[i] = (k * 2 + (edge(x, y, k) ? 1 : 0)) * SHADES + shade;
-				cover[y / samples * side + x / samples] += part;
+				cells[i] = cell(facets, x, y);
+				cover[y / samples * side + x / samples] += part * (cells[i] == OUTSIDE ? 1 - open : 1);
 			}
 		}
 
@@ -385,10 +442,24 @@ final class CrystalCreature
 			halo[i] = halo[i] < 1e-3f ? 0 : (float) Math.min(HALO_MOST, halo[i] * HALO_DARK);
 	}
 
+	/** Gives the shade of one sample from the facet it is on, or outside. */
+	private int cell(int[] facets, int x, int y)
+	{
+		int k = facets[y * wide + x];
+		if (k == OUTSIDE)
+			return OUTSIDE;
+
+		double across = (x / unit - middle[k][0]) * 0.6 - (y / unit - middle[k][1]) * 0.8;
+		double slope = across * (cut.own[k] > 0.5 ? SLOPING : -SLOPING) / SLOPE;
+		int shade = (int) Math.round((Math.max(-1, Math.min(1, slope)) + 1) / 2 * (SHADES - 1));
+		return (k * 2 + (edge(facets, x, y) ? 1 : 0)) * SHADES + shade;
+	}
+
 	/** Tells whether a sample lies next to another facet, or on the rim of the creature. */
-	private boolean edge(int x, int y, int facet)
+	private boolean edge(int[] facets, int x, int y)
 	{
 		int i = y * wide + x;
+		int facet = facets[i];
 		return x == 0 || y == 0 || x == wide - 1 || y == wide - 1 || facets[i - 1] != facet || facets[i + 1] != facet
 			|| facets[i - wide] != facet || facets[i + wide] != facet;
 	}
