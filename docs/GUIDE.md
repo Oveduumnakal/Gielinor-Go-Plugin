@@ -960,13 +960,15 @@ Every feature and every number, in detail. For the short version, see the [READM
   page, menu, dialog and pop-up you open is drawn a little differently, some looser than others, and stays as it is
   while you look at it. The window's edge, its header and its tabs change when you open the window again. On the Summary
   the creature and its home biome are drawn in coloured pencil. That takes a few seconds the first time, and longer in a
-  large window; until then you see the usual picture. The biome holds still in this theme, and the creature still moves.
+  large window; until then you see the usual picture. The biome then moves like a flip-book, and the creature moves as usual.
 
   In Glass silver the Summary shows the creature's home biome as a stained glass window. The lead follows the shapes in
   the scene and stays still, while what moves in the scene shows through the glass and slow sunlight drifts across it.
-  Like the rest of the window, the glass lets a little of what is behind it through. The creature itself looks as usual,
-  and the rating and traits over the picture stand on dark frosted glass. The stained glass fades in about a second
-  after you open a Summary. With **Window animations** set to Reduced or Off the window stands still.
+  Like the rest of the window, the glass lets a little of what is behind it through. The creature is cut crystal: each
+  face of it is a polished facet in its own colours, and as the light moves, facets flash one after another. A fainted
+  creature is clear crystal without its colours. The rating and traits over the picture stand on dark frosted glass. The
+  crystal and the stained glass fade in within about a second after you open a Summary. With **Window animations** set
+  to Reduced or Off both stand still.
 
   In Field journal a bare sheet spreads out from what opened the window, the pen draws every line and letter on it, and then
   the colours wash in behind them. Closing runs it backwards. The main window takes 0.8 seconds; pages, menus, dialogs,

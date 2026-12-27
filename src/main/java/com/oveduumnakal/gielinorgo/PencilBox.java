@@ -22,8 +22,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Has pictures drawn in coloured pencil ({@link Pencil}) and scenes made into stained glass ({@link StainedGlass}) on
- * a thread of its own, and keeps the last few.
+ * Has pictures drawn in coloured pencil ({@link Pencil}), scenes made into stained glass ({@link StainedGlass}) and
+ * creatures cut in crystal ({@link CrystalCreature}) on a thread of its own, and keeps the last few.
  * Painting asks and never waits: until a drawing is there the picture itself is shown, and the drawing then fades in
  * over it. The pictures of a creature that moves are drawn one after another; the first can be shown at once, and it
  * moves when all are done. A scene moves as a {@link FlipBook}, whose pages are drawn on another thread, so neither has
@@ -51,6 +51,9 @@ final class PencilBox
 
 	/** How many pictures' room a flip-book takes: far fewer than it has pages, as those only hold what moved. */
 	private static final int BOOK_PICTURES = 16;
+
+	/** How often the light on a crystal moves, in milliseconds. */
+	private static final long LIT_MS = 40;
 
 	private static final Logger log = LoggerFactory.getLogger(PencilBox.class);
 
@@ -147,6 +150,13 @@ final class PencilBox
 		private volatile FlipBook book;
 		private BufferedImage page;
 		private int opened = -1;
+
+		/** The crystal its creature is cut in, which only the drawing thread touches, and how it was last asked for. */
+		private CrystalCreature crystal;
+		private PortraitPainter.Mesh cutFrom;
+		private int poses;
+		private int pose;
+		private long lit;
 
 		/** For a pane: the picture it was last asked to show, the one not on screen, and whether it is at work. */
 		private volatile BufferedImage behind;
@@ -340,6 +350,69 @@ final class PencilBox
 		catch (IOException | RuntimeException e)
 		{
 			log.debug("Gielinor Go: could not make the glass of {}", biome, e);
+		}
+	}
+
+	/**
+	 * Gives a creature cut in crystal, and has it made when there is none. When another pose or time is given, its
+	 * picture follows a moment later. While it is cut anew, at another size or once it starts to move, the picture it
+	 * had is kept. A creature that cannot be cut has no picture, and is not tried again while it is kept.
+	 *
+	 * @param key tells the creature from others
+	 * @param shapes the creature in each pose, at least one
+	 * @param side how large its picture is shown
+	 * @param pose which pose it is in now
+	 * @param lightMs the time in milliseconds, for where the light is
+	 * @param grey whether it is shown without its colours
+	 * @return the crystal, which may have no picture yet
+	 */
+	synchronized Drawing crystal(Object key, List<PortraitPainter.Mesh> shapes, int side, int pose, long lightMs,
+		boolean grey)
+	{
+		Drawing before = drawings.get(key);
+		Drawing have = kept(key, CrystalCreature.pictures(side), side, side);
+		if (before != null && before != have)
+		{
+			have.done = before.done;
+			have.asked = before.asked;
+			have.since = before.since;
+		}
+
+		long lit = lightMs / LIT_MS;
+		boolean other = have.cutFrom != shapes.get(0) || have.poses != shapes.size();
+		if (!have.busy && (other || have.pose != pose || have.lit != lit))
+		{
+			have.cutFrom = shapes.get(0);
+			have.poses = shapes.size();
+			have.pose = pose;
+			have.lit = lit;
+			have.busy = true;
+			executor.execute(() -> polish(have, other ? shapes : null, grey));
+		}
+
+		return have;
+	}
+
+	/** Shows a crystal as it was last asked for, cutting it first when shapes are given; see {@link #look}. */
+	private void polish(Drawing drawing, List<PortraitPainter.Mesh> shapes, boolean grey)
+	{
+		if (drawing.dropped)
+			return;
+
+		try
+		{
+			if (shapes != null)
+				drawing.crystal = new CrystalCreature(shapes, drawing.width, grey);
+
+			BufferedImage shown = drawing.done.isEmpty() ? null : drawing.done.get(0);
+			BufferedImage next = drawing.crystal.show(drawing.pose, drawing.lit * LIT_MS, drawing.spare);
+			drawing.spare = shown;
+			drawing.done = Collections.singletonList(next);
+			drawing.busy = false;
+		}
+		catch (RuntimeException e)
+		{
+			log.debug("Gielinor Go: could not cut a crystal", e);
 		}
 	}
 

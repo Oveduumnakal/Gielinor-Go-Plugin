@@ -91,6 +91,7 @@ final class PortraitService implements PortraitSource
 	private final Function<String, Species> speciesLookup;
 	private final AnimationTable animations;
 	private final Map<String, BufferedImage> drawn = new ConcurrentHashMap<>();
+	private final Map<String, PortraitPainter.Mesh> shapes = new ConcurrentHashMap<>();
 	private final Set<String> undrawable = ConcurrentHashMap.newKeySet();
 	private final ModelPatience patience = new ModelPatience();
 	private final List<Request> again = new ArrayList<>();
@@ -139,6 +140,12 @@ final class PortraitService implements PortraitSource
 	{
 		if (painting != null)
 			clientThread.invokeLater(() -> builds.add(new BuildRequest(Species.keyFor(speciesName), npcId, onReady)));
+	}
+
+	@Override
+	public PortraitPainter.Mesh shape(String speciesName, int npcId)
+	{
+		return shapes.get(PortraitSource.cacheKey(speciesName, npcId));
 	}
 
 	/**
@@ -197,6 +204,7 @@ final class PortraitService implements PortraitSource
 	void clear()
 	{
 		drawn.clear();
+		shapes.clear();
 		undrawable.clear();
 		patience.clear();
 		clientThread.invokeLater(() ->
@@ -221,7 +229,7 @@ final class PortraitService implements PortraitSource
 		if (draws)
 		{
 			Species species = speciesLookup.apply(request.speciesKey);
-			image = draw(species, request.npcId);
+			image = draw(species, request);
 			if (image != null)
 			{
 				patience.found(request.key);
@@ -245,25 +253,29 @@ final class PortraitService implements PortraitSource
 
 	/**
 	 * Draws a species from the first of its NPC ids that has a usable model, the one a creature was caught as
-	 * first.
+	 * first, and keeps the shape it was drawn from.
 	 *
 	 * @param species the species, or null
-	 * @param preferred the NPC id to try first, or 0 for the species' first
+	 * @param request what is wanted, with the NPC id to try first, or 0 for the species' first
 	 * @return the picture, or null when none of its ids can be drawn
 	 */
-	private BufferedImage draw(Species species, int preferred)
+	private BufferedImage draw(Species species, Request request)
 	{
 		if (species == null)
 			return null;
 
-		for (int npcId : tryOrder(species, preferred))
+		for (int npcId : tryOrder(species, request.npcId))
 		{
 			try
 			{
 				Model model = build(npcId);
-				BufferedImage image = model == null ? null : PortraitPainter.paint(standing(model, npcId), SIZE);
-				if (image != null)
-					return image;
+				PortraitPainter.Mesh shape = model == null ? null : standing(model, npcId);
+				BufferedImage image = shape == null ? null : PortraitPainter.paint(shape, SIZE);
+				if (image == null)
+					continue;
+
+				shapes.put(request.key, shape);
+				return image;
 			}
 			catch (RuntimeException | AssertionError e)
 			{
@@ -296,7 +308,7 @@ final class PortraitService implements PortraitSource
 					continue;
 
 				int tiles = parts.size();
-				PortraitPainter.Mesh mesh = standingCopy(parts.scaled().light(), npcId);
+				PortraitPainter.Mesh mesh = standing(parts.scaled().light(), npcId);
 				painter.execute(() -> paintBuild(mesh, tiles, request.onReady));
 				return;
 			}
@@ -385,22 +397,9 @@ final class PortraitService implements PortraitSource
 	 *
 	 * @param model the lit model
 	 * @param npcId the NPC id the model was built for
-	 * @return the model's shape to draw
+	 * @return a copy of the model's shape, which can be painted off the game thread
 	 */
 	private PortraitPainter.Mesh standing(Model model, int npcId)
-	{
-		Model posed = posed(model, npcId);
-		return posed == null ? meshOf(model) : IdleService.copy(posed);
-	}
-
-	/**
-	 * Takes the standing shape as {@link #standing(Model, int)} does, copied, since it is painted off the game thread.
-	 *
-	 * @param model the lit model
-	 * @param npcId the NPC id the model was built for
-	 * @return the copied shape
-	 */
-	private PortraitPainter.Mesh standingCopy(Model model, int npcId)
 	{
 		Model posed = posed(model, npcId);
 		return IdleService.copy(posed == null ? model : posed);
@@ -424,13 +423,5 @@ final class PortraitService implements PortraitSource
 		AnimationController controller = new AnimationController(client, animation);
 		controller.setFrame(0);
 		return controller.animate(model);
-	}
-
-	private static PortraitPainter.Mesh meshOf(Model model)
-	{
-		int[][] corners = {model.getFaceIndices1(), model.getFaceIndices2(), model.getFaceIndices3()};
-		int[][] colors = {model.getFaceColors1(), model.getFaceColors2(), model.getFaceColors3()};
-		return new PortraitPainter.Mesh(model.getVerticesX(), model.getVerticesY(), model.getVerticesZ(), corners,
-			colors, model.getFaceTransparencies());
 	}
 }
