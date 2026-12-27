@@ -203,6 +203,7 @@ public class GielinorGoPlugin extends Plugin
 	private FollowerBubbles followerModel;
 	private ExecutorService pictureThread;
 	private ExecutorService pencilThread;
+	private ExecutorService flipBookThread;
 	private PencilBox pencils;
 	private ExecutorService sketchThread;
 	private BiomePlayer biomePlayer;
@@ -385,6 +386,7 @@ public class GielinorGoPlugin extends Plugin
 		introStrips.clear();
 		pictureThread.shutdownNow();
 		pencilThread.shutdownNow();
+		flipBookThread.shutdownNow();
 		SketchBook.share(null);
 		sketchThread.shutdownNow();
 		keyManager.unregisterKeyListener(hotkeys);
@@ -3692,7 +3694,8 @@ public class GielinorGoPlugin extends Plugin
 		pencilThread = PictureThread.start();
 		pencilThread.execute(HandLetters::load);
 		PencilIcons.drawOn(pencilThread);
-		pencils = new PencilBox(pencilThread);
+		flipBookThread = PictureThread.start();
+		pencils = new PencilBox(pencilThread, flipBookThread, biome -> BiomeLoop.load(gson, biome));
 		pages.scenery(new SummaryScene(biomes, biomePlayer, config::animatedBackgrounds, pencils));
 		biomeStills = BiomeStills.bundled(biomes, pictureThread, config::animatedBackgrounds);
 		pages.portraitScenery(biomeStills);

@@ -173,7 +173,7 @@ public class StainedGlassTest
 	public void aPaneFollowsTheMovingSceneAndNeverWritesWhatIsOnScreen()
 	{
 		List<Runnable> jobs = new ArrayList<>();
-		PencilBox box = new PencilBox(jobs::add,
+		PencilBox box = new PencilBox(jobs::add, jobs::add, null,
 			(biome, width, height) -> new StainedGlass(scene(SKY), quarters(), width, height));
 		BufferedImage first = scene(SKY);
 		PencilBox.Drawing pane = box.pane("desert", first, 200, 110, 0);
@@ -198,7 +198,7 @@ public class StainedGlassTest
 	public void glassThatCannotBeMadeIsNotTriedAgain()
 	{
 		int[] tried = new int[1];
-		PencilBox box = new PencilBox(Runnable::run, (biome, width, height) ->
+		PencilBox box = new PencilBox(Runnable::run, Runnable::run, null, (biome, width, height) ->
 		{
 			tried[0]++;
 			throw new IOException("broken");

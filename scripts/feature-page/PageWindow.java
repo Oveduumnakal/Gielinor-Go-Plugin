@@ -76,7 +76,8 @@ final class PageWindow
 			new Class<?>[] {PanelActions.class}, (proxy, method, args) -> null);
 		WindowPages pages = new WindowPages(shell, none, pictures, () -> now, PageText.Sink.NONE);
 		BiomeTable biomes = BiomeTable.bundled(PageGame.GSON);
-		PencilBox pencils = new PencilBox(Runnable::run);
+		PencilBox pencils = new PencilBox(Runnable::run, Runnable::run,
+			biome -> BiomeLoop.load(PageGame.GSON, biome));
 		pages.scenery(new SummaryScene(biomes, BiomePlayer.bundled(Runnable::run, PageGame.GSON), () -> true, pencils));
 		pages.portraitScenery(BiomeStills.bundled(biomes, Runnable::run, () -> true));
 		shell.pages(pages);

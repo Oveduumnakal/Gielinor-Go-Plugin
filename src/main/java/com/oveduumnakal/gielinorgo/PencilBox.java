@@ -26,7 +26,8 @@ import org.slf4j.LoggerFactory;
  * a thread of its own, and keeps the last few.
  * Painting asks and never waits: until a drawing is there the picture itself is shown, and the drawing then fades in
  * over it. The pictures of a creature that moves are drawn one after another; the first can be shown at once, and it
- * moves when all are done. Holds no RuneLite types.
+ * moves when all are done. A scene moves as a {@link FlipBook}, whose pages are drawn on another thread, so neither has
+ * to wait for the other. Holds no RuneLite types.
  */
 final class PencilBox
 {
@@ -40,13 +41,16 @@ final class PencilBox
 	private static final long IDLE_MS = 60_000;
 
 	/** Picks where strokes lie; the same for everything, so a drawing that is made again comes out the same. */
-	private static final long SEED = 802;
+	static final long SEED = 802;
 
 	/** Tells what is made in glass from what is drawn of the same thing. */
 	private static final String GLASS = "glass";
 
 	/** How many pictures' room a pane takes: the two it swaps, and what is kept of its glass. */
 	private static final int PANE_PICTURES = 8;
+
+	/** How many pictures' room a flip-book takes: far fewer than it has pages, as those only hold what moved. */
+	private static final int BOOK_PICTURES = 16;
 
 	private static final Logger log = LoggerFactory.getLogger(PencilBox.class);
 
@@ -64,24 +68,34 @@ final class PencilBox
 	}
 
 	private final Executor executor;
+	private final Executor pages;
+	private final BiomePlayer.Loader loops;
 	private final Glazier glazier;
 	private final Map<Object, Drawing> drawings = new LinkedHashMap<>(16, 0.75f, true);
 	private boolean asked;
 	private long askedAt;
 
-	/** @param executor where pictures are drawn; not the game thread */
-	PencilBox(Executor executor)
+	/**
+	 * @param executor where pictures are drawn; not the game thread
+	 * @param pages where the pages of flip-books are drawn; not the game thread either
+	 * @param loops reads a scene as it moves
+	 */
+	PencilBox(Executor executor, Executor pages, BiomePlayer.Loader loops)
 	{
-		this(executor, StainedGlass::load);
+		this(executor, pages, loops, StainedGlass::load);
 	}
 
 	/**
 	 * @param executor where pictures are drawn
+	 * @param pages where the pages of flip-books are drawn
+	 * @param loops reads a scene as it moves
 	 * @param glazier makes the glass of a scene
 	 */
-	PencilBox(Executor executor, Glazier glazier)
+	PencilBox(Executor executor, Executor pages, BiomePlayer.Loader loops, Glazier glazier)
 	{
 		this.executor = executor;
+		this.pages = pages;
+		this.loops = loops;
 		this.glazier = glazier;
 	}
 
@@ -129,6 +143,11 @@ final class PencilBox
 		/** The glass its scene is shown through; only the drawing thread touches it. */
 		private StainedGlass glass;
 
+		/** A scene's flip-book, and the page that is open; only the painting thread turns the pages. */
+		private volatile FlipBook book;
+		private BufferedImage page;
+		private int opened = -1;
+
 		/** For a pane: the picture it was last asked to show, the one not on screen, and whether it is at work. */
 		private volatile BufferedImage behind;
 		private BufferedImage spare;
@@ -154,6 +173,27 @@ final class PencilBox
 		BufferedImage at(int index)
 		{
 			return done.get(index);
+		}
+
+		/**
+		 * Gives the picture to show now: the open page of a flip-book, or the only picture of anything else.
+		 *
+		 * @param nowMs the time in milliseconds
+		 * @param moving whether pages are turned; when not, the drawing of the scene standing still is shown
+		 * @return the picture
+		 */
+		BufferedImage now(long nowMs, boolean moving)
+		{
+			FlipBook flips = book;
+			int wanted = flips == null || !moving ? -1 : flips.pageAt(nowMs);
+			if (wanted < 0)
+				return done.get(0);
+
+			if (wanted != opened)
+				page = flips.page(wanted, page);
+
+			opened = wanted;
+			return page;
 		}
 
 		/**
@@ -187,17 +227,56 @@ final class PencilBox
 	}
 
 	/**
-	 * Gives the drawing of a scene, and has it made when there is none.
+	 * Gives the drawing of a scene, and has it made when there is none. The scene standing still is drawn first. Then,
+	 * as long as this is asked for and the scene moves, its pages are drawn one by one. A scene that cannot be read
+	 * has no picture, and is not tried again while it is kept.
 	 *
-	 * @param key tells the scene from others
-	 * @param picture the scene
+	 * @param biome the scene's folder name
 	 * @param width how wide it is shown
 	 * @param height how high it is shown
-	 * @return the drawing, which may have no picture yet
+	 * @param moving whether it moves
+	 * @return the drawing, which may have no picture yet; see {@link Drawing#now}
 	 */
-	Drawing scene(Object key, BufferedImage picture, int width, int height)
+	synchronized Drawing book(String biome, int width, int height, boolean moving)
 	{
-		return drawing(key, Collections.singletonList(picture), width, height, large -> Pencil.scene(large, SEED));
+		Drawing have = kept(biome, BOOK_PICTURES, width, height);
+		if (!have.busy && (have.book == null || moving && !have.book.done()))
+		{
+			have.busy = true;
+			pages.execute(() -> drawPage(have, biome, moving));
+		}
+
+		return have;
+	}
+
+	private void drawPage(Drawing drawing, String biome, boolean moving)
+	{
+		if (drawing.dropped)
+			return;
+
+		try
+		{
+			FlipBook book = drawing.book;
+			if (book == null)
+			{
+				book = new FlipBook(loops.load(biome), drawing.width, drawing.height, SEED);
+				drawing.done = Collections.singletonList(book.page(-1, null));
+				drawing.book = book;
+			}
+			else
+			{
+				book.drawNext();
+			}
+
+			if (!moving)
+				book.rest();
+
+			drawing.busy = false;
+		}
+		catch (IOException | RuntimeException e)
+		{
+			log.debug("Gielinor Go: could not draw {}", biome, e);
+		}
 	}
 
 	/**

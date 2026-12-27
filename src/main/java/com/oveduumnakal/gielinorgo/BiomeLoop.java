@@ -104,6 +104,20 @@ final class BiomeLoop
 		return differences.length;
 	}
 
+	/** @return how many frames are shown a second */
+	double fps()
+	{
+		return fps;
+	}
+
+	/** @return the scene without what moves in it */
+	BufferedImage still()
+	{
+		BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+		out.setRGB(0, 0, width, height, reference, 0, width);
+		return out;
+	}
+
 	/**
 	 * Picks the frame to show, by the clock, so the loop runs at its own speed at any frame rate.
 	 *

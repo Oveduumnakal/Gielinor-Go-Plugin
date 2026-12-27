@@ -881,8 +881,9 @@ Every feature and every number, in detail. For the short version, see the [READM
   never changes. Creatures from before this feature, and creatures that came by trade, show only the day.
 
   Behind the picture on the Summary plays the creature's home biome (twelve of them, from caves to the Wilderness),
-  and the two shift a little as your mouse moves. With **Window animations** set to Reduced or Off the scene holds
-  still, and in the Field journal theme it is a still drawing. Switch off **Animated backgrounds** for the plain box
+  and the two shift a little as your mouse moves. In the Field journal theme it is a drawing
+  that moves like a flip-book, a few seconds after you open the page. With **Window animations** set to Reduced or Off
+  the scene holds still. Switch off **Animated backgrounds** for the plain box
   and plain portraits. The creature also moves as it does standing in the world, a few seconds after you open the page
   while logged in; **Idle animation** switches that off.
 
