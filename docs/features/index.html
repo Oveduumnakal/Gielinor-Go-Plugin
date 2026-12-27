@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gielinor Go features</title>
+<meta name="description" content="Every feature of Gielinor Go, a creature-collecting plugin for RuneLite, with pictures and clips.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Jersey+15&amp;display=swap">
+<style>
+:root { color-scheme: light; --bg: #eaf0e4; --panel: #f8fbf4; --ink: #1d2819; --soft: #4b5946; --line: #c6d1bc; --link: #14608f; --on: #ffffff; --stage: #232a20; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #171e15; --panel: #212a1e; --ink: #e8eee2; --soft: #aebaa6; --line: #3a4735; --link: #86c8ee; --on: #10202b; } }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #171e15; --panel: #212a1e; --ink: #e8eee2; --soft: #aebaa6; --line: #3a4735; --link: #86c8ee; --on: #10202b; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 124px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-family: "Jersey 15", "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 400; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(42px, 6.4vw, 80px); }
+h2 { font-size: clamp(38px, 4.6vw, 56px); }
+h3 { font-size: 30px; margin-top: 16px; }
+h4 { font-size: 17px; line-height: 1.3; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.top { padding-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(20px, 3vw, 32px); display: grid; gap: 12px; }
+.top p, .lead, footer p { max-width: 66ch; }
+.top a { display: inline-block; padding: 9px 0; margin: -9px 0; }
+img, video { display: block; width: 100%; height: auto; }
+.clip { cursor: pointer; background: var(--stage); border-radius: 6px; }
+.hero { height: clamp(260px, 47vw, 620px); object-fit: cover; object-position: 42% 50%; border-radius: 0; }
+:is(.switch, .choice) label { position: relative; cursor: pointer; }
+:is(.switch, .choice) input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+:is(.switch, .choice) label span { display: block; padding: 9px 16px; line-height: 24px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+:is(.switch, .choice) input:checked + span { background: var(--link); border-color: var(--link); color: var(--on); font-weight: 700; }
+:is(.switch, .choice) input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.settings { position: sticky; top: 0; z-index: 3; background: var(--panel); border-block: 1px solid var(--line); }
+.settings .wrap { display: grid; gap: 6px; padding-top: 7px; padding-bottom: 7px; }
+.choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.choice .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.choice label { padding: 0; }
+.choice label span { padding: 9px 4px; text-align: center; white-space: nowrap; font-size: 15px; background: var(--bg); }
+nav { background: var(--bg); border-bottom: 1px solid var(--line); }
+nav .wrap { display: flex; align-items: center; gap: 8px; }
+nav ul { display: flex; gap: 22px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; }
+nav a { display: block; padding: 11px 0; line-height: 26px; white-space: nowrap; color: var(--ink); text-decoration: none; font-size: 16px; }
+nav a:hover { text-decoration: underline; }
+button { font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; white-space: nowrap; }
+section { padding: clamp(44px, 6vw, 80px) 0 0; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+section > h2 + p, section > h3 + .note { margin-top: -14px; }
+section > h3 { margin-bottom: -10px; }
+section > h3 + .note { margin-top: 0; margin-bottom: -10px; }
+tbody th { white-space: nowrap; }
+.lead { font-size: 19px; color: var(--soft); }
+.note, .cap, figcaption, .from { color: var(--soft); }
+.cap { max-width: 66ch; }
+figcaption { padding-top: 8px; font-size: 16px; }
+figcaption b { color: var(--ink); }
+.feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 20px 32px; padding-top: 12px; }
+.feats.one { grid-template-columns: 1fr; padding-top: 0; }
+dt { font-weight: 700; }
+.feats dd { color: var(--soft); }
+.switch { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.switch legend { padding: 0 0 8px; font-weight: 700; }
+.open { display: block; }
+.stage { max-width: 936px; }
+:root[data-anim="shard"] .ways-of:not(.for-shard), :root[data-anim="sketch"] .ways-of:not(.for-sketch), :root[data-anim="smooth"] .ways-of:not(.for-smooth) { display: none; }
+.ways-of { display: grid; gap: 14px; }
+.ways-of h3:not(:first-child) { margin-top: 24px; }
+.scenes, .duo.even { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.duo { display: grid; gap: 24px; }
+.split { display: grid; gap: 28px 40px; align-items: start; }
+.split > div { min-width: 0; display: grid; gap: 12px; }
+.jars { display: grid; gap: 24px 20px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 180px), 1fr)); }
+.jars h4 { padding-top: 8px; display: flex; justify-content: space-between; font-size: 18px; }
+.jars p, .items p { font-size: 16px; line-height: 1.4; }
+.biomes, .shots, .ways { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 230px), 1fr)); }
+.biomes span, .shots span, .ways span { display: block; padding-top: 6px; font-size: 16px; line-height: 1.35; }
+.temper { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 8px 24px; }
+.temper div { border-top: 1px solid var(--line); padding-top: 6px; }
+.temper dd { color: var(--soft); }
+.scroll { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; max-width: 820px; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-top: 1px solid var(--line); }
+thead th { border-top: 0; color: var(--soft); font-weight: 400; font-size: 16px; }
+.dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--soft); }
+.boxes, .pins { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.pins { max-width: 760px; }
+.boxes img, .pins img { border-radius: 6px; }
+.items { display: grid; gap: 18px 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.items li { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; }
+.spr { display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; }
+.s-healing { background-image: url(media/item/healing.webp); background-size: 400% 100%; }
+.s-held { background-image: url(media/item/held.webp); background-size: 700% 200%; }
+.s-badge { background-image: url(media/badge/normal.webp); background-size: 800% 600%; max-width: 96px; margin: 0 auto; }
+.badges { display: grid; gap: 28px; }
+.badges:has(input[value="gold"]:checked) .s-badge { background-image: url(media/badge/gold.webp); }
+.badges:has(input[value="locked"]:checked) .s-badge { background-image: url(media/badge/locked.webp); }
+.league { display: grid; gap: 2px; }
+.league h4 { font-size: 20px; }
+.league p { color: var(--soft); }
+.league ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 10px; padding-top: 12px; }
+.league li { text-align: center; font-size: 15px; line-height: 1.25; }
+.league li span:last-child { display: block; padding-top: 4px; }
+footer { padding-top: 64px; padding-bottom: 48px; color: var(--soft); font-size: 16px; }
+@media (min-width: 620px) {
+	.choice { display: flex; align-items: center; }
+	.choice .label { position: static; width: 84px; height: auto; clip-path: none; font-weight: 700; }
+	.choice label span { padding: 9px 14px; font-size: 16px; }
+}
+@media (min-width: 1000px) {
+	.settings .wrap { display: flex; gap: 12px 40px; }
+	.choice .label { width: auto; padding-right: 6px; }
+	nav { position: sticky; top: 59px; z-index: 2; }
+}
+@media (min-width: 900px) {
+	.split { grid-template-columns: 3fr 2fr; }
+	.split.chart { grid-template-columns: 2fr 3fr; align-items: center; }
+	.duo:not(.even) { grid-template-columns: 1fr 1.68fr; }
+}
+@media (max-width: 760px) { .league ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top wrap">
+<h1>Every feature of Gielinor Go</h1>
+<p>A RuneLite plugin that lets you catch, raise and battle the monsters of Old School RuneScape. <a href="https://github.com/Oveduumnakal/Gielinor-Go-Plugin">Read the short version</a> or <a href="https://github.com/Oveduumnakal/Gielinor-Go-Plugin/blob/main/docs/GUIDE.md">the full guide</a>.</p>
+<p class="follow" hidden>Pick a theme and an animation and the pictures follow. Jars, items, badges and spells look the same in all of them.</p>
+</header>
+<div class="settings" hidden><div class="wrap"><div class="choice" role="radiogroup" aria-labelledby="theme-label"><span class="label" id="theme-label">Theme</span><label><input type="radio" name="theme" value="glass" autocomplete="off" checked><span>Glass silver</span></label><label><input type="radio" name="theme" value="dark" autocomplete="off"><span>RuneLite dark</span></label><label><input type="radio" name="theme" value="journal" autocomplete="off"><span>Field journal</span></label></div>
+<div class="choice" role="radiogroup" aria-labelledby="anim-label"><span class="label" id="anim-label">Animation</span><label><input type="radio" name="anim" value="shard" autocomplete="off" checked><span>Tessellation</span></label><label><input type="radio" name="anim" value="sketch" autocomplete="off"><span>Sketch</span></label><label><input type="radio" name="anim" value="smooth" autocomplete="off"><span>Smooth</span></label></div>
+</div></div>
+<video class="clip hero" data-name="scene/hero-{creature}" src="media/scene/hero-shard.mp4" poster="media/scene/hero-shard.webp" width="1280" height="600" muted loop playsinline controls preload="none" aria-label="A wild Unicorn appears in a field, then is caught in a Rune jar"></video>
+<nav aria-label="Feature groups"><div class="wrap"><ul><li><a href="#wild">Wild creatures</a></li>
+<li><a href="#catching">Catching</a></li>
+<li><a href="#animations">Catch animations</a></li>
+<li><a href="#creatures">Your creatures</a></li>
+<li><a href="#training">Training and eggs</a></li>
+<li><a href="#battles">Battles</a></li>
+<li><a href="#battle-animations">Battle animations</a></li>
+<li><a href="#items">Items</a></li>
+<li><a href="#champions">Champions and rival</a></li>
+<li><a href="#collection">Collection and goals</a></li>
+<li><a href="#follower">Follower</a></li>
+<li><a href="#friends">Friends</a></li>
+<li><a href="#window">Window and on-screen tools</a></li>
+<li><a href="#looks">Looks, sound and safety</a></li>
+</ul>
+</div>
+</nav>
+<main class="wrap">
+<section id="wild"><h2>Wild creatures</h2>
+<p class="lead">Monsters near you sometimes turn wild. A smaller copy appears beside the real one, and the real one is never touched.</p>
+<div class="split"><div><video class="clip" data-name="box/bubbles-{theme}-{anim}" src="media/box/bubbles-glass-shard.mp4" poster="media/box/bubbles-glass-shard.webp" width="640" height="440" muted loop playsinline controls preload="none" aria-label="Moving the mouse near a wild goblin opens three bubbles, the jar picker and the info card"></video>
+<p class="cap">Move the mouse close and three bubbles come out: throw a jar, battle, or read the card. Rest on the jar bubble and every jar you own comes out beside it.</p>
+</div>
+<div class="side"><div class="scroll"><table class=""><caption>How often each rarity turns wild, and its eggs</caption><thead><tr><th scope="col">Rarity</th><th scope="col">Turns wild</th><th scope="col">Egg steps</th><th scope="col">Hatches at</th></tr>
+</thead><tbody><tr><th scope="row"><i class="dot" style="--c:#C8C8C8"></i>Common</th><td>×1</td><td>1,000</td><td>level 1</td></tr>
+<tr><th scope="row"><i class="dot" style="--c:#4CD964"></i>Uncommon</th><td>×0.6</td><td>1,600</td><td>level 5</td></tr>
+<tr><th scope="row"><i class="dot" style="--c:#3D8BFF"></i>Rare</th><td>×0.35</td><td>2,400</td><td>level 10</td></tr>
+<tr><th scope="row"><i class="dot" style="--c:#D59BFF"></i>Epic</th><td>×0.15</td><td>3,200</td><td>level 20</td></tr>
+<tr><th scope="row"><i class="dot" style="--c:#FF9F1A"></i>Legendary</th><td>×0.05</td><td>4,000</td><td>level 30</td></tr>
+</tbody></table></div>
+</div></div>
+<dl class="feats"><div><dt>1,052 species</dt><dd>Every monster you can meet and fight, from chickens to bosses, plus Hunter prey such as kebbits, implings and moths.</dd></div>
+<div><dt>Up to three at once</dt><dd>Each stays about 3 minutes, wanders within 3 tiles, then fades out.</dd></div>
+<div><dt>New, seen or caught</dt><dd>A mark beside the name shows what your Creature Log knows: a star, an eye or a jar.</dd></div>
+<div><dt>While skilling</dt><dd>Fishing, Woodcutting, Mining, Farming and Hunter XP can bring one out. The River troll, Rock Golem and Tree spirit appear no other way.</dd></div>
+<div><dt>Gilded</dt><dd>1 wild creature in 500 is gold, with a gold outline and name.</dd></div>
+<div><dt>Roaming</dt><dd>1 in 20 is 10 levels higher. Beating it drops an egg 30% of the time, one rarity better.</dd></div>
+<div><dt>Featured today</dt><dd>One species of each rarity turns wild three times as often, with a new set each day.</dd></div>
+<div><dt>Night</dt><dd>From 20:00 to 06:00 on your clock, undead, demons and other unholy creatures turn wild twice as often.</dd></div>
+<div><dt>Weekend events</dt><dd>One group, such as Dragons or Goblins, turns wild twice as often and is gilded twice as often.</dd></div>
+<div><dt>Out of the way in real fights</dt><dd>While you fight a real monster, wild creatures hide and their time stands still.</dd></div>
+</dl>
+</section>
+<section id="catching"><h2>Catching</h2>
+<p class="lead">Throw a jar. The menu shows your odds before you click, and each of the 17 jars bursts in its own way when it holds.</p>
+<h3>Four jars for anything</h3>
+<ul class="jars"><li><video class="clip" src="media/jar/bronze.mp4" poster="media/jar/bronze.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Bronze jar and the burst it makes on a catch"></video>
+<h4>Bronze <b>×1</b></h4><p>Any creature</p>
+<p class="from">Walking, level-ups, battle wins</p>
+</li>
+<li><video class="clip" src="media/jar/iron.mp4" poster="media/jar/iron.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Iron jar and the burst it makes on a catch"></video>
+<h4>Iron <b>×1.5</b></h4><p>Any creature</p>
+<p class="from">Battle wins from trainer level 10</p>
+</li>
+<li><video class="clip" src="media/jar/rune.mp4" poster="media/jar/rune.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Rune jar and the burst it makes on a catch"></video>
+<h4>Rune <b>×2</b></h4><p>Any creature</p>
+<p class="from">Battle wins from trainer level 25</p>
+</li>
+<li><video class="clip" src="media/jar/dragon.mp4" poster="media/jar/dragon.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Dragon jar and the burst it makes on a catch"></video>
+<h4>Dragon <b>×3</b></h4><p>Any creature</p>
+<p class="from">Battle wins from trainer level 50</p>
+</li>
+</ul>
+<h3>Thirteen specialty jars, found by training skills</h3>
+<p class="note">Each is worth ×2.5 on its own kind of creature and ×1 on anything else.</p>
+<ul class="jars"><li><video class="clip" src="media/jar/cave.mp4" poster="media/jar/cave.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Cave jar and the burst it makes on a catch"></video>
+<h4>Cave <b>×2.5</b></h4><p>Creatures met underground</p>
+<p class="from">Mining</p>
+</li>
+<li><video class="clip" src="media/jar/swift.mp4" poster="media/jar/swift.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Swift jar and the burst it makes on a catch"></video>
+<h4>Swift <b>×2.5</b></h4><p>Fast attackers</p>
+<p class="from">Agility, Thieving, Hunter</p>
+</li>
+<li><video class="clip" src="media/jar/blessed.mp4" poster="media/jar/blessed.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Blessed jar and the burst it makes on a catch"></video>
+<h4>Blessed <b>×2.5</b></h4><p>Undead, demons and other unholy creatures</p>
+<p class="from">Prayer</p>
+</li>
+<li><video class="clip" src="media/jar/slayer.mp4" poster="media/jar/slayer.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Slayer jar and the burst it makes on a catch"></video>
+<h4>Slayer <b>×2.5</b></h4><p>Slayer monsters</p>
+<p class="from">Slayer</p>
+</li>
+<li><video class="clip" src="media/jar/venom.mp4" poster="media/jar/venom.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Venom jar and the burst it makes on a catch"></video>
+<h4>Venom <b>×2.5</b></h4><p>Poisonous creatures</p>
+<p class="from">Herblore, Farming</p>
+</li>
+<li><video class="clip" src="media/jar/ember.mp4" poster="media/jar/ember.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Ember jar and the burst it makes on a catch"></video>
+<h4>Ember <b>×2.5</b></h4><p>Fiery creatures</p>
+<p class="from">Firemaking, Smithing, Cooking</p>
+</li>
+<li><video class="clip" src="media/jar/giant.mp4" poster="media/jar/giant.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Giant jar and the burst it makes on a catch"></video>
+<h4>Giant <b>×2.5</b></h4><p>Large creatures</p>
+<p class="from">Woodcutting, Construction</p>
+</li>
+<li><video class="clip" src="media/jar/tide.mp4" poster="media/jar/tide.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Tide jar and the burst it makes on a catch"></video>
+<h4>Tide <b>×2.5</b></h4><p>Water creatures</p>
+<p class="from">Fishing, Sailing</p>
+</li>
+<li><video class="clip" src="media/jar/stab.mp4" poster="media/jar/stab.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Stab jar and the burst it makes on a catch"></video>
+<h4>Stab <b>×2.5</b></h4><p>Stab creatures</p>
+<p class="from">Attack</p>
+</li>
+<li><video class="clip" src="media/jar/slash.mp4" poster="media/jar/slash.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Slash jar and the burst it makes on a catch"></video>
+<h4>Slash <b>×2.5</b></h4><p>Slash creatures</p>
+<p class="from">Strength</p>
+</li>
+<li><video class="clip" src="media/jar/crush.mp4" poster="media/jar/crush.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Crush jar and the burst it makes on a catch"></video>
+<h4>Crush <b>×2.5</b></h4><p>Crush creatures</p>
+<p class="from">Defence</p>
+</li>
+<li><video class="clip" src="media/jar/archer.mp4" poster="media/jar/archer.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Archer jar and the burst it makes on a catch"></video>
+<h4>Archer <b>×2.5</b></h4><p>Ranged creatures</p>
+<p class="from">Ranged, Fletching</p>
+</li>
+<li><video class="clip" src="media/jar/mystic.mp4" poster="media/jar/mystic.webp" width="260" height="260" muted loop playsinline controls preload="none" aria-label="Mystic jar and the burst it makes on a catch"></video>
+<h4>Mystic <b>×2.5</b></h4><p>Magic creatures</p>
+<p class="from">Magic, Runecraft, Crafting</p>
+</li>
+</ul>
+<dl class="feats"><div><dt>Choose for me</dt><dd>Picks the jar for every throw: the lowest ordinary jar with at least 80% odds, or the best one you own.</dd></div>
+<div><dt>Wear it down</dt><dd>Odds rise as a creature loses health, up to ×1.5. A knocked-out creature is ×1.5 too.</dd></div>
+<div><dt>Use a status</dt><dd>×1.5 while it is frozen or stunned, ×1.25 while poisoned, envenomed or burned.</dd></div>
+<div><dt>It can flee</dt><dd>A creature that breaks out of a jar has a 30% chance to run off for good.</dd></div>
+<div><dt>Catch chains</dt><dd>Catch one species again and again for up to four times the gilded odds.</dd></div>
+<div><dt>More ways to get jars</dt><dd>You start with 10 Bronze. Tasks, milestones, champions and your rival pay jars too.</dd></div>
+</dl>
+</section>
+<section id="animations"><h2>Catch animations</h2>
+<p class="lead">Creatures appear, get caught, break free and flee in the animation you picked. In Sketch they are chalk on the dark themes and ink on the Field journal.</p>
+<div class="scenes"><figure><video class="clip" data-name="scene/appear-{creature}" src="media/scene/appear-shard.mp4" poster="media/scene/appear-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It appears: A Green dragon turns wild."></video>
+<figcaption><b>It appears.</b> A Green dragon turns wild.</figcaption></figure>
+<figure><video class="clip" data-name="scene/caught-{creature}" src="media/scene/caught-shard.mp4" poster="media/scene/caught-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="Caught: It goes into the jar, the jar rocks and settles, then bursts."></video>
+<figcaption><b>Caught.</b> It goes into the jar, the jar rocks and settles, then bursts.</figcaption></figure>
+<figure><video class="clip" data-name="scene/free-{creature}" src="media/scene/free-shard.mp4" poster="media/scene/free-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It breaks free: Cracks spread, the jar shatters, and the Hellhound is back and angry."></video>
+<figcaption><b>It breaks free.</b> Cracks spread, the jar shatters, and the Hellhound is back and angry.</figcaption></figure>
+<figure><video class="clip" data-name="scene/fled-{creature}" src="media/scene/fled-shard.mp4" poster="media/scene/fled-shard.webp" width="720" height="440" muted loop playsinline controls preload="none" aria-label="It flees: The cork pops, a “!” shows, and the Penguin runs off. The empty jar rolls away."></video>
+<figcaption><b>It flees.</b> The cork pops, a “!” shows, and the Penguin runs off. The empty jar rolls away.</figcaption></figure>
+</div>
+<dl class="feats"><div><dt>Tessellation</dt><dd>The creature is built from shards that grow from the ground up. A catch streams them into the jar.</dd></div>
+<div><dt>Sketch</dt><dd>A pen draws the creature, then its colours wash in. A catch pulls the lines into the jar like threads.</dd></div>
+<div><dt>Smooth</dt><dd>The creature shrinks into the jar, pops back out, or fades as it runs.</dd></div>
+<div><dt>You act it out too</dt><dd>Your character throws, then cheers for a catch, stamps when it breaks free and cries when it flees.</dd></div>
+<div><dt>The throw</dt><dd>The jar flies in an arc from your hand and tumbles. A long throw goes higher and takes longer.</dd></div>
+<div><dt>Never quite the same</dt><dd>Each break and each escape plays a little differently.</dd></div>
+</dl>
+</section>
+<section id="creatures"><h2>Your creatures</h2>
+<p class="lead">Six on your team, 300 in Storage, and no two exactly alike.</p>
+<div class="split"><figure><a class="open" href="media/window/summary-glass.webp"><img data-name="window/summary-{theme}" src="media/window/summary-glass.webp" alt="The Summary page of Ember, a level 34 Green dragon, with its picture in front of a wasteland, its stats, nature, bond hearts and four moves" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>The Summary page: stats, nature, bond, moves and what it holds.</figcaption></figure>
+<div><h3>Ten temperaments</h3>
+<p>Each but Steady gives 10% more of one stat and 10% less of another.</p>
+<dl class="temper"><div><dt>Steady</dt><dd>no change</dd></div>
+<div><dt>Brave</dt><dd>+ attack, − defence</dd></div>
+<div><dt>Reckless</dt><dd>+ attack, − health</dd></div>
+<div><dt>Fierce</dt><dd>+ attack, − speed</dd></div>
+<div><dt>Guarded</dt><dd>+ defence, − attack</dd></div>
+<div><dt>Stubborn</dt><dd>+ defence, − speed</dd></div>
+<div><dt>Hardy</dt><dd>+ health, − attack</dd></div>
+<div><dt>Stout</dt><dd>+ health, − speed</dd></div>
+<div><dt>Hasty</dt><dd>+ speed, − defence</dd></div>
+<div><dt>Nimble</dt><dd>+ speed, − health</dd></div>
+</dl>
+</div>
+</div><h3>Twelve home biomes</h3>
+<p class="note">Each creature’s Summary shows its home behind it, and it shifts as your mouse moves. The scenes move, except in the Field journal, where they are drawn in pencil.</p>
+<ul class="biomes"><li><video class="clip" data-name="biome/grassland-farmland{drawn}" src="media/biome/grassland-farmland.mp4" poster="media/biome/grassland-farmland.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Grassland and farmland background"></video>
+<span>Grassland and farmland</span></li>
+<li><video class="clip" data-name="biome/forest-woodland{drawn}" src="media/biome/forest-woodland.mp4" poster="media/biome/forest-woodland.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Forest background"></video>
+<span>Forest</span></li>
+<li><video class="clip" data-name="biome/town-castle{drawn}" src="media/biome/town-castle.mp4" poster="media/biome/town-castle.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Town and castle background"></video>
+<span>Town and castle</span></li>
+<li><video class="clip" data-name="biome/coast-sea{drawn}" src="media/biome/coast-sea.mp4" poster="media/biome/coast-sea.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Coast and sea background"></video>
+<span>Coast and sea</span></li>
+<li><video class="clip" data-name="biome/swamp-jungle{drawn}" src="media/biome/swamp-jungle.mp4" poster="media/biome/swamp-jungle.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Swamp and jungle background"></video>
+<span>Swamp and jungle</span></li>
+<li><video class="clip" data-name="biome/desert{drawn}" src="media/biome/desert.mp4" poster="media/biome/desert.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Desert background"></video>
+<span>Desert</span></li>
+<li><video class="clip" data-name="biome/snow-mountain{drawn}" src="media/biome/snow-mountain.mp4" poster="media/biome/snow-mountain.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Snow and mountain background"></video>
+<span>Snow and mountain</span></li>
+<li><video class="clip" data-name="biome/volcano-fire{drawn}" src="media/biome/volcano-fire.mp4" poster="media/biome/volcano-fire.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Volcano background"></video>
+<span>Volcano</span></li>
+<li><video class="clip" data-name="biome/cave-dungeon{drawn}" src="media/biome/cave-dungeon.mp4" poster="media/biome/cave-dungeon.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Cave and dungeon background"></video>
+<span>Cave and dungeon</span></li>
+<li><video class="clip" data-name="biome/crypt-haunted{drawn}" src="media/biome/crypt-haunted.mp4" poster="media/biome/crypt-haunted.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Crypt background"></video>
+<span>Crypt</span></li>
+<li><video class="clip" data-name="biome/wilderness{drawn}" src="media/biome/wilderness.mp4" poster="media/biome/wilderness.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Wilderness background"></video>
+<span>Wilderness</span></li>
+<li><video class="clip" data-name="biome/otherworldly{drawn}" src="media/biome/otherworldly.mp4" poster="media/biome/otherworldly.webp" width="480" height="264" muted loop playsinline controls preload="none" aria-label="Otherworldly background"></video>
+<span>Otherworldly</span></li>
+</ul>
+<dl class="feats"><div><dt>Five starters</dt><dd>An Imp, a Gnome Archer, a Wizard, a Bat or a Frog, one for each combat style.</dd></div>
+<div><dt>Hidden rolls</dt><dd>Four rolls, for health, attack, defence and speed, add up to a rating: Weak, Average, Strong or Exceptional.</dd></div>
+<div><dt>True to the monster</dt><dd>Each species’ health, attack, defence and speed come from the real monster’s wiki data.</dd></div>
+<div><dt>162 evolutions</dt><dd>18 need the right moment: at night, by day, underground or on the surface. A Wolf becomes a Dire Wolf by day and a Werewolf at night.</dd></div>
+<div><dt>Bond</dt><dd>Up to five hearts for walking and winning with your lead. Three or more give it up to 5% more XP.</dd></div>
+<div><dt>Nicknames and memories</dt><dd>Name any creature. It remembers where and when you got it.</dd></div>
+<div><dt>Locks</dt><dd>A locked creature cannot be released or traded.</dd></div>
+<div><dt>Release</dt><dd>Letting a creature go gives your lead XP, more for higher levels and rarer creatures.</dd></div>
+</dl>
+</section>
+<section id="training"><h2>Training and eggs</h2>
+<p class="lead">Every bit of XP you earn, in any skill, trains your whole team.</p>
+<dl class="feats"><div><dt>Your lead learns twice as fast</dt><dd>The creature in the first slot gets double XP.</dd></div>
+<div><dt>XP while away</dt><dd>XP from mobile or another client counts the next time you log in.</dd></div>
+<div><dt>Trainer level</dt><dd>Rises as you play and unlocks better jars from battle wins.</dd></div>
+<div><dt>Eggs</dt><dd>Carry three. They hatch as you walk, and non-combat skilling can count as steps too.</dd></div>
+<div><dt>Boss eggs</dt><dd>73 bosses have an egg. Your first kill of each gives it, then 1 kill in 20.</dd></div>
+<div><dt>Raids count</dt><dd>Finish a raid for the egg of its last boss: the Great Olm, Verzik Vitur or Elidinis’ Warden.</dd></div>
+</dl>
+</section>
+<section id="battles"><h2>Battles</h2>
+<p class="lead">Battles play themselves while you keep skilling, or you can choose every turn.</p>
+<div class="duo"><figure><video class="clip" data-name="battle/automatic-{theme}-{anim}" src="media/battle/automatic-glass-shard.mp4" poster="media/battle/automatic-glass-shard.webp" width="740" height="420" muted loop playsinline controls preload="none" aria-label="An Imp battles a Chicken on its own, with the bubbles over the Imp opening"></video>
+<figcaption><b>Automatic.</b> Your team fights on its own. Step in with a jar, an item, a switch or a run when you like.</figcaption></figure>
+<figure><video class="clip" data-name="battle/turns-{theme}-{anim}" src="media/battle/turns-glass-shard.mp4" poster="media/battle/turns-glass-shard.webp" width="1240" height="420" muted loop playsinline controls preload="none" aria-label="An Imp battles a Chicken while the player picks moves from the controls box"></video>
+<figcaption><b>Turn-based.</b> The battle waits for you, 5 to 30 seconds a turn.</figcaption></figure>
+</div>
+<div class="split chart"><div><video class="clip" data-name="battle/chart-{theme}" src="media/battle/chart-glass.mp4" poster="media/battle/chart-glass.webp" width="560" height="560" muted loop playsinline controls preload="none" aria-label="A chart of the five styles with arrows showing which beats which"></video>
+</div>
+<div><div class="scroll"><table class=""><caption>What each style beats</caption><thead><tr><th scope="col">Style</th><th scope="col">Strong against</th><th scope="col">Weak against</th></tr>
+</thead><tbody><tr><th scope="row">Stab</th><td>Slash, Ranged</td><td>Crush, Magic</td></tr>
+<tr><th scope="row">Slash</th><td>Crush, Ranged</td><td>Stab, Magic</td></tr>
+<tr><th scope="row">Crush</th><td>Stab, Magic</td><td>Slash, Ranged</td></tr>
+<tr><th scope="row">Ranged</th><td>Crush, Magic</td><td>Stab, Slash</td></tr>
+<tr><th scope="row">Magic</th><td>Stab, Slash</td><td>Crush, Ranged</td></tr>
+</tbody></table></div>
+<p>The right style does 25% more damage and the wrong one 20% less.</p>
+</div>
+</div><div class="split"><div class="scroll"><table class=""><caption>Five status effects</caption><thead><tr><th scope="col">Status</th><th scope="col">What it does</th></tr>
+</thead><tbody><tr><th scope="row">Poison</th><td>1/16 of full health a round, for four rounds</td></tr>
+<tr><th scope="row">Venom</th><td>Starts at 1/20 of full health and grows each round, for four rounds</td></tr>
+<tr><th scope="row">Burn</th><td>1/16 of full health a round, and melee hits do a quarter less</td></tr>
+<tr><th scope="row">Freeze</th><td>Loses one or two turns</td></tr>
+<tr><th scope="row">Stun</th><td>Half a chance to lose each of three turns</td></tr>
+</tbody></table></div>
+<div class="boxes"><figure><img data-name="box/controls-{theme}" src="media/box/controls-glass.webp" alt="The controls box on your turn: both health bars, then Attack, Switch, Catch, Item and Run" width="624" height="598" loading="lazy" decoding="async"><figcaption>Your turn</figcaption></figure>
+<figure><img data-name="box/controls-attack-{theme}" src="media/box/controls-attack-glass.webp" alt="The controls box listing Dragon claw, Dragonfire, Intimidate and Scorch" width="624" height="592" loading="lazy" decoding="async"><figcaption>Pick a move</figcaption></figure>
+</div>
+</div><dl class="feats"><div><dt>85 moves</dt><dd>Each creature knows up to four, with a style, a power and an accuracy. New ones unlock by level.</dd></div>
+<div><dt>21 support moves</dt><dd>They heal, raise your stats, lower the foe’s, pray against a style, or taunt.</dd></div>
+<div><dt>Your whole team fights</dt><dd>When one faints, the next steps in.</dd></div>
+<div><dt>Running</dt><dd>You can run from a wild battle, but the try can fail.</dd></div>
+<div><dt>Fainting</dt><dd>A creature at 0 health faints. Revive it at a bank or in a city, or use a Revive draught.</dd></div>
+</dl>
+</section>
+<section id="battle-animations"><h2>Battle animations</h2>
+<p class="lead">Fights are acted out beside you, with each creature’s own attack and flinch.</p>
+<ul class="shots"><li><video class="clip" src="media/shot/arrow.mp4" poster="media/shot/arrow.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Arrow flying from one creature to another"></video>
+<span>Arrow</span></li>
+<li><video class="clip" src="media/shot/spell.mp4" poster="media/shot/spell.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Spell bolt flying from one creature to another"></video>
+<span>Spell bolt</span></li>
+<li><video class="clip" src="media/shot/wind_strike.mp4" poster="media/shot/wind_strike.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Wind strike flying from one creature to another"></video>
+<span>Wind strike</span></li>
+<li><video class="clip" src="media/shot/fire_blast.mp4" poster="media/shot/fire_blast.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Fire blast flying from one creature to another"></video>
+<span>Fire blast</span></li>
+<li><video class="clip" src="media/shot/earth_wave.mp4" poster="media/shot/earth_wave.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Earth wave flying from one creature to another"></video>
+<span>Earth wave</span></li>
+<li><video class="clip" src="media/shot/fire_wave.mp4" poster="media/shot/fire_wave.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Fire wave flying from one creature to another"></video>
+<span>Fire wave</span></li>
+<li><video class="clip" src="media/shot/iban_blast.mp4" poster="media/shot/iban_blast.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Iban blast flying from one creature to another"></video>
+<span>Iban blast</span></li>
+<li><video class="clip" src="media/shot/bind.mp4" poster="media/shot/bind.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Bind flying from one creature to another"></video>
+<span>Bind</span></li>
+<li><video class="clip" src="media/shot/curse.mp4" poster="media/shot/curse.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Curse flying from one creature to another"></video>
+<span>Curse</span></li>
+<li><video class="clip" src="media/shot/fire.mp4" poster="media/shot/fire.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Dragonfire flying from one creature to another"></video>
+<span>Dragonfire</span></li>
+<li><video class="clip" src="media/shot/ice.mp4" poster="media/shot/ice.webp" width="480" height="270" muted loop playsinline controls preload="none" aria-label="Icy breath flying from one creature to another"></video>
+<span>Icy breath</span></li>
+</ul>
+<dl class="feats"><div><dt>They walk up to each other</dt><dd>Your lead goes around walls and stands two tiles from its foe.</dd></div>
+<div><dt>Melee steps in</dt><dd>A Stab, Slash or Crush attacker steps up, strikes and steps back.</dd></div>
+<div><dt>Ranged and Magic stay put</dt><dd>Arrows, spells and breath fly across.</dd></div>
+<div><dt>Hits you can read</dt><dd>The flinch and the damage line come together. A miss gets no flinch, and a small tag shows a status.</dd></div>
+<div><dt>How it ends</dt><dd>The loser lies down and your lead walks back to you.</dd></div>
+<div><dt>Or text only</dt><dd>Switch the scenes off and every blow floats as text.</dd></div>
+</dl>
+</section>
+<section id="items"><h2>Items</h2>
+<p class="lead">Found while you train, and after some battle wins.</p>
+<h3>Healing</h3>
+<ul class="items"><li><span class="spr s-healing" style="background-position:0% 0%"></span><div><h4>Small salve</h4><p>Heals 25% of health</p>
+<p class="from">Herblore, Cooking, battle wins</p>
+</div>
+</li>
+<li><span class="spr s-healing" style="background-position:33.33% 0%"></span><div><h4>Large salve</h4><p>Heals 60% of health</p>
+<p class="from">Battle wins, champions</p>
+</div>
+</li>
+<li><span class="spr s-healing" style="background-position:66.67% 0%"></span><div><h4>Revive draught</h4><p>Brings a fainted creature back at half health</p>
+<p class="from">Battle wins, champions</p>
+</div>
+</li>
+<li><span class="spr s-healing" style="background-position:100% 0%"></span><div><h4>Antidote</h4><p>Cures poison, venom and burn in battle</p>
+<p class="from">Herblore</p>
+</div>
+</li>
+</ul>
+<h3>Held items</h3>
+<p class="note">Each creature can hold one.</p>
+<ul class="items"><li><span class="spr s-held" style="background-position:0% 0%"></span><div><h4>Honing steel</h4><p>Stab moves hit 10% harder</p>
+<p class="from">Crafting</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:16.67% 0%"></span><div><h4>Whetstone</h4><p>Slash moves hit 10% harder</p>
+<p class="from">Smithing</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:33.33% 0%"></span><div><h4>Maul weight</h4><p>Crush moves hit 10% harder</p>
+<p class="from">Mining</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:50% 0%"></span><div><h4>Fletching kit</h4><p>Ranged moves hit 10% harder</p>
+<p class="from">Fletching</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:66.67% 0%"></span><div><h4>Rune pouch</h4><p>Magic moves hit 10% harder</p>
+<p class="from">Runecraft</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:83.33% 0%"></span><div><h4>Cooked meal</h4><p>Heals 1/16 of full health each round</p>
+<p class="from">Cooking</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:100% 0%"></span><div><h4>Antipoison charm</h4><p>Cannot be poisoned or envenomed</p>
+<p class="from">Herblore</p>
+</div>
+</li>
+</ul>
+<h3>Berries</h3>
+<p class="note">Held like an item. Each works once and is then gone.</p>
+<ul class="items"><li><span class="spr s-held" style="background-position:0% 100%"></span><div><h4>Redberries</h4><p>Below half health: heals 25%</p>
+<p class="from">Farming 10</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:16.67% 100%"></span><div><h4>Cadava berries</h4><p>Below half health: attack +25%</p>
+<p class="from">Farming 22</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:33.33% 100%"></span><div><h4>Dwellberries</h4><p>Below half health: defence +25%</p>
+<p class="from">Farming 36</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:50% 100%"></span><div><h4>Jangerberries</h4><p>Cures the first status it gets</p>
+<p class="from">Farming 48</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:66.67% 100%"></span><div><h4>White berries</h4><p>At full health, survives a knockout with 1 HP</p>
+<p class="from">Farming 59</p>
+</div>
+</li>
+<li><span class="spr s-held" style="background-position:83.33% 100%"></span><div><h4>Poison ivy berries</h4><p>Poisons the first creature that hits it</p>
+<p class="from">Farming 70</p>
+</div>
+</li>
+</ul>
+</section>
+<section id="champions"><h2>Champions and rival</h2>
+<p class="lead">48 cities have a champion. Beat one and its badge is yours.</p>
+<div class="badges"><fieldset class="switch"><legend>Badge</legend><label><input type="radio" name="badge" value="normal" checked><span>Won</span></label><label><input type="radio" name="badge" value="gold"><span>Won the rematch</span></label><label><input type="radio" name="badge" value="locked"><span>Not won yet</span></label></fieldset>
+<div class="league"><h4>Misthalin &amp; Desert</h4><p>Elite challenge at the Champions&#x27; Guild</p>
+<ul><li><span class="spr badge s-badge" style="background-position:0% 0%"></span><span>Lumbridge</span></li>
+<li><span class="spr badge s-badge" style="background-position:14.29% 0%"></span><span>Draynor Village</span></li>
+<li><span class="spr badge s-badge" style="background-position:28.57% 0%"></span><span>Al Kharid</span></li>
+<li><span class="spr badge s-badge" style="background-position:42.86% 0%"></span><span>Varrock</span></li>
+<li><span class="spr badge s-badge" style="background-position:57.14% 0%"></span><span>Edgeville</span></li>
+<li><span class="spr badge s-badge" style="background-position:71.43% 0%"></span><span>Pollnivneach</span></li>
+<li><span class="spr badge s-badge" style="background-position:85.71% 0%"></span><span>Nardah</span></li>
+<li><span class="spr badge s-badge" style="background-position:100% 0%"></span><span>Sophanem</span></li>
+</ul>
+</div>
+<div class="league"><h4>Asgarnia &amp; Karamja</h4><p>Elite challenge at the Heroes&#x27; Guild</p>
+<ul><li><span class="spr badge s-badge" style="background-position:0% 20%"></span><span>Port Sarim</span></li>
+<li><span class="spr badge s-badge" style="background-position:14.29% 20%"></span><span>Taverley</span></li>
+<li><span class="spr badge s-badge" style="background-position:28.57% 20%"></span><span>Burthorpe</span></li>
+<li><span class="spr badge s-badge" style="background-position:42.86% 20%"></span><span>Brimhaven</span></li>
+<li><span class="spr badge s-badge" style="background-position:57.14% 20%"></span><span>Falador</span></li>
+<li><span class="spr badge s-badge" style="background-position:71.43% 20%"></span><span>Tai Bwo Wannai</span></li>
+<li><span class="spr badge s-badge" style="background-position:85.71% 20%"></span><span>Shilo Village</span></li>
+<li><span class="spr badge s-badge" style="background-position:100% 20%"></span><span>Mor Ul Rek</span></li>
+</ul>
+</div>
+<div class="league"><h4>Kandarin</h4><p>Elite challenge at the Legends&#x27; Guild</p>
+<ul><li><span class="spr badge s-badge" style="background-position:0% 40%"></span><span>Witchaven</span></li>
+<li><span class="spr badge s-badge" style="background-position:14.29% 40%"></span><span>Port Khazard</span></li>
+<li><span class="spr badge s-badge" style="background-position:28.57% 40%"></span><span>Catherby</span></li>
+<li><span class="spr badge s-badge" style="background-position:42.86% 40%"></span><span>Tree Gnome Village</span></li>
+<li><span class="spr badge s-badge" style="background-position:57.14% 40%"></span><span>Tree Gnome Stronghold</span></li>
+<li><span class="spr badge s-badge" style="background-position:71.43% 40%"></span><span>Seers&#x27; Village</span></li>
+<li><span class="spr badge s-badge" style="background-position:85.71% 40%"></span><span>East Ardougne</span></li>
+<li><span class="spr badge s-badge" style="background-position:100% 40%"></span><span>Yanille</span></li>
+</ul>
+</div>
+<div class="league"><h4>Fremennik &amp; Troll Country</h4><p>Elite challenge at Waterbirth Island</p>
+<ul><li><span class="spr badge s-badge" style="background-position:0% 60%"></span><span>Rellekka</span></li>
+<li><span class="spr badge s-badge" style="background-position:14.29% 60%"></span><span>Miscellania</span></li>
+<li><span class="spr badge s-badge" style="background-position:28.57% 60%"></span><span>Neitiznot</span></li>
+<li><span class="spr badge s-badge" style="background-position:42.86% 60%"></span><span>Keldagrim</span></li>
+<li><span class="spr badge s-badge" style="background-position:57.14% 60%"></span><span>Etceteria</span></li>
+<li><span class="spr badge s-badge" style="background-position:71.43% 60%"></span><span>Jatizso</span></li>
+<li><span class="spr badge s-badge" style="background-position:85.71% 60%"></span><span>Lunar Isle</span></li>
+<li><span class="spr badge s-badge" style="background-position:100% 60%"></span><span>Troll Stronghold</span></li>
+</ul>
+</div>
+<div class="league"><h4>Morytania</h4><p>Elite challenge at the Barrows</p>
+<ul><li><span class="spr badge s-badge" style="background-position:0% 80%"></span><span>Port Phasmatys</span></li>
+<li><span class="spr badge s-badge" style="background-position:14.29% 80%"></span><span>Canifis</span></li>
+<li><span class="spr badge s-badge" style="background-position:28.57% 80%"></span><span>Mort&#x27;ton</span></li>
+<li><span class="spr badge s-badge" style="background-position:42.86% 80%"></span><span>Burgh de Rott</span></li>
+<li><span class="spr badge s-badge" style="background-position:57.14% 80%"></span><span>Slepe</span></li>
+<li><span class="spr badge s-badge" style="background-position:71.43% 80%"></span><span>Mos Le&#x27;Harmless</span></li>
+<li><span class="spr badge s-badge" style="background-position:85.71% 80%"></span><span>Meiyerditch</span></li>
+<li><span class="spr badge s-badge" style="background-position:100% 80%"></span><span>Ver Sinhaza</span></li>
+</ul>
+</div>
+<div class="league"><h4>Kourend &amp; Varlamore</h4><p>Elite challenge at Kourend Castle</p>
+<ul><li><span class="spr badge s-badge" style="background-position:0% 100%"></span><span>Port Piscarilius</span></li>
+<li><span class="spr badge s-badge" style="background-position:14.29% 100%"></span><span>Hosidius</span></li>
+<li><span class="spr badge s-badge" style="background-position:28.57% 100%"></span><span>Auburnvale</span></li>
+<li><span class="spr badge s-badge" style="background-position:42.86% 100%"></span><span>Tal Teklan</span></li>
+<li><span class="spr badge s-badge" style="background-position:57.14% 100%"></span><span>Lovakengj</span></li>
+<li><span class="spr badge s-badge" style="background-position:71.43% 100%"></span><span>Shayzien</span></li>
+<li><span class="spr badge s-badge" style="background-position:85.71% 100%"></span><span>Arceuus</span></li>
+<li><span class="spr badge s-badge" style="background-position:100% 100%"></span><span>Civitas illa Fortis</span></li>
+</ul>
+</div>
+</div><div class="split"><figure><a class="open" href="media/window/battle-glass.webp"><img data-name="window/battle-{theme}" src="media/window/battle-glass.webp" alt="The Battle page with Bryn’s challenge and the Lumbridge, Draynor Village and Al Kharid champions" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>The Battle page: your rival first, then each league.</figcaption></figure>
+<div><dl class="feats one"><div><dt>Any league first</dt><dd>All six are open from the start, and the others get harder with each one you win.</dd></div>
+<div><dt>Rematches</dt><dd>After you win a league its champions bring six creatures. Beat one for the gold badge, then again each day for a Dragon jar.</dd></div>
+<div><dt>Elite challenge</dt><dd>Five trainers in a row, with no rest between them. One for each league.</dd></div>
+<div><dt>Bryn, your rival</dt><dd>Takes the starter that beats yours and battles you five times. Bryn stands behind their creature and talks to you.</dd></div>
+</dl>
+</div>
+</div></section>
+<section id="collection"><h2>Collection and goals</h2>
+<p class="lead">Something to work toward every day, and for a long time.</p>
+<div class="duo even"><figure><a class="open" href="media/window/collection-glass.webp"><img data-name="window/collection-{theme}" src="media/window/collection-glass.webp" alt="The Collection page: 88 of 1,052 caught, today’s featured species and the list of species" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>The Creature Log</figcaption></figure>
+<figure><a class="open" href="media/window/tasks-glass.webp"><img data-name="window/tasks-{theme}" src="media/window/tasks-glass.webp" alt="The Tasks page with daily tasks, a weekly task and species milestones" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>Tasks and milestones</figcaption></figure>
+</div>
+<div class="scroll"><table class=""><caption>What a growing Log pays</caption><thead><tr><th scope="col">Species caught</th><th scope="col">Reward</th></tr>
+</thead><tbody><tr><th scope="row">25</th><td>5 Iron jars</td></tr>
+<tr><th scope="row">50</th><td>5 Rune jars and a Rare egg</td></tr>
+<tr><th scope="row">100</th><td>5 Dragon jars and an Epic egg</td></tr>
+<tr><th scope="row">250</th><td>The Gilded charm: gilded creatures twice as often</td></tr>
+<tr><th scope="row">500</th><td>10 Dragon jars and a Legendary egg</td></tr>
+<tr><th scope="row">750</th><td>10 Dragon jars and an Epic egg</td></tr>
+<tr><th scope="row">1,000</th><td>3 of every specialty jar and a Legendary egg</td></tr>
+<tr><th scope="row">All 1,052</th><td>A Legendary egg and the title Master Collector</td></tr>
+</tbody></table></div>
+<dl class="feats"><div><dt>Where to find it</dt><dd>Click any species, met or not, to see where it lives. Search the list, or open its wiki page.</dd></div>
+<div><dt>Ten family sets</dt><dd>Catch every Goblin, Dragon, Demon and so on for jars and an egg.</dd></div>
+<div><dt>Research</dt><dd>Three to five tasks for every species you have met.</dd></div>
+<div><dt>Tasks</dt><dd>Three each day and one bigger one each week. Rewards are paid at once.</dd></div>
+<div><dt>Days played</dt><dd>Never resets when you miss a day. Every 7th day gives an egg.</dd></div>
+<div><dt>Titles</dt><dd>Grand Champion, Master Collector and Researcher.</dd></div>
+</dl>
+</section>
+<section id="follower"><h2>Follower</h2>
+<p class="lead">Your lead creature walks with you, and only you can see it.</p>
+<dl class="feats"><div><dt>A step behind</dt><dd>A small copy of the creature you caught, in gold if it is gilded.</dd></div>
+<div><dt>It wanders</dt><dd>Stand still and it strolls within 3 tiles of you.</dd></div>
+<div><dt>Name and heart</dt><dd>Its name floats above it, with a small heart once you have a bond.</dd></div>
+<div><dt>Bubbles</dt><dd>Rest your mouse on it to switch, use an item, or run from a wild battle.</dd></div>
+</dl>
+</section>
+<section id="friends"><h2>Friends</h2>
+<p class="lead">Join a RuneLite party with a friend who has the plugin. Nothing in the game needs one.</p>
+<dl class="feats"><div><dt>Battle their team</dt><dd>Automatic, or turn by turn when you both choose it. Your creatures can faint.</dd></div>
+<div><dt>Trade</dt><dd>Swap creatures and eggs, or give one as a gift.</dd></div>
+<div><dt>You are always asked</dt><dd>Accept or decline each challenge and each trade, or turn friend battles off.</dd></div>
+<div><dt>Only your party</dt><dd>What the plugin shares goes to the people in your party and nobody else.</dd></div>
+</dl>
+</section>
+<section id="window"><h2>Window and on-screen tools</h2>
+<p class="lead">One window, six pages, drawn inside the game.</p>
+<div class="stage"><figure><video class="clip" data-name="window/tour-{theme}-{anim}" src="media/window/tour-glass-shard.mp4" poster="media/window/tour-glass-shard.webp" width="936" height="628" muted loop playsinline controls preload="none" aria-label="The window opens on Party, goes to Bag and Battle, and closes"></video>
+<figcaption>Open, change page and close</figcaption></figure>
+</div>
+<div class="duo even"><figure><a class="open" href="media/window/bag-glass.webp"><img data-name="window/bag-{theme}" src="media/window/bag-glass.webp" alt="The Bag page with jars, healing items, held items and three eggs" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>Bag</figcaption></figure>
+<figure><a class="open" href="media/window/storage-glass.webp"><img data-name="window/storage-{theme}" src="media/window/storage-glass.webp" alt="The Storage page listing stored creatures" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>Storage</figcaption></figure>
+</div>
+<div class="pins"><figure><img data-name="box/party-{theme}" src="media/box/party-glass.webp" alt="A pinned box with six creatures, their levels and health" width="400" height="460" loading="lazy" decoding="async"><figcaption>Your party, pinned</figcaption></figure>
+<figure><img data-name="box/tracker-{theme}" src="media/box/tracker-glass.webp" alt="A pinned box with two tasks and an egg and their progress" width="448" height="262" loading="lazy" decoding="async"><figcaption>Tasks and an egg, pinned</figcaption></figure>
+</div>
+<dl class="feats"><div><dt>The jar button</dt><dd>Opens the window. A dot shows when something waits for you, and resting on it brings out shortcuts.</dd></div>
+<div><dt>Storage tools</dt><dd>List, box and by-species views, with sorting, filters, dragging and release in bulk.</dd></div>
+<div><dt>Pinned boxes</dt><dd>Keep your party, tasks and eggs on the game screen. New eggs can pin themselves.</dd></div>
+<div><dt>Keyboard and controller</dt><dd>Every page works from the keys, or from a controller mapped to them.</dd></div>
+<div><dt>Hotkeys</dt><dd>Six to set: open the window, Attack, Switch, Catch, Item and Run. None is set at first.</dd></div>
+<div><dt>Move and resize</dt><dd>Drag the window, the jar button and the boxes where you want them.</dd></div>
+<div><dt>Intro</dt><dd>The Wise Old Man shows a new player around. You can replay it.</dd></div>
+<div><dt>More menu</dt><dd>The change log, the controls, feedback and starting over.</dd></div>
+</dl>
+</section>
+<section id="looks"><h2>Looks, sound and safety</h2>
+<p class="lead">Three themes and three animations, in any mix.</p>
+<div class="split"><figure><a class="open" href="media/window/party-glass.webp"><img data-name="window/party-{theme}" src="media/window/party-glass.webp" alt="The Party page: six creatures with their health and levels, three eggs and three tasks" width="936" height="628" loading="lazy" decoding="async"></a><figcaption>The Party page in the theme you picked</figcaption></figure>
+<div><h3>Three themes</h3>
+<dl class="feats one"><div><dt>Glass silver</dt><dd>Tinted glass that the game shows through. The default.</dd></div>
+<div><dt>RuneLite dark</dt><dd>Solid grey and orange.</dd></div>
+<div><dt>Field journal</dt><dd>Parchment, drawn and written by hand.</dd></div>
+</dl>
+</div>
+</div><div class="ways-of for-shard"><h3>Tessellation has five patterns</h3>
+<p class="note">Another one is picked each time something opens. Sketch has 16 ways of its own: pick it at the top to see them.</p>
+<ul class="ways"><li><video class="clip" data-name="window/pattern-triangles-{theme}" src="media/window/pattern-triangles-glass.mp4" poster="media/window/pattern-triangles-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, triangles"></video>
+<span>Triangles</span></li>
+<li><video class="clip" data-name="window/pattern-snub-square-{theme}" src="media/window/pattern-snub-square-glass.mp4" poster="media/window/pattern-snub-square-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, squares and triangles"></video>
+<span>Squares and triangles</span></li>
+<li><video class="clip" data-name="window/pattern-cairo-{theme}" src="media/window/pattern-cairo-glass.mp4" poster="media/window/pattern-cairo-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, five-sided"></video>
+<span>Five-sided</span></li>
+<li><video class="clip" data-name="window/pattern-square-grid-{theme}" src="media/window/pattern-square-grid-glass.mp4" poster="media/window/pattern-square-grid-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, squares"></video>
+<span>Squares</span></li>
+<li><video class="clip" data-name="window/pattern-rhombille-{theme}" src="media/window/pattern-rhombille-glass.mp4" poster="media/window/pattern-rhombille-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Tessellation, stacked cubes"></video>
+<span>Stacked cubes</span></li>
+</ul>
+</div>
+<div class="ways-of for-sketch"><h3>Sketch draws in four orders</h3>
+<ul class="ways"><li><video class="clip" data-name="window/order-outward-{theme}" src="media/window/order-outward-glass.mp4" poster="media/window/order-outward-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, outward from the click"></video>
+<span>Outward from the click</span></li>
+<li><video class="clip" data-name="window/order-borders-{theme}" src="media/window/order-borders-glass.mp4" poster="media/window/order-borders-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, borders first"></video>
+<span>Borders first</span></li>
+<li><video class="clip" data-name="window/order-writing-{theme}" src="media/window/order-writing-glass.mp4" poster="media/window/order-writing-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, like handwriting"></video>
+<span>Like handwriting</span></li>
+<li><video class="clip" data-name="window/order-pens-{theme}" src="media/window/order-pens-glass.mp4" poster="media/window/order-pens-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch lines, five pens at once"></video>
+<span>Five pens at once</span></li>
+</ul>
+<h3>and colours in four ways</h3>
+<p class="note">That makes 16 combinations, and neither half comes twice in a row. Tessellation has five patterns: pick it at the top to see them.</p>
+<ul class="ways"><li><video class="clip" data-name="window/fill-spread-{theme}" src="media/window/fill-spread-glass.mp4" poster="media/window/fill-spread-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, spreading from the click"></video>
+<span>Spreading from the click</span></li>
+<li><video class="clip" data-name="window/fill-blots-{theme}" src="media/window/fill-blots-glass.mp4" poster="media/window/fill-blots-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, ink blots"></video>
+<span>Ink blots</span></li>
+<li><video class="clip" data-name="window/fill-hatching-{theme}" src="media/window/fill-hatching-glass.mp4" poster="media/window/fill-hatching-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, hatching"></video>
+<span>Hatching</span></li>
+<li><video class="clip" data-name="window/fill-pencil-{theme}" src="media/window/fill-pencil-glass.mp4" poster="media/window/fill-pencil-glass.webp" width="400" height="260" muted loop playsinline controls preload="none" aria-label="A window opening and closing: Sketch colours, coloured pencil"></video>
+<span>Coloured pencil</span></li>
+</ul>
+</div>
+<div class="ways-of for-smooth"><h3>Smooth fades things in and out</h3>
+<p class="note">Tessellation has five patterns and Sketch has 16 ways to draw: pick one at the top to see them.</p>
+</div>
+<dl class="feats"><div><dt>Less motion</dt><dd>Set window animations to Full, Reduced or Off.</dd></div>
+<div><dt>Eight sounds</dt><dd>For a catch, a break-out, a level, an evolution, a hatch, a gilded creature, a sigil and a milestone. All are the game’s own.</dd></div>
+<div><dt>Messages</dt><dd>Results float where they happen. They can go to your chatbox too, for you alone.</dd></div>
+<div><dt>Off in PvP areas</dt><dd>Nothing appears in the Wilderness or on PvP worlds unless you turn it on.</dd></div>
+<div><dt>Nothing real is changed</dt><dd>Creatures, followers and battles are drawn on your screen only.</dd></div>
+<div><dt>Your save</dt><dd>Kept for each account, with a copy set aside before you start over.</dd></div>
+</dl>
+</section>
+</main>
+<footer class="wrap"><p>The pictures and clips come from the plugin’s own drawing code, run outside the game with a made-up player. Scenery and light look different in the game itself. Creatures and scenery are Jagex’s; Gielinor Go is a fan-made plugin and is not made or endorsed by Jagex.</p>
+</footer>
+<script>
+(() => {
+	// Without this script every picture shows the plugin's first theme and animation, and every clip is a still with its
+	// own player controls. With it, the two settings at the top change them all, clips play while they are on
+	// screen, one button stops them all, and a click stops or starts one. Readers who asked for less motion start paused.
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	const clips = [...document.querySelectorAll('video.clip')];
+	const seen = new Set();
+	const button = document.createElement('button');
+	let playing = !calm.matches;
+	button.type = 'button';
+	document.querySelector('nav .wrap').append(button);
+
+	const watch = new IntersectionObserver(entries => {
+		for (const { target, isIntersecting } of entries) {
+			if (isIntersecting) seen.add(target);
+			else seen.delete(target);
+			run(target);
+		}
+	}, { threshold: 0.2 });
+
+	function start(clip) {
+		clip.play().catch(error => { if (error.name === 'NotAllowedError') clip.controls = true; });
+	}
+
+	function run(clip) {
+		if (playing && seen.has(clip)) start(clip);
+		else clip.pause();
+	}
+
+	function all() {
+		button.textContent = playing ? 'Pause clips' : 'Play clips';
+		clips.forEach(run);
+	}
+
+	button.addEventListener('click', () => { playing = !playing; all(); });
+	calm.addEventListener('change', () => { playing = !calm.matches; all(); });
+	const hero = document.querySelector('.hero');
+	hero.addEventListener('loadedmetadata', () => { hero.currentTime = 3; }, { once: true });
+	for (const clip of clips) {
+		clip.controls = false;
+		clip.addEventListener('click', () => { if (!clip.controls) clip.paused ? start(clip) : clip.pause(); });
+		watch.observe(clip);
+	}
+	all();
+
+	// A picture that follows the settings carries its name with {places} for them, such as window/tour-{theme}-{anim}.
+	const root = document.documentElement;
+	const settings = document.querySelector('.settings');
+	const picked = name => settings.querySelector(`input[name="${name}"]:checked`).value;
+
+	function follow() {
+		const theme = picked('theme');
+		const anim = picked('anim');
+		const paper = theme === 'journal';
+		const now = { theme, anim, creature: anim !== 'sketch' ? anim : paper ? 'ink' : 'chalk', drawn: paper ? '-drawn' : '' };
+		root.dataset.anim = anim;
+		for (const each of document.querySelectorAll('[data-name]')) {
+			const file = 'media/' + each.dataset.name.replace(/{(\w+)}/g, (_, place) => now[place]);
+			if (each.tagName === 'IMG') {
+				if (each.getAttribute('src') === file + '.webp') continue;
+				each.src = file + '.webp';
+				if (each.parentNode.tagName === 'A') each.parentNode.href = file + '.webp';
+			} else if (each.getAttribute('src') !== file + '.mp4') {
+				each.poster = file + '.webp';
+				each.src = file + '.mp4';
+				run(each);
+			}
+		}
+	}
+
+	function remembered(name) {
+		try { return localStorage.getItem('gielinor-go-' + name); } catch { return null; }
+	}
+
+	for (const input of settings.querySelectorAll('input')) {
+		if (input.value === remembered(input.name)) input.checked = true;
+		input.addEventListener('change', () => {
+			try { localStorage.setItem('gielinor-go-' + input.name, input.value); } catch { /* not kept, then */ }
+			follow();
+		});
+	}
+	settings.hidden = document.querySelector('.follow').hidden = false;
+	follow();
+})();
+</script>
+</body>
+</html>

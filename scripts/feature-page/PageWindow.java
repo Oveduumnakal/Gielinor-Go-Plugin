@@ -1,0 +1,153 @@
+package com.oveduumnakal.gielinorgo;
+
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
+import java.awt.geom.Point2D;
+import java.awt.image.BufferedImage;
+import java.lang.reflect.Proxy;
+import java.util.function.Function;
+
+/** The plugin's real window with its real pages, painted onto a picture and clicked from code. */
+final class PageWindow
+{
+	final WindowShell shell;
+	final PortraitCache pictures;
+	final int width;
+	final int height;
+	long now = 1_000_000L;
+
+	/**
+	 * @param theme the theme
+	 * @param animation how the window and its parts come and go
+	 * @param motion whether things move
+	 * @param width the window's width
+	 * @param portraits gives the picture of a creature by its name
+	 */
+	PageWindow(WindowTheme theme, WindowAnimation animation, MotionMode motion, int width,
+		Function<String, BufferedImage> portraits)
+	{
+		this.width = width;
+		this.height = (int) Math.round(width * 520.0 / 800);
+		shell = new WindowShell(new WindowShell.Host()
+		{
+			@Override
+			public WindowTheme theme()
+			{
+				return theme;
+			}
+
+			@Override
+			public WindowAnimation animation()
+			{
+				return animation;
+			}
+
+			@Override
+			public MotionMode motion()
+			{
+				return motion;
+			}
+
+			@Override
+			public boolean keyboard()
+			{
+				return true;
+			}
+
+			@Override
+			public void resetWindow()
+			{
+				return;
+			}
+
+			@Override
+			public void resizeWindow(int wanted)
+			{
+				return;
+			}
+
+			@Override
+			public void notice(NoticeMessage message)
+			{
+				return;
+			}
+
+			@Override
+			public Point2D opener()
+			{
+				return new Point2D.Double(width * 0.06, height * 1.02);
+			}
+		});
+		pictures = new PortraitCache((name, ready) -> ready.accept(portraits.apply(name)), () -> now);
+		PanelActions none = (PanelActions) Proxy.newProxyInstance(PanelActions.class.getClassLoader(),
+			new Class<?>[] {PanelActions.class}, (proxy, method, args) -> null);
+		WindowPages pages = new WindowPages(shell, none, pictures, () -> now, PageText.Sink.NONE);
+		BiomeTable biomes = BiomeTable.bundled(PageGame.GSON);
+		PencilBox pencils = new PencilBox(Runnable::run);
+		pages.scenery(new SummaryScene(biomes, BiomePlayer.bundled(Runnable::run, PageGame.GSON), () -> true, pencils));
+		pages.portraitScenery(BiomeStills.bundled(biomes, Runnable::run, () -> true));
+		shell.pages(pages);
+	}
+
+	/** Shows the window a player's things. */
+	void publish(PanelState state)
+	{
+		shell.publish(WindowSnapshot.of(now, state, true));
+	}
+
+	/** Paints the window as it is now, its corner at the graphics' origin. */
+	void paint(Graphics2D g)
+	{
+		WindowStyle.prepare(g);
+		shell.paint(g, width, height, now);
+	}
+
+	/** Paints the window without showing it anywhere, so that what can be clicked is known. */
+	void refresh()
+	{
+		Graphics2D g = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB).createGraphics();
+		paint(g);
+		g.dispose();
+	}
+
+	/** Opens the window and lets it come to rest. */
+	void openAtOnce()
+	{
+		shell.open(now);
+		refresh();
+		settle();
+	}
+
+	/** Lets every movement end. */
+	void settle()
+	{
+		shell.focusLost(now);
+		shell.onLeft();
+		for (int i = 0; i < 4; i++)
+		{
+			now += 3000;
+			refresh();
+		}
+	}
+
+	/** Clicks the middle of something. */
+	void click(String id)
+	{
+		for (Hit hit : shell.hits())
+		{
+			if (!hit.id().equals(id))
+				continue;
+
+			Rectangle at = hit.bounds();
+			int x = at.x + at.width / 2;
+			int y = at.y + at.height / 2;
+			shell.onPressed(x, y, MouseEvent.BUTTON1, 0, now);
+			shell.onReleased(x, y, MouseEvent.BUTTON1, now);
+			shell.onLeft();
+			return;
+		}
+
+		throw new IllegalStateException("nothing to click called " + id);
+	}
+}

@@ -10,4 +10,6 @@ gradlew text eol=lf
 
 # Binary assets git must not touch.
 *.png binary
+*.webp binary
+*.mp4 binary
 *.jar binary

@@ -10,6 +10,9 @@ level tag, a red dragon companion at their heels, a castle and windmill behind" 
 > *Every monster in Gielinor could be your next partner. Catch them, raise them, and take on 48 City Champions, all
 > without putting down your pickaxe.*
 
+**[See every feature, with pictures and clips](https://oveduumnakal.github.io/Gielinor-Go-Plugin/features/)** ·
+[Read the full guide](docs/GUIDE.md)
+
 ---
 
 ## About This Game
