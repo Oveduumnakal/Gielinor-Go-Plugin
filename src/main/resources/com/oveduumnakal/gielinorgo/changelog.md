@@ -1,4 +1,4 @@
-# 1.0.0 - Unreleased
+# 1.0.0 - December 28 2026
 
 ## Quick Overview
 
