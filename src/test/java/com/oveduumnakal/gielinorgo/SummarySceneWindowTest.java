@@ -71,10 +71,6 @@ public class SummarySceneWindowTest
 		{
 			made[0]++;
 			return BiomeLoop.load(gson, biome);
-		}, (biome, width, height) ->
-		{
-			made[0]++;
-			return StainedGlass.load(biome, width, height);
 		});
 		PartyRig rig = new PartyRig();
 		rig.theme = theme;
@@ -100,7 +96,7 @@ public class SummarySceneWindowTest
 	@Test
 	public void theSceneIsMadeOnceThoughThePageGrowsAndOpensAgain()
 	{
-		assertEquals("stained glass", 1, madeInTwoVisits(WindowTheme.RUNELITE_GLASS));
+		assertEquals("only the Field journal is drawn", 0, madeInTwoVisits(WindowTheme.RUNELITE_GLASS));
 		assertEquals("flip-book", 1, madeInTwoVisits(WindowTheme.FIELD_JOURNAL));
 	}
 

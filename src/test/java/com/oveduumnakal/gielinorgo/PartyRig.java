@@ -47,9 +47,6 @@ final class PartyRig
 	/** The theme the shell reports. */
 	WindowTheme theme = WindowTheme.RUNELITE_DARK;
 
-	/** The shape every creature has, or null when it is not known. */
-	PortraitPainter.Mesh shape;
-
 	/** How the window and its parts come and go. */
 	WindowAnimation animation = WindowAnimation.SMOOTH;
 
@@ -154,12 +151,6 @@ final class PartyRig
 			{
 				asked.add(speciesName);
 				onReady.accept(square());
-			}
-
-			@Override
-			public PortraitPainter.Mesh shape(String speciesName, int npcId)
-			{
-				return shape;
 			}
 		}, () -> now);
 		pages = new WindowPages(shell, recorder(), pictures, () -> now,

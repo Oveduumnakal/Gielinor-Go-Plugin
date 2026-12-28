@@ -10,7 +10,6 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -23,12 +22,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Has pictures drawn in coloured pencil ({@link Pencil}), scenes made into stained glass ({@link StainedGlass}) and
- * creatures cut in crystal ({@link CrystalCreature}) on a thread of its own, and keeps the last few.
- * Painting asks and never waits: until a drawing is there the picture itself is shown, and the drawing then fades in
- * over it. The pictures of a creature that moves are drawn one after another; the first can be shown at once, and it
- * moves when all are done. A scene moves as a {@link FlipBook}, whose pages are drawn on another thread, so neither has
- * to wait for the other. Holds no RuneLite types.
+ * Has pictures drawn in coloured pencil ({@link Pencil}) on a thread of its own, and keeps the last few. Painting asks
+ * and never waits: until a drawing is there the picture itself is shown, and the drawing then fades in over it. The
+ * pictures of a creature that moves are drawn one after another; the first can be shown at once, and it moves when all
+ * are done. A scene moves as a {@link FlipBook}, whose pages are drawn on another thread, so neither has to wait for
+ * the other. Holds no RuneLite types.
  */
 final class PencilBox
 {
@@ -44,37 +42,14 @@ final class PencilBox
 	/** Picks where strokes lie; the same for everything, so a drawing that is made again comes out the same. */
 	static final long SEED = 802;
 
-	/** Tells what is made in glass from what is drawn of the same thing. */
-	private static final String GLASS = "glass";
-
-	/** How many pictures' room a pane takes: the two it swaps, and what is kept of its glass. */
-	private static final int PANE_PICTURES = 8;
-
 	/** How many pictures' room a flip-book takes: far fewer than it has pages, as those only hold what moved. */
 	private static final int BOOK_PICTURES = 16;
 
-	/** How often the light on a crystal moves, in milliseconds. */
-	private static final long LIT_MS = 40;
-
 	private static final Logger log = LoggerFactory.getLogger(PencilBox.class);
-
-	/** Makes the glass of a scene. */
-	interface Glazier
-	{
-		/**
-		 * @param biome the scene's folder name
-		 * @param width how wide it is shown
-		 * @param height how high it is shown
-		 * @return its window
-		 * @throws IOException when it cannot be read
-		 */
-		StainedGlass glaze(String biome, int width, int height) throws IOException;
-	}
 
 	private final Executor executor;
 	private final Executor pages;
 	private final BiomePlayer.Loader loops;
-	private final Glazier glazier;
 	private final Map<Object, Drawing> drawings = new LinkedHashMap<>(16, 0.75f, true);
 	private boolean asked;
 	private long askedAt;
@@ -95,21 +70,9 @@ final class PencilBox
 	 */
 	PencilBox(Executor executor, Executor pages, BiomePlayer.Loader loops)
 	{
-		this(executor, pages, loops, StainedGlass::load);
-	}
-
-	/**
-	 * @param executor where pictures are drawn
-	 * @param pages where the pages of flip-books are drawn
-	 * @param loops reads a scene as it moves
-	 * @param glazier makes the glass of a scene
-	 */
-	PencilBox(Executor executor, Executor pages, BiomePlayer.Loader loops, Glazier glazier)
-	{
 		this.executor = executor;
 		this.pages = pages;
 		this.loops = loops;
-		this.glazier = glazier;
 	}
 
 	/**
@@ -181,24 +144,12 @@ final class PencilBox
 		private boolean asked;
 		private long since;
 
-		/** The glass its scene is shown through; only the drawing thread touches it. */
-		private StainedGlass glass;
-
 		/** A scene's flip-book, and the page that is open; only the painting thread turns the pages. */
 		private volatile FlipBook book;
 		private BufferedImage page;
 		private int opened = -1;
 
-		/** The crystal its creature is cut in, which only the drawing thread touches, and how it was last asked for. */
-		private CrystalCreature crystal;
-		private PortraitPainter.Mesh cutFrom;
-		private int poses;
-		private int pose;
-		private long lit;
-
-		/** For a pane: the picture it was last asked to show, the one not on screen, and whether it is at work. */
-		private volatile BufferedImage behind;
-		private BufferedImage spare;
+		/** Whether the next of it is being drawn. */
 		private volatile boolean busy;
 
 		private Drawing(int width, int height, int count)
@@ -342,127 +293,6 @@ final class PencilBox
 	Drawing creature(Object key, List<BufferedImage> pictures, int side)
 	{
 		return drawing(key, pictures, side, side, large -> Pencil.creature(large, SEED));
-	}
-
-	/**
-	 * Gives a scene as stained glass, and has it made when there is none. Unlike a drawing it moves: when another
-	 * picture is given, the light behind the same glass follows a moment later. Glass that cannot be made has no
-	 * picture, and is not tried again while it is kept.
-	 *
-	 * @param biome the scene's folder name
-	 * @param picture the scene as it is now
-	 * @param width how wide it is shown
-	 * @param height how high it is shown
-	 * @param sunMs the time in milliseconds, for where the sunlight is
-	 * @return the pane, which may have no picture yet
-	 */
-	synchronized Drawing pane(String biome, BufferedImage picture, int width, int height, long sunMs)
-	{
-		Drawing pane = kept(Arrays.asList(GLASS, biome), PANE_PICTURES, width, height);
-		if (pane.behind != picture && !pane.busy)
-		{
-			pane.behind = picture;
-			pane.busy = true;
-			executor.execute(() -> look(pane, biome, sunMs));
-		}
-
-		return pane;
-	}
-
-	/**
-	 * Shows the newest picture through a pane. It is made in the picture that is not on screen, and the next one is
-	 * only asked for once this one has been handed in, so nobody is painting the one being written.
-	 */
-	private void look(Drawing pane, String biome, long sunMs)
-	{
-		if (pane.dropped)
-			return;
-
-		try
-		{
-			if (pane.glass == null)
-				pane.glass = glazier.glaze(biome, pane.width, pane.height);
-
-			BufferedImage shown = pane.done.isEmpty() ? null : pane.done.get(0);
-			BufferedImage next = pane.glass.show(pane.behind, sunMs, pane.spare);
-			pane.spare = shown;
-			pane.done = Collections.singletonList(next);
-			pane.busy = false;
-		}
-		catch (IOException | RuntimeException e)
-		{
-			log.debug("Gielinor Go: could not make the glass of {}", biome, e);
-		}
-	}
-
-	/**
-	 * Gives a creature cut in crystal, and has it made when there is none. When another pose or time is given, its
-	 * picture follows a moment later. While it is cut anew, at another size or once it starts to move, the picture it
-	 * had is kept. A creature that cannot be cut has no picture, and is not tried again while it is kept.
-	 *
-	 * @param key tells the creature from others
-	 * @param shapes the creature in each pose, at least one
-	 * @param side how large its picture is shown
-	 * @param pose which pose it is in now
-	 * @param lightMs the time in milliseconds, for where the light is
-	 * @param grey whether it is shown without its colours
-	 * @return the crystal, which may have no picture yet
-	 */
-	synchronized Drawing crystal(Object key, List<PortraitPainter.Mesh> shapes, int side, int pose, long lightMs,
-		boolean grey)
-	{
-		Drawing before = drawings.get(key);
-		Drawing have = kept(key, CrystalCreature.pictures(side, shapes.get(0)), side, side);
-		if (before != null && before != have)
-		{
-			have.done = before.done;
-			have.asked = before.asked;
-			have.since = before.since;
-		}
-
-		long lit = lightMs / LIT_MS;
-		boolean other = have.cutFrom != shapes.get(0) || have.poses != shapes.size();
-		if (!have.busy && (other || have.pose != pose || have.lit != lit))
-		{
-			have.cutFrom = shapes.get(0);
-			have.poses = shapes.size();
-			have.pose = pose;
-			have.lit = lit;
-			have.busy = true;
-			executor.execute(() -> polish(have, other ? shapes : null, grey));
-		}
-
-		return have;
-	}
-
-	/**
-	 * Shows a crystal as it was last asked for, cutting it first when shapes are given; see {@link #look}. A crystal
-	 * only writes where its own creature reaches, so pictures of the one before it are not written over.
-	 */
-	private void polish(Drawing drawing, List<PortraitPainter.Mesh> shapes, boolean grey)
-	{
-		if (drawing.dropped)
-			return;
-
-		try
-		{
-			boolean cutAnew = shapes != null;
-			if (cutAnew)
-			{
-				drawing.crystal = new CrystalCreature(shapes, drawing.width, grey);
-				drawing.spare = null;
-			}
-
-			BufferedImage shown = drawing.done.isEmpty() ? null : drawing.done.get(0);
-			BufferedImage next = drawing.crystal.show(drawing.pose, drawing.lit * LIT_MS, drawing.spare);
-			drawing.spare = cutAnew ? null : shown;
-			drawing.done = Collections.singletonList(next);
-			drawing.busy = false;
-		}
-		catch (RuntimeException e)
-		{
-			log.debug("Gielinor Go: could not cut a crystal", e);
-		}
 	}
 
 	private synchronized Drawing drawing(Object key, List<BufferedImage> pictures, int width, int height,

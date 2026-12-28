@@ -33,7 +33,6 @@ final class IdleStrip
 	private final List<BufferedImage> pictures;
 	private final long[] ends;
 	private final Rectangle shape;
-	private final List<PortraitPainter.Mesh> poses;
 
 	/**
 	 * Makes a strip.
@@ -43,19 +42,6 @@ final class IdleStrip
 	 */
 	IdleStrip(List<BufferedImage> pictures, long[] millis)
 	{
-		this(pictures, millis, Collections.emptyList());
-	}
-
-	/**
-	 * Makes a strip that knows what its pictures were painted from.
-	 *
-	 * @param pictures the pictures, at least one
-	 * @param millis how long each is shown
-	 * @param poses the model in each picture, or empty when it is not known
-	 */
-	IdleStrip(List<BufferedImage> pictures, long[] millis, List<PortraitPainter.Mesh> poses)
-	{
-		this.poses = Collections.unmodifiableList(new ArrayList<>(poses));
 		this.pictures = Collections.unmodifiableList(new ArrayList<>(pictures));
 		this.ends = new long[pictures.size()];
 		long total = 0;
@@ -100,12 +86,6 @@ final class IdleStrip
 	List<BufferedImage> pictures()
 	{
 		return pictures;
-	}
-
-	/** @return the model in each picture, in order, or empty when it is not known */
-	List<PortraitPainter.Mesh> poses()
-	{
-		return poses;
 	}
 
 	/** @return how long one run through the pictures takes, in milliseconds */

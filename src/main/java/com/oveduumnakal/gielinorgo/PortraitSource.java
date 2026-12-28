@@ -58,18 +58,6 @@ interface PortraitSource
 	}
 
 	/**
-	 * Gives the standing shape a creature's still picture was painted from.
-	 *
-	 * @param speciesName the species name, as shown on a creature card
-	 * @param npcId the NPC id it is drawn as, or 0 for the species' first
-	 * @return the shape, or null while the picture is not drawn, or from a source that only has pictures
-	 */
-	default PortraitPainter.Mesh shape(String speciesName, int npcId)
-	{
-		return null;
-	}
-
-	/**
 	 * Names a picture, so two variants of one species never share one.
 	 *
 	 * @param speciesName the species name or key

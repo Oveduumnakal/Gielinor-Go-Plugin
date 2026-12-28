@@ -276,7 +276,7 @@ final class IdleService implements IdleStrip.Source
 		try
 		{
 			List<BufferedImage> pictures = PortraitPainter.paintAll(poses, PortraitService.SIZE);
-			IdleStrip strip = pictures == null ? null : new IdleStrip(pictures, millis, poses);
+			IdleStrip strip = pictures == null ? null : new IdleStrip(pictures, millis);
 			synchronized (this)
 			{
 				if (strip == null)

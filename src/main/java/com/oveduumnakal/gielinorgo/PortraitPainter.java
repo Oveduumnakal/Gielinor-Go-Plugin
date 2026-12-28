@@ -62,11 +62,11 @@ final class PortraitPainter
 	/** A model's geometry and colours, copied out of the game's own model object. */
 	static final class Mesh
 	{
-		final float[] x;
-		final float[] y;
-		final float[] z;
-		final int[][] corners;
-		final int[][] colors;
+		private final float[] x;
+		private final float[] y;
+		private final float[] z;
+		private final int[][] corners;
+		private final int[][] colors;
 		private final byte[] transparencies;
 
 		/**
@@ -90,14 +90,12 @@ final class PortraitPainter
 			this.transparencies = transparencies;
 		}
 
-		/** @return how many vertices it has */
-		int vertices()
+		private int vertices()
 		{
 			return Math.min(x.length, Math.min(y.length, z.length));
 		}
 
-		/** @return how many triangles it has */
-		int triangles()
+		private int triangles()
 		{
 			int count = Integer.MAX_VALUE;
 			for (int corner = 0; corner < 3; corner++)
@@ -106,11 +104,7 @@ final class PortraitPainter
 			return count;
 		}
 
-		/**
-		 * @param triangle a triangle
-		 * @return how solid it is, from 0 to 1
-		 */
-		double opacity(int triangle)
+		private double opacity(int triangle)
 		{
 			if (transparencies == null || triangle >= transparencies.length)
 				return 1.0;
@@ -217,34 +211,6 @@ final class PortraitPainter
 		}
 
 		return pictures;
-	}
-
-	/**
-	 * Gives where the corners of several poses of one model are in a picture, framed as {@link #paintAll} frames them.
-	 *
-	 * @param poses the model in each pose, from {@link #raiseShadow(List)}
-	 * @param side width and height of the picture
-	 * @return for each pose three arrays: for each vertex, how far right, how far down, and how near the viewer it is
-	 */
-	static List<double[][]> framed(List<Mesh> poses, int side)
-	{
-		double[] bounds = emptyBounds();
-		List<double[][]> views = new ArrayList<>();
-		for (Mesh pose : poses)
-		{
-			double[][] view = view(pose, pose.vertices());
-			bounds(view, pose.vertices(), bounds);
-			views.add(view);
-		}
-
-		for (double[][] view : views)
-		{
-			double scale = fitToCanvas(view, view[0].length, side, bounds);
-			for (int i = 0; i < view[2].length; i++)
-				view[2][i] *= scale;
-		}
-
-		return views;
 	}
 
 	/**
@@ -414,7 +380,7 @@ final class PortraitPainter
 	}
 
 	/** @return whether the triangle is drawn and every corner of it is a vertex the model has */
-	static boolean shown(Mesh mesh, int triangle)
+	private static boolean shown(Mesh mesh, int triangle)
 	{
 		return drawable(mesh, triangle, mesh.vertices());
 	}
@@ -516,9 +482,8 @@ final class PortraitPainter
 	 * @param vertices how many vertices there are
 	 * @param side the canvas width and height, in samples
 	 * @param bounds what the square must hold, from {@link #bounds(double[][], int, double[])}
-	 * @return how many samples one unit of the model takes
 	 */
-	private static double fitToCanvas(double[][] view, int vertices, int side, double[] bounds)
+	private static void fitToCanvas(double[][] view, int vertices, int side, double[] bounds)
 	{
 		double[] low = {bounds[0], bounds[1]};
 		double[] high = {bounds[2], bounds[3]};
@@ -529,8 +494,6 @@ final class PortraitPainter
 			view[0][i] = side / 2.0 + (view[0][i] - (low[0] + high[0]) / 2.0) * scale;
 			view[1][i] = side / 2.0 - (view[1][i] - (low[1] + high[1]) / 2.0) * scale;
 		}
-
-		return scale;
 	}
 
 	private static boolean drawable(Mesh mesh, int triangle, int vertices)
