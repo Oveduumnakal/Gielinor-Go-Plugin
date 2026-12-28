@@ -14,6 +14,7 @@ final class PageWindow
 {
 	final WindowShell shell;
 	final PortraitCache pictures;
+	private final WindowPages pages;
 	final int width;
 	final int height;
 	long now = 1_000_000L;
@@ -90,7 +91,7 @@ final class PageWindow
 		}, () -> now);
 		PanelActions none = (PanelActions) Proxy.newProxyInstance(PanelActions.class.getClassLoader(),
 			new Class<?>[] {PanelActions.class}, (proxy, method, args) -> null);
-		WindowPages pages = new WindowPages(shell, none, pictures, () -> now, PageText.Sink.NONE);
+		pages = new WindowPages(shell, none, pictures, () -> now, PageText.Sink.NONE);
 		BiomeTable biomes = BiomeTable.bundled(PageGame.GSON);
 		PencilBox pencils = new PencilBox(Runnable::run, Runnable::run,
 			biome -> BiomeLoop.load(PageGame.GSON, biome));
@@ -103,6 +104,38 @@ final class PageWindow
 	void publish(PanelState state)
 	{
 		shell.publish(WindowSnapshot.of(now, state, true));
+	}
+
+	/** Shows a new player's window, with the intro at the line where the first creature is picked. */
+	void introAtStarter(PanelState newPlayer, WindowLook look, int card)
+	{
+		IntroScript script = IntroScript.load(PageGame.GSON);
+		IntroPage.Cast none = IntroPage.Cast.NONE;
+		pages.intro((IntroPage.Cast) Proxy.newProxyInstance(IntroPage.Cast.class.getClassLoader(),
+			new Class<?>[] {IntroPage.Cast.class}, (proxy, method, args) ->
+			{
+				if (method.getName().equals("ready"))
+					return true;
+
+				if (method.getName().equals("start"))
+					return new IntroFlow(script, false, false, look, now);
+
+				return method.getName().equals("creature") ? null : method.invoke(none, args);
+			}));
+		publish(newPlayer);
+		openAtOnce();
+		click(WindowPages.ID_INTRO_HEAR);
+		settle();
+		while (shell.introPage().flow().line().kind() != IntroScript.Kind.STARTER)
+		{
+			IntroScript.Kind kind = shell.introPage().flow().line().kind();
+			click(kind == IntroScript.Kind.OPEN_JAR ? IntroPage.ID_JAR
+				: kind == IntroScript.Kind.TALK ? IntroPage.ID_NEXT : IntroPage.ID_CONFIRM);
+			settle();
+		}
+
+		click(IntroPage.cardId(card));
+		settle();
 	}
 
 	/** Paints the window as it is now, its corner at the graphics' origin. */

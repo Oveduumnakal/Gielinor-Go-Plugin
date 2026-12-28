@@ -11,7 +11,7 @@ level tag, a red dragon companion at their heels, a castle and windmill behind" 
 > without putting down your pickaxe.*
 
 **[See every feature, with pictures and clips](https://oveduumnakal.github.io/Gielinor-Go-Plugin/features/)** ·
-[Read the full guide](docs/GUIDE.md)
+[Read the full guide](docs/GUIDE.md) · [How to start](#how-to-start)
 
 ---
 
@@ -29,6 +29,9 @@ above it: a jar, Battle and Info" width="214">
 Every bit of XP you earn, in **any skill**, also trains your team of six. Chop yews and your Imp grows into a Lesser
 demon. Fish sharks and your Frog becomes a Giant frog. XP you earn on mobile or in another client counts too, the
 next time you log in.
+
+Throw a jar and watch it fly, shake and burst with its own sparks, or crack open as the creature breaks free.
+[See the catch clips](https://oveduumnakal.github.io/Gielinor-Go-Plugin/features/#animations).
 
 Battles **play themselves** by default, so you can keep skilling while your team fights. If you want more control,
 switch to turn-based mode and pick every Attack, Switch, Catch, Item, and Run yourself.
@@ -52,16 +55,17 @@ switch to turn-based mode and pick every Attack, Switch, Catch, Item, and Run yo
 
 ### 🧙 Who needs a professor when you have the Wise Old Man?
 
-Your adventure starts with a custom introduction led by the Wise Old Man. He shows you how catching and battling
-work, then you pick one of **5 starter creatures**, one for each combat style: an **Imp**, a **Gnome Archer**, a
-**Wizard**, a **Bat**, or a **Frog**. Each one grows into something much stronger. Your Imp can become a Black demon.
+Your adventure starts with a custom introduction led by the Wise Old Man. You choose how everything looks, he shows
+you how catching and battling work, then you pick one of **5 starter creatures**, one for each combat style: an
+**Imp**, a **Gnome Archer**, a **Wizard**, a **Bat**, or a **Frog**. Each one grows into something much stronger. Your
+Imp can become a Black demon.
 
 <p align="center">
-  <img src="docs/img/03-starter-pick.png" alt="The Wise Old Man asking you to pick your first creature from five
-cards: Imp, Gnome Archer, Wizard, Bat and Frog, with the Wizard selected" width="660">
+  <img src="docs/features/media/window/starter-glass.webp" alt="The Wise Old Man asking you to choose your first
+creature from five cards: Imp, Gnome Archer, Wizard, Bat and Frog, with the Wizard selected" width="660">
 </p>
 
-### 🐉 1,052 creatures, including 73 bosses
+### 🐉 1,052 creatures, including 59 bosses
 
 Any monster you can fight can turn wild, from chickens to Hunter creatures like kebbits and implings. Kill a real boss
 and you can get its **egg**: always on the first kill, then one kill in 20. Hatch Vorkath, the Great Olm, or Verzik
@@ -71,8 +75,9 @@ Tree spirit.
 ### 🧬 Every creature is one of a kind
 
 <p align="center">
-  <img src="docs/img/04-summary.png" alt="The Summary page of Ember, an Exceptional level 34 green dragon, with its
-desert biome background, stat bars, Fierce nature, four moves and a Whetstone held item" width="663">
+  <img src="docs/features/media/window/summary-glass.webp" alt="The Summary page of Ember, a level 34 Green dragon cut
+from crystal in front of a stained glass wasteland, with stat bars, Reckless nature, bond hearts, four moves and a
+Whetstone held item" width="663">
 </p>
 
 - Hidden stat rolls, one of 10 temperaments, a gender, and a rating from Weak to Exceptional.
@@ -100,8 +105,8 @@ cow, which is stunned and cannot move" width="467">
 ### 🏆 48 City Champions, 6 leagues, 48 badges
 
 <p align="center">
-  <img src="docs/img/05-league-badges.png" alt="The Battle tab with the Lumbridge, Draynor Village and Al Kharid
-champions beaten and their badges in colour, Varrock and Edgeville still grey" width="663">
+  <img src="docs/features/media/window/battle-glass.webp" alt="The Battle tab with your rival Bryn ready for a battle,
+and below her the Lumbridge, Draynor Village and Al Kharid champions, beaten, with their badges" width="663">
 </p>
 
 Misthalin & Desert, Asgarnia & Karamja, Kandarin, Fremennik & Troll Country, Morytania, and Kourend & Varlamore. Start
@@ -112,7 +117,8 @@ Barrows, and Kourend Castle.
 
 ### 😤 Bryn, your rival
 
-Bryn picks the starter that beats yours and appears next to you to battle five times as you collect sigils.
+You meet Bryn at the end of the introduction, right after she takes the starter that beats yours. Battle her five
+times: four as you collect your first eight sigils, and once more after your first Elite win.
 
 ---
 
@@ -130,8 +136,8 @@ Bryn picks the starter that beats yours and appears next to you to battle five t
 ## A Window You'll Want to Open
 
 <p align="center">
-  <img src="docs/img/06-bag.png" alt="The Bag tab with trainer level, jars to throw, held items, healing items and
-three eggs with their steps left" width="650">
+  <img src="docs/features/media/window/bag-glass.webp" alt="The Bag tab with trainer level, jars to throw, held items,
+healing items and three eggs with their steps left" width="663">
 </p>
 
 - A custom in-game window with six tabs: Party, Bag, Storage, Collection, Tasks, and Battle.
@@ -140,11 +146,47 @@ three eggs with their steps left" width="650">
   XP).
 - Pin your party, tasks, and eggs to on-screen trackers.
 
+### 🎨 Three looks to choose from
+
+<table>
+  <tr>
+    <th width="33%">Glass silver</th>
+    <th width="33%">Field journal</th>
+    <th width="33%">RuneLite dark</th>
+  </tr>
+  <tr>
+    <td><img src="docs/features/media/window/summary-glass.webp" alt="The Summary page in Glass silver: tinted glass, with a
+crystal dragon in front of stained glass"></td>
+    <td><img src="docs/features/media/window/summary-journal.webp" alt="The same page in Field journal: parchment, with the
+dragon and its home drawn by hand"></td>
+    <td><img src="docs/features/media/window/summary-dark.webp" alt="The same page in RuneLite dark: solid grey and orange,
+with the dragon as it looks in the game"></td>
+  </tr>
+  <tr>
+    <td>Tinted glass. Creatures are cut from crystal, their homes are stained glass, and everything builds up from small
+tiles.</td>
+    <td>Parchment, drawn and written by hand. Backgrounds move like a flip-book, and everything is drawn line by
+line.</td>
+    <td>Solid grey and orange, like the rest of RuneLite. Everything fades in and out.</td>
+  </tr>
+</table>
+
+The bubbles, boxes and wild creatures follow the look you pick. Change it any time with **Theme** in the settings.
+[Switch between them on the feature page](https://oveduumnakal.github.io/Gielinor-Go-Plugin/features/#looks).
+
 ---
 
 ## Play With Friends
 
 Join a RuneLite party to battle your friends' teams, either automatic or turn-by-turn, or trade creatures and eggs.
+
+---
+
+## How to Start
+
+1. In RuneLite, open the **Plugin Hub**, search for **Gielinor Go** and press **Install**.
+2. Log in and click the **jar button** at the top left of the game screen.
+3. The Wise Old Man takes it from there.
 
 ---
 
