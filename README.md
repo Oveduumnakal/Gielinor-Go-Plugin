@@ -22,8 +22,8 @@ Gielinor Go adds a creature-collecting RPG on top of Old School RuneScape. As yo
 close and three bubbles pop out: **throw a jar**, **battle it**, or **look at its card**.
 
 <p align="center">
-  <img src="docs/img/01-wild-creature.png" alt="A wild level 3 goblin with a glowing outline and the three bubbles
-above it: a jar, Battle and Info" width="214">
+  <img src="docs/img/01-wild-creature.png" alt="A wild level 3 Ram with a glowing outline and the three bubbles
+above it: a jar, Battle and Info" width="251">
 </p>
 
 Every bit of XP you earn, in **any skill**, also trains your team of six. Chop yews and your Imp grows into a Lesser
@@ -90,8 +90,8 @@ Whetstone held item" width="663">
 ### ⚔️ Battles you can watch or control
 
 <p align="center">
-  <img src="docs/img/02-battle-scene.png" alt="A battle acted out in a field: a Dark wizard fires a bolt at a wild
-cow, which is stunned and cannot move" width="467">
+  <img src="docs/img/02-battle-scene.png" alt="A battle acted out in a swamp: an Elite Dark Mage casts Wind strike
+at a wild Myre Blamish Snail while its trainer watches" width="540">
 </p>
 
 - **85 moves** across five combat styles (Stab, Slash, Crush, Ranged, Magic), plus support moves such as Mend, Piety,
