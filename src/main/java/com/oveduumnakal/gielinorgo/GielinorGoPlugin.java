@@ -16,7 +16,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import javax.inject.Inject;
 
@@ -177,6 +180,9 @@ public class GielinorGoPlugin extends Plugin
 
 	@Inject
 	private WSClient wsClient;
+
+	@Inject
+	private ScheduledExecutorService scheduler;
 
 	private final Random random = new Random();
 	private final CombatWatch combatWatch = new CombatWatch();
@@ -536,7 +542,7 @@ public class GielinorGoPlugin extends Plugin
 	 * client thread, which may still be changing the game, so the save is handed to that thread and the shutdown waits
 	 * for it. The config is flushed to disk afterwards: the config manager's own handler may have run first, and
 	 * without the flush the save would stay in memory. When that handler's save still holds the file, the flush tries
-	 * again for a few seconds ({@link SaveFlush#flush}).
+	 * again for a few seconds on RuneLite's scheduler ({@link SaveFlush#flush}). RuneLite logs whatever goes wrong.
 	 *
 	 * @param event the shutdown
 	 */
@@ -546,20 +552,18 @@ public class GielinorGoPlugin extends Plugin
 		event.waitFor(SaveFlush.handOver(clientThread::invoke, this::saveForShutdown));
 	}
 
-	private void saveForShutdown()
+	private CompletableFuture<Boolean> saveForShutdown()
 	{
-		try
-		{
-			director.settle();
-			trades.settleHeld();
-			saveNow();
-			if (!SaveFlush.flush(configManager::sendConfig, Thread::sleep))
-				log.warn("Gielinor Go: could not write the save to disk on shutdown, the file stayed locked");
-		}
-		catch (RuntimeException e)
-		{
-			log.warn("Gielinor Go: could not save on shutdown", e);
-		}
+		director.settle();
+		trades.settleHeld();
+		saveNow();
+		return SaveFlush.flush(configManager::sendConfig,
+			(work, ms) -> scheduler.schedule(work, ms, TimeUnit.MILLISECONDS))
+			.whenComplete((flushed, e) ->
+			{
+				if (e == null && !flushed)
+					log.warn("Gielinor Go: could not write the save to disk on shutdown, the file stayed locked");
+			});
 	}
 
 	/**

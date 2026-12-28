@@ -1,3 +1,15 @@
+# 1.0.1 - December 28 2026
+
+## Quick Overview
+
+A small fix to how your game is saved when you close RuneLite.
+
+## Detailed Breakdown
+
+### Bug Fixes
+
+- **Saving on close.** The game is no longer held up while your save waits for RuneLite's own save to finish. (#835)
+
 # 1.0.0 - December 28 2026
 
 ## Quick Overview

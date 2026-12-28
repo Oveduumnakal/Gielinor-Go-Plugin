@@ -5,13 +5,20 @@
 package com.oveduumnakal.gielinorgo;
 
 import java.nio.channels.OverlappingFileLockException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import com.google.gson.Gson;
 import org.junit.Test;
@@ -120,95 +127,143 @@ public class SaveFlushTest
 	}
 
 	@Test
-	public void handedWorkIsDoneOnlyOnceTheOwningThreadRanIt()
+	public void handedWorkIsDoneOnlyOnceTheOwningThreadRanItAndItsRestIsDone()
 	{
 		List<Runnable> queued = new ArrayList<>();
 		List<String> ran = new ArrayList<>();
+		CompletableFuture<Boolean> rest = new CompletableFuture<>();
 
-		Future<Void> done = SaveFlush.handOver(queued::add, () -> ran.add("saved"));
+		Future<Void> done = SaveFlush.handOver(queued::add, () ->
+		{
+			ran.add("saved");
+			return rest;
+		});
 
-		assertFalse(done.isDone());
 		assertTrue(ran.isEmpty());
 		queued.get(0).run();
-		assertTrue(done.isDone());
 		assertEquals(1, ran.size());
+		assertFalse("the file is not written yet", done.isDone());
+		rest.complete(true);
+		assertTrue(done.isDone());
+	}
+
+	/** Keeps the tries that were put off, and how long each was put off. */
+	private static final class Tries implements SaveFlush.Later
+	{
+		private final Deque<Runnable> next = new ArrayDeque<>();
+		private final List<Long> waits = new ArrayList<>();
+
+		@Override
+		public void run(Runnable work, long ms)
+		{
+			next.add(work);
+			waits.add(ms);
+		}
+
+		private void runAll()
+		{
+			while (!next.isEmpty())
+				next.poll().run();
+		}
 	}
 
 	@Test
 	public void aFlushThatGoesThroughFirstTimeDoesNotWait()
 	{
-		List<Long> waits = new ArrayList<>();
+		Tries tries = new Tries();
 		int[] sends = {0};
 
-		assertTrue(SaveFlush.flush(() -> sends[0]++, waits::add));
+		assertTrue(SaveFlush.flush(() -> sends[0]++, tries).join());
 
 		assertEquals(1, sends[0]);
-		assertTrue(waits.isEmpty());
+		assertTrue(tries.waits.isEmpty());
 	}
 
 	@Test
 	public void aFlushTriesAgainWhileTheFileIsLocked()
 	{
-		List<Long> waits = new ArrayList<>();
+		Tries tries = new Tries();
 		int[] sends = {0};
 
-		boolean flushed = SaveFlush.flush(() ->
+		CompletableFuture<Boolean> flushed = SaveFlush.flush(() ->
 		{
 			sends[0]++;
 			if (sends[0] < 3)
 				throw new OverlappingFileLockException();
-		}, waits::add);
+		}, tries);
 
-		assertTrue(flushed);
+		assertEquals("the caller is not held up", 1, sends[0]);
+		assertFalse(flushed.isDone());
+		tries.runAll();
+		assertTrue(flushed.join());
 		assertEquals(3, sends[0]);
-		assertEquals(Arrays.asList(SaveFlush.FLUSH_WAIT_MS, SaveFlush.FLUSH_WAIT_MS), waits);
+		assertEquals(Arrays.asList(SaveFlush.FLUSH_WAIT_MS, SaveFlush.FLUSH_WAIT_MS), tries.waits);
 	}
 
 	@Test
 	public void aFlushGivesUpAfterTheLastTry()
 	{
-		List<Long> waits = new ArrayList<>();
+		Tries tries = new Tries();
 		int[] sends = {0};
 
-		boolean flushed = SaveFlush.flush(() ->
+		CompletableFuture<Boolean> flushed = SaveFlush.flush(() ->
 		{
 			sends[0]++;
 			throw new OverlappingFileLockException();
-		}, waits::add);
+		}, tries);
+		tries.runAll();
 
-		assertFalse(flushed);
+		assertFalse(flushed.join());
 		assertEquals(SaveFlush.FLUSH_TRIES, sends[0]);
-		assertEquals(SaveFlush.FLUSH_TRIES - 1, waits.size());
+		assertEquals(SaveFlush.FLUSH_TRIES - 1, tries.waits.size());
 	}
 
 	@Test
-	public void anInterruptedFlushStopsAndKeepsTheInterrupt()
+	public void aFlushThatCannotBePutOffEndsTheWait()
 	{
-		int[] sends = {0};
-
-		boolean flushed = SaveFlush.flush(() ->
+		CompletableFuture<Boolean> flushed = SaveFlush.flush(() ->
 		{
-			sends[0]++;
 			throw new OverlappingFileLockException();
-		}, ms ->
+		}, (work, ms) ->
 		{
-			throw new InterruptedException();
+			throw new RejectedExecutionException("closed");
 		});
 
-		assertFalse(flushed);
-		assertEquals(1, sends[0]);
-		assertTrue(Thread.interrupted());
+		assertTrue(flushed.isCompletedExceptionally());
 	}
 
-	@Test(expected = IllegalStateException.class)
+	@Test
 	public void aFlushDoesNotHideOtherErrors()
 	{
-		SaveFlush.flush(() ->
+		CompletableFuture<Boolean> flushed = SaveFlush.flush(() ->
 		{
 			throw new IllegalStateException("disk full");
-		}, ms ->
+		}, new Tries());
+
+		assertTrue(flushed.isCompletedExceptionally());
+	}
+
+	@Test
+	public void aFlushOnRealTimersGoesThroughOnAnotherThread() throws Exception
+	{
+		ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+		try
 		{
-		});
+			int[] sends = {0};
+			Future<Void> done = SaveFlush.handOver(Runnable::run, () -> SaveFlush.flush(() ->
+			{
+				sends[0]++;
+				if (sends[0] < 3)
+					throw new OverlappingFileLockException();
+			}, (work, ms) -> scheduler.schedule(work, ms, TimeUnit.MILLISECONDS)));
+
+			done.get(5, TimeUnit.SECONDS);
+			assertEquals(3, sends[0]);
+		}
+		finally
+		{
+			scheduler.shutdownNow();
+		}
 	}
 
 	@Test
@@ -218,6 +273,17 @@ public class SaveFlushTest
 		{
 			throw new IllegalStateException("boom");
 		});
+
+		assertTrue(done.isDone());
+	}
+
+	@Test
+	public void handedWorkWhoseRestFailsStillEndsTheWait()
+	{
+		CompletableFuture<Boolean> rest = new CompletableFuture<>();
+		Future<Void> done = SaveFlush.handOver(Runnable::run, () -> rest);
+
+		rest.completeExceptionally(new IllegalStateException("disk full"));
 
 		assertTrue(done.isDone());
 	}

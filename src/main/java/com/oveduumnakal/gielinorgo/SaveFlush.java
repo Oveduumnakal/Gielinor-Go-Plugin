@@ -8,6 +8,7 @@ import java.nio.channels.OverlappingFileLockException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Writes a game to the account it was loaded from. The game, the persistence and the account are passed in, never
@@ -26,16 +27,16 @@ final class SaveFlush
 	/** Wait between two tries of a flush, in milliseconds. */
 	static final long FLUSH_WAIT_MS = 250L;
 
-	/** Waits between two tries of a flush. A seam, so tests do not sleep. */
-	interface Sleeper
+	/** Runs the next try of a flush. A seam, so tests do not wait. */
+	interface Later
 	{
 		/**
-		 * Waits.
+		 * Runs work after a while, without holding up the caller.
 		 *
-		 * @param ms how long, in milliseconds
-		 * @throws InterruptedException when the thread is interrupted while it waits
+		 * @param work the work
+		 * @param ms how long from now, in milliseconds
 		 */
-		void sleep(long ms) throws InterruptedException;
+		void run(Runnable work, long ms);
 	}
 
 	private SaveFlush()
@@ -48,53 +49,69 @@ final class SaveFlush
 	 * {@link OverlappingFileLockException} instead of waiting for the first to finish.
 	 *
 	 * @param send writes the config to disk, such as {@code ConfigManager::sendConfig}
-	 * @param sleeper waits between tries
-	 * @return true once a try went through, false when every try met a locked file or the wait was interrupted
+	 * @param later runs the tries after the first, so no thread is kept waiting between them
+	 * @return true once a try went through, false when every try met a locked file; failed on any other error
 	 */
-	static boolean flush(Runnable send, Sleeper sleeper)
+	static CompletableFuture<Boolean> flush(Runnable send, Later later)
 	{
-		for (int attempt = 1; ; attempt++)
-		{
-			try
-			{
-				send.run();
-				return true;
-			}
-			catch (OverlappingFileLockException e)
-			{
-				if (attempt >= FLUSH_TRIES)
-					return false;
-			}
+		CompletableFuture<Boolean> done = new CompletableFuture<>();
+		attempt(send, later, 1, done);
+		return done;
+	}
 
-			try
-			{
-				sleeper.sleep(FLUSH_WAIT_MS);
-			}
-			catch (InterruptedException e)
-			{
-				Thread.currentThread().interrupt();
-				return false;
-			}
+	private static void attempt(Runnable send, Later later, int attempt, CompletableFuture<Boolean> done)
+	{
+		try
+		{
+			if (sent(send))
+				done.complete(true);
+			else if (attempt >= FLUSH_TRIES)
+				done.complete(false);
+			else
+				later.run(() -> attempt(send, later, attempt + 1, done), FLUSH_WAIT_MS);
+		}
+		catch (RuntimeException e)
+		{
+			done.completeExceptionally(e);
+		}
+	}
+
+	/** Tries once, and tells whether it went through or met a locked file. */
+	private static boolean sent(Runnable send)
+	{
+		try
+		{
+			send.run();
+			return true;
+		}
+		catch (OverlappingFileLockException e)
+		{
+			return false;
 		}
 	}
 
 	/**
-	 * Hands work to the thread that owns the game and tells when it has run, so a caller on another thread never reads
-	 * the game while that thread changes it.
+	 * Hands work to the thread that owns the game and tells when it is finished, so a caller on another thread never
+	 * reads the game while that thread changes it.
 	 *
 	 * @param thread queues work on the owning thread
-	 * @param work the work to run there
-	 * @return done once the work has run, failed when it threw
+	 * @param work the work to start there, which gives what is still to be waited for
+	 * @return done once that is done, failed when either failed
 	 */
-	static Future<Void> handOver(Consumer<Runnable> thread, Runnable work)
+	static Future<Void> handOver(Consumer<Runnable> thread, Supplier<CompletableFuture<Boolean>> work)
 	{
 		CompletableFuture<Void> done = new CompletableFuture<>();
 		thread.accept(() ->
 		{
 			try
 			{
-				work.run();
-				done.complete(null);
+				work.get().whenComplete((result, e) ->
+				{
+					if (e == null)
+						done.complete(null);
+					else
+						done.completeExceptionally(e);
+				});
 			}
 			catch (RuntimeException e)
 			{
