@@ -45,9 +45,6 @@ public final class FeaturePictures
 	private static final int MARGIN = 28;
 	private static final int THREADS = 4;
 
-	/** What the window looks like behind its glass, about, where a scene is shown without one. */
-	private static final Color TINT = new Color(0x33392F);
-
 	private static final long FRAME_MS = 1000 / Clip.RATE;
 	private static final int[] TREES = {1276, 1278, 1118};
 	private static final int[] DEAD_TREES = {1282, 1285, 1289};
@@ -64,7 +61,6 @@ public final class FeaturePictures
 	private final PageGame game = new PageGame();
 	private final Map<String, Integer> npcs = new HashMap<>();
 	private final Map<String, BufferedImage> portraits = new HashMap<>();
-	private final Map<String, PortraitPainter.Mesh> shapes = new HashMap<>();
 	private final Map<String, Job> jobs = new LinkedHashMap<>();
 	private PanelState state;
 	private BufferedImage backdrop;
@@ -140,21 +136,6 @@ public final class FeaturePictures
 		float[][] posed = actor.model.posed(actor.idle, 0);
 		return new PortraitPainter.Mesh(posed[0], posed[1], posed[2], actor.model.corners,
 			actor.model.lit(actor.model.colors), actor.model.faded(actor.idle, 0));
-	}
-
-	private synchronized PortraitPainter.Mesh shape(String species)
-	{
-		return shapes.computeIfAbsent(species, name ->
-		{
-			try
-			{
-				return standing(name);
-			}
-			catch (IOException e)
-			{
-				throw new IllegalStateException(e);
-			}
-		});
 	}
 
 	private synchronized BufferedImage portrait(String species)
@@ -509,7 +490,7 @@ public final class FeaturePictures
 
 	private PageWindow window(WindowTheme theme, MotionMode motion)
 	{
-		PageWindow window = new PageWindow(theme, motion, WINDOW_W, this::portrait, this::shape);
+		PageWindow window = new PageWindow(theme, motion, WINDOW_W, this::portrait);
 		window.publish(state);
 		return window;
 	}
@@ -851,13 +832,12 @@ public final class FeaturePictures
 		for (String biome : all)
 		{
 			jobs.put("biome/" + biome + "-drawn", () -> drawn(biome));
-			jobs.put("biome/" + biome + "-glass", () -> biome(biome, true));
-			jobs.put("biome/" + biome + "-plain", () -> biome(biome, false));
+			jobs.put("biome/" + biome + "-plain", () -> biome(biome));
 		}
 	}
 
-	/** Plays a biome's loop once, as it is or behind glass; the sunlight crosses once in that time, so it loops. */
-	private void biome(String biome, boolean behindGlass) throws IOException
+	/** Plays a biome's loop once, as it is. */
+	private void biome(String biome) throws IOException
 	{
 		BiomeLoop loop = BiomeLoop.load(PageGame.GSON, biome);
 		BufferedImage first = loop.decode(0);
@@ -867,26 +847,10 @@ public final class FeaturePictures
 		while (loop.frameAt(round) < loop.frames() - 1 && round < 20_000)
 			round += FRAME_MS;
 
-		StainedGlass glass = behindGlass ? StainedGlass.load(biome, width, height) : null;
-		try (Clip clip = new Clip(file("biome/" + biome + (behindGlass ? "-glass" : "-plain") + ".mp4"), width, height,
-			0))
+		try (Clip clip = new Clip(file("biome/" + biome + "-plain.mp4"), width, height, 0))
 		{
 			for (long t = 0; t <= round; t += FRAME_MS)
-			{
-				BufferedImage picture = loop.decode(loop.frameAt(t));
-				if (glass != null)
-				{
-					BufferedImage pane = glass.show(picture, t * StainedGlass.SUN_MS / (round + FRAME_MS), null);
-					picture = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-					Graphics2D g = picture.createGraphics();
-					g.setColor(TINT);
-					g.fillRect(0, 0, width, height);
-					g.drawImage(pane, 0, 0, null);
-					g.dispose();
-				}
-
-				clip.add(picture);
-			}
+				clip.add(loop.decode(loop.frameAt(t)));
 		}
 	}
 

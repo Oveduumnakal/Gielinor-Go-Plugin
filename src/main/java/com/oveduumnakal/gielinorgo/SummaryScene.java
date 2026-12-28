@@ -24,10 +24,8 @@ import java.util.function.BooleanSupplier;
 /**
  * The Summary page's portrait box with its biome behind it: the loop, scaled to cover the box, a soft shadow and the
  * creature standing on it, the two layers shifting a little with the mouse. When it cannot be shown the page paints its
- * plain portrait instead. In the Field journal both are drawn in pencil, and the background moves like a
- * {@link FlipBook}; in Glass silver the background is stained glass ({@link StainedGlass}) that light moves behind, and
- * the creature is cut crystal ({@link CrystalCreature}). {@link PencilBox} makes and keeps them. Holds no RuneLite
- * types.
+ * plain portrait instead. In the Field journal both are drawn in pencil ({@link PencilBox}), and the background moves
+ * like a {@link FlipBook}. Holds no RuneLite types.
  */
 final class SummaryScene
 {
@@ -42,9 +40,6 @@ final class SummaryScene
 
 	/** How much larger than the box the background is drawn, so a shifted one shows no edge. */
 	private static final double OVERSCAN = 1.0 + 2 * Parallax.BACKGROUND + 0.01;
-
-	/** Tells a creature cut in crystal from the same creature drawn in pencil. */
-	private static final String CRYSTAL = "crystal";
 
 	private static final Color SHADOW = new Color(0, 0, 0, 90);
 	private static final Map<BufferedImage, Rectangle> TRIMMED = new WeakHashMap<>();
@@ -66,7 +61,7 @@ final class SummaryScene
 	 * @param biomes which biome each species lives in
 	 * @param player plays the loops
 	 * @param enabled whether the "Animated backgrounds" setting is on
-	 * @param pencils makes the pictures for the Field journal and Glass silver, or null to show them as they are
+	 * @param pencils draws the pictures for the Field journal, or null to show them as they are
 	 */
 	SummaryScene(BiomeTable biomes, BiomePlayer player, BooleanSupplier enabled, PencilBox pencils)
 	{
@@ -119,16 +114,10 @@ final class SummaryScene
 		Rectangle2D full = cover(boxes[1], background.getWidth(), background.getHeight(), 0, 0);
 		int fullWidth = (int) Math.ceil(full.getWidth()) + 1;
 		int fullHeight = (int) Math.ceil(full.getHeight()) + 1;
-		PencilBox.Drawing drawing = !draws(ctx) ? null : st.theme().glass()
-			? pencils.pane(biome, background, fullWidth, fullHeight, moving ? ctx.now : 0)
-			: pencils.book(biome, fullWidth, fullHeight, moving);
+		PencilBox.Drawing drawing = draws(ctx) ? pencils.book(biome, fullWidth, fullHeight, moving) : null;
 		double drawn = drawing == null ? 0.0 : drawing.shown(ctx.now);
 		if (drawn < 1.0)
-		{
-			Composite under = PageContext.fade(g, st.theme().glass() ? 1.0 - drawn : 1.0);
 			g.drawImage(background, left, up, width, height, null);
-			g.setComposite(under);
-		}
 
 		if (drawn > 0.0)
 		{
@@ -139,7 +128,7 @@ final class SummaryScene
 
 		if (st.theme().glass())
 		{
-			behind = drawn > 0.5 ? drawing.at(0) : background;
+			behind = background;
 			behindAt = new Rectangle(left, up, width, height);
 		}
 
@@ -201,10 +190,7 @@ final class SummaryScene
 		Composite saved = PageContext.fade(g, fade);
 		Rectangle shape = built != null ? trimmed(still) : idle == null ? trimmed(image) : idle.shape();
 		Placed at = placed(boxes[0], topAndBob, shape, image.getWidth());
-		boolean glass = ctx.style.theme().glass();
-		PencilBox.Drawing drawing = glass ? crystal(ctx, pictures, row, idle,
-			placed(boxes[1], topAndBob, shape, image.getWidth()).side)
-			: drawing(ctx, row, still, idle, boxes[1], topAndBob[0]);
+		PencilBox.Drawing drawing = drawing(ctx, row, still, idle, boxes[1], topAndBob[0]);
 		if (built != null && drawing != null)
 			drawing.hide(ctx.now);
 
@@ -212,26 +198,23 @@ final class SummaryScene
 		if (drawn < 1.0)
 		{
 			shadow(g, at);
-			Composite under = PageContext.fade(g, glass ? 1.0 - drawn : 1.0);
 			BufferedImage shown = row.desaturated() ? PortraitFrame.grey(image) : image;
 			if (built != null || idle != null)
 				PortraitFrame.scaled(g, shown, at.left, at.up, at.side);
 			else
 				CrispImages.draw(g, shown, at.left, at.up, at.side);
-
-			g.setComposite(under);
 		}
 
 		if (drawn > 0.0)
 		{
-			boolean moves = !glass && idle != null && drawing.size() == idle.size();
+			boolean moves = idle != null && drawing.size() == idle.size();
 			BufferedImage shown = drawing.at(moves ? idle.indexAt(ctx.now) : 0);
 			Composite under = PageContext.fade(g, drawn);
 			if (drawn >= 1.0)
 				shadow(g, at);
 
 			int side = (int) Math.round(at.side);
-			g.drawImage(row.desaturated() && !glass ? PortraitFrame.grey(shown) : shown, (int) Math.round(at.left),
+			g.drawImage(row.desaturated() ? PortraitFrame.grey(shown) : shown, (int) Math.round(at.left),
 				(int) Math.round(at.up), side, side, null);
 			g.setComposite(under);
 		}
@@ -239,31 +222,11 @@ final class SummaryScene
 		g.setComposite(saved);
 	}
 
-	/** Gives the creature cut in crystal, or null while its shape is not known. */
-	private PencilBox.Drawing crystal(PageContext ctx, PortraitCache pictures, RowModel row, IdleStrip idle,
-		double side)
-	{
-		if (!draws(ctx))
-			return null;
-
-		String species = row.species();
-		int npcId = row.view().npcId();
-		boolean moves = idle != null && !idle.poses().isEmpty();
-		List<PortraitPainter.Mesh> shapes = moves ? idle.poses()
-			: Collections.singletonList(pictures.shape(species, npcId));
-		if (shapes.get(0) == null)
-			return null;
-
-		Object key = Arrays.asList(CRYSTAL, species, npcId, row.desaturated());
-		return pencils.crystal(key, shapes, (int) Math.round(side), moves ? idle.indexAt(ctx.now) : 0,
-			ctx.mode.loops() ? ctx.now : 0, row.desaturated());
-	}
-
 	/** Gives the creature drawn in pencil, or null where it is shown as it is. */
 	private PencilBox.Drawing drawing(PageContext ctx, RowModel row, BufferedImage still, IdleStrip idle,
 		Rectangle2D box, double top)
 	{
-		if (!draws(ctx) || !ctx.style.theme().paper() || still == null && idle == null)
+		if (!draws(ctx) || still == null && idle == null)
 			return null;
 
 		List<BufferedImage> all = idle == null ? Collections.singletonList(still) : idle.pictures();
@@ -273,11 +236,10 @@ final class SummaryScene
 		return pencils.creature(key, all, (int) Math.round(side));
 	}
 
-	/** Tells whether the pictures are made over: in two of the themes, but not where only the page's ink is wanted. */
+	/** Tells whether the pictures are drawn: on the hand-drawn page, but not where only its ink is wanted. */
 	private boolean draws(PageContext ctx)
 	{
-		WindowTheme theme = ctx.style.theme();
-		return pencils != null && (theme.paper() || theme.glass()) && !ctx.style.hand().inkOnly;
+		return pencils != null && ctx.style.theme().paper() && !ctx.style.hand().inkOnly;
 	}
 
 	/** Where a creature's picture goes. */

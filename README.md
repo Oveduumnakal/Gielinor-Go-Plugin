@@ -75,8 +75,8 @@ Tree spirit.
 ### 🧬 Every creature is one of a kind
 
 <p align="center">
-  <img src="docs/features/media/window/summary-glass.webp" alt="The Summary page of Ember, a level 34 Green dragon cut
-from crystal in front of a stained glass wasteland, with stat bars, Reckless nature, bond hearts, four moves and a
+  <img src="docs/features/media/window/summary-glass.webp" alt="The Summary page of Ember, a level 34 Green dragon in
+front of a wasteland, with stat bars, Reckless nature, bond hearts, four moves and a
 Whetstone held item" width="663">
 </p>
 
@@ -155,16 +155,15 @@ healing items and three eggs with their steps left" width="663">
     <th width="33%">RuneLite dark</th>
   </tr>
   <tr>
-    <td><img src="docs/features/media/window/summary-glass.webp" alt="The Summary page in Glass silver: tinted glass, with a
-crystal dragon in front of stained glass"></td>
+    <td><img src="docs/features/media/window/summary-glass.webp" alt="The Summary page in Glass silver: tinted glass, with the
+dragon as it looks in the game"></td>
     <td><img src="docs/features/media/window/summary-journal.webp" alt="The same page in Field journal: parchment, with the
 dragon and its home drawn by hand"></td>
     <td><img src="docs/features/media/window/summary-dark.webp" alt="The same page in RuneLite dark: solid grey and orange,
 with the dragon as it looks in the game"></td>
   </tr>
   <tr>
-    <td>Tinted glass. Creatures are cut from crystal, their homes are stained glass, and everything builds up from small
-tiles.</td>
+    <td>Tinted glass that the game shows through. Everything builds up from small tiles.</td>
     <td>Parchment, drawn and written by hand. Backgrounds move like a flip-book, and everything is drawn line by
 line.</td>
     <td>Solid grey and orange, like the rest of RuneLite. Everything fades in and out.</td>

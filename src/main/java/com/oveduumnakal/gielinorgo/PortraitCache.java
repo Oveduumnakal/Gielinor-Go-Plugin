@@ -89,18 +89,6 @@ final class PortraitCache
 	}
 
 	/**
-	 * Gives the standing shape a creature's picture was painted from.
-	 *
-	 * @param species the species name
-	 * @param npcId the NPC id the creature looks like, or 0
-	 * @return the shape, or null while it is not known
-	 */
-	PortraitPainter.Mesh shape(String species, int npcId)
-	{
-		return source.shape(species, npcId);
-	}
-
-	/**
 	 * Asks for the picture of every creature of the team now, so each is drawn before anything shows it. The source
 	 * draws one a game tick, which a pop-up that asked only when it opened would have to wait through.
 	 *

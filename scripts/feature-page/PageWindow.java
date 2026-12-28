@@ -24,10 +24,8 @@ final class PageWindow
 	 * @param motion whether things move
 	 * @param width the window's width
 	 * @param portraits gives the picture of a creature by its name
-	 * @param shapes gives the shape it was painted from
 	 */
-	PageWindow(WindowTheme theme, MotionMode motion, int width, Function<String, BufferedImage> portraits,
-		Function<String, PortraitPainter.Mesh> shapes)
+	PageWindow(WindowTheme theme, MotionMode motion, int width, Function<String, BufferedImage> portraits)
 	{
 		this.width = width;
 		this.height = (int) Math.round(width * 520.0 / 800);
@@ -81,12 +79,6 @@ final class PageWindow
 			public void request(String name, Consumer<BufferedImage> ready)
 			{
 				ready.accept(portraits.apply(name));
-			}
-
-			@Override
-			public PortraitPainter.Mesh shape(String name, int npcId)
-			{
-				return shapes.apply(name);
 			}
 		}, () -> now);
 		PanelActions none = (PanelActions) Proxy.newProxyInstance(PanelActions.class.getClassLoader(),
